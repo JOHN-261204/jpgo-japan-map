@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JPGO｜日本玩爆地圖 — 全日本 47 都道府縣景點美食資料庫</title>
+  <meta name="description" content="涵蓋全日本 47 都道府縣、3,714 筆精選景點、美食、溫泉與秘境的互動旅遊地圖，支援區域篩選、關鍵字搜尋、雷達找附近、熱區圖與行程標記。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="JPGO｜日本玩爆地圖 — 全日本 47 都道府縣景點美食資料庫" />
+  <meta property="og:description" content="3,714 筆日本私房景點與美食互動地圖：依都道府縣、美食類別、雷達半徑快速找點，支援標記行程與 CSV 匯出。" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗾</text></svg>" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #162032;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #f43f5e;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --chip-bg: #26354d;
+      --hover: #2c3d59;
+      --radius: 10px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      width: 100%;
+      font-family: "Segoe UI", "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+    }
+    .app {
+      display: flex;
+      height: 100vh;
+      width: 100vw;
+    }
+    /* Sidebar */
+    .sidebar {
+      width: 410px;
+      min-width: 340px;
+      max-width: 460px;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      z-index: 500;
+      transition: transform 0.25s ease;
+    }
+    .header {
+      padding: 14px 16px 10px;
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand h1 {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+    }
+    .badge-total {
+      font-size: 11px;
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .header-actions {
+      display: flex;
+      gap: 6px;
+    }
+    .btn-github {
+      text-decoration: none;
+    }
+    .btn-github svg {
+      flex-shrink: 0;
+    }
+    .btn-github.is-placeholder {
+      border-style: dashed;
+      opacity: 0.72;
+    }
+    .btn {
+      background: var(--chip-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--hover); border-color: var(--accent); }
+    .btn.active { background: rgba(56, 189, 248, 0.22); border-color: var(--accent); color: #e0f2fe; }
+    .btn-primary {
+      background: var(--accent);
+      color: #082f49;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    .btn-primary:hover { background: #7dd3fc; }
+    .search-box {
+      position: relative;
+      margin-bottom: 8px;
+    }
+    .search-box input {
+      width: 100%;
+      padding: 9px 32px 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+    }
+    .search-box input:focus { border-color: var(--accent); }
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 15px;
+      display: none;
+    }
+    .filters {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--panel-2);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .filter-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    select {
+      flex: 1;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 8px;
+      font-size: 12px;
+      outline: none;
+    }
+    select:focus { border-color: var(--accent); }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      max-height: 76px;
+      overflow-y: auto;
+    }
+    .chip {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--chip-bg);
+      border: 1px solid transparent;
+      color: #cbd5e1;
+      cursor: pointer;
+      user-select: none;
+      transition: 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .chip:hover { border-color: var(--accent); color: var(--text); }
+    .chip.active {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .quick-toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .status-bar {
+      padding: 7px 14px;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      background: var(--panel);
+    }
+    .status-bar strong { color: var(--accent); }
+    .place-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .place-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 11px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .place-card:hover {
+      border-color: var(--accent);
+      background: #1d2b44;
+    }
+    .place-card.visited { border-left: 3px solid var(--ok); }
+    .place-card.starred { border-right: 3px solid var(--warn); }
+    .place-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      margin-bottom: 5px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 6px;
+      line-height: 1.35;
+    }
+    .place-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      font-size: 11px;
+      align-items: center;
+    }
+    .pill {
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: rgba(148, 163, 184, 0.14);
+      color: #cbd5e1;
+    }
+    .pill.pref { background: rgba(56, 189, 248, 0.15); color: #7dd3fc; }
+    .pill.dup { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+    .pill.dist { background: rgba(34, 197, 94, 0.18); color: #86efac; }
+    .place-note {
+      margin-top: 6px;
+      font-size: 11.5px;
+      color: #cbd5e1;
+      background: rgba(15, 23, 42, 0.55);
+      padding: 5px 8px;
+      border-radius: 6px;
+      border-left: 2px solid var(--accent);
+      word-break: break-word;
+    }
+    .card-actions {
+      display: flex;
+      gap: 5px;
+      margin-top: 7px;
+      flex-wrap: wrap;
+    }
+    .mini-btn {
+      font-size: 11px;
+      padding: 3px 7px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .mini-btn:hover { color: var(--text); border-color: var(--accent); }
+    .mini-btn.on-visited { background: rgba(34, 197, 94, 0.2); border-color: var(--ok); color: #bbf7d0; }
+    .mini-btn.on-starred { background: rgba(245, 158, 11, 0.2); border-color: var(--warn); color: #fde68a; }
+
+    .load-more {
+      width: 100%;
+      padding: 9px;
+      margin-top: 4px;
+      border-radius: 8px;
+      border: 1px dashed var(--border);
+      background: transparent;
+      color: var(--accent);
+      cursor: pointer;
+      font-size: 12.5px;
+    }
+    .load-more:hover { background: rgba(56, 189, 248, 0.1); }
+
+    /* Map Area */
+    .map-wrap {
+      flex: 1;
+      position: relative;
+      height: 100%;
+    }
+    #map {
+      height: 100%;
+      width: 100%;
+      background: #0b1220;
+    }
+    .map-toolbar {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 450;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(8px);
+      padding: 7px 9px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+    }
+    .radar-banner {
+      position: absolute;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 450;
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid var(--accent);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    }
+    .radar-banner.show { display: flex; }
+
+    /* Custom Marker */
+    .cat-marker {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.55);
+    }
+    .dark-tiles {
+      filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
+    }
+
+    /* Popup styling */
+    .leaflet-popup-content-wrapper {
+      background: #1e293b;
+      color: #f1f5f9;
+      border: 1px solid #475569;
+      border-radius: 10px;
+    }
+    .leaflet-popup-tip { background: #1e293b; }
+    .popup-box { min-width: 230px; max-width: 290px; }
+    .popup-title { font-size: 14px; font-weight: 700; margin-bottom: 6px; line-height: 1.35; }
+    .popup-badges { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; font-size: 11px; }
+    .popup-note {
+      font-size: 12px;
+      background: #0f172a;
+      padding: 6px 8px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      border-left: 2px solid var(--accent);
+    }
+    .popup-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    /* Stats Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(4px);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      width: min(860px, 95vw);
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 20px 22px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.55);
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .kpi {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .kpi-val { font-size: 24px; font-weight: 800; color: var(--accent); }
+    .kpi-lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .stats-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    .bar-list { display: flex; flex-direction: column; gap: 7px; }
+    .bar-item { font-size: 12px; }
+    .bar-head { display: flex; justify-content: space-between; margin-bottom: 3px; }
+    .bar-track { height: 7px; background: var(--bg); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; background: var(--accent); }
+    .modal-footer {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .modal-footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .modal-footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 820px) {
+      .app { flex-direction: column; }
+      .sidebar { width: 100%; max-width: none; height: 48vh; border-right: none; border-bottom: 1px solid var(--border); }
+      .map-wrap { height: 52vh; }
+      .stats-cols { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="header">
+        <div class="header-top">
+          <div class="brand">
+            <h1 id="brandTitle">🇯🇵 JPGO｜日本玩爆地圖</h1>
+            <span class="badge-total" id="totalBadge">載入中...</span>
+          </div>
+          <div class="header-actions">
+            <button class="btn" id="btnStats" title="統計儀表板">📊 統計</button>
+            <button class="btn" id="btnExport" title="匯出目前篩選結果為 CSV">📤 CSV</button>
+            <a class="btn btn-github" id="btnGithub" href="https://github.com/JOHN-261204/jpgo-japan-map" target="_blank" rel="noopener noreferrer" title="前往 GitHub 專案（歡迎回報問題或協助改善）">
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">
+                <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
+              </svg>
+              <span id="githubLabel">GitHub</span>
+            </a>
+          </div>
+        </div>
+        <div class="search-box">
+          <input id="searchInput" type="text" placeholder="搜尋店名、都道府縣、分類、筆記（例：拉麵、京都、樹冰）..." />
+          <button class="search-clear" id="searchClear">✕</button>
+        </div>
+      </div>
+
+      <div class="filters">
+        <div class="filter-row">
+          <select id="regionSelect"><option value="">全部大區域</option></select>
+          <select id="prefSelect"><option value="">全部都道府縣</option></select>
+        </div>
+        <div class="chips" id="categoryChips"></div>
+        <div class="quick-toggles">
+          <button class="btn" id="tgNotes">📝 有筆記</button>
+          <button class="btn" id="tgStarred">⭐ 本次行程 (<span id="starCount">0</span>)</button>
+          <button class="btn" id="tgVisited">✅ 已去過 (<span id="visitCount">0</span>)</button>
+          <button class="btn" id="tgDup">⚠️ 疑似重複</button>
+          <button class="btn" id="tgBounds">🔍 僅顯示視野內</button>
+          <button class="btn" id="btnReset">↺ 重設</button>
+        </div>
+      </div>
+
+      <div class="status-bar">
+        <span>篩選結果：<strong id="filteredCount">0</strong> 筆</span>
+        <span id="radarInfo" style="color:#86efac;"></span>
+      </div>
+
+      <div class="place-list" id="placeList"></div>
+    </aside>
+
+    <main class="map-wrap">
+      <div id="map"></div>
+      <div class="map-toolbar">
+        <button class="btn" id="btnHeat">🔥 熱區圖</button>
+        <button class="btn" id="btnRadar">📍 雷達點選模式</button>
+        <button class="btn" id="btnMyLoc">🧭 我附近</button>
+        <button class="btn" id="btnFit">🗾 縮放至結果</button>
+        <select id="tileSelect" style="width:auto; flex:none;">
+          <option value="osm" selected>標準地圖 (OSM)</option>
+          <option value="gsi_pale">日本清爽地圖 (國土地理院)</option>
+          <option value="gsi_std">日本詳細地圖 (國土地理院)</option>
+          <option value="dark">深色地圖 (免金鑰)</option>
+          <option value="esri_str">英文街圖 (Esri)</option>
+          <option value="esri_sat">衛星影像 (Esri)</option>
+        </select>
+      </div>
+      <div class="radar-banner" id="radarBanner">
+        <span id="radarBannerText">請在地圖上點一下，搜尋該點周圍你存過的景點</span>
+        <select id="radarRadius" style="width:auto; padding:3px 6px;">
+          <option value="1">1 km</option>
+          <option value="3" selected>3 km</option>
+          <option value="10">10 km</option>
+          <option value="30">30 km</option>
+        </select>
+        <button class="btn" id="btnClearRadar">清除雷達</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- Stats Modal -->
+  <div class="modal-backdrop" id="statsModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="statsModalTitle">📊 JPGO｜日本玩爆地圖 — 制霸統計儀表板</h2>
+        <button class="btn" id="btnCloseStats">✕ 關閉</button>
+      </div>
+      <div class="kpi-grid" id="kpiGrid"></div>
+      <div class="stats-cols">
+        <div>
+          <h3 style="font-size:14px; margin-bottom:10px;">🏆 前 15 名都道府縣</h3>
+          <div class="bar-list" id="prefBars"></div>
+        </div>
+        <div>
+          <h3 style="font-size:14px; margin-bottom:10px;">🏷️ 自動分類分佈</h3>
+          <div class="bar-list" id="catBars"></div>
+        </div>
+      </div>
+      <div class="modal-footer" id="statsGithubNote" style="display:none;"></div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+  <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+  <script src="./places_data.js"></script>
+  <script>
+    // ============================================================
+    // ✨ 網站基本設定（在 GitHub 網頁版直接編輯這裡，存檔即自動更新網站）
+    // ============================================================
+    const SITE_CONFIG = {
+      brandTitle: "🇯🇵 JPGO｜日本玩爆地圖",
+      pageTitle: "JPGO｜日本玩爆地圖 — 全日本 47 都道府縣景點美食資料庫",
+      statsTitle: "📊 JPGO｜日本玩爆地圖 — 制霸統計儀表板",
+      exportPrefix: "JPGO_日本玩爆地圖",
+      // 建好 GitHub 專案後，將完整網址貼進下方引號內（例："https://github.com/你的帳號/jpgo-japan-map"）
+      // 留空 "" 時：正式網站會自動隱藏按鈕（不會有死連結）；本機預覽則顯示虛線預留樣式。
+      githubUrl: "https://github.com/JOHN-261204/jpgo-japan-map",
+      githubLabel: "GitHub",
+    };
+
+    const CAT_COLORS = {
+      "拉麵・麵類": "#ef4444",
+      "燒肉・肉料理・炸物": "#f97316",
+      "壽司・海鮮・和食・餐酒": "#eab308",
+      "咖啡・甜點・烘焙": "#ec4899",
+      "溫泉・住宿飯店": "#a855f7",
+      "神社・寺廟・城堡・文化": "#f43f5e",
+      "自然風景・公園・展望": "#22c55e",
+      "購物・古著・選物・商圈": "#38bdf8",
+      "交通・車站・機場・港": "#64748b",
+      "其他待分類": "#94a3b8",
+    };
+
+    const CAT_ICONS = {
+      "拉麵・麵類": "🍜",
+      "燒肉・肉料理・炸物": "🍖",
+      "壽司・海鮮・和食・餐酒": "🍣",
+      "咖啡・甜點・烘焙": "☕",
+      "溫泉・住宿飯店": "♨️",
+      "神社・寺廟・城堡・文化": "⛩️",
+      "自然風景・公園・展望": "🏔️",
+      "購物・古著・選物・商圈": "🛍️",
+      "交通・車站・機場・港": "🚉",
+      "其他待分類": "📍",
+    };
+
+    const REGION_ORDER = ["北海道", "東北", "關東", "中部", "關西", "中國", "四國", "九州・沖繩"];
+
+    const TABELOG_CATS = new Set([
+      "拉麵・麵類",
+      "燒肉・肉料理・炸物",
+      "壽司・海鮮・和食・餐酒",
+      "咖啡・甜點・烘焙",
+      "其他待分類",
+    ]);
+
+    function cleanPrefName(pref) {
+      return String(pref || "").replace(/[都府縣]$/, "");
+    }
+
+    function buildTabelogUrl(p) {
+      const q = `${p.title} ${cleanPrefName(p.pref)} site:tabelog.com`.trim();
+      return `https://www.google.com/search?q=${encodeURIComponent(q)}`;
+    }
+
+    function buildSearchUrl(p) {
+      const q = `${p.title} ${cleanPrefName(p.pref)}`.trim();
+      return `https://www.google.com/search?q=${encodeURIComponent(q)}`;
+    }
+
+    const PLACES = (window.JAPAN_PLACES || []).map(p => ({
+      id: p.id,
+      title: p.t,
+      region: p.r,
+      pref: p.p,
+      cat: p.c,
+      lat: p.la,
+      lng: p.ln,
+      note: p.n || "",
+      url: p.u,
+      dup: p.d || 0,
+      search: `${p.t} ${p.r} ${p.p} ${p.c} ${p.n || ""}`.toLowerCase(),
+    }));
+
+    // Local user state (visited & trip stars)
+    const STORAGE_KEY = "japan_wanbao_user_state_v1";
+    const userState = (() => {
+      try {
+        const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        return {
+          visited: new Set(s.visited || []),
+          starred: new Set(s.starred || []),
+        };
+      } catch {
+        return { visited: new Set(), starred: new Set() };
+      }
+    })();
+    function saveUserState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        visited: [...userState.visited],
+        starred: [...userState.starred],
+      }));
+      document.getElementById("visitCount").textContent = userState.visited.size;
+      document.getElementById("starCount").textContent = userState.starred.size;
+    }
+
+    // Filter state
+    const state = {
+      q: "",
+      region: "",
+      pref: "",
+      cats: new Set(),
+      onlyNotes: false,
+      onlyStarred: false,
+      onlyVisited: false,
+      onlyDup: false,
+      onlyBounds: false,
+      heat: false,
+      radarPickMode: false,
+      radarCenter: null, // {lat, lng}
+      radarKm: 3,
+      pageSize: 80,
+    };
+
+    let filteredPlaces = [];
+    const markerById = new Map();
+
+    // Map init
+    const map = L.map("map", { preferCanvas: true, zoomControl: true }).setView([36.2, 137.8], 6);
+    const tileLayers = {
+      osm: L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "&copy; OpenStreetMap contributors",
+        maxZoom: 19,
+      }),
+      gsi_pale: L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png", {
+        attribution: "&copy; <a href='https://maps.gsi.go.jp/development/ichiran.html' target='_blank'>國土地理院</a>",
+        minZoom: 5,
+        maxZoom: 18,
+      }),
+      gsi_std: L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png", {
+        attribution: "&copy; <a href='https://maps.gsi.go.jp/development/ichiran.html' target='_blank'>國土地理院</a>",
+        minZoom: 5,
+        maxZoom: 18,
+      }),
+      dark: L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "&copy; OpenStreetMap contributors",
+        maxZoom: 19,
+        className: "dark-tiles",
+      }),
+      esri_str: L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
+        attribution: "Tiles &copy; Esri",
+        maxZoom: 18,
+      }),
+      esri_sat: L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+        attribution: "Tiles &copy; Esri",
+        maxZoom: 18,
+      }),
+    };
+    let currentTile = tileLayers.osm.addTo(map);
+
+    const clusterGroup = L.markerClusterGroup({
+      chunkedLoading: true,
+      maxClusterRadius: 48,
+      spiderfyOnMaxZoom: true,
+      showCoverageOnHover: false,
+    });
+    map.addLayer(clusterGroup);
+
+    let heatLayer = null;
+    let radarCircle = null;
+    let radarPin = null;
+
+    function haversineKm(lat1, lng1, lat2, lng2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLng = (lng2 - lng1) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) ** 2 +
+        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLng / 2) ** 2;
+      return 2 * R * Math.asin(Math.sqrt(a));
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function makeIcon(cat) {
+      const color = CAT_COLORS[cat] || "#94a3b8";
+      return L.divIcon({
+        className: "",
+        html: `<div class="cat-marker" style="background:${color};"></div>`,
+        iconSize: [16, 16],
+        iconAnchor: [8, 8],
+      });
+    }
+
+    function buildPopupHtml(p) {
+      const isV = userState.visited.has(p.id);
+      const isS = userState.starred.has(p.id);
+      const dupText = p.dup === 3 ? "同名+極近重複" : p.dup === 1 ? "同名重複" : p.dup === 2 ? "極近(<20m)" : "";
+      const tabelogBtn = TABELOG_CATS.has(p.cat)
+        ? `<a class="mini-btn" href="${escapeHtml(buildTabelogUrl(p))}" target="_blank" rel="noopener noreferrer">🍽️ 查 Tabelog</a>`
+        : "";
+      return `
+        <div class="popup-box">
+          <div class="popup-title">${escapeHtml(p.title)}</div>
+          <div class="popup-badges">
+            <span class="pill pref">${escapeHtml(p.region)}・${escapeHtml(p.pref)}</span>
+            <span class="pill">${CAT_ICONS[p.cat] || "📍"} ${escapeHtml(p.cat)}</span>
+            ${dupText ? `<span class="pill dup">⚠️ ${dupText}</span>` : ""}
+          </div>
+          ${p.note ? `<div class="popup-note">📝 ${escapeHtml(p.note)}</div>` : ""}
+          <div class="popup-actions">
+            <a class="mini-btn" href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer">🗺️ 開啟 Google Maps</a>
+            ${tabelogBtn}
+            <a class="mini-btn" href="${escapeHtml(buildSearchUrl(p))}" target="_blank" rel="noopener noreferrer">🔍 Google 搜尋</a>
+            <button class="mini-btn ${isS ? "on-starred" : ""}" onclick="toggleStar(${p.id})">${isS ? "⭐ 已加行程" : "☆ 加到行程"}</button>
+            <button class="mini-btn ${isV ? "on-visited" : ""}" onclick="toggleVisit(${p.id})">${isV ? "✅ 已去過" : "○ 標記去過"}</button>
+            <button class="mini-btn" onclick="copyText('${escapeHtml(p.title).replace(/'/g, "\\'")}')">📋 複製名稱</button>
+          </div>
+        </div>
+      `;
+    }
+
+    window.toggleStar = function(id) {
+      if (userState.starred.has(id)) userState.starred.delete(id);
+      else userState.starred.add(id);
+      saveUserState();
+      refreshListOnly();
+      const mk = markerById.get(id);
+      const p = PLACES.find(x => x.id === id);
+      if (mk && p) mk.setPopupContent(buildPopupHtml(p));
+    };
+
+    window.toggleVisit = function(id) {
+      if (userState.visited.has(id)) userState.visited.delete(id);
+      else userState.visited.add(id);
+      saveUserState();
+      refreshListOnly();
+      const mk = markerById.get(id);
+      const p = PLACES.find(x => x.id === id);
+      if (mk && p) mk.setPopupContent(buildPopupHtml(p));
+    };
+
+    window.copyText = function(text) {
+      navigator.clipboard?.writeText(text);
+    };
+
+    // Populate initial filter controls
+    function initFilters() {
+      document.getElementById("totalBadge").textContent = `${PLACES.length.toLocaleString()} 個點`;
+      saveUserState();
+
+      // Regions
+      const regCounts = {};
+      PLACES.forEach(p => { regCounts[p.region] = (regCounts[p.region] || 0) + 1; });
+      const regSel = document.getElementById("regionSelect");
+      REGION_ORDER.filter(r => regCounts[r]).forEach(r => {
+        const opt = document.createElement("option");
+        opt.value = r;
+        opt.textContent = `${r} (${regCounts[r]})`;
+        regSel.appendChild(opt);
+      });
+
+      populatePrefSelect();
+
+      // Categories
+      const catCounts = {};
+      PLACES.forEach(p => { catCounts[p.cat] = (catCounts[p.cat] || 0) + 1; });
+      const chipsWrap = document.getElementById("categoryChips");
+      Object.entries(catCounts).sort((a, b) => b[1] - a[1]).forEach(([cat, cnt]) => {
+        const el = document.createElement("span");
+        el.className = "chip";
+        el.dataset.cat = cat;
+        el.innerHTML = `<span class="dot" style="background:${CAT_COLORS[cat] || "#94a3b8"}"></span>${CAT_ICONS[cat] || ""} ${cat} (${cnt})`;
+        el.onclick = () => {
+          if (state.cats.has(cat)) {
+            state.cats.delete(cat);
+            el.classList.remove("active");
+          } else {
+            state.cats.add(cat);
+            el.classList.add("active");
+          }
+          state.pageSize = 80;
+          applyFilters();
+        };
+        chipsWrap.appendChild(el);
+      });
+    }
+
+    function populatePrefSelect() {
+      const prefCounts = {};
+      PLACES.forEach(p => {
+        if (state.region && p.region !== state.region) return;
+        prefCounts[p.pref] = (prefCounts[p.pref] || 0) + 1;
+      });
+      const prefSel = document.getElementById("prefSelect");
+      const prev = state.pref;
+      prefSel.innerHTML = `<option value="">全部都道府縣 (${Object.keys(prefCounts).length})</option>`;
+      Object.entries(prefCounts).sort((a, b) => b[1] - a[1]).forEach(([pref, cnt]) => {
+        const opt = document.createElement("option");
+        opt.value = pref;
+        opt.textContent = `${pref} (${cnt})`;
+        prefSel.appendChild(opt);
+      });
+      if (prefCounts[prev]) prefSel.value = prev;
+      else state.pref = "";
+    }
+
+    function applyFilters(fitMap = false) {
+      const bounds = state.onlyBounds ? map.getBounds() : null;
+      const qTerms = state.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+
+      filteredPlaces = PLACES.filter(p => {
+        if (state.region && p.region !== state.region) return false;
+        if (state.pref && p.pref !== state.pref) return false;
+        if (state.cats.size > 0 && !state.cats.has(p.cat)) return false;
+        if (state.onlyNotes && !p.note) return false;
+        if (state.onlyStarred && !userState.starred.has(p.id)) return false;
+        if (state.onlyVisited && !userState.visited.has(p.id)) return false;
+        if (state.onlyDup && !p.dup) return false;
+        if (bounds && !bounds.contains([p.lat, p.lng])) return false;
+        if (qTerms.length > 0 && !qTerms.every(t => p.search.includes(t))) return false;
+        if (state.radarCenter) {
+          const d = haversineKm(state.radarCenter.lat, state.radarCenter.lng, p.lat, p.lng);
+          p._dist = d;
+          if (d > state.radarKm) return false;
+        } else {
+          p._dist = null;
+        }
+        return true;
+      });
+
+      if (state.radarCenter) {
+        filteredPlaces.sort((a, b) => a._dist - b._dist);
+      }
+
+      document.getElementById("filteredCount").textContent = filteredPlaces.length.toLocaleString();
+      document.getElementById("radarInfo").textContent = state.radarCenter
+        ? `📍 雷達半徑 ${state.radarKm} km 內`
+        : "";
+
+      renderMap(fitMap);
+      renderList();
+    }
+
+    function renderMap(fitMap = false) {
+      clusterGroup.clearLayers();
+      markerById.clear();
+      if (heatLayer) { map.removeLayer(heatLayer); heatLayer = null; }
+
+      if (state.heat) {
+        const pts = filteredPlaces.map(p => [p.lat, p.lng, 0.7]);
+        heatLayer = L.heatLayer(pts, { radius: 22, blur: 18, maxZoom: 12 }).addTo(map);
+      } else {
+        const markers = filteredPlaces.map(p => {
+          const mk = L.marker([p.lat, p.lng], { icon: makeIcon(p.cat) });
+          mk.bindPopup(() => buildPopupHtml(p), { maxWidth: 310 });
+          markerById.set(p.id, mk);
+          return mk;
+        });
+        clusterGroup.addLayers(markers);
+      }
+
+      if (fitMap && filteredPlaces.length > 0) {
+        const ll = filteredPlaces.map(p => [p.lat, p.lng]);
+        map.fitBounds(ll, { padding: [40, 40], maxZoom: 14 });
+      }
+    }
+
+    function refreshListOnly() {
+      if (state.onlyStarred || state.onlyVisited) {
+        applyFilters(false);
+      } else {
+        renderList();
+      }
+    }
+
+    function renderList() {
+      const wrap = document.getElementById("placeList");
+      wrap.innerHTML = "";
+      if (filteredPlaces.length === 0) {
+        wrap.innerHTML = `<div style="text-align:center;color:var(--muted);padding:32px 12px;font-size:13px;">沒有符合條件的地點，試試調整篩選或搜尋關鍵字。</div>`;
+        return;
+      }
+      const slice = filteredPlaces.slice(0, state.pageSize);
+      const frag = document.createDocumentFragment();
+      slice.forEach(p => {
+        const isV = userState.visited.has(p.id);
+        const isS = userState.starred.has(p.id);
+        const card = document.createElement("div");
+        card.className = `place-card ${isV ? "visited" : ""} ${isS ? "starred" : ""}`;
+        const dupBadge = p.dup ? `<span class="pill dup">⚠️ 疑似重複</span>` : "";
+        const distBadge = p._dist != null ? `<span class="pill dist">📏 ${p._dist.toFixed(2)} km</span>` : "";
+        card.innerHTML = `
+          <div class="place-title">
+            <span>${escapeHtml(p.title)}</span>
+          </div>
+          <div class="place-meta">
+            <span class="pill pref">${escapeHtml(p.pref)}</span>
+            <span class="pill">${CAT_ICONS[p.cat] || "📍"} ${escapeHtml(p.cat)}</span>
+            ${distBadge}
+            ${dupBadge}
+          </div>
+          ${p.note ? `<div class="place-note">📝 ${escapeHtml(p.note)}</div>` : ""}
+          <div class="card-actions">
+            <a class="mini-btn" href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">🗺️ 地圖</a>
+            ${TABELOG_CATS.has(p.cat) ? `<a class="mini-btn" href="${escapeHtml(buildTabelogUrl(p))}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">🍽️ Tabelog</a>` : ""}
+            <a class="mini-btn" href="${escapeHtml(buildSearchUrl(p))}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">🔍 搜尋</a>
+            <button class="mini-btn ${isS ? "on-starred" : ""}" onclick="event.stopPropagation(); toggleStar(${p.id})">${isS ? "⭐ 行程" : "☆ 行程"}</button>
+            <button class="mini-btn ${isV ? "on-visited" : ""}" onclick="event.stopPropagation(); toggleVisit(${p.id})">${isV ? "✅ 去過" : "○ 去過"}</button>
+          </div>
+        `;
+        card.onclick = () => focusPlace(p);
+        frag.appendChild(card);
+      });
+      if (filteredPlaces.length > state.pageSize) {
+        const more = document.createElement("button");
+        more.className = "load-more";
+        more.textContent = `載入更多（還有 ${(filteredPlaces.length - state.pageSize).toLocaleString()} 筆）`;
+        more.onclick = () => {
+          state.pageSize += 100;
+          renderList();
+        };
+        frag.appendChild(more);
+      }
+      wrap.appendChild(frag);
+    }
+
+    function focusPlace(p) {
+      if (state.heat) {
+        state.heat = false;
+        document.getElementById("btnHeat").classList.remove("active");
+        renderMap(false);
+      }
+      const mk = markerById.get(p.id);
+      if (mk) {
+        clusterGroup.zoomToShowLayer(mk, () => {
+          mk.openPopup();
+        });
+      } else {
+        map.setView([p.lat, p.lng], 15);
+      }
+    }
+
+    function setRadar(lat, lng) {
+      state.radarCenter = { lat, lng };
+      state.radarPickMode = false;
+      document.getElementById("btnRadar").classList.remove("active");
+      map.getContainer().style.cursor = "";
+      if (radarCircle) map.removeLayer(radarCircle);
+      if (radarPin) map.removeLayer(radarPin);
+      radarCircle = L.circle([lat, lng], {
+        radius: state.radarKm * 1000,
+        color: "#38bdf8",
+        fillColor: "#38bdf8",
+        fillOpacity: 0.12,
+        weight: 2,
+      }).addTo(map);
+      radarPin = L.circleMarker([lat, lng], {
+        radius: 7,
+        color: "#fff",
+        fillColor: "#f43f5e",
+        fillOpacity: 1,
+        weight: 2,
+      }).addTo(map);
+      document.getElementById("radarBanner").classList.add("show");
+      document.getElementById("radarBannerText").textContent = `📍 雷達中心 (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
+      map.fitBounds(radarCircle.getBounds(), { padding: [30, 30] });
+      applyFilters(false);
+    }
+
+    function clearRadar() {
+      state.radarCenter = null;
+      state.radarPickMode = false;
+      document.getElementById("btnRadar").classList.remove("active");
+      document.getElementById("radarBanner").classList.remove("show");
+      map.getContainer().style.cursor = "";
+      if (radarCircle) { map.removeLayer(radarCircle); radarCircle = null; }
+      if (radarPin) { map.removeLayer(radarPin); radarPin = null; }
+      applyFilters(false);
+    }
+
+    // Export filtered CSV
+    function exportCsv() {
+      const headers = ["編號", "地點名稱", "區域", "都道府縣", "自動分類", "緯度", "經度", "筆記", "已去過", "本次行程", "Google Maps 連結"];
+      const rows = [headers.join(",")];
+      filteredPlaces.forEach(p => {
+        const vals = [
+          p.id,
+          p.title,
+          p.region,
+          p.pref,
+          p.cat,
+          p.lat,
+          p.lng,
+          p.note,
+          userState.visited.has(p.id) ? "是" : "",
+          userState.starred.has(p.id) ? "是" : "",
+          p.url,
+        ].map(v => `"${String(v ?? "").replace(/"/g, '""')}"`);
+        rows.push(vals.join(","));
+      });
+      const blob = new Blob(["\uFEFF" + rows.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      const tag = state.pref || state.region || "全部";
+      a.download = `${SITE_CONFIG.exportPrefix}_${tag}_${filteredPlaces.length}筆.csv`;
+      a.click();
+    }
+
+    // Stats dashboard
+    function openStats() {
+      const jpPlaces = PLACES.filter(p => p.region !== "台灣（誤存）" && p.region !== "海外");
+      const prefSet = new Set(jpPlaces.map(p => p.pref));
+      const prefCounts = {};
+      const catCounts = {};
+      PLACES.forEach(p => {
+        prefCounts[p.pref] = (prefCounts[p.pref] || 0) + 1;
+        catCounts[p.cat] = (catCounts[p.cat] || 0) + 1;
+      });
+      document.getElementById("kpiGrid").innerHTML = `
+        <div class="kpi"><div class="kpi-val">${PLACES.length.toLocaleString()}</div><div class="kpi-lbl">已定位總景點數</div></div>
+        <div class="kpi"><div class="kpi-val">${prefSet.size} / 47</div><div class="kpi-lbl">涵蓋日本都道府縣</div></div>
+        <div class="kpi"><div class="kpi-val">${userState.visited.size}</div><div class="kpi-lbl">✅ 已標記去過</div></div>
+        <div class="kpi"><div class="kpi-val">${userState.starred.size}</div><div class="kpi-lbl">⭐ 已加入本次行程</div></div>
+      `;
+
+      const topPrefs = Object.entries(prefCounts).sort((a, b) => b[1] - a[1]).slice(0, 15);
+      const maxP = topPrefs[0]?.[1] || 1;
+      document.getElementById("prefBars").innerHTML = topPrefs.map(([k, v]) => `
+        <div class="bar-item">
+          <div class="bar-head"><span>${escapeHtml(k)}</span><span>${v}</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${(v / maxP * 100).toFixed(1)}%"></div></div>
+        </div>
+      `).join("");
+
+      const topCats = Object.entries(catCounts).sort((a, b) => b[1] - a[1]);
+      const maxC = topCats[0]?.[1] || 1;
+      document.getElementById("catBars").innerHTML = topCats.map(([k, v]) => `
+        <div class="bar-item">
+          <div class="bar-head"><span>${CAT_ICONS[k] || ""} ${escapeHtml(k)}</span><span>${v}</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${(v / maxC * 100).toFixed(1)}%; background:${CAT_COLORS[k] || "#38bdf8"}"></div></div>
+        </div>
+      `).join("");
+
+      document.getElementById("statsModal").classList.add("open");
+    }
+
+    // Event wiring
+    let searchTimer = null;
+    const searchInput = document.getElementById("searchInput");
+    const searchClear = document.getElementById("searchClear");
+    searchInput.addEventListener("input", () => {
+      searchClear.style.display = searchInput.value ? "block" : "none";
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => {
+        state.q = searchInput.value;
+        state.pageSize = 80;
+        applyFilters(false);
+      }, 160);
+    });
+    searchClear.onclick = () => {
+      searchInput.value = "";
+      searchClear.style.display = "none";
+      state.q = "";
+      applyFilters(false);
+    };
+
+    document.getElementById("regionSelect").onchange = e => {
+      state.region = e.target.value;
+      state.pref = "";
+      state.pageSize = 80;
+      populatePrefSelect();
+      applyFilters(true);
+    };
+    document.getElementById("prefSelect").onchange = e => {
+      state.pref = e.target.value;
+      state.pageSize = 80;
+      applyFilters(true);
+    };
+
+    function bindToggle(btnId, key) {
+      const btn = document.getElementById(btnId);
+      btn.onclick = () => {
+        state[key] = !state[key];
+        btn.classList.toggle("active", state[key]);
+        state.pageSize = 80;
+        applyFilters(false);
+      };
+    }
+    bindToggle("tgNotes", "onlyNotes");
+    bindToggle("tgStarred", "onlyStarred");
+    bindToggle("tgVisited", "onlyVisited");
+    bindToggle("tgDup", "onlyDup");
+    bindToggle("tgBounds", "onlyBounds");
+
+    map.on("moveend", () => {
+      if (state.onlyBounds) applyFilters(false);
+    });
+
+    document.getElementById("btnReset").onclick = () => {
+      state.q = "";
+      state.region = "";
+      state.pref = "";
+      state.cats.clear();
+      state.onlyNotes = state.onlyStarred = state.onlyVisited = state.onlyDup = state.onlyBounds = false;
+      searchInput.value = "";
+      searchClear.style.display = "none";
+      document.getElementById("regionSelect").value = "";
+      populatePrefSelect();
+      document.querySelectorAll(".chip.active, .quick-toggles .btn.active").forEach(el => el.classList.remove("active"));
+      clearRadar();
+      applyFilters(true);
+    };
+
+    document.getElementById("btnHeat").onclick = function() {
+      state.heat = !state.heat;
+      this.classList.toggle("active", state.heat);
+      renderMap(false);
+    };
+
+    document.getElementById("btnRadar").onclick = function() {
+      state.radarPickMode = !state.radarPickMode;
+      this.classList.toggle("active", state.radarPickMode);
+      if (state.radarPickMode) {
+        map.getContainer().style.cursor = "crosshair";
+        document.getElementById("radarBanner").classList.add("show");
+        document.getElementById("radarBannerText").textContent = "👆 請在地圖上點任一位置，立即找出周圍你存的口袋名單";
+      } else {
+        map.getContainer().style.cursor = "";
+        if (!state.radarCenter) document.getElementById("radarBanner").classList.remove("show");
+      }
+    };
+
+    map.on("click", e => {
+      if (state.radarPickMode) {
+        setRadar(e.latlng.lat, e.latlng.lng);
+      }
+    });
+
+    document.getElementById("radarRadius").onchange = e => {
+      state.radarKm = Number(e.target.value);
+      if (state.radarCenter) {
+        setRadar(state.radarCenter.lat, state.radarCenter.lng);
+      }
+    };
+    document.getElementById("btnClearRadar").onclick = clearRadar;
+
+    document.getElementById("btnMyLoc").onclick = () => {
+      if (!navigator.geolocation) return alert("你的瀏覽器不支援定位功能");
+      navigator.geolocation.getCurrentPosition(
+        pos => setRadar(pos.coords.latitude, pos.coords.longitude),
+        () => alert("無法取得定位（或尚未授權位置權限），可改用「📍 雷達點選模式」直接點地圖！")
+      );
+    };
+
+    document.getElementById("btnFit").onclick = () => {
+      if (filteredPlaces.length > 0) {
+        map.fitBounds(filteredPlaces.map(p => [p.lat, p.lng]), { padding: [40, 40], maxZoom: 14 });
+      }
+    };
+
+    document.getElementById("tileSelect").onchange = e => {
+      map.removeLayer(currentTile);
+      currentTile = tileLayers[e.target.value].addTo(map);
+    };
+
+    document.getElementById("btnExport").onclick = exportCsv;
+    document.getElementById("btnStats").onclick = openStats;
+    document.getElementById("btnCloseStats").onclick = () => document.getElementById("statsModal").classList.remove("open");
+    document.getElementById("statsModal").onclick = e => {
+      if (e.target.id === "statsModal") e.target.classList.remove("open");
+    };
+
+    function applySiteConfig() {
+      document.title = SITE_CONFIG.pageTitle;
+      const brandEl = document.getElementById("brandTitle");
+      if (brandEl) brandEl.textContent = SITE_CONFIG.brandTitle;
+      const statsEl = document.getElementById("statsModalTitle");
+      if (statsEl) statsEl.textContent = SITE_CONFIG.statsTitle;
+      const labelEl = document.getElementById("githubLabel");
+      if (labelEl) labelEl.textContent = SITE_CONFIG.githubLabel || "GitHub";
+
+      const btnGithub = document.getElementById("btnGithub");
+      const statsNote = document.getElementById("statsGithubNote");
+      const ghUrl = (SITE_CONFIG.githubUrl || "").trim();
+      const isValidUrl = /^https?:\/\/.+/i.test(ghUrl);
+      const isLocalPreview =
+        location.protocol === "file:" ||
+        location.hostname === "localhost" ||
+        location.hostname === "127.0.0.1";
+
+      if (btnGithub) {
+        if (isValidUrl) {
+          btnGithub.href = ghUrl;
+          btnGithub.style.display = "inline-flex";
+          btnGithub.classList.remove("is-placeholder");
+          btnGithub.onclick = null;
+          if (statsNote) {
+            statsNote.textContent = "";
+            const desc = document.createElement("span");
+            desc.textContent = "💡 歡迎到 GitHub 專案協助回報錯誤、補充分類關鍵字或發起 PR 改善功能！";
+            const link = document.createElement("a");
+            link.href = ghUrl;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = "前往 GitHub 專案 →";
+            statsNote.appendChild(desc);
+            statsNote.appendChild(link);
+            statsNote.style.display = "flex";
+          }
+        } else if (isLocalPreview) {
+          btnGithub.href = "#";
+          btnGithub.style.display = "inline-flex";
+          btnGithub.classList.add("is-placeholder");
+          btnGithub.title = "尚未設定 GitHub 連結：建好專案後請到 web/index.html 的 SITE_CONFIG.githubUrl 貼上網址";
+          btnGithub.onclick = e => {
+            e.preventDefault();
+            alert("尚未設定 GitHub 網址！\n請在建好 GitHub 專案後，編輯 web/index.html 裡的 SITE_CONFIG.githubUrl，貼上專案網址即可啟用。");
+          };
+          if (statsNote) statsNote.style.display = "none";
+        } else {
+          btnGithub.style.display = "none";
+          if (statsNote) statsNote.style.display = "none";
+        }
+      }
+    }
+
+    applySiteConfig();
+    initFilters();
+    applyFilters(false);
+  </script>
+</body>
+</html>
