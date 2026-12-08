@@ -1005,6 +1005,88 @@
       border: 2px solid #ffffff;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.38);
     }
+    .plan-travel-mode .btn.active#planTravelPass {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .plan-travel-mode .btn.active#planTravelDrive {
+      background: linear-gradient(135deg, var(--warn), #f97316);
+      color: #fff;
+      border-color: transparent;
+    }
+    .plan-pass-banner {
+      background: color-mix(in srgb, var(--accent) 8%, var(--surface-solid));
+      border: 1px solid color-mix(in srgb, var(--accent) 34%, var(--border));
+      border-radius: 12px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 11.5px;
+    }
+    .plan-pass-banner.drive-theme {
+      background: color-mix(in srgb, var(--warn) 9%, var(--surface-solid));
+      border-color: color-mix(in srgb, var(--warn) 38%, var(--border));
+    }
+    .plan-pass-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .plan-pass-title {
+      font-weight: 800;
+      color: var(--text);
+      font-size: 12.5px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .plan-pass-note {
+      color: var(--muted);
+      line-height: 1.4;
+      font-size: 11px;
+    }
+    .plan-pass-pills {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .plan-pass-pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-solid);
+      color: var(--text);
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .plan-pass-pill:hover { border-color: var(--accent); color: var(--accent); }
+    .plan-pass-pill.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: transparent;
+    }
+    .plan-spot-badge {
+      display: inline-block;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+    .plan-spot-badge.drive {
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
 
     /* Stats Pane */
     .kpi-grid {
@@ -1844,11 +1926,29 @@
       <div class="trip-planner-wrap" id="tripPlannerWrap" style="display:none;">
         <div class="planner-card">
           <div class="planner-field">
+            <label data-i18n="planTravelModeLabel">🚄 出行方式</label>
+            <div class="planner-seg plan-travel-mode">
+              <button class="btn active" id="planTravelPass" type="button" data-i18n="planTravelPass">🎫 套票優先（大眾運輸）</button>
+              <button class="btn" id="planTravelDrive" type="button" data-i18n="planTravelDrive">🚗 自駕推薦版本</button>
+            </div>
+          </div>
+
+          <div class="planner-field">
             <label data-i18n="planSourceLabel">📌 規劃來源</label>
             <div class="planner-seg">
               <button class="btn active" id="planModeArea" type="button" data-i18n="planModeArea">🌏 選地區自動挑點</button>
               <button class="btn" id="planModeStarred" type="button" data-i18n="planModeStarred">⭐ 用我的行程排</button>
             </div>
+          </div>
+
+          <div class="planner-field" id="planPassRow">
+            <label for="planPassSelect" data-i18n="planPassLabel">🎫 指定交通／觀光套票（含 JR・地鐵・巴士）</label>
+            <select id="planPassSelect"></select>
+          </div>
+
+          <div class="planner-field" id="planDriveRow" style="display:none;">
+            <label for="planDriveSelect" data-i18n="planDriveLabel">🛣️ 自駕推薦路線（或自選地區）</label>
+            <select id="planDriveSelect"></select>
           </div>
 
           <div class="planner-grid" id="planAreaRow">
@@ -1902,7 +2002,7 @@
         </div>
 
         <div class="planner-card" id="planEmptyHint" style="font-size:12px; color:var(--muted); line-height:1.55;" data-i18n-html="planEmptyHintHtml">
-          可自動從 3,714 筆資料庫挑點分天＋排最順路線，並免費透過 OpenStreetMap (OSRM) 計算實際街道距離與畫線，還能一鍵複製給 Gemini／ChatGPT 補齊詳細電車時刻表！
+          可自動從 3,714 筆資料庫挑點分天＋排最順路線，支援「🎫 套票優先（JR／地鐵／巴士觀光券）」與「🚗 自駕推薦」雙模式，並畫出 OSRM 真實街道線及複製給 AI 補齊時刻／停車攻略！
         </div>
 
         <div id="planResultWrap" style="display:none; flex-direction:column; gap:9px;">
@@ -1918,6 +2018,7 @@
             <div class="plan-route-status" id="planRouteStatus"></div>
           </div>
 
+          <div class="plan-pass-banner" id="planPassBanner" style="display:none;"></div>
           <div class="plan-day-tabs" id="planDayTabs"></div>
           <div id="planDaysContainer" style="display:flex; flex-direction:column; gap:9px;"></div>
         </div>
@@ -2066,6 +2167,7 @@
     // 📝 版本更新日誌（精簡紀錄 v1 ~ 最新版，每次更新新增一行即可）
     // ============================================================
     const CHANGELOG_ITEMS = [
+      { v: "v12", zh: "新增「🎫 套票優先（20種鐵路/巴士/觀光券）」與「🚗 自駕推薦版本」雙出行規劃", en: "Added Pass-First Transit (20 JR/bus/sightseeing passes) & Self-Drive Road-Trip modes", ja: "周遊パス優先（20種の鉄道・バス・観光パス）とレンタカー自走プランを追加" },
       { v: "v11", zh: "新增日本語介面與下拉語言選單，「行程」升級凸顯為「⭐ 客製化行程」", en: "Added Japanese UI, dropdown language selector & highlighted Custom Trip tab", ja: "日本語UI・言語ドロップダウンを追加し、「カスタム旅」タブを強調表示" },
       { v: "v10", zh: "新增「✨ 自動規劃」分天順路＋OSRM 街道路線＋複製 AI 提示詞，換回日本列島小 LOGO", en: "Added Level 2 Auto Trip Planner (OSRM street routes + AI Prompt) & Japan archipelago logo", ja: "自動ルート計画（OSRM経路＋AIプロンプト）追加・日本列島アイコンへ刷新" },
       { v: "v9", zh: "統計頁下方新增輕量更新日誌欄位", en: "Added compact changelog section in Stats tab", ja: "統計タブ下部に軽量更新履歴を追加" },
@@ -2352,6 +2454,25 @@
         aiPromptHours: "營業：{oh}",
         aiPromptLeg: "  ↓ 距離約 {km} km（預估 {min} 分鐘）",
         aiPromptFooter: "\n請用清晰好讀的表格或時間軸輸出！",
+        planTravelModeLabel: "🚄 出行方式",
+        planTravelPass: "🎫 套票優先（大眾運輸）",
+        planTravelDrive: "🚗 自駕推薦版本",
+        planPassLabel: "🎫 指定交通／觀光套票（含 JR・地鐵・巴士）",
+        planPassAutoOpt: "✨ 自動推薦最佳套票（依所選地區與天數）",
+        planDriveLabel: "🛣️ 自駕推薦專區（可選經典公路或自選地區）",
+        planDriveCustomOpt: "📍 使用下方自選地區／都道府縣",
+        planPassGroupRail: "🚆 JR 鐵路周遊券",
+        planPassGroupBus: "🚌 巴士・地鐵・觀光聯票",
+        planPassBannerHead: "🎫 推薦／套用套票：{name}",
+        planPassOfficial: "官網詳情 ↗",
+        planPassCoverage: "車站／巴士核心圈覆蓋 {covered}/{total} 站",
+        planPassSwitchHint: "切換套票方案：",
+        planDriveBannerTitle: "🚗 自駕推薦公路模式：{name}",
+        planDriveEtcTip: "💡 建議高速公路 ETC 周遊券：{etc}",
+        planStopPassPill: "🎫 套票圈內",
+        planStopDrivePill: "🚗 秘境／景觀",
+        aiPromptPassHeader: "請幫我以「🎫 {pass}（{note}）」為主軸，把以下「{title}」日本自由行路線優化成完整時刻表：\n要求：\n1. **優先使用上述套票可搭乘的 JR／地鐵／私鐵／指定巴士或渡輪路線**安排轉乘；若某站需額外補票，請明確標註與估價。\n2. 安排合理停留時間與建議抵達／用餐時段。\n3. 補充每站必看亮點與一個雨天備案。\n\n以下是我用 JPGO「套票優先」引擎排好的各天順路清單：",
+        aiPromptDriveHeader: "請幫我把以下「🚗 {title}（日本自駕推薦行程）」優化成實戰自駕旅遊表：\n要求：\n1. 計算各站實際開車時間，並推薦沿途值得順路停靠的 **休息站（道の駅）或觀景停車區**。\n2. 補充各景點周邊 **停車建議（無料／收費停車場難度）** 與日本自駕避坑提醒（如狹路／山路／冬季雪胎）。\n3. 評估是否划算搭配 **高速公路優惠券（{etc}）**。\n\n以下是我用 JPGO「自駕推薦」引擎排好的順路座標：",
         nudgeTripLead: "💡 也可匯入官方分區地圖：",
         nudgeTripCta: "嵌入進你的 Google 地圖（自動更新）→",
         statsTopPrefsHeading: "🏆 前 15 名都道府縣（點擊直接篩選）",
@@ -2620,6 +2741,25 @@
         aiPromptHours: "Hours: {oh}",
         aiPromptLeg: "  ↓ ~{km} km (est. {min} min)",
         aiPromptFooter: "\nPlease format clearly with a timeline or table!",
+        planTravelModeLabel: "🚄 Travel Mode",
+        planTravelPass: "🎫 Pass-First (Transit)",
+        planTravelDrive: "🚗 Self-Drive Road Trip",
+        planPassLabel: "🎫 Transit / Sightseeing Pass (JR, Metro & Bus)",
+        planPassAutoOpt: "✨ Auto-Recommend Best Pass for Area",
+        planDriveLabel: "🛣️ Curated Road-Trip Region (or Custom Area)",
+        planDriveCustomOpt: "📍 Use Region / Prefecture Below",
+        planPassGroupRail: "🚆 JR Rail Passes",
+        planPassGroupBus: "🚌 Bus, Metro & Sightseeing Passes",
+        planPassBannerHead: "🎫 Active / Best Pass: {name}",
+        planPassOfficial: "Official Info ↗",
+        planPassCoverage: "{covered}/{total} stops near pass rail/bus hubs",
+        planPassSwitchHint: "Switch pass:",
+        planDriveBannerTitle: "🚗 Self-Drive Mode: {name}",
+        planDriveEtcTip: "💡 Suggested ETC Expressway Pass: {etc}",
+        planStopPassPill: "🎫 Pass Hub",
+        planStopDrivePill: "🚗 Scenic / Drive",
+        aiPromptPassHeader: "Please optimize the following \"{title}\" Japan itinerary prioritizing \"🎫 {pass} ({note})\":\nRequirements:\n1. **Prioritize JR, metro, private rail, highway/city buses, or ferries covered by this pass**, and clearly flag any leg requiring extra fare.\n2. Suggest realistic visit durations and arrival/meal times.\n3. Add 1-line highlights and 1 rainy-day backup per day.\n\nOptimized stops from JPGO Pass-First Planner:",
+        aiPromptDriveHeader: "Please turn the following \"🚗 {title}\" Japan Self-Drive itinerary into a road-trip plan:\nRequirements:\n1. Estimate realistic driving times and suggest scenic **Michi-no-Eki (roadside stations)** along the way.\n2. Add parking tips (free vs paid lot availability) and local driving notes (narrow roads / tolls / seasonal tires).\n3. Evaluate whether an **ETC Expressway Pass ({etc})** saves money.\n\nOptimized stops from JPGO Self-Drive Planner:",
         nudgeTripLead: "💡 Or follow curated regional lists:",
         nudgeTripCta: "Embed into your Google Maps (Auto-sync) →",
         statsTopPrefsHeading: "🏆 Top 15 Prefectures (Click to filter)",
@@ -2888,6 +3028,25 @@
         aiPromptHours: "営業時間：{oh}",
         aiPromptLeg: "  ↓ 約 {km} km（目安 {min}分）",
         aiPromptFooter: "\n見やすいタイムラインまたは表形式で出力してください！",
+        planTravelModeLabel: "🚄 移動スタイル",
+        planTravelPass: "🎫 パス優先（公共交通）",
+        planTravelDrive: "🚗 ドライブ・レンタカー推奨",
+        planPassLabel: "🎫 利用する周遊パス（JR・地下鉄・バス・観光）",
+        planPassAutoOpt: "✨ エリアと日数から最適パスを自動提案",
+        planDriveLabel: "🛣️ おすすめドライブコース（または地域選択）",
+        planDriveCustomOpt: "📍 下のエリア／都道府県を使用",
+        planPassGroupRail: "🚆 JR レールパス",
+        planPassGroupBus: "🚌 バス・地下鉄・周遊観光パス",
+        planPassBannerHead: "🎫 推奨・適用パス：{name}",
+        planPassOfficial: "公式情報 ↗",
+        planPassCoverage: "主要駅・バス停圏内 {covered}/{total} 件",
+        planPassSwitchHint: "パス切替：",
+        planDriveBannerTitle: "🚗 ドライブ推奨モード：{name}",
+        planDriveEtcTip: "💡 おすすめ高速周遊パス（ETC）：{etc}",
+        planStopPassPill: "🎫 パス圏内",
+        planStopDrivePill: "🚗 絶景・車向け",
+        aiPromptPassHeader: "以下の「{title}」日本旅行ルートについて、「🎫 {pass}（{note}）」を最大限活用する行程表を作成してください：\n条件：\n1. **上記パスで乗車可能な JR・地下鉄・私鉄・バス・フェリー路線を最優先**で組み、別途運賃が必要な区間があれば明記。\n2. 適切な滞在時間と食事・到着時間帯を提案。\n3. 各日の見どころと雨天時の代替スポットも案内。\n\nJPGO パス優先プランナーで作成したルート：",
+        aiPromptDriveHeader: "以下の「🚗 {title}（日本ドライブ旅ルート）」を実用的なレンタカー行程表に仕上げてください：\n条件：\n1. 実走ベースでの移動時間と、途中で立ち寄れる **道の駅・絶景パーキング** を提案。\n2. 各スポットの **駐車場情報（無料・有料・混雑目安）** や運転時の注意点（山道・狭路など）を補足。\n3. **高速道路周遊パス（{etc}）** のお得度を判定。\n\nJPGO ドライブ推奨プランナーで作成したルート：",
         nudgeTripLead: "💡 公式エリア別リストも利用できます：",
         nudgeTripCta: "Googleマップへ追加（自動更新）→",
         statsTopPrefsHeading: "🏆 都道府県別スポット数 TOP15（クリックで絞り込み）",
@@ -3404,6 +3563,9 @@
       tripSubTab: "starred",    // starred | planner | visited
       tripMapOnly: false,
       sharedTrip: null,         // { name, ids: Set<number> } | null
+      planTravelMode: "pass",   // pass | drive
+      planPassId: "",           // "" = auto-recommend pass
+      planDrivePreset: "",      // "" = use planArea
       planSource: "area",       // starred | area
       planArea: "pref:京都府",
       planStyle: "balanced",
@@ -3413,7 +3575,7 @@
       planUseOsrm: true,
       planMapOnly: false,
       planActiveDay: -1,        // -1 = all days, 0..N-1 = specific day
-      plan: null,               // { title, customTitle, days: number[][] } | null
+      plan: null,               // { title, days: number[][], travelMode, passId, drivePreset } | null
       q: "",
       region: "",
       pref: "",
@@ -3820,6 +3982,8 @@
       rebuildRegionSelect();
       populatePrefSelect();
       populatePlanAreaSelect();
+      populatePlanPassSelect();
+      populatePlanDriveSelect();
       renderCategoryChips();
 
       const chipsWrap = document.getElementById("categoryChips");
@@ -4087,6 +4251,263 @@
       else if (sel.options.length > 0) state.planArea = sel.value;
     }
 
+    // ============================================================
+    // 🎫 Japan Transit/Sightseeing Passes (20) & 🚗 Self-Drive Presets (8)
+    // ============================================================
+    const JAPAN_PASSES = [
+      { id: "tokyo_subway", kind: "bus", days: [1, 2, 3], prefs: ["東京都"],
+        hubs: [[35.6812, 139.7671, 3.5], [35.6895, 139.6917, 3.5], [35.6580, 139.7016, 3.5], [35.7148, 139.7967, 3.5], [35.6717, 139.7650, 3.0], [35.6984, 139.7731, 3.0], [35.7295, 139.7109, 3.0], [35.6628, 139.7314, 3.0]],
+        nameZh: "東京地鐵 24/48/72 小時券（暢遊券）", nameEn: "Tokyo Subway Ticket (24/48/72h)", nameJa: "Tokyo Subway Ticket（24/48/72時間）",
+        noteZh: "全東京 Metro＋都營地鐵 13 條線無限搭＋美術館景點折扣", noteEn: "Unlimited Tokyo Metro & Toei Subway + attraction perks", noteJa: "東京メトロ・都営地下鉄全13路線乗り放題＋施設特典",
+        url: "https://www.tokyometro.jp/tst/zh-hant/" },
+      { id: "jr_tokyo_wide", kind: "rail", days: [3], prefs: ["東京都", "神奈川縣", "千葉縣", "埼玉縣", "栃木縣", "群馬縣", "山梨縣", "靜岡縣", "長野縣"],
+        hubs: [[35.6812, 139.7671, 6.0], [35.4658, 139.6223, 5.0], [35.3192, 139.5504, 5.0], [35.4983, 138.7687, 7.0], [36.7472, 139.6197, 8.0], [36.3426, 138.6350, 7.0], [35.1036, 139.0777, 6.0], [36.9355, 138.8099, 8.0]],
+        nameZh: "JR 東京廣域周遊券（3日）", nameEn: "JR TOKYO Wide Pass (3 Days)", nameJa: "JR東京ワイドパス（3日間）",
+        noteZh: "東京＋河口湖富士急＋輕井澤＋日光＋鎌倉＋熱海伊豆新幹線", noteEn: "Tokyo + Mt. Fuji, Karuizawa, Nikko, Kamakura & Izu Shinkansen", noteJa: "東京＋河口湖・軽井沢・日光・鎌倉・伊豆エリア乗り放題",
+        url: "https://www.jreast.co.jp/multi/zh-CHT/pass/tokyowidepass.html" },
+      { id: "hakone_kamakura", kind: "bus", days: [2, 3], prefs: ["東京都", "神奈川縣"],
+        hubs: [[35.6895, 139.6917, 4.0], [35.2562, 139.1549, 6.0], [35.2324, 139.1069, 8.0], [35.2504, 139.0480, 7.0], [35.2039, 139.0265, 7.0], [35.3089, 139.4832, 5.0], [35.3192, 139.5504, 5.0]],
+        nameZh: "小田急 箱根／江之島鎌倉周遊券（電車＋巴士＋纜車＋船）", nameEn: "Odakyu Hakone / Kamakura Pass (Train+Bus+Ropeway+Boat)", nameJa: "小田急 箱根・江の島鎌倉フリーパス",
+        noteZh: "涵蓋小田急電車、登山巴士、空中纜車、蘆之湖海賊船與江之電", noteEn: "Includes Odakyu rail, buses, ropeway, pirate ship & Enoden", noteJa: "小田急線・箱根登山バス・ロープウェイ・海賊船・江ノ電利用可",
+        url: "https://www.odakyu.jp/tc/passes/hakone/" },
+      { id: "fuji_hakone", kind: "bus", days: [3], prefs: ["東京都", "神奈川縣", "山梨縣", "靜岡縣"],
+        hubs: [[35.6895, 139.6917, 4.0], [35.4983, 138.7687, 9.0], [35.4586, 138.8427, 8.0], [35.2980, 138.9327, 8.0], [35.2324, 139.1069, 8.0]],
+        nameZh: "富士箱根周遊券（3日・小田急＋富士急巴士觀光套票）", nameEn: "Fuji Hakone Pass (3 Days, Rail + Highway Bus)", nameJa: "富士箱根周遊パス（3日間・高速バス連携）",
+        noteZh: "富士山五湖富士急巴士＋御殿場＋箱根登山巴士纜車一票串聯", noteEn: "Links Mt. Fuji buses, Gotemba & Hakone transit loop", noteJa: "富士急バス・御殿場・箱根登山バス・ロープウェイ周遊",
+        url: "https://www.odakyu.jp/tc/passes/fujihakone/" },
+      { id: "kyoto_bus_subway", kind: "bus", days: [1, 2], prefs: ["京都府"],
+        hubs: [[34.9858, 135.7588, 3.5], [35.0037, 135.7785, 3.5], [35.0154, 135.6768, 4.5], [35.0394, 135.7292, 4.0], [34.9671, 135.7727, 3.5], [35.0270, 135.7982, 3.5]],
+        nameZh: "京都地下鐵・巴士 1日券（觀光套票）", nameEn: "Kyoto Subway & Bus 1-Day Pass", nameJa: "京都市営地下鉄・バス1日券",
+        noteZh: "京都市區公車＋地下鐵＋嵐山・金閣寺・清水寺・銀閣寺觀光路線", noteEn: "Unlimited Kyoto city buses, subway & major temple zones", noteJa: "京都市営地下鉄＋市バス・京都バス主要観光エリア乗り放題",
+        url: "https://www.city.kyoto.lg.jp/kotsu/" },
+      { id: "kansai_railway_pass", kind: "bus", days: [2, 3], prefs: ["大阪府", "京都府", "兵庫縣", "奈良縣", "滋賀縣", "和歌山縣"],
+        hubs: [[34.6660, 135.5002, 4.5], [34.7025, 135.4960, 4.5], [35.0037, 135.7785, 4.5], [34.8904, 135.8005, 4.5], [34.6937, 135.1955, 4.5], [34.6851, 135.8048, 5.0]],
+        nameZh: "關西鐵路卡（2/3日・私鐵＋地鐵＋觀光優惠）", nameEn: "Kansai Railway Pass (2/3 Days, Private Rail + Metro)", nameJa: "Kansai Railway Pass（私鉄・地下鉄周遊）",
+        noteZh: "阪急/京阪/阪神/南海/大阪地鐵全通＋200處觀光設施優惠", noteEn: "Covers Hankyu, Keihan, Nankai, Hanshin & Osaka Metro + perks", noteJa: "関西の私鉄・地下鉄乗り放題＋約200施設の優待特典",
+        url: "https://www.surutto.com/kansai_rw/zh-tw/" },
+      { id: "kansai_wide", kind: "rail", days: [5], prefs: ["大阪府", "京都府", "兵庫縣", "奈良縣", "滋賀縣", "和歌山縣", "岡山縣", "香川縣", "鳥取縣"],
+        hubs: [[34.7025, 135.4960, 5.0], [34.9858, 135.7588, 5.0], [34.6901, 135.1955, 5.0], [34.8271, 134.6908, 6.0], [35.6263, 134.8135, 8.0], [35.5372, 135.1965, 8.0], [34.6814, 135.8190, 5.0], [33.6798, 135.3578, 8.0], [34.6666, 133.9182, 6.0], [34.3506, 134.0466, 6.0]],
+        nameZh: "JR 關西廣域鐵路周遊券（5日・含新幹線）", nameEn: "JR Kansai WIDE Area Pass (5 Days)", nameJa: "JR関西ワイドエリアパス（5日間）",
+        noteZh: "大阪京都＋姬路＋城崎溫泉＋天橋立＋白濱＋岡山高松＋西日本JR巴士", noteEn: "Osaka/Kyoto + Himeji, Kinosaki, Shirahama, Okayama & Takamatsu", noteJa: "京阪神＋城崎・天橋立・白浜・岡山・高松＋西日本JRバス",
+        url: "https://www.westjr.co.jp/global/tc/ticket/pass/kansai_wide/" },
+      { id: "kintetsu_pass", kind: "bus", days: [1, 2, 5], prefs: ["大阪府", "奈良縣", "京都府", "三重縣", "愛知縣"],
+        hubs: [[34.6660, 135.5002, 4.5], [34.6838, 135.8276, 5.5], [34.9858, 135.7588, 4.5], [34.4912, 136.7097, 7.0], [34.4666, 136.8434, 7.0], [35.1709, 136.8815, 5.0]],
+        nameZh: "近鐵鐵路周遊券（1/2/5日＋奈良・伊勢三重巴士）", nameEn: "Kintetsu Rail Pass (1/2/5 Days + Nara/Mie Bus)", nameJa: "近鉄レールパス（奈良・三重バス付）",
+        noteZh: "大阪難波↔奈良↔京都↔伊勢志摩↔名古屋＋奈良交通/三重交通巴士", noteEn: "Osaka, Nara, Kyoto, Ise-Shima & Nagoya + local Nara/Mie buses", noteJa: "大阪・奈良・京都・伊勢志摩・名古屋＋奈良交通・三重交通バス",
+        url: "https://www.kintetsu.co.jp/foreign/chinese-han/ticket/" },
+      { id: "kansai_hiroshima", kind: "rail", days: [5], prefs: ["大阪府", "京都府", "兵庫縣", "岡山縣", "廣島縣", "香川縣"],
+        hubs: [[34.7025, 135.4960, 5.0], [34.9858, 135.7588, 5.0], [34.6901, 135.1955, 5.0], [34.6666, 133.9182, 6.0], [34.4046, 133.1935, 6.0], [34.3977, 132.4754, 6.0], [34.2960, 132.3198, 6.0], [34.3506, 134.0466, 6.0]],
+        nameZh: "JR 關西＆廣島地區周遊券（5日・含宮島渡輪＋觀光巴士）", nameEn: "JR Kansai-Hiroshima Area Pass (5 Days + Miyajima Ferry)", nameJa: "JR関西＆広島エリアパス（5日間・宮島フェリー付）",
+        noteZh: "山陽新幹線至廣島＋宮島JR渡輪＋尾道倉敷＋廣島觀光循環巴士", noteEn: "Sanyo Shinkansen, Miyajima Ferry, Onomichi, Kurashiki & buses", noteJa: "山陽新幹線・宮島フェリー・尾道・倉敷・めいぷる〜ぷバス",
+        url: "https://www.westjr.co.jp/global/tc/ticket/pass/kansai_hiroshima/" },
+      { id: "sanyo_sanin", kind: "rail", days: [7], prefs: ["大阪府", "京都府", "兵庫縣", "岡山縣", "廣島縣", "山口縣", "鳥取縣", "島根縣", "福岡縣"],
+        hubs: [[34.7025, 135.4960, 5.0], [34.6666, 133.9182, 6.0], [34.3977, 132.4754, 6.0], [34.2960, 132.3198, 6.0], [35.4936, 134.2259, 8.0], [35.4642, 133.0637, 8.0], [35.3607, 132.7568, 8.0], [33.5902, 130.4207, 5.5]],
+        nameZh: "JR 山陽＆山陰地區周遊券（7日・大阪直達博多＋宮島）", nameEn: "JR Sanyo-San'in Area Pass (7 Days)", nameJa: "JR山陽＆山陰エリアパス（7日間）",
+        noteZh: "關西↔岡山↔廣島宮島↔鳥取松江出雲↔博多全線無限搭", noteEn: "Osaka, Okayama, Hiroshima/Miyajima, Tottori, Izumo & Hakata", noteJa: "京阪神〜岡山・広島・山陰・博多の新幹線・特急乗り放題",
+        url: "https://www.westjr.co.jp/global/tc/ticket/pass/sanyo_sanin/" },
+      { id: "takayama_hokuriku", kind: "bus", days: [5], prefs: ["愛知縣", "岐阜縣", "富山縣", "石川縣", "福井縣", "京都府", "大阪府"],
+        hubs: [[35.1709, 136.8815, 5.0], [35.8058, 137.2435, 6.0], [36.1408, 137.2512, 6.0], [36.2564, 136.9062, 7.0], [36.5781, 136.6479, 6.0], [36.7016, 137.2132, 6.0], [36.0613, 136.2232, 6.0], [34.9858, 135.7588, 5.0]],
+        nameZh: "JR 高山、北陸地區周遊券（5日・含白川鄉合掌村濃飛巴士）", nameEn: "JR Takayama-Hokuriku Tourist Pass (5 Days + Shirakawa-go Bus)", nameJa: "高山・北陸エリア周遊きっぷ（5日間・白川郷バス付）",
+        noteZh: "名古屋/大阪京都↔高山↔白川鄉巴士↔金澤富山北陸新幹線", noteEn: "Includes JR trains + Nohi/Hokutetsu buses to Shirakawa-go", noteJa: "JR特急・北陸新幹線＋濃飛・北鉄バス（白川郷・五箇山）",
+        url: "https://touristpass.jp/zh-tw/takayama_hokuriku/" },
+      { id: "shoryudo_bus", kind: "bus", days: [3, 5], prefs: ["愛知縣", "岐阜縣", "石川縣", "富山縣", "長野縣"],
+        hubs: [[35.1709, 136.8815, 5.5], [35.8058, 137.2435, 6.0], [36.1408, 137.2512, 6.0], [36.2564, 136.9062, 7.5], [36.5781, 136.6479, 6.0], [36.7016, 137.2132, 6.0], [36.2308, 137.9645, 7.0]],
+        nameZh: "昇龍道高速巴士周遊券（3/5日・中部北陸巴士暢遊）", nameEn: "SHORYUDO Highway Bus Pass (3/5 Days)", nameJa: "昇龍道バスフリーきっぷ（3日/5日）",
+        noteZh: "名古屋・高山・白川鄉・金澤・富山・松本高速巴士＋機場接駁", noteEn: "Highway buses across Nagoya, Takayama, Shirakawa-go, Kanazawa & Matsumoto", noteJa: "名古屋・高山・白川郷・金沢・富山・松本の高速バス乗り放題",
+        url: "https://www.meitetsu.co.jp/cht/ticket-info/shoryudo.html" },
+      { id: "alpine_takayama", kind: "bus", days: [5], prefs: ["愛知縣", "岐阜縣", "富山縣", "長野縣"],
+        hubs: [[35.1709, 136.8815, 5.0], [36.1408, 137.2512, 6.0], [36.7016, 137.2132, 6.0], [36.5831, 137.4480, 9.0], [36.2308, 137.9645, 7.0]],
+        nameZh: "JR 立山黑部、高山、松本周遊券（5日・含阿爾卑斯纜車巴士）", nameEn: "JR Alpine-Takayama-Matsumoto Pass (5 Days)", nameJa: "アルペン・高山・松本エリア周遊きっぷ（5日間）",
+        noteZh: "涵蓋立山黑部阿爾卑斯山脈路線全段纜車/巴士＋高山＋松本", noteEn: "Covers JR + all Tateyama Kurobe Alpine cablecars & mountain buses", noteJa: "JR線＋立山黒部アルペンルート全乗り物（ケーブル・バス）乗り放題",
+        url: "https://touristpass.jp/zh-tw/alpine/" },
+      { id: "sunq_bus", kind: "bus", days: [2, 3, 4], prefs: ["福岡縣", "佐賀縣", "長崎縣", "熊本縣", "大分縣", "宮崎縣", "鹿兒島縣"],
+        hubs: [[33.5902, 130.4207, 4.5], [33.5214, 130.5349, 5.0], [33.2665, 131.3547, 7.5], [33.2795, 131.5002, 6.5], [33.0771, 131.1401, 10.0], [32.8856, 131.0842, 10.0], [32.7044, 131.3075, 10.0], [32.7898, 130.6886, 6.0], [32.7503, 129.8777, 6.0], [31.5836, 130.5416, 6.5], [31.9077, 131.4202, 7.0]],
+        nameZh: "SUNQ PASS 九州巴士周遊券（2/3/4日・高速/公車/渡輪）", nameEn: "SUNQ PASS Kyushu Bus & Ferry (2/3/4 Days)", nameJa: "SUNQパス（九州高速バス・路線バス・フェリー）",
+        noteZh: "鐵路不到的黑川溫泉・高千穗峽・阿蘇・太宰府巴士全包，CP值極高", noteEn: "Covers highway/city buses + ferries incl. Kurokawa Onsen & Takachiho", noteJa: "九州の高速バス・路線バス・フェリー乗り放題（黒川温泉・高千穂対応）",
+        url: "https://www.sunqpass.jp/" },
+      { id: "jr_north_kyushu", kind: "rail", days: [3, 5], prefs: ["福岡縣", "佐賀縣", "長崎縣", "熊本縣", "大分縣"],
+        hubs: [[33.5902, 130.4207, 5.0], [33.9457, 130.9621, 5.0], [33.2665, 131.3547, 6.5], [33.2795, 131.5002, 6.0], [32.7898, 130.6886, 6.0], [32.7503, 129.8777, 5.5], [32.9390, 131.1235, 8.0]],
+        nameZh: "JR 北九州鐵路周遊券（3/5日・含由布院之森）", nameEn: "JR Northern Kyushu Rail Pass (3/5 Days)", nameJa: "JR北部九州レールパス（3日/5日）",
+        noteZh: "博多・門司港・由布院・別府・熊本・阿蘇・長崎觀光列車", noteEn: "Hakata, Mojiko, Yufuin, Beppu, Kumamoto, Aso & Nagasaki", noteJa: "博多・門司港・由布院・別府・熊本・阿蘇・長崎のJR特急乗り放題",
+        url: "https://www.jrkyushu.co.jp/chinese/railpass/railpass.html" },
+      { id: "jr_all_kyushu", kind: "rail", days: [3, 5, 7], prefs: ["福岡縣", "佐賀縣", "長崎縣", "熊本縣", "大分縣", "宮崎縣", "鹿兒島縣"],
+        hubs: [[33.5902, 130.4207, 5.0], [33.2665, 131.3547, 6.5], [33.2795, 131.5002, 6.0], [32.7898, 130.6886, 6.0], [32.7503, 129.8777, 5.5], [31.5836, 130.5416, 6.0], [31.9077, 131.4202, 7.0]],
+        nameZh: "JR 全九州鐵路周遊券（3/5/7日・含九州新幹線）", nameEn: "JR All Kyushu Rail Pass (3/5/7 Days)", nameJa: "JR全九州レールパス（3/5/7日間）",
+        noteZh: "福岡到鹿兒島指宿・宮崎・由布院・長崎九州全線暢搭", noteEn: "All Kyushu JR & Shinkansen incl. Kagoshima & Miyazaki", noteJa: "九州新幹線・全九州の特急・観光列車が乗り放題",
+        url: "https://www.jrkyushu.co.jp/chinese/railpass/railpass.html" },
+      { id: "okinawa_bus_pass", kind: "bus", days: [1, 2, 3], prefs: ["沖繩縣"],
+        hubs: [[26.2124, 127.6792, 5.0], [26.2170, 127.7195, 4.0], [26.3168, 127.7575, 6.0], [26.5013, 127.8500, 9.0], [26.6943, 127.8779, 9.0]],
+        nameZh: "沖繩 單軌電車＋觀光路線巴士周遊券", nameEn: "Okinawa Yui Rail + Sightseeing Bus Pass", nameJa: "沖縄 ゆいレール＆路線バス周遊パス",
+        noteZh: "那霸 Yui Rail 一日券＋沖繩路線巴士（美國村・恩納・美麗海水族館）", noteEn: "Naha Monorail + Okinawa buses to Chatan, Onna & Churaumi", noteJa: "ゆいレール＋沖縄本島路線バス（北谷・恩納・美ら海水族館）",
+        url: "https://www.yui-rail.co.jp/" },
+      { id: "jr_east_tohoku", kind: "rail", days: [5], prefs: ["東京都", "栃木縣", "福島縣", "宮城縣", "山形縣", "岩手縣", "秋田縣", "青森縣"],
+        hubs: [[35.6812, 139.7671, 5.0], [38.2601, 140.8824, 6.0], [38.3700, 141.0600, 7.0], [38.2485, 140.3275, 7.0], [39.7016, 141.1365, 7.0], [39.7172, 140.1297, 7.0], [40.8288, 140.6934, 7.0], [40.5993, 140.4834, 7.0]],
+        nameZh: "JR 東日本鐵路周遊券（東北地區 5日）", nameEn: "JR EAST PASS (Tohoku Area, 5 Days)", nameJa: "JR東日本パス（東北エリア 5日間）",
+        noteZh: "東京搭新幹線直奔仙台・松島・山形銀山・盛岡・秋田・青森", noteEn: "Shinkansen from Tokyo to Sendai, Yamagata, Morioka, Akita & Aomori", noteJa: "東北・秋田・山形新幹線とJR東日本エリアが5日間乗り放題",
+        url: "https://www.jreast.co.jp/multi/zh-CHT/pass/eastpass_t.html" },
+      { id: "jr_hokkaido", kind: "rail", days: [5, 7, 10], prefs: ["北海道"],
+        hubs: [[43.0687, 141.3508, 6.0], [43.1977, 140.9937, 6.0], [42.4567, 141.1489, 8.0], [41.7737, 140.7264, 7.0], [43.7627, 142.3587, 7.0], [43.3466, 142.3917, 10.0], [42.9182, 143.2022, 8.0], [42.9906, 144.3818, 9.0]],
+        nameZh: "JR 北海道鐵路周遊券（5/7/10日）", nameEn: "JR Hokkaido Rail Pass (5/7/10 Days)", nameJa: "JR北海道レールパス（5/7/10日間）",
+        noteZh: "札幌・小樽・登別・函館・旭川・富良野・帶廣釧路特急暢搭", noteEn: "Unlimited JR trains across Sapporo, Otaru, Hakodate, Furano & Asahikawa", noteJa: "札幌・小樽・登別・函館・旭川・富良野のJR特急・快速乗り放題",
+        url: "https://www.jrhokkaido.co.jp/global/chinese/ticket/railpass/index.html" },
+      { id: "all_shikoku", kind: "rail", days: [3, 4, 5, 7], prefs: ["香川縣", "愛媛縣", "高知縣", "德島縣"],
+        hubs: [[34.3506, 134.0466, 6.0], [34.1912, 133.8185, 6.0], [34.4847, 134.2367, 8.0], [33.8403, 132.7518, 6.0], [33.5670, 133.5437, 6.0], [34.0744, 134.5513, 6.0]],
+        nameZh: "ALL SHIKOKU 四國鐵路周遊券（3～7日・含路面電車＋小豆島船）", nameEn: "ALL SHIKOKU Rail Pass (3-7 Days + Trams & Ferry)", nameJa: "ALL SHIKOKU Rail Pass（路面電車・小豆島フェリー付）",
+        noteZh: "JR四國全線＋琴電＋伊予鐵＋土佐電路面電車＋高松小豆島渡輪", noteEn: "All Shikoku rail, Takamatsu/Matsuyama/Kochi trams & Shodoshima ferry", noteJa: "JR四国全線＋私鉄・路面電車・小豆島フェリー乗り放題",
+        url: "https://shikoku-railwaytrip.com/tw/" },
+    ];
+
+    const SELF_DRIVE_PRESETS = [
+      { id: "drive_okinawa", prefs: ["沖繩縣"],
+        nameZh: "沖繩環島・海岸公路咖啡與水族館自駕", nameEn: "Okinawa Coastal & Island Road Trip", nameJa: "沖縄本島・絶景海岸ドライブ",
+        etcPassZh: "沖繩自動車道單段計費（可租用車附 ETC 卡）", etcPassEn: "Okinawa Expressway toll-by-segment (ETC card)", etcPassJa: "沖縄自動車道（ETCカード利用推奨）",
+        tipZh: "沖繩公車班次少、海景咖啡與古宇利島最推薦自駕", tipEn: "Best explored by car for coastal cafes, Kouri Island & Churaumi", tipJa: "海岸カフェや古宇利島巡りにはレンタカーが最適" },
+      { id: "drive_hokkaido", prefs: ["北海道"],
+        nameZh: "北海道・富良野・美瑛・道東秘境公路自駕", nameEn: "Hokkaido Central, Furano & East Road Trip", nameJa: "北海道・富良野・美瑛・道東ドライブ",
+        etcPassZh: "HEP 北海道高速公路周遊券（Hokkaido Expressway Pass）", etcPassEn: "HEP (Hokkaido Expressway Pass)", etcPassJa: "HEP 北海道高速道路フリーパス",
+        tipZh: "點對點距離長且冬季注意雪駕，公路沿線花海與景觀牧場絕美", tipEn: "Long scenic distances across Furano hills & national parks", tipJa: "広大な丘陵地帯や国立公園巡りは車移動が快適" },
+      { id: "drive_kyushu", prefs: ["熊本縣", "大分縣", "宮崎縣", "鹿兒島縣", "福岡縣"],
+        nameZh: "九州・阿蘇火山・黑川溫泉・由布院・高千穗秘境自駕", nameEn: "Kyushu Aso, Yufuin, Kurokawa & Takachiho Drive", nameJa: "九州・阿蘇・黒川温泉・由布院・高千穂ドライブ",
+        etcPassZh: "KEP 九州高速公路周遊券（Kyushu Expressway Pass）", etcPassEn: "KEP (Kyushu Expressway Pass)", etcPassJa: "KEP 九州高速道路フリーパス",
+        tipZh: "黑川溫泉、高千穗峽與阿蘇草千里山路靠自駕才能串聯順遊", tipEn: "Unlocks Aso caldera, Kurokawa Onsen & Takachiho Gorge easily", tipJa: "阿蘇や黒川温泉・高千穂峡を自在に周遊できる定番コース" },
+      { id: "drive_chubu", prefs: ["岐阜縣", "富山縣", "石川縣", "長野縣", "愛知縣"],
+        nameZh: "中部北陸・飛驒高山・合掌村・能登・阿爾卑斯自駕", nameEn: "Chubu Hida Takayama, Shirakawa-go & Alps Drive", nameJa: "中部・飛騨高山・白川郷・北陸アルプスドライブ",
+        etcPassZh: "CEP 中日本高速公路周遊券（Central Nippon Expressway Pass）", etcPassEn: "CEP (Central Nippon Expressway Pass)", etcPassJa: "CEP 中日本高速道路パス",
+        tipZh: "深入飛驒鄉間、上高地周邊與北陸海岸的公路經典路線", tipEn: "Ideal for Hida mountain villages & Hokuriku coastline", tipJa: "飛騨の山里や北陸海岸の秘湯を巡る絶景ルート" },
+      { id: "drive_fuji_izu", prefs: ["山梨縣", "靜岡縣", "神奈川縣"],
+        nameZh: "富士山五湖・箱根山道・伊豆半島海景自駕", nameEn: "Mt. Fuji Five Lakes, Hakone & Izu Coast Drive", nameJa: "富士五湖・箱根・伊豆半島海景ドライブ",
+        etcPassZh: "一般 ETC（東名・中央道建議避開假日午後塞車）", etcPassEn: "Standard ETC (avoid weekend afternoon Tomei peak traffic)", etcPassJa: "一般ETC利用（週末午後の渋滞回避がおすすめ）",
+        tipZh: "河口湖逆富士點、西伊豆夕陽海岸與熱海海景飯店超適合開車", tipEn: "Easy access to Fuji lakeside spots & Izu peninsula hot springs", tipJa: "河口湖の逆さ富士や伊豆半島の海景宿巡りに最適" },
+      { id: "drive_setouchi", prefs: ["廣島縣", "岡山縣", "香川縣", "愛媛縣", "高知縣", "德島縣", "山口縣"],
+        nameZh: "環瀨戶內海・島波海道跳島・四國四萬十自駕", nameEn: "Setouchi, Shimanami Kaido & Shikoku Road Trip", nameJa: "瀬戸内・しまなみ海道＆四国秘境ドライブ",
+        etcPassZh: "SEP 四國高速公路周遊券（Shikoku Expressway Pass）", etcPassEn: "SEP (Shikoku Expressway Pass)", etcPassJa: "SEP 四国高速道路フリーパス",
+        tipZh: "橫跨島波海道多座大橋、直達祖谷蔓橋與角島大橋的公路王者路線", tipEn: "Cross Setouchi bridges & explore hidden Shikoku valleys", tipJa: "しまなみ海道の橋巡りや祖谷・四万十川の絶景ドライブ" },
+      { id: "drive_tohoku", prefs: ["青森縣", "秋田縣", "岩手縣", "宮城縣", "山形縣", "福島縣"],
+        nameZh: "東北秘境・奧入瀨溪流・藏王・乳頭溫泉鄉自駕", nameEn: "Tohoku Oirase Gorge, Zao & Hidden Onsen Drive", nameJa: "東北・奥入瀬渓流・蔵王・秘湯ドライブ",
+        etcPassZh: "TEP 東北高速公路周遊券（Tohoku Expressway Pass）", etcPassEn: "TEP (Tohoku Expressway Pass)", etcPassJa: "TEP 東北高速道路フリーパス",
+        tipZh: "東北車站間巴士少，自駕最適合串聯奧入瀨、十和田湖與秘湯", tipEn: "Best way to connect Tohoku gorges, lakes & remote onsen", tipJa: "十和田湖・奥入瀬や秘湯巡りに圧倒的に便利な広域コース" },
+      { id: "drive_kansai_country", prefs: ["京都府", "兵庫縣", "和歌山縣", "三重縣", "滋賀縣"],
+        nameZh: "關西近郊・天橋立・伊根舟屋・淡路島・熊野自駕", nameEn: "Kansai Countryside, Ine, Awaji & Kumano Drive", nameJa: "関西近郊・天橋立・伊根・淡路島・熊野ドライブ",
+        etcPassZh: "一般 ETC（可搭配阪神／京奈和高速分段計費）", etcPassEn: "Standard ETC regional tolls", etcPassJa: "一般ETC利用",
+        tipZh: "避開京都市區塞車，直衝海之京都伊根舟屋、淡路島與和歌山南紀", tipEn: "Great for Sea of Kyoto (Ine), Awaji Island & Kumano coast", tipJa: "伊根の舟屋・淡路島・南紀白浜など郊外絶景に最適" },
+    ];
+
+    const ALL_TRANSIT_HUBS = JAPAN_PASSES.flatMap(ps => ps.hubs || []);
+
+    function displayPassName(pass) {
+      if (!pass) return "";
+      return currentLang === "en" ? pass.nameEn : (currentLang === "ja" ? pass.nameJa : pass.nameZh);
+    }
+    function displayPassNote(pass) {
+      if (!pass) return "";
+      return currentLang === "en" ? pass.noteEn : (currentLang === "ja" ? pass.noteJa : pass.noteZh);
+    }
+    function displayDriveName(d) {
+      if (!d) return "";
+      return currentLang === "en" ? d.nameEn : (currentLang === "ja" ? d.nameJa : d.nameZh);
+    }
+    function displayDriveEtc(d) {
+      if (!d) return "";
+      return currentLang === "en" ? d.etcPassEn : (currentLang === "ja" ? d.etcPassJa : d.etcPassZh);
+    }
+    function displayDriveTip(d) {
+      if (!d) return "";
+      return currentLang === "en" ? d.tipEn : (currentLang === "ja" ? d.tipJa : d.tipZh);
+    }
+
+    function nearestPassHubRatio(place, pass) {
+      if (!pass || !pass.hubs || !pass.hubs.length) return { km: 999, ratio: 999 };
+      let bestRatio = Infinity;
+      let bestKm = Infinity;
+      for (const [hLat, hLng, radKm] of pass.hubs) {
+        const km = haversineKm(place.lat, place.lng, hLat, hLng);
+        const r = km / Math.max(1, radKm || 4);
+        if (r < bestRatio) { bestRatio = r; bestKm = km; }
+      }
+      return { km: bestKm, ratio: bestRatio };
+    }
+
+    function nearestAnyHubKm(place) {
+      let best = Infinity;
+      for (const [hLat, hLng] of ALL_TRANSIT_HUBS) {
+        const d = haversineKm(place.lat, place.lng, hLat, hLng);
+        if (d < best) best = d;
+      }
+      return best;
+    }
+
+    function isSpotPassCovered(place, pass) {
+      if (!place || !pass) return false;
+      return pass.prefs.includes(place.pref) && nearestPassHubRatio(place, pass).ratio <= 1.25;
+    }
+
+    function recommendPassesForPlaces(places) {
+      if (!places || !places.length) return [];
+      const scored = JAPAN_PASSES.map(pass => {
+        const prefOverlap = places.filter(p => pass.prefs.includes(p.pref)).length;
+        if (prefOverlap === 0) return null;
+        const hubMatches = places.filter(p => isSpotPassCovered(p, pass)).length;
+        const specificity = (prefOverlap / Math.max(1, pass.prefs.length)) * 2.5;
+        const daysMatch = pass.days.includes(state.planDays) ? 1.5 : 0;
+        const score = hubMatches * 3 + prefOverlap * 1.2 + specificity + daysMatch;
+        return { pass, score, hubMatches, prefOverlap };
+      }).filter(Boolean).sort((a, b) => b.score - a.score);
+      return scored.slice(0, 4);
+    }
+
+    function recommendDriveInfoForPlaces(places) {
+      const pid = (state.plan && state.plan.drivePreset) || state.planDrivePreset;
+      if (pid) {
+        const exact = SELF_DRIVE_PRESETS.find(d => d.id === pid);
+        if (exact) return exact;
+      }
+      if (!places || !places.length) return SELF_DRIVE_PRESETS[0];
+      let best = SELF_DRIVE_PRESETS[0];
+      let bestHits = -1;
+      for (const d of SELF_DRIVE_PRESETS) {
+        const hits = places.filter(p => d.prefs.includes(p.pref)).length;
+        if (hits > bestHits) { bestHits = hits; best = d; }
+      }
+      return best;
+    }
+
+    function populatePlanPassSelect() {
+      const sel = document.getElementById("planPassSelect");
+      if (!sel) return;
+      const prev = state.planPassId;
+      sel.innerHTML = `<option value="">${escapeHtml(t("planPassAutoOpt"))}</option>`;
+      const ogBus = document.createElement("optgroup");
+      ogBus.label = t("planPassGroupBus");
+      const ogRail = document.createElement("optgroup");
+      ogRail.label = t("planPassGroupRail");
+      JAPAN_PASSES.forEach(ps => {
+        const opt = document.createElement("option");
+        opt.value = ps.id;
+        opt.textContent = displayPassName(ps);
+        if (ps.kind === "bus") ogBus.appendChild(opt);
+        else ogRail.appendChild(opt);
+      });
+      sel.appendChild(ogBus);
+      sel.appendChild(ogRail);
+      sel.value = JAPAN_PASSES.some(ps => ps.id === prev) ? prev : "";
+      state.planPassId = sel.value;
+    }
+
+    function populatePlanDriveSelect() {
+      const sel = document.getElementById("planDriveSelect");
+      if (!sel) return;
+      const prev = state.planDrivePreset;
+      sel.innerHTML = `<option value="">${escapeHtml(t("planDriveCustomOpt"))}</option>`;
+      SELF_DRIVE_PRESETS.forEach(d => {
+        const opt = document.createElement("option");
+        opt.value = d.id;
+        opt.textContent = displayDriveName(d);
+        sel.appendChild(opt);
+      });
+      sel.value = SELF_DRIVE_PRESETS.some(d => d.id === prev) ? prev : "";
+      state.planDrivePreset = sel.value;
+    }
+
     const STYLE_CAT_WEIGHTS = {
       balanced: { "拉麵・麵類": 2.5, "壽司・海鮮・和食・餐酒": 2.8, "燒肉・肉料理・炸物": 2.4, "咖啡・甜點・烘焙": 2.2, "神社・寺廟・城堡・文化": 2.8, "自然風景・公園・展望": 2.8, "購物・古著・選物・商圈": 2.0, "溫泉・住宿飯店": 1.6, "交通・車站・機場・港": 0.6, "其他待分類": 0.9 },
       food: { "拉麵・麵類": 4.2, "壽司・海鮮・和食・餐酒": 4.2, "燒肉・肉料理・炸物": 4.0, "咖啡・甜點・烘焙": 3.4, "購物・古著・選物・商圈": 1.0, "神社・寺廟・城堡・文化": 0.9, "自然風景・公園・展望": 0.8, "溫泉・住宿飯店": 0.6, "交通・車站・機場・港": 0.3, "其他待分類": 0.5 },
@@ -4095,15 +4516,50 @@
       onsen: { "溫泉・住宿飯店": 4.6, "自然風景・公園・展望": 4.0, "神社・寺廟・城堡・文化": 2.8, "壽司・海鮮・和食・餐酒": 2.3, "咖啡・甜點・烘焙": 2.2, "拉麵・麵類": 1.5, "燒肉・肉料理・炸物": 1.3, "購物・古著・選物・商圈": 0.9, "交通・車站・機場・港": 0.5, "其他待分類": 0.6 },
     };
 
-    function pickSpotsForAreaPlan(areaKey, style, targetCount) {
-      const [kind, val] = String(areaKey || "").split(":");
-      const pool = PLACES.filter(p => (kind === "region" ? p.region === val : p.pref === val));
+    function pickSpotsForAreaPlan(areaKey, style, targetCount, opts = {}) {
+      const travelMode = opts.travelMode || state.planTravelMode || "pass";
+      const passObj = opts.passObj || null;
+      const drivePreset = opts.drivePreset || null;
+
+      let pool = [];
+      if (travelMode === "pass" && passObj && !opts.strictArea) {
+        pool = PLACES.filter(p => passObj.prefs.includes(p.pref));
+      } else if (travelMode === "drive" && drivePreset) {
+        pool = PLACES.filter(p => drivePreset.prefs.includes(p.pref));
+      } else {
+        const [kind, val] = String(areaKey || "").split(":");
+        pool = PLACES.filter(p => (kind === "region" ? p.region === val : p.pref === val));
+      }
       if (pool.length === 0) return [];
+
+      const areaPasses = travelMode === "pass" ? (passObj ? [{ pass: passObj }] : recommendPassesForPlaces(pool)) : [];
+      const refPass = (areaPasses[0] && areaPasses[0].pass) || null;
+
       const weights = STYLE_CAT_WEIGHTS[style] || STYLE_CAT_WEIGHTS.balanced;
       const scored = pool.map(p => {
+        let modeScore = 0;
+        if (travelMode === "pass") {
+          if (refPass) {
+            const { ratio } = nearestPassHubRatio(p, refPass);
+            if (ratio <= 1.0) modeScore = 4.6;
+            else if (ratio <= 1.6) modeScore = 2.0;
+            else if (ratio > 2.6) modeScore = -5.0;
+          } else {
+            const dHub = nearestAnyHubKm(p);
+            if (dHub <= 3.5) modeScore = 3.5;
+            else if (dHub <= 7.0) modeScore = 1.2;
+            else if (dHub > 15.0) modeScore = -3.8;
+          }
+        } else {
+          const dHub = nearestAnyHubKm(p);
+          if (dHub >= 2.2) modeScore += 2.6;
+          if (p.cat === "自然風景・公園・展望" || p.cat === "溫泉・住宿飯店") modeScore += 2.2;
+          if (p.cat === "交通・車站・機場・港") modeScore -= 4.5;
+        }
         const w = (weights[p.cat] || 1.0)
-          + (p.hasOsm ? 1.8 : 0)
-          + (p.note ? 1.4 : 0)
+          + modeScore
+          + (p.hasOsm ? 1.5 : 0)
+          + (p.note ? 1.2 : 0)
           - (p.dup ? 2.5 : 0)
           + Math.random() * 1.4;
         return { p, w };
@@ -4345,7 +4801,8 @@
       if (stops.length > 2) {
         u.searchParams.set("waypoints", stops.slice(1, 10).slice(0, -1).map(p => `${p.lat},${p.lng}`).join("|"));
       }
-      u.searchParams.set("travelmode", state.planRouteMode === "foot" ? "walking" : "transit");
+      const travelMode = (state.plan && state.plan.travelMode) || state.planTravelMode;
+      u.searchParams.set("travelmode", travelMode === "drive" ? "driving" : (state.planRouteMode === "foot" ? "walking" : "transit"));
       return u.toString();
     }
 
@@ -4484,11 +4941,20 @@
           const legHtml = leg
             ? `<div class="plan-leg-divider">↓ ${leg.km.toFixed(1)} km · ~${leg.min} min</div>`
             : "";
+          const activeMode = (state.plan && state.plan.travelMode) || state.planTravelMode;
+          let spotBadgeHtml = "";
+          if (activeMode === "pass") {
+            const pObj = state.plan?.resolvedPassId ? JAPAN_PASSES.find(x => x.id === state.plan.resolvedPassId) : null;
+            const covered = pObj ? isSpotPassCovered(p, pObj) : nearestAnyHubKm(p) <= 4.5;
+            if (covered) spotBadgeHtml = `<span class="plan-spot-badge">${escapeHtml(t("planStopPassPill"))}</span>`;
+          } else if (nearestAnyHubKm(p) >= 2.2 || p.cat === "自然風景・公園・展望" || p.cat === "溫泉・住宿飯店") {
+            spotBadgeHtml = `<span class="plan-spot-badge drive">${escapeHtml(t("planStopDrivePill"))}</span>`;
+          }
           return `
             <div class="plan-stop-row" onclick="focusPlaceById(${p.id})">
               <div class="plan-stop-num" style="background:${color};">${sIdx + 1}</div>
               <div class="plan-stop-main">
-                <div class="plan-stop-name">${escapeHtml(displayPlaceTitle(p))}</div>
+                <div class="plan-stop-name">${escapeHtml(displayPlaceTitle(p))}${spotBadgeHtml}</div>
                 <div class="plan-stop-sub">${escapeHtml(slot)} · ${escapeHtml(displayPref(p.pref))} · ${CAT_ICONS[p.cat] || "📍"} ${escapeHtml(displayCat(p.cat))}${p.oh ? ` · 🕒` : ""}</div>
               </div>
               <div class="plan-stop-tools" onclick="event.stopPropagation()">
@@ -4518,7 +4984,77 @@
       }).join("");
     }
 
+    window.selectPlanPassChip = function(passId) {
+      state.planTravelMode = "pass";
+      state.planPassId = passId;
+      const sel = document.getElementById("planPassSelect");
+      if (sel) sel.value = passId;
+      generateTripPlan();
+    };
+
+    function renderPlanPassBanner() {
+      const box = document.getElementById("planPassBanner");
+      if (!box) return;
+      if (!state.plan || !state.plan.days || !state.plan.days.length) {
+        box.style.display = "none";
+        box.innerHTML = "";
+        return;
+      }
+      const stops = state.plan.days.flat().map(id => placeById.get(id)).filter(Boolean);
+      const activeMode = state.plan.travelMode || state.planTravelMode;
+      box.style.display = "flex";
+      box.classList.toggle("drive-theme", activeMode === "drive");
+
+      if (activeMode === "drive") {
+        const dInfo = recommendDriveInfoForPlaces(stops);
+        box.innerHTML = `
+          <div class="plan-pass-head">
+            <div class="plan-pass-title">${escapeHtml(t("planDriveBannerTitle", { name: displayDriveName(dInfo) }))}</div>
+          </div>
+          <div class="plan-pass-note">${escapeHtml(t("planDriveEtcTip", { etc: displayDriveEtc(dInfo) }))}</div>
+          <div class="plan-pass-note">${escapeHtml(displayDriveTip(dInfo))}</div>
+        `;
+        return;
+      }
+
+      const recs = recommendPassesForPlaces(stops);
+      const explicitPass = state.plan.passId ? JAPAN_PASSES.find(ps => ps.id === state.plan.passId) : null;
+      const activePass = explicitPass || (recs[0] && recs[0].pass) || null;
+      if (!activePass) {
+        box.style.display = "none";
+        return;
+      }
+      state.plan.resolvedPassId = activePass.id;
+      const covered = stops.filter(p => isSpotPassCovered(p, activePass)).length;
+      const pills = [];
+      if (explicitPass && !recs.some(r => r.pass.id === explicitPass.id)) {
+        pills.push(explicitPass);
+      }
+      recs.forEach(r => { if (!pills.some(x => x.id === r.pass.id)) pills.push(r.pass); });
+
+      const pillsHtml = pills.length > 1 ? `
+        <div class="plan-pass-pills">
+          <span style="color:var(--muted); font-size:10.5px;">${escapeHtml(t("planPassSwitchHint"))}</span>
+          ${pills.map(ps => `<button type="button" class="plan-pass-pill ${ps.id === activePass.id ? "active" : ""}" onclick="selectPlanPassChip('${escapeHtml(ps.id)}')">${escapeHtml(displayPassName(ps))}</button>`).join("")}
+        </div>
+      ` : "";
+
+      box.innerHTML = `
+        <div class="plan-pass-head">
+          <div class="plan-pass-title">${escapeHtml(t("planPassBannerHead", { name: displayPassName(activePass) }))}</div>
+          <a class="mini-btn" href="${escapeHtml(activePass.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t("planPassOfficial"))}</a>
+        </div>
+        <div class="plan-pass-note">${escapeHtml(displayPassNote(activePass))} · <strong>${escapeHtml(t("planPassCoverage", { covered, total: stops.length }))}</strong></div>
+        ${pillsHtml}
+      `;
+    }
+
     function renderPlanUI() {
+      const trPassBtn = document.getElementById("planTravelPass");
+      const trDriveBtn = document.getElementById("planTravelDrive");
+      const passRow = document.getElementById("planPassRow");
+      const driveRow = document.getElementById("planDriveRow");
+      const areaSelect = document.getElementById("planAreaSelect");
       const modeAreaBtn = document.getElementById("planModeArea");
       const modeStarBtn = document.getElementById("planModeStarred");
       const areaRow = document.getElementById("planAreaRow");
@@ -4527,9 +5063,20 @@
       const osrmBtn = document.getElementById("btnPlanOsrmToggle");
       const mapOnlyBtn = document.getElementById("btnPlanMapOnly");
 
+      const isDrive = state.planTravelMode === "drive";
+      if (trPassBtn) trPassBtn.classList.toggle("active", !isDrive);
+      if (trDriveBtn) trDriveBtn.classList.toggle("active", isDrive);
+      if (passRow) passRow.style.display = !isDrive ? "flex" : "none";
+      if (driveRow) driveRow.style.display = (isDrive && state.planSource === "area") ? "flex" : "none";
+
       if (modeAreaBtn) modeAreaBtn.classList.toggle("active", state.planSource === "area");
       if (modeStarBtn) modeStarBtn.classList.toggle("active", state.planSource === "starred");
       if (areaRow) areaRow.style.display = state.planSource === "area" ? "grid" : "none";
+      if (areaSelect) {
+        const lockedByPreset = (!isDrive && Boolean(state.planPassId)) || (isDrive && Boolean(state.planDrivePreset));
+        areaSelect.disabled = lockedByPreset;
+        areaSelect.style.opacity = lockedByPreset ? "0.55" : "1";
+      }
       if (osrmBtn) {
         osrmBtn.classList.toggle("active", state.planUseOsrm);
         osrmBtn.textContent = state.planUseOsrm ? t("btnPlanOsrmOn") : t("btnPlanOsrmOff");
@@ -4539,7 +5086,10 @@
       const hasPlan = Boolean(state.plan && Array.isArray(state.plan.days) && state.plan.days.length > 0);
       if (emptyHint) emptyHint.style.display = hasPlan ? "none" : "block";
       if (resWrap) resWrap.style.display = hasPlan ? "flex" : "none";
-      if (hasPlan) renderPlanDaysOnly();
+      if (hasPlan) {
+        renderPlanPassBanner();
+        renderPlanDaysOnly();
+      }
     }
 
     function generateTripPlan() {
@@ -4548,6 +5098,15 @@
       state.planStyle = document.getElementById("planStyleSelect")?.value || "balanced";
       state.planRouteMode = document.getElementById("planRouteModeSelect")?.value || "driving";
       state.planArea = document.getElementById("planAreaSelect")?.value || state.planArea;
+      state.planPassId = document.getElementById("planPassSelect")?.value ?? state.planPassId;
+      state.planDrivePreset = document.getElementById("planDriveSelect")?.value ?? state.planDrivePreset;
+
+      const passObj = state.planTravelMode === "pass" && state.planPassId
+        ? JAPAN_PASSES.find(ps => ps.id === state.planPassId) || null
+        : null;
+      const drivePreset = state.planTravelMode === "drive" && state.planDrivePreset
+        ? SELF_DRIVE_PRESETS.find(d => d.id === state.planDrivePreset) || null
+        : null;
 
       let pool = [];
       let defaultTitle = "";
@@ -4560,18 +5119,33 @@
         defaultTitle = (document.getElementById("tripTitleInput")?.value || "").trim() || t("subTabStarred");
       } else {
         const targetCount = state.planDays * state.planPace;
-        pool = pickSpotsForAreaPlan(state.planArea, state.planStyle, targetCount);
+        pool = pickSpotsForAreaPlan(state.planArea, state.planStyle, targetCount, {
+          travelMode: state.planTravelMode,
+          passObj,
+          drivePreset,
+        });
         if (pool.length === 0) {
           showToast(t("planAreaEmptyErr"));
           return false;
         }
-        const [kind, val] = String(state.planArea || "").split(":");
-        defaultTitle = kind === "region" ? displayRegion(val) : displayPref(val);
+        if (passObj) defaultTitle = displayPassName(passObj);
+        else if (drivePreset) defaultTitle = displayDriveName(drivePreset);
+        else {
+          const [kind, val] = String(state.planArea || "").split(":");
+          defaultTitle = kind === "region" ? displayRegion(val) : displayPref(val);
+        }
       }
 
       const dayBuckets = clusterSpotsIntoDays(pool, state.planDays);
       const orderedDays = dayBuckets.map(bucket => optimizeDayOrder(bucket).map(p => p.id));
-      state.plan = { title: defaultTitle, days: orderedDays };
+      state.plan = {
+        title: defaultTitle,
+        days: orderedDays,
+        travelMode: state.planTravelMode,
+        passId: passObj ? passObj.id : "",
+        drivePreset: drivePreset ? drivePreset.id : "",
+        resolvedPassId: passObj ? passObj.id : "",
+      };
       state.planActiveDay = -1;
       renderPlanUI();
       renderPlanMapAndRoutes(true);
@@ -4583,7 +5157,23 @@
     function buildAiPlannerPrompt() {
       if (!state.plan || !state.plan.days.length) return "";
       const title = (document.getElementById("tripTitleInput")?.value || "").trim() || state.plan.title || "Japan Trip";
-      const lines = [t("aiPromptHeader", { title })];
+      const stopsAll = state.plan.days.flat().map(id => placeById.get(id)).filter(Boolean);
+      const activeMode = state.plan.travelMode || state.planTravelMode;
+
+      let headerLine;
+      if (activeMode === "drive") {
+        const dInfo = recommendDriveInfoForPlaces(stopsAll);
+        headerLine = t("aiPromptDriveHeader", { title, etc: displayDriveEtc(dInfo) });
+      } else {
+        const pObj = (state.plan.resolvedPassId && JAPAN_PASSES.find(x => x.id === state.plan.resolvedPassId))
+          || (recommendPassesForPlaces(stopsAll)[0]?.pass)
+          || null;
+        headerLine = pObj
+          ? t("aiPromptPassHeader", { title, pass: displayPassName(pObj), note: displayPassNote(pObj) })
+          : t("aiPromptHeader", { title });
+      }
+
+      const lines = [headerLine];
       state.plan.days.forEach((dayIds, dayIdx) => {
         const stops = dayIds.map(id => placeById.get(id)).filter(Boolean);
         const metrics = planDayMetrics.get(dayIdx) || estimateStraightMetrics(stops);
@@ -5529,6 +6119,22 @@
       renderTripList();
       generateTripPlan();
     };
+    document.getElementById("planTravelPass").onclick = () => {
+      state.planTravelMode = "pass";
+      renderPlanUI();
+    };
+    document.getElementById("planTravelDrive").onclick = () => {
+      state.planTravelMode = "drive";
+      renderPlanUI();
+    };
+    document.getElementById("planPassSelect").onchange = e => {
+      state.planPassId = e.target.value;
+      renderPlanUI();
+    };
+    document.getElementById("planDriveSelect").onchange = e => {
+      state.planDrivePreset = e.target.value;
+      renderPlanUI();
+    };
     document.getElementById("planModeArea").onclick = () => {
       state.planSource = "area";
       renderPlanUI();
@@ -5877,6 +6483,8 @@
       rebuildRegionSelect();
       populatePrefSelect();
       populatePlanAreaSelect();
+      populatePlanPassSelect();
+      populatePlanDriveSelect();
       renderCategoryChips();
       renderGmapsLists();
       renderChangelog();
