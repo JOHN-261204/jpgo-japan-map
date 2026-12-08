@@ -2619,6 +2619,94 @@
     [data-theme="dark"] .fab-btn:not(.active):hover {
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 5px 14px color-mix(in srgb, var(--accent) 28%, transparent);
     }
+
+    /* Lazy-Loaded YouTube GigaChad BGM Mini Dock (v27) */
+    .speed-yt-dock {
+      position: fixed;
+      right: 66px;
+      bottom: 18px;
+      z-index: 620;
+      width: 214px;
+      border-radius: 14px;
+      padding: 6px;
+      gap: 5px;
+      display: none;
+      flex-direction: column;
+      background: linear-gradient(160deg, color-mix(in srgb, #ffffff 62%, var(--surface)) 0%, color-mix(in srgb, var(--surface) 84%, transparent) 100%);
+      backdrop-filter: blur(16px) saturate(170%);
+      -webkit-backdrop-filter: blur(16px) saturate(170%);
+      border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), var(--shadow-lg);
+    }
+    [data-theme="dark"] .speed-yt-dock {
+      background: linear-gradient(160deg, color-mix(in srgb, #ffffff 10%, var(--surface)) 0%, color-mix(in srgb, var(--surface) 88%, transparent) 100%);
+      border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), var(--shadow-lg);
+    }
+    [data-speed-mode="crimson"] .speed-yt-dock {
+      border-color: #ff1e42;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 10px 28px rgba(255, 0, 43, 0.36);
+    }
+    .speed-yt-dock.show { display: flex; }
+    .speed-yt-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .speed-yt-title {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+    .speed-yt-head-btns {
+      display: inline-flex;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+    .speed-yt-frame-wrap {
+      width: 200px;
+      height: 113px;
+      border-radius: 9px;
+      overflow: hidden;
+      background: #000;
+      align-self: center;
+      transition: width 0.18s ease, height 0.18s ease;
+    }
+    .speed-yt-frame-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+    .speed-yt-dock.is-compact {
+      width: 158px;
+    }
+    .speed-yt-dock.is-compact .speed-yt-frame-wrap {
+      width: 144px;
+      height: 81px;
+    }
+    .speed-yt-hint {
+      font-size: 10px;
+      color: var(--muted);
+      line-height: 1.3;
+      text-align: center;
+    }
+    @media (max-width: 860px) {
+      .speed-yt-dock {
+        right: 10px;
+        bottom: calc(74px + var(--safe-bottom));
+        width: 196px;
+      }
+      .speed-yt-frame-wrap {
+        width: 182px;
+        height: 102px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -3098,6 +3186,21 @@
     <div class="detail-body" id="detailBody"></div>
   </section>
 
+  <!-- Lazy-Loaded YouTube BGM Mini Dock (shown only for pace 20/30) -->
+  <aside class="speed-yt-dock" id="speedYtDock" aria-label="BGM Player">
+    <div class="speed-yt-head">
+      <span class="speed-yt-title" data-i18n="bgmDockTitle">🎵 GigaChad BGM · 00:40–01:40</span>
+      <div class="speed-yt-head-btns">
+        <button class="mini-btn" id="btnYtDockCompact" type="button" data-i18n-title="bgmDockCompactTitle" title="縮小／展開迷你播放器" style="padding:1px 5px;font-size:10px;">▾</button>
+        <button class="mini-btn" id="btnYtDockClose" type="button" data-i18n-title="bgmDockCloseTitle" title="靜音並隱藏 BGM 播放器" style="padding:1px 5px;font-size:10px;">✕</button>
+      </div>
+    </div>
+    <div class="speed-yt-frame-wrap">
+      <div id="speedYtPlayerHost"></div>
+    </div>
+    <div class="speed-yt-hint" id="speedYtHint" data-i18n="bgmDockTapHint">iOS／瀏覽器若阻擋自動播放，點一下畫面 ▶ 即可循環</div>
+  </aside>
+
   <!-- Toast Notification -->
   <div class="toast" id="toast"></div>
 
@@ -3117,7 +3220,11 @@
       exportPrefix: "JPGO_日本玩爆地圖",
       githubUrl: "https://github.com/JOHN-261204/jpgo-japan-map",
       githubLabel: "GitHub",
-      speedBgmUrl: "", // Optional licensed MP3 URL (played looped at 50% volume when pace >= 20; falls back to Web Audio synth)
+      speedBgmUrl: "", // Optional licensed MP3 URL (takes priority over YouTube IFrame when set)
+      speedBgmYoutubeId: "EZEfN5z8Mlg",
+      speedBgmStartSec: 40,
+      speedBgmEndSec: 100,
+      speedBgmVolume: 50,
     };
 
     // ============================================================
@@ -3142,6 +3249,8 @@
     // 📝 版本更新日誌（精簡紀錄 v1 ~ 最新版，每次更新新增一行即可）
     // ============================================================
     const CHANGELOG_ITEMS = [
+      { v: "v27", zh: "選用「甲亢哥(20)」／「影分身(30)」時懶載入官方 YouTube IFrame 播放器（EZEfN5z8Mlg 00:40–01:40 高潮片段 50% 音量無限循環，右下角可縮放／靜音，離線自動退回 0 KB 合成器）", en: "Lazy-loaded official YouTube IFrame BGM player for pace 20/30 (loops EZEfN5z8Mlg 00:40–01:40 at 50% volume with compact/mute dock & automatic 0 KB synth fallback)", ja: "20/30訪問選択時に公式 YouTube IFrame BGM を遅延読込（EZEfN5z8Mlg 00:40–01:40 を音量50%ループ再生、折りたたみ/ミュート可、オフライン時は自動シンセ代替）" },
+      { v: "v26", zh: "修正切換「影分身(30)」與「行軍(10)」後展開每日站數選單時，其他選項白字白底看不見的問題，並微調標籤不換行", en: "Fixed invisible white-on-white dropdown options when switching from Shadow Clone (30) or March (10) pace presets", ja: "「影分身(30)」「行軍(10)」選択後にプルダウンを開いた際、他選択肢が見えなくなる文字色不具合を修正" },
       { v: "v25", zh: "重大體驗升級：新增「輪椅無障礙(2)」與「🔥 影分身之術、瞬間移動(30)」（附高飽和赤紅全彩主題），「行軍(10)」變身迷彩綠按鈕，20/30站切換自動背景 50% 音量循環播放 GigaChad 風格 BGM；修復 iOS Google 日曆無法開啟並加「📥 單日.ics」，新增「📝 蘋果記事本」匯出、個別站點「改天數下拉＋拖曳滑動排序」，與全站按鈕 Liquid Glass 液態玻璃質感", en: "Major v25 upgrade: Accessible (2) & Shadow Clone (30) high-saturation crimson theme, camo green March (10), 50%-volume looping Phonk BGM on 20/30 pace, iOS Google Calendar r/eventedit fix + single-day .ics, Apple Notes export, per-stop Day dropdown + touch/mouse drag reorder, and Liquid Glass buttons", ja: "v25 大型アップデート：車椅子対応(2)＆影分身(30)高彩度クリムゾンテーマ、行軍(10)迷彩グリーン化、20/30選択時の50%音量BGMループ、iOS向けGoogleカレンダー修正＆単日.ics、Appleメモ出力、日程ドロップダウン＋ドラッグ並替、リキッドガラス風ボタンを実装" },
       { v: "v24", zh: "選用「⚡ 甲亢哥(20)」時整個介面即時切換成紅橙超頻全彩主題（純 CSS 變數零算力消耗，切回其他站數即恢復原色）", en: "Selecting ⚡ i show speed(20) dynamically switches the entire UI into a fiery red-orange overdrive palette via zero-cost CSS variables", ja: "「⚡ IShowSpeed級(20)」選択時にUI全体が赤〜オレンジのオーバードライブ配色へ瞬時に切り替わるテーマ連動を追加" },
       { v: "v23", zh: "「每日站數」於極限體能王 (15) 下方新增「⚡ 甲亢哥(20)」（英文版 i show speed(20)），附紅橘外框與醒目高亮，並調校 20 站排程與後端 AI 容量", en: "Added ⚡ i show speed(20) option below 15 with crimson-amber highlight styling and tuned 20-stop scheduling & Worker AI caps", ja: "「1日の訪問数」15の下に「⚡ IShowSpeed級(20)」（英語 i show speed(20)）を強調カラー枠付きで追加し、20スポット対応へ最適化" },
@@ -3410,6 +3519,10 @@
         planDragHandleTitle: "按住拖曳可上下調整順序，或拖到另一天卡片",
         bgmOnLabel: "🔊 BGM 50%",
         bgmMutedLabel: "🔇 BGM 靜音",
+        bgmDockTitle: "🎵 GigaChad BGM · 00:40–01:40",
+        bgmDockTapHint: "iOS／瀏覽器若阻擋自動播放，點一下畫面 ▶ 即可循環",
+        bgmDockCompactTitle: "縮小／展開迷你播放器",
+        bgmDockCloseTitle: "靜音並隱藏 BGM 播放器",
         planModeLabel: "交通畫線",
         planMode_driving: "🚗 車行/大眾估算",
         planMode_foot: "🚶 步行街景路線",
@@ -3831,6 +3944,10 @@
         planDragHandleTitle: "Drag handle to reorder within day or drop onto another day",
         bgmOnLabel: "🔊 BGM 50%",
         bgmMutedLabel: "🔇 BGM Muted",
+        bgmDockTitle: "🎵 GigaChad BGM · 00:40–01:40",
+        bgmDockTapHint: "Tap ▶ inside if Safari/browser paused autoplay",
+        bgmDockCompactTitle: "Toggle mini player size",
+        bgmDockCloseTitle: "Mute & hide BGM player",
         planModeLabel: "Routing",
         planMode_driving: "🚗 Drive / Transit Est.",
         planMode_foot: "🚶 Walking Streets",
@@ -4252,6 +4369,10 @@
         planDragHandleTitle: "ドラッグして順番変更・別の日へ移動",
         bgmOnLabel: "🔊 BGM 50%",
         bgmMutedLabel: "🔇 BGM ミュート",
+        bgmDockTitle: "🎵 GigaChad BGM · 00:40–01:40",
+        bgmDockTapHint: "自動再生が止まる場合は ▶ をタップしてください",
+        bgmDockCompactTitle: "ミニプレーヤーサイズ切替",
+        bgmDockCloseTitle: "ミュートして非表示",
         planModeLabel: "経路ルート",
         planMode_driving: "🚗 車・交通目安",
         planMode_foot: "🚶 徒歩ストリート",
@@ -8144,9 +8265,14 @@
       }
     }
 
-    // 50%-volume looping Phonk / GigaChad synth engine (plus optional MP3 override via SITE_CONFIG.speedBgmUrl)
+    // 50%-volume looping BGM engine: optional MP3 -> lazy YouTube IFrame (EZEfN5z8Mlg 00:40-01:40) -> 0 KB Web Audio synth fallback
     const SpeedBgmEngine = (() => {
-      const TARGET_VOL = 0.5;
+      const TARGET_VOL = Math.max(0, Math.min(1, Number(SITE_CONFIG.speedBgmVolume ?? 50) / 100));
+      const YT_VOL = Math.round(TARGET_VOL * 100);
+      const YT_ID = String(SITE_CONFIG.speedBgmYoutubeId || "").trim();
+      const START_SEC = Number(SITE_CONFIG.speedBgmStartSec ?? 40);
+      const END_SEC = Number(SITE_CONFIG.speedBgmEndSec ?? 100);
+
       let ctx = null;
       let masterGain = null;
       let timerId = null;
@@ -8155,9 +8281,28 @@
       let running = false;
       let audioEl = null;
       let unlockBound = false;
+      let lastGesture = false;
+
+      let ytScriptLoading = false;
+      let ytPlayer = null;
+      let ytReady = false;
+      let ytFailed = false;
+      let ytLoopTimer = null;
+      let ytLoadTimeout = null;
+      let currentMode = "idle";
 
       const BASS_PATTERN = [55.0, 0, 55.0, 65.41, 55.0, 0, 73.42, 65.41, 49.0, 0, 49.0, 55.0, 49.0, 61.74, 55.0, 0];
       const COWBELL_PATTERN = [440, 523.25, 0, 523.25, 659.25, 0, 523.25, 587.33, 440, 0, 523.25, 587.33, 659.25, 587.33, 523.25, 0];
+
+      function setDockVisible(show) {
+        const dock = document.getElementById("speedYtDock");
+        if (dock && dock.classList) dock.classList.toggle("show", Boolean(show));
+      }
+
+      function setHintVisible(show) {
+        const hint = document.getElementById("speedYtHint");
+        if (hint && hint.style) hint.style.display = show ? "block" : "none";
+      }
 
       function ensureCtx() {
         const AC = typeof window !== "undefined" ? (window.AudioContext || window.webkitAudioContext) : null;
@@ -8230,7 +8375,7 @@
       }
 
       function tick() {
-        if (!running || !ctx) return;
+        if (!running || currentMode !== "synth" || !ctx) return;
         if (ctx.state === "suspended") return;
         const now = ctx.currentTime + 0.02;
         const s = stepIdx % 16;
@@ -8259,14 +8404,175 @@
         window.addEventListener("keydown", resume, { passive: true });
       }
 
+      function stopSynthOnly() {
+        if (timerId) {
+          clearInterval(timerId);
+          timerId = null;
+        }
+      }
+
+      function failYtToSynth() {
+        ytFailed = true;
+        if (ytLoadTimeout) {
+          clearTimeout(ytLoadTimeout);
+          ytLoadTimeout = null;
+        }
+        if (ytLoopTimer) {
+          clearInterval(ytLoopTimer);
+          ytLoopTimer = null;
+        }
+        setDockVisible(false);
+        if (running && !state.bgmMuted && activePace >= 20) {
+          startSynth(activePace, lastGesture);
+        }
+      }
+
+      function startYtLoopWatcher() {
+        if (ytLoopTimer) clearInterval(ytLoopTimer);
+        ytLoopTimer = setInterval(() => {
+          if (!running || state.bgmMuted || activePace < 20 || !ytPlayer || !ytReady || ytFailed) return;
+          try {
+            const pState = typeof ytPlayer.getPlayerState === "function" ? ytPlayer.getPlayerState() : -1;
+            const cur = typeof ytPlayer.getCurrentTime === "function" ? ytPlayer.getCurrentTime() : START_SEC;
+            if (pState === 0 || cur >= END_SEC - 0.35 || cur < START_SEC - 1) {
+              ytPlayer.seekTo(START_SEC, true);
+              ytPlayer.playVideo();
+            }
+          } catch {}
+        }, 350);
+      }
+
+      function initYtPlayer() {
+        if (ytPlayer || ytFailed || !YT_ID || !window.YT || typeof window.YT.Player !== "function") return;
+        if (ytLoadTimeout) {
+          clearTimeout(ytLoadTimeout);
+          ytLoadTimeout = null;
+        }
+        const playerVars = {
+          autoplay: 1,
+          controls: 1,
+          modestbranding: 1,
+          rel: 0,
+          playsinline: 1,
+          start: START_SEC,
+          end: END_SEC,
+        };
+        if (typeof location !== "undefined" && (location.protocol === "http:" || location.protocol === "https:")) {
+          playerVars.origin = location.origin;
+        }
+        try {
+          ytPlayer = new window.YT.Player("speedYtPlayerHost", {
+            width: "200",
+            height: "113",
+            videoId: YT_ID,
+            playerVars,
+            events: {
+              onReady: ev => {
+                ytReady = true;
+                try {
+                  ev.target.setVolume(YT_VOL);
+                  if (typeof ev.target.unMute === "function") ev.target.unMute();
+                  ev.target.seekTo(START_SEC, true);
+                  if (running && !state.bgmMuted && activePace >= 20) {
+                    ev.target.playVideo();
+                    startYtLoopWatcher();
+                  } else {
+                    ev.target.pauseVideo();
+                  }
+                } catch {}
+              },
+              onStateChange: ev => {
+                if (!ev) return;
+                if (ev.data === 1) {
+                  setHintVisible(false);
+                  try { ev.target.setVolume(YT_VOL); } catch {}
+                  startYtLoopWatcher();
+                } else if (ev.data === 0) {
+                  if (running && !state.bgmMuted && activePace >= 20) {
+                    try {
+                      ev.target.seekTo(START_SEC, true);
+                      ev.target.playVideo();
+                    } catch {}
+                  }
+                }
+              },
+              onError: () => {
+                failYtToSynth();
+              },
+            },
+          });
+        } catch {
+          failYtToSynth();
+        }
+      }
+
+      function startYoutube(fromUserGesture) {
+        if (!YT_ID || ytFailed) return false;
+        stopSynthOnly();
+        currentMode = "youtube";
+        running = true;
+        setDockVisible(true);
+
+        if (ytPlayer && ytReady) {
+          try {
+            ytPlayer.setVolume(YT_VOL);
+            if (typeof ytPlayer.unMute === "function") ytPlayer.unMute();
+            const cur = typeof ytPlayer.getCurrentTime === "function" ? ytPlayer.getCurrentTime() : START_SEC;
+            const pState = typeof ytPlayer.getPlayerState === "function" ? ytPlayer.getPlayerState() : -1;
+            if (cur < START_SEC - 1 || cur >= END_SEC - 0.5) {
+              ytPlayer.seekTo(START_SEC, true);
+            }
+            if (pState !== 1) {
+              ytPlayer.playVideo();
+            }
+            startYtLoopWatcher();
+          } catch {}
+          return true;
+        }
+
+        if (window.YT && typeof window.YT.Player === "function") {
+          initYtPlayer();
+          return true;
+        }
+
+        setHintVisible(true);
+        if (!ytScriptLoading && typeof document !== "undefined") {
+          ytScriptLoading = true;
+          const prevCb = window.onYouTubeIframeAPIReady;
+          window.onYouTubeIframeAPIReady = () => {
+            if (typeof prevCb === "function") {
+              try { prevCb(); } catch {}
+            }
+            initYtPlayer();
+          };
+          ytLoadTimeout = setTimeout(() => {
+            if (!ytReady) failYtToSynth();
+          }, 7000);
+          try {
+            const tag = document.createElement("script");
+            tag.src = "https://www.youtube.com/iframe_api";
+            tag.async = true;
+            tag.onerror = () => failYtToSynth();
+            (document.head || document.body || document.documentElement).appendChild(tag);
+          } catch {
+            failYtToSynth();
+          }
+        }
+        if (!fromUserGesture) bindUnlockOnce();
+        return true;
+      }
+
       function start(pace, fromUserGesture = false) {
         activePace = pace;
+        lastGesture = Boolean(fromUserGesture);
         if (state.bgmMuted || pace < 20) {
           stop();
           return;
         }
         const customUrl = String(SITE_CONFIG.speedBgmUrl || "").trim();
         if (customUrl && typeof Audio === "function") {
+          setDockVisible(false);
+          currentMode = "audio";
           try {
             if (!audioEl || audioEl.src !== customUrl) {
               audioEl = new Audio(customUrl);
@@ -8277,18 +8583,23 @@
             if (p && typeof p.then === "function") {
               running = true;
               p.catch(() => {
-                startSynth(pace, fromUserGesture);
+                if (!startYoutube(fromUserGesture)) startSynth(pace, fromUserGesture);
               });
               return;
             }
           } catch {}
         }
+        if (YT_ID && !ytFailed) {
+          if (startYoutube(fromUserGesture)) return;
+        }
+        setDockVisible(false);
         startSynth(pace, fromUserGesture);
       }
 
       function startSynth(pace, fromUserGesture) {
         const ac = ensureCtx();
         if (!ac) return;
+        currentMode = "synth";
         if (masterGain) masterGain.gain.value = TARGET_VOL;
         if (ac.state === "suspended") {
           if (fromUserGesture && typeof ac.resume === "function") {
@@ -8297,7 +8608,7 @@
             bindUnlockOnce();
           }
         }
-        if (timerId) clearInterval(timerId);
+        stopSynthOnly();
         running = true;
         const bpm = pace >= 30 ? 156 : 132;
         const stepMs = Math.round((60 / bpm / 4) * 1000);
@@ -8307,10 +8618,16 @@
 
       function stop() {
         running = false;
-        if (timerId) {
-          clearInterval(timerId);
-          timerId = null;
+        currentMode = "idle";
+        stopSynthOnly();
+        if (ytLoopTimer) {
+          clearInterval(ytLoopTimer);
+          ytLoopTimer = null;
         }
+        if (ytPlayer && ytReady) {
+          try { ytPlayer.pauseVideo(); } catch {}
+        }
+        setDockVisible(false);
         if (audioEl) {
           try { audioEl.pause(); } catch {}
         }
@@ -8318,6 +8635,8 @@
 
       return {
         volume: TARGET_VOL,
+        config: { youtubeId: YT_ID, startSec: START_SEC, endSec: END_SEC, volume: TARGET_VOL },
+        mode: () => currentMode,
         start,
         stop,
         isPlaying: () => running && !state.bgmMuted,
@@ -10839,6 +11158,22 @@
     if (btnSpeedBgmToggle) {
       btnSpeedBgmToggle.onclick = () => {
         state.bgmMuted = !state.bgmMuted;
+        syncPlanPaceStyle(true);
+      };
+    }
+    const btnYtDockCompact = document.getElementById("btnYtDockCompact");
+    if (btnYtDockCompact) {
+      btnYtDockCompact.onclick = () => {
+        const dock = document.getElementById("speedYtDock");
+        if (!dock) return;
+        const isCompact = dock.classList.toggle("is-compact");
+        btnYtDockCompact.textContent = isCompact ? "▴" : "▾";
+      };
+    }
+    const btnYtDockClose = document.getElementById("btnYtDockClose");
+    if (btnYtDockClose) {
+      btnYtDockClose.onclick = () => {
+        state.bgmMuted = true;
         syncPlanPaceStyle(true);
       };
     }
