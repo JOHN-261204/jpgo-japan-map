@@ -9,8 +9,8 @@
   <meta property="og:title" content="JPGO｜日本玩爆地圖 — 全日本 47 都道府縣景點美食資料庫" />
   <meta property="og:description" content="3,714 筆日本私房景點與美食互動地圖 App：依都道府縣、美食類別、雷達半徑快速找點，支援聖地巡禮與行程網址分享。" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="icon" href="./icon.svg?v=10" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icon-192.png?v=10" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="JPGO地圖" />
@@ -767,9 +767,18 @@
     /* Trip Pane */
     .trip-subtabs {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(3, 1fr);
       gap: 6px;
       padding: 10px 12px 0;
+      flex-shrink: 0;
+    }
+    .trip-subtabs .btn {
+      padding: 6px 5px;
+      font-size: 11.5px;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .trip-share-card {
       margin: 10px 12px 0;
@@ -781,11 +790,204 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
+      flex-shrink: 0;
     }
     .trip-share-actions {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
+    }
+    .trip-planner-wrap {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .planner-card {
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .planner-seg {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .planner-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .planner-field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+    .planner-field label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .planner-field select {
+      width: 100%;
+      padding: 6px 8px;
+      font-size: 12px;
+    }
+    .plan-actions-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .plan-route-status {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+    .plan-day-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .plan-day-tabs::-webkit-scrollbar { display: none; }
+    .plan-day-pill {
+      flex-shrink: 0;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--chip-bg);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .plan-day-pill.active {
+      color: #fff;
+      border-color: transparent;
+      background: var(--accent);
+    }
+    .plan-day-card {
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 11px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .plan-day-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .plan-day-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .plan-day-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .plan-day-meta {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .plan-stop-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 6px 7px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+    .plan-stop-row:hover { border-color: var(--accent); }
+    .plan-stop-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .plan-stop-main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .plan-stop-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.3;
+    }
+    .plan-stop-sub {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.3;
+    }
+    .plan-stop-tools {
+      display: flex;
+      gap: 3px;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      max-width: 112px;
+    }
+    .plan-stop-tools .mini-btn {
+      padding: 2px 6px;
+      font-size: 10.5px;
+    }
+    .plan-leg-divider {
+      font-size: 10.5px;
+      color: var(--muted);
+      padding-left: 30px;
+      line-height: 1.25;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .plan-map-pin {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.38);
     }
 
     /* Stats Pane */
@@ -1564,14 +1766,16 @@
     <!-- Tab 3: Trip & Sharing -->
     <section class="tab-pane" id="paneTrip">
       <div class="trip-subtabs">
-        <button class="btn active" id="subTabStarred" type="button"><span data-i18n="subTabStarred">⭐ 本次行程</span> (<span id="starCount">0</span>)</button>
-        <button class="btn" id="subTabVisited" type="button"><span data-i18n="subTabVisited">✅ 已去過</span> (<span id="visitCount">0</span>)</button>
+        <button class="btn active" id="subTabStarred" type="button"><span data-i18n="subTabStarred">⭐ 行程</span> (<span id="starCount">0</span>)</button>
+        <button class="btn" id="subTabPlanner" type="button" data-i18n="subTabPlanner">✨ 自動規劃</button>
+        <button class="btn" id="subTabVisited" type="button"><span data-i18n="subTabVisited">✅ 去過</span> (<span id="visitCount">0</span>)</button>
       </div>
 
       <div class="trip-share-card" id="tripShareCard">
         <input id="tripTitleInput" type="text" data-i18n-placeholder="tripTitlePlaceholder" placeholder="行程標題（選填，例：福岡五日遊）" />
         <div class="trip-share-actions">
           <button class="btn btn-primary" id="btnShareTrip" type="button" data-i18n="btnShareTrip">🔗 複製分享連結</button>
+          <button class="btn" id="btnQuickPlanStarred" type="button" data-i18n="btnQuickPlanStarred">✨ 自動排路線</button>
           <button class="btn" id="btnNativeShare" type="button" style="display:none;" data-i18n="btnNativeShare">📤 系統分享</button>
           <button class="btn" id="btnTripMapOnly" type="button" data-i18n="btnTripMapOnly">🗺️ 僅看行程地圖</button>
           <button class="btn" id="btnExportTripCsv" type="button" data-i18n="btnExportTripCsv">📤 匯出 CSV</button>
@@ -1579,13 +1783,95 @@
         </div>
       </div>
 
-      <div class="ui-nudge-row" style="margin-bottom:4px;">
+      <div class="ui-nudge-row" id="tripNudgeRow" style="margin-bottom:4px;">
         <button class="ui-nudge" type="button" onclick="goToGmapsEmbed()">
           <span data-i18n="nudgeTripLead">💡 也可匯入官方分區地圖：</span><span class="ui-nudge-cta" data-i18n="nudgeTripCta">嵌入進你的 Google 地圖（自動更新）→</span>
         </button>
       </div>
 
       <div class="scroll-list" id="tripList"></div>
+
+      <div class="trip-planner-wrap" id="tripPlannerWrap" style="display:none;">
+        <div class="planner-card">
+          <div class="planner-field">
+            <label data-i18n="planSourceLabel">📌 規劃來源</label>
+            <div class="planner-seg">
+              <button class="btn active" id="planModeArea" type="button" data-i18n="planModeArea">🌏 選地區自動挑點</button>
+              <button class="btn" id="planModeStarred" type="button" data-i18n="planModeStarred">⭐ 用我的行程排</button>
+            </div>
+          </div>
+
+          <div class="planner-grid" id="planAreaRow">
+            <div class="planner-field">
+              <label for="planAreaSelect" data-i18n="planAreaLabel">地區／都道府縣</label>
+              <select id="planAreaSelect"></select>
+            </div>
+            <div class="planner-field">
+              <label for="planStyleSelect" data-i18n="planStyleLabel">主題偏好</label>
+              <select id="planStyleSelect">
+                <option value="balanced" data-i18n="planStyle_balanced">✨ 綜合精選（美食+景點）</option>
+                <option value="food" data-i18n="planStyle_food">🍜 美食吃爆（拉麵/燒肉/壽司）</option>
+                <option value="culture" data-i18n="planStyle_culture">⛩️ 神社風景文化巡禮</option>
+                <option value="cafe_shop" data-i18n="planStyle_cafe_shop">☕ 咖啡甜點＋選物逛街</option>
+                <option value="onsen" data-i18n="planStyle_onsen">♨️ 溫泉旅宿＋慢活景觀</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="planner-grid" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
+            <div class="planner-field">
+              <label for="planDaysSelect" data-i18n="planDaysLabel">天數</label>
+              <select id="planDaysSelect">
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3" selected>3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+                <option value="6">6</option>
+                <option value="7">7</option>
+              </select>
+            </div>
+            <div class="planner-field">
+              <label for="planPaceSelect" data-i18n="planPaceLabel">每日站數</label>
+              <select id="planPaceSelect">
+                <option value="4" data-i18n="planPace_4">悠閒 (4)</option>
+                <option value="6" selected data-i18n="planPace_6">適中 (6)</option>
+                <option value="8" data-i18n="planPace_8">充實 (8)</option>
+              </select>
+            </div>
+            <div class="planner-field">
+              <label for="planRouteModeSelect" data-i18n="planModeLabel">交通畫線</label>
+              <select id="planRouteModeSelect">
+                <option value="driving" selected data-i18n="planMode_driving">🚗 車行/大眾估算</option>
+                <option value="foot" data-i18n="planMode_foot">🚶 步行街景路線</option>
+              </select>
+            </div>
+          </div>
+
+          <button class="btn btn-primary" id="btnGeneratePlan" type="button" style="width:100%; padding:8px 12px; font-weight:700;" data-i18n="btnGeneratePlan">✨ 一鍵生成分天順路行程</button>
+        </div>
+
+        <div class="planner-card" id="planEmptyHint" style="font-size:12px; color:var(--muted); line-height:1.55;" data-i18n-html="planEmptyHintHtml">
+          可自動從 3,714 筆資料庫挑點分天＋排最順路線，並免費透過 OpenStreetMap (OSRM) 計算實際街道距離與畫線，還能一鍵複製給 Gemini／ChatGPT 補齊詳細電車時刻表！
+        </div>
+
+        <div id="planResultWrap" style="display:none; flex-direction:column; gap:9px;">
+          <div class="planner-card" style="gap:7px;">
+            <div class="plan-actions-bar">
+              <button class="btn btn-primary" id="btnCopyAiPrompt" type="button" data-i18n="btnCopyAiPrompt">🤖 複製給 AI 補交通時刻</button>
+              <button class="btn" id="btnSharePlan" type="button" data-i18n="btnSharePlan">🔗 分享規劃</button>
+              <button class="btn active" id="btnPlanOsrmToggle" type="button" data-i18n="btnPlanOsrmOn">🛣️ 街道線：開</button>
+              <button class="btn" id="btnPlanMapOnly" type="button" data-i18n="btnPlanMapOnly">🗺️ 僅看路線點</button>
+              <button class="btn" id="btnSavePlanToStar" type="button" data-i18n="btnSavePlanToStar">⭐ 存進行程</button>
+              <button class="btn" id="btnClearPlan" type="button" data-i18n="btnClearPlan">🗑️ 清除</button>
+            </div>
+            <div class="plan-route-status" id="planRouteStatus"></div>
+          </div>
+
+          <div class="plan-day-tabs" id="planDayTabs"></div>
+          <div id="planDaysContainer" style="display:flex; flex-direction:column; gap:9px;"></div>
+        </div>
+      </div>
     </section>
 
     <!-- Tab 4: Stats & Backup -->
@@ -1726,6 +2012,7 @@
     // 📝 版本更新日誌（精簡紀錄 v1 ~ 最新版，每次更新新增一行即可）
     // ============================================================
     const CHANGELOG_ITEMS = [
+      { v: "v10", zh: "新增「✨ 自動規劃」分天順路＋OSRM 街道路線＋複製 AI 提示詞，換回日本列島小 LOGO", en: "Added Level 2 Auto Trip Planner (OSRM street routes + AI Prompt) & Japan archipelago logo" },
       { v: "v9", zh: "統計頁下方新增輕量更新日誌欄位", en: "Added compact changelog section in Stats tab" },
       { v: "v8", zh: "切換英文模式時自動將底圖切為英文亮／深色地圖", en: "Auto-switch basemap to English (light/dark) in EN mode" },
       { v: "v7", zh: "精簡中部按鈕，保留⭐中部地區「極致推薦」清單", en: "Streamlined Chubu list to featured Chubu Ultimate Picks" },
@@ -1877,14 +2164,81 @@
         btnAnimeClear: "🗑️ 清除",
         animeOpenSource: "開源資料：OpenStreetMap (ODbL) ・ Wikimedia Commons",
         animeLicenseLink: "授權說明",
-        subTabStarred: "⭐ 本次行程",
-        subTabVisited: "✅ 已去過",
+        subTabStarred: "⭐ 行程",
+        subTabPlanner: "✨ 自動規劃",
+        subTabVisited: "✅ 去過",
         tripTitlePlaceholder: "行程標題（選填，例：福岡五日遊）",
         btnShareTrip: "🔗 複製分享連結",
+        btnQuickPlanStarred: "✨ 自動排路線",
         btnNativeShare: "📤 系統分享",
         btnTripMapOnly: "🗺️ 僅看行程地圖",
         btnExportTripCsv: "📤 匯出 CSV",
         btnClearTrip: "🗑️ 清空",
+        planSourceLabel: "📌 規劃來源",
+        planModeArea: "🌏 選地區自動挑點",
+        planModeStarred: "⭐ 用我的行程排",
+        planAreaLabel: "地區／都道府縣",
+        planStyleLabel: "主題偏好",
+        planStyle_balanced: "✨ 綜合精選（美食+景點）",
+        planStyle_food: "🍜 美食吃爆（拉麵/燒肉/壽司）",
+        planStyle_culture: "⛩️ 神社風景文化巡禮",
+        planStyle_cafe_shop: "☕ 咖啡甜點＋選物逛街",
+        planStyle_onsen: "♨️ 溫泉旅宿＋慢活景觀",
+        planDaysLabel: "天數",
+        planDayUnit: "天",
+        planPaceLabel: "每日站數",
+        planPace_4: "悠閒 (4)",
+        planPace_6: "適中 (6)",
+        planPace_8: "充實 (8)",
+        planModeLabel: "交通畫線",
+        planMode_driving: "🚗 車行/大眾估算",
+        planMode_foot: "🚶 步行街景路線",
+        btnGeneratePlan: "✨ 一鍵生成分天順路行程",
+        planEmptyHintHtml: "可自動從 3,714 筆資料庫挑點分天＋排最順路線，並免費透過 OpenStreetMap (OSRM) 計算實際街道距離與畫線，還能一鍵複製給 Gemini／ChatGPT 補齊詳細電車時刻表！",
+        btnPlanOsrmOn: "🛣️ 街道線：開",
+        btnPlanOsrmOff: "📐 直線預覽",
+        btnCopyAiPrompt: "🤖 複製給 AI 補交通時刻",
+        btnSharePlan: "🔗 分享規劃",
+        btnSavePlanToStar: "⭐ 存進行程",
+        btnPlanMapOnly: "🗺️ 僅看路線點",
+        btnClearPlan: "🗑️ 清除",
+        planAllDaysTab: "全部 ({n}天)",
+        planDayTab: "Day {d} ({n})",
+        planDayGmaps: "🧭 Google Maps 路線",
+        planOsrmFetching: "⏳ 正在向 OpenStreetMap (OSRM) 查詢免費真實街道距離與路線...",
+        planOsrmLive: "🛣️ 已載入 OpenStreetMap (OSRM) 真實街道距離與時間預估",
+        planOsrmFallback: "📐 目前顯示直線估算（跨區距離過遠或 OSRM 暫時忙碌）",
+        planOsrmOffStatus: "📐 目前使用快速直線距離預覽模式",
+        planNoStarredErr: "請先至少勾選 2 個「⭐ 行程」景點，或改選「🌏 選地區自動挑點」",
+        planAreaEmptyErr: "該地區暫無符合景點",
+        planGeneratedToast: "✨ 已為你排好 {days} 天共 {spots} 站的順路行程！",
+        planSwappedNone: "該天附近沒有更多未使用的同區備選景點",
+        planSwappedToast: "🔀 已替換為同區另一精選景點：{title}",
+        planSavedToast: "⭐ 已將 {added} 個規劃景點存進「⭐ 行程」（共 {total} 筆）",
+        planClearedToast: "已清除自動規劃路線",
+        planShareCopied: "🔗 已複製 {days} 天規劃行程分享連結！",
+        planAiPromptCopied: "🤖 已複製行程與座標提示詞！直接貼進 Gemini 或 ChatGPT 即可",
+        planLoadedSharedToast: "✨ 已載入分享的多日規劃行程（{days} 天）",
+        planNeedPlanErr: "請先產生或載入規劃行程",
+        radarInfoPlanOnly: "✨ 僅顯示規劃路線",
+        planStopCountUnit: "{n} 站",
+        planStopNavTitle: "開啟 Google Maps 導航",
+        planMoveUpTitle: "往前一站",
+        planMoveDownTitle: "往後一站",
+        planShiftDayTitle: "改到下一天",
+        planSwapSpotTitle: "換一個同區備選點",
+        planRemoveStopTitle: "移除此站",
+        slotMorning: "🌅 上午",
+        slotLunch: "🍜 午餐",
+        slotAfternoon: "☀️ 下午",
+        slotCafe: "☕ 午茶",
+        slotDinner: "🍽️ 晚餐",
+        slotEvening: "♨️ 晚間",
+        aiPromptHeader: "請幫我把以下「{title}」日本旅遊路線優化成完整旅遊行程表：\n要求：\n1. 根據各站座標與順序，補上具體的大眾運輸方式（JR / 私鐵 / 地鐵 / 巴士建議線路與約略乘車時間）。\n2. 安排合理停留時間與建議抵達／用餐時段，若遇營業時間衝突請提出微調建議。\n3. 補充每站簡短必點／必看攻略與一個雨天備案。\n\n以下是我用 JPGO 地圖排好的各天順路清單：",
+        aiPromptDayHead: "\n【Day {d}｜共 {n} 站（路線估算：{meta}）】",
+        aiPromptHours: "營業：{oh}",
+        aiPromptLeg: "  ↓ 距離約 {km} km（預估 {min} 分鐘）",
+        aiPromptFooter: "\n請用清晰好讀的表格或時間軸輸出！",
         nudgeTripLead: "💡 也可匯入官方分區地圖：",
         nudgeTripCta: "嵌入進你的 Google 地圖（自動更新）→",
         statsTopPrefsHeading: "🏆 前 15 名都道府縣（點擊直接篩選）",
@@ -1914,6 +2268,7 @@
         handleExplore: "🗺️ 探索清單：{n} 筆",
         handleAnime: "🎬 聖地巡禮（已開 {n} 部）",
         handleTripStarred: "⭐ 本次行程（{n} 筆）",
+        handleTripPlanner: "✨ 智慧規劃（{n} 天）",
         handleTripVisited: "✅ 已去過（{n} 筆）",
         handleStats: "📊 制霸統計與備份",
         hintCollapsed: "向上滑展開",
@@ -2077,14 +2432,81 @@
         btnAnimeClear: "🗑️ Clear",
         animeOpenSource: "Open Data: OpenStreetMap (ODbL) ・ Wikimedia Commons",
         animeLicenseLink: "License",
-        subTabStarred: "⭐ My Trip",
+        subTabStarred: "⭐ Trip",
+        subTabPlanner: "✨ Auto Plan",
         subTabVisited: "✅ Visited",
         tripTitlePlaceholder: "Trip name (optional, e.g. Fukuoka 5 Days)",
         btnShareTrip: "🔗 Copy Share Link",
+        btnQuickPlanStarred: "✨ Auto Route",
         btnNativeShare: "📤 Share",
         btnTripMapOnly: "🗺️ Trip Map Only",
         btnExportTripCsv: "📤 Export CSV",
         btnClearTrip: "🗑️ Clear",
+        planSourceLabel: "📌 Source",
+        planModeArea: "🌏 Pick by Region",
+        planModeStarred: "⭐ Use My Trip",
+        planAreaLabel: "Region / Prefecture",
+        planStyleLabel: "Trip Style",
+        planStyle_balanced: "✨ Balanced (Food + Sights)",
+        planStyle_food: "🍜 Foodie Tour (Ramen/Sushi/Meat)",
+        planStyle_culture: "⛩️ Shrines, Castles & Nature",
+        planStyle_cafe_shop: "☕ Cafes, Sweets & Shopping",
+        planStyle_onsen: "♨️ Onsen, Stays & Scenic Relax",
+        planDaysLabel: "Days",
+        planDayUnit: "d",
+        planPaceLabel: "Stops / Day",
+        planPace_4: "Relaxed (4)",
+        planPace_6: "Balanced (6)",
+        planPace_8: "Packed (8)",
+        planModeLabel: "Routing",
+        planMode_driving: "🚗 Drive / Transit Est.",
+        planMode_foot: "🚶 Walking Streets",
+        btnGeneratePlan: "✨ Generate Multi-Day Route",
+        planEmptyHintHtml: "Auto-selects spots or organizes your saved Trip by geography and optimal route order, draws real street paths via free OpenStreetMap (OSRM), and lets you copy an AI-ready prompt for train timetables!",
+        btnPlanOsrmOn: "🛣️ Street Route: ON",
+        btnPlanOsrmOff: "📐 Straight Lines",
+        btnCopyAiPrompt: "🤖 Copy Prompt for AI",
+        btnSharePlan: "🔗 Share Plan",
+        btnSavePlanToStar: "⭐ Save to Trip",
+        btnPlanMapOnly: "🗺️ Plan Map Only",
+        btnClearPlan: "🗑️ Clear",
+        planAllDaysTab: "All ({n}d)",
+        planDayTab: "Day {d} ({n})",
+        planDayGmaps: "🧭 Google Maps Route",
+        planOsrmFetching: "⏳ Querying free OpenStreetMap (OSRM) real-street routing...",
+        planOsrmLive: "🛣️ Live OpenStreetMap (OSRM) street distances & travel times loaded",
+        planOsrmFallback: "📐 Using straight-line estimate (long jump or OSRM busy)",
+        planOsrmOffStatus: "📐 Fast straight-line preview mode active",
+        planNoStarredErr: "Save at least 2 places in \"⭐ Trip\" first, or choose \"🌏 Pick by Region\"",
+        planAreaEmptyErr: "No matching places found in this area",
+        planGeneratedToast: "✨ Generated {days}-day optimized route ({spots} stops)!",
+        planSwappedNone: "No other nearby alternative spots left for this day",
+        planSwappedToast: "🔀 Swapped with: {title}",
+        planSavedToast: "⭐ Saved {added} planned stops to \"⭐ Trip\" ({total} total)",
+        planClearedToast: "Cleared auto-planned route",
+        planShareCopied: "🔗 Copied {days}-day itinerary share link!",
+        planAiPromptCopied: "🤖 Copied AI prompt! Paste directly into Gemini or ChatGPT",
+        planLoadedSharedToast: "✨ Loaded shared multi-day plan ({days} days)",
+        planNeedPlanErr: "Generate or load a trip plan first",
+        radarInfoPlanOnly: "✨ Showing Plan Route Only",
+        planStopCountUnit: "{n} stops",
+        planStopNavTitle: "Open in Google Maps",
+        planMoveUpTitle: "Move earlier",
+        planMoveDownTitle: "Move later",
+        planShiftDayTitle: "Move to next day",
+        planSwapSpotTitle: "Swap with another nearby spot",
+        planRemoveStopTitle: "Remove stop",
+        slotMorning: "🌅 Morning",
+        slotLunch: "🍜 Lunch",
+        slotAfternoon: "☀️ Afternoon",
+        slotCafe: "☕ Tea/Cafe",
+        slotDinner: "🍽️ Dinner",
+        slotEvening: "♨️ Evening",
+        aiPromptHeader: "Please turn the following \"{title}\" Japan route into a practical day-by-day itinerary:\nRequirements:\n1. Add specific public transit options (JR / private rail / subway / bus lines and realistic travel times) between stops.\n2. Suggest reasonable visit durations and arrival/meal times, flagging any opening-hour conflicts.\n3. Include 1-line highlights and 1 rainy-day backup per day.\n\nOptimized stops from JPGO Map:",
+        aiPromptDayHead: "\n[Day {d} | {n} stops | Route est: {meta}]",
+        aiPromptHours: "Hours: {oh}",
+        aiPromptLeg: "  ↓ ~{km} km (est. {min} min)",
+        aiPromptFooter: "\nPlease format clearly with a timeline or table!",
         nudgeTripLead: "💡 Or follow curated regional lists:",
         nudgeTripCta: "Embed into your Google Maps (Auto-sync) →",
         statsTopPrefsHeading: "🏆 Top 15 Prefectures (Click to filter)",
@@ -2114,6 +2536,7 @@
         handleExplore: "🗺️ Explore: {n} places",
         handleAnime: "🎬 Anime Spots ({n} active)",
         handleTripStarred: "⭐ My Trip ({n} places)",
+        handleTripPlanner: "✨ Auto Plan ({n}d)",
         handleTripVisited: "✅ Visited ({n} places)",
         handleStats: "📊 Stats & Google Maps",
         hintCollapsed: "Swipe up",
@@ -2577,9 +3000,19 @@
     // ============================================================
     const state = {
       activeTab: "explore",     // explore | anime | trip | stats
-      tripSubTab: "starred",    // starred | visited
+      tripSubTab: "starred",    // starred | planner | visited
       tripMapOnly: false,
       sharedTrip: null,         // { name, ids: Set<number> } | null
+      planSource: "area",       // starred | area
+      planArea: "pref:京都府",
+      planStyle: "balanced",
+      planDays: 3,
+      planPace: 6,
+      planRouteMode: "driving",
+      planUseOsrm: true,
+      planMapOnly: false,
+      planActiveDay: -1,        // -1 = all days, 0..N-1 = specific day
+      plan: null,               // { title, customTitle, days: number[][] } | null
       q: "",
       region: "",
       pref: "",
@@ -2631,9 +3064,13 @@
       } else if (state.activeTab === "anime") {
         tEl.textContent = t("handleAnime", { n: animeState.active.size });
       } else if (state.activeTab === "trip") {
-        tEl.textContent = state.tripSubTab === "starred"
-          ? t("handleTripStarred", { n: userState.starred.size })
-          : t("handleTripVisited", { n: userState.visited.size });
+        if (state.tripSubTab === "planner") {
+          tEl.textContent = t("handleTripPlanner", { n: state.plan ? state.plan.days.length : state.planDays });
+        } else {
+          tEl.textContent = state.tripSubTab === "starred"
+            ? t("handleTripStarred", { n: userState.starred.size })
+            : t("handleTripVisited", { n: userState.visited.size });
+        }
       } else {
         tEl.textContent = t("handleStats");
       }
@@ -2980,6 +3417,7 @@
 
       rebuildRegionSelect();
       populatePrefSelect();
+      populatePlanAreaSelect();
       renderCategoryChips();
 
       const chipsWrap = document.getElementById("categoryChips");
@@ -3025,15 +3463,24 @@
       if (!el) return;
       el.textContent = state.radarCenter
         ? t("radarInfoDist", { km: state.radarKm })
-        : (state.tripMapOnly ? t("radarInfoTripOnly") : "");
+        : (state.planMapOnly ? t("radarInfoPlanOnly") : (state.tripMapOnly ? t("radarInfoTripOnly") : ""));
     }
 
     function applyFilters(fitMap = false) {
       const bounds = state.onlyBounds ? map.getBounds() : null;
       const qTerms = state.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      const planIdSet = (state.planMapOnly && state.plan)
+        ? new Set(
+            (state.planActiveDay >= 0 && state.plan.days[state.planActiveDay]
+              ? [state.plan.days[state.planActiveDay]]
+              : state.plan.days
+            ).flat()
+          )
+        : null;
 
       filteredPlaces = PLACES.filter(p => {
         if (state.sharedTrip && !state.sharedTrip.ids.has(p.id)) return false;
+        if (planIdSet && !planIdSet.has(p.id)) return false;
         if (state.tripMapOnly && !userState.starred.has(p.id)) return false;
         if (state.region && p.region !== state.region) return false;
         if (state.pref && p.pref !== state.pref) return false;
@@ -3170,15 +3617,666 @@
     }
 
     // ============================================================
-    // ⭐ Trip Tab & 1-Click Shareable URL (?trip=...)
+    // ⭐ Trip Tab, 1-Click Share (?trip=...) & Level 2 Auto Planner (?plan=...)
     // ============================================================
+    const planLayerGroup = L.layerGroup().addTo(map);
+    const PLAN_DAY_COLORS = ["#0284c7", "#f97316", "#16a34a", "#a855f7", "#e11d48", "#0d9488", "#d97706"];
+    const osrmRouteCache = new Map();
+    const planDayMetrics = new Map();
+    let planRenderGen = 0;
+
+    function encodePlanDays(days) {
+      return (days || [])
+        .filter(d => Array.isArray(d) && d.length > 0)
+        .map(d => d.map(Number).filter(n => Number.isInteger(n) && n > 0).map(n => n.toString(36)).join("."))
+        .filter(Boolean)
+        .join("|");
+    }
+
+    function decodePlanParam(str) {
+      if (!str || typeof str !== "string") return [];
+      const out = [];
+      const rawDays = str.split("|").slice(0, 10);
+      for (const dStr of rawDays) {
+        const ids = [];
+        const seen = new Set();
+        for (const tok of dStr.split(/[.,]/).map(s => s.trim()).filter(Boolean)) {
+          if (!/^[0-9a-zA-Z]+$/.test(tok)) continue;
+          const id = parseInt(tok, 36);
+          if (Number.isInteger(id) && id > 0 && placeById.has(id) && !seen.has(id)) {
+            seen.add(id);
+            ids.push(id);
+          }
+        }
+        if (ids.length > 0) out.push(ids);
+      }
+      return out;
+    }
+
+    function populatePlanAreaSelect() {
+      const sel = document.getElementById("planAreaSelect");
+      if (!sel) return;
+      const prev = state.planArea;
+      const prefCounts = {};
+      PLACES.forEach(p => { prefCounts[p.pref] = (prefCounts[p.pref] || 0) + 1; });
+
+      sel.innerHTML = "";
+      const ogReg = document.createElement("optgroup");
+      ogReg.label = currentLang === "en" ? "Regions" : "日本大區域";
+      REGION_ORDER.filter(r => FILTER_REG_COUNTS[r]).forEach(r => {
+        const opt = document.createElement("option");
+        opt.value = `region:${r}`;
+        opt.textContent = `${displayRegion(r)} (${FILTER_REG_COUNTS[r]})`;
+        ogReg.appendChild(opt);
+      });
+      sel.appendChild(ogReg);
+
+      const ogPref = document.createElement("optgroup");
+      ogPref.label = currentLang === "en" ? "Prefectures" : "都道府縣";
+      Object.entries(prefCounts).sort((a, b) => b[1] - a[1]).forEach(([pref, cnt]) => {
+        const opt = document.createElement("option");
+        opt.value = `pref:${pref}`;
+        opt.textContent = `${displayPref(pref)} (${cnt})`;
+        ogPref.appendChild(opt);
+      });
+      sel.appendChild(ogPref);
+
+      if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+      else if (sel.options.length > 0) state.planArea = sel.value;
+    }
+
+    const STYLE_CAT_WEIGHTS = {
+      balanced: { "拉麵・麵類": 2.5, "壽司・海鮮・和食・餐酒": 2.8, "燒肉・肉料理・炸物": 2.4, "咖啡・甜點・烘焙": 2.2, "神社・寺廟・城堡・文化": 2.8, "自然風景・公園・展望": 2.8, "購物・古著・選物・商圈": 2.0, "溫泉・住宿飯店": 1.6, "交通・車站・機場・港": 0.6, "其他待分類": 0.9 },
+      food: { "拉麵・麵類": 4.2, "壽司・海鮮・和食・餐酒": 4.2, "燒肉・肉料理・炸物": 4.0, "咖啡・甜點・烘焙": 3.4, "購物・古著・選物・商圈": 1.0, "神社・寺廟・城堡・文化": 0.9, "自然風景・公園・展望": 0.8, "溫泉・住宿飯店": 0.6, "交通・車站・機場・港": 0.3, "其他待分類": 0.5 },
+      culture: { "神社・寺廟・城堡・文化": 4.5, "自然風景・公園・展望": 4.2, "咖啡・甜點・烘焙": 2.1, "壽司・海鮮・和食・餐酒": 2.0, "拉麵・麵類": 1.6, "溫泉・住宿飯店": 1.4, "購物・古著・選物・商圈": 1.1, "燒肉・肉料理・炸物": 1.0, "交通・車站・機場・港": 0.7, "其他待分類": 0.6 },
+      cafe_shop: { "咖啡・甜點・烘焙": 4.4, "購物・古著・選物・商圈": 4.4, "自然風景・公園・展望": 1.9, "壽司・海鮮・和食・餐酒": 1.7, "拉麵・麵類": 1.6, "燒肉・肉料理・炸物": 1.4, "神社・寺廟・城堡・文化": 1.3, "溫泉・住宿飯店": 0.8, "交通・車站・機場・港": 0.4, "其他待分類": 0.6 },
+      onsen: { "溫泉・住宿飯店": 4.6, "自然風景・公園・展望": 4.0, "神社・寺廟・城堡・文化": 2.8, "壽司・海鮮・和食・餐酒": 2.3, "咖啡・甜點・烘焙": 2.2, "拉麵・麵類": 1.5, "燒肉・肉料理・炸物": 1.3, "購物・古著・選物・商圈": 0.9, "交通・車站・機場・港": 0.5, "其他待分類": 0.6 },
+    };
+
+    function pickSpotsForAreaPlan(areaKey, style, targetCount) {
+      const [kind, val] = String(areaKey || "").split(":");
+      const pool = PLACES.filter(p => (kind === "region" ? p.region === val : p.pref === val));
+      if (pool.length === 0) return [];
+      const weights = STYLE_CAT_WEIGHTS[style] || STYLE_CAT_WEIGHTS.balanced;
+      const scored = pool.map(p => {
+        const w = (weights[p.cat] || 1.0)
+          + (p.hasOsm ? 1.8 : 0)
+          + (p.note ? 1.4 : 0)
+          - (p.dup ? 2.5 : 0)
+          + Math.random() * 1.4;
+        return { p, w };
+      }).sort((a, b) => b.w - a.w);
+
+      const picked = [];
+      const catCounts = {};
+      const maxPerCat = style === "balanced" ? Math.max(2, Math.ceil(targetCount * 0.28)) : targetCount;
+      for (const { p } of scored) {
+        if (picked.length >= targetCount) break;
+        if ((catCounts[p.cat] || 0) >= maxPerCat) continue;
+        if (picked.some(q => haversineKm(p.lat, p.lng, q.lat, q.lng) < 0.06)) continue;
+        picked.push(p);
+        catCounts[p.cat] = (catCounts[p.cat] || 0) + 1;
+      }
+      if (picked.length < Math.min(targetCount, scored.length)) {
+        const usedIds = new Set(picked.map(x => x.id));
+        for (const { p } of scored) {
+          if (picked.length >= targetCount) break;
+          if (!usedIds.has(p.id)) {
+            picked.push(p);
+            usedIds.add(p.id);
+          }
+        }
+      }
+      return picked;
+    }
+
+    function clusterSpotsIntoDays(places, reqDays) {
+      const n = places.length;
+      if (n === 0) return [];
+      const k = Math.max(1, Math.min(reqDays, n));
+      if (k === 1) return [places.slice()];
+      if (n <= k) return places.map(p => [p]);
+
+      // K-Means++ initialization by geographic distance
+      const centroids = [{ lat: places[0].lat, lng: places[0].lng }];
+      while (centroids.length < k) {
+        let bestP = places[0];
+        let bestDist = -1;
+        for (const p of places) {
+          let minD = Infinity;
+          for (const c of centroids) {
+            const d = haversineKm(p.lat, p.lng, c.lat, c.lng);
+            if (d < minD) minD = d;
+          }
+          if (minD > bestDist) {
+            bestDist = minD;
+            bestP = p;
+          }
+        }
+        centroids.push({ lat: bestP.lat, lng: bestP.lng });
+      }
+
+      const maxCap = Math.ceil(n / k);
+      let clusters = Array.from({ length: k }, () => []);
+      for (let iter = 0; iter < 10; iter++) {
+        clusters = Array.from({ length: k }, () => []);
+        const counts = new Array(k).fill(0);
+        // Assign spots with largest centroid separation priority first
+        const ranked = places.map(p => {
+          const dists = centroids.map((c, idx) => ({ idx, d: haversineKm(p.lat, p.lng, c.lat, c.lng) })).sort((a, b) => a.d - b.d);
+          const margin = dists.length > 1 ? dists[1].d - dists[0].d : dists[0].d;
+          return { p, dists, margin };
+        }).sort((a, b) => b.margin - a.margin);
+
+        for (const item of ranked) {
+          let chosen = item.dists.find(x => counts[x.idx] < maxCap);
+          if (!chosen) chosen = item.dists[0];
+          clusters[chosen.idx].push(item.p);
+          counts[chosen.idx]++;
+        }
+
+        // Recompute centroids
+        for (let c = 0; c < k; c++) {
+          if (clusters[c].length > 0) {
+            centroids[c] = {
+              lat: clusters[c].reduce((s, p) => s + p.lat, 0) / clusters[c].length,
+              lng: clusters[c].reduce((s, p) => s + p.lng, 0) / clusters[c].length,
+            };
+          }
+        }
+      }
+
+      const nonEmpty = clusters.filter(c => c.length > 0);
+      // Sort days along dominant geographic axis for smooth multi-day progression
+      const lats = places.map(p => p.lat);
+      const lngs = places.map(p => p.lng);
+      const latSpan = Math.max(...lats) - Math.min(...lats);
+      const lngSpan = Math.max(...lngs) - Math.min(...lngs);
+      nonEmpty.sort((a, b) => {
+        const ac = a.reduce((s, p) => s + (latSpan > lngSpan ? -p.lat : p.lng), 0) / a.length;
+        const bc = b.reduce((s, p) => s + (latSpan > lngSpan ? -p.lat : p.lng), 0) / b.length;
+        return ac - bc;
+      });
+      return nonEmpty;
+    }
+
+    function optimizeDayOrder(places) {
+      if (places.length <= 2) return places.slice();
+      const totalDist = arr => {
+        let s = 0;
+        for (let i = 0; i < arr.length - 1; i++) s += haversineKm(arr[i].lat, arr[i].lng, arr[i + 1].lat, arr[i + 1].lng);
+        return s;
+      };
+
+      let bestPath = places.slice();
+      let bestLen = Infinity;
+      for (let start = 0; start < places.length; start++) {
+        const used = new Set([start]);
+        const path = [places[start]];
+        while (path.length < places.length) {
+          const last = path[path.length - 1];
+          let nextIdx = -1;
+          let minD = Infinity;
+          for (let j = 0; j < places.length; j++) {
+            if (used.has(j)) continue;
+            const d = haversineKm(last.lat, last.lng, places[j].lat, places[j].lng);
+            if (d < minD) { minD = d; nextIdx = j; }
+          }
+          used.add(nextIdx);
+          path.push(places[nextIdx]);
+        }
+        // 2-opt refinement
+        let improved = true;
+        let guard = 0;
+        while (improved && guard++ < 40) {
+          improved = false;
+          for (let i = 0; i < path.length - 2; i++) {
+            for (let k = i + 2; k < path.length; k++) {
+              const cand = path.slice(0, i + 1).concat(path.slice(i + 1, k + 1).reverse(), path.slice(k + 1));
+              if (totalDist(cand) + 1e-6 < totalDist(path)) {
+                path.splice(0, path.length, ...cand);
+                improved = true;
+              }
+            }
+          }
+        }
+        const d = totalDist(path);
+        if (d < bestLen) {
+          bestLen = d;
+          bestPath = path;
+        }
+      }
+
+      // If stays/onsen sit at index 0 rather than the end, reverse direction
+      if (bestPath.length >= 2 && bestPath[0].cat === "溫泉・住宿飯店" && bestPath[bestPath.length - 1].cat !== "溫泉・住宿飯店") {
+        bestPath.reverse();
+      }
+      return bestPath;
+    }
+
+    function getStopSlotLabel(place, idx, total) {
+      if (place.cat === "溫泉・住宿飯店" && idx >= total - 1) return t("slotEvening");
+      if (idx === 0) return t("slotMorning");
+      if (idx === 1 && TABELOG_CATS.has(place.cat)) return place.cat === "咖啡・甜點・烘焙" ? t("slotCafe") : t("slotLunch");
+      if (place.cat === "咖啡・甜點・烘焙") return t("slotCafe");
+      if (idx >= total - 2 && TABELOG_CATS.has(place.cat)) return t("slotDinner");
+      if (idx < Math.ceil(total * 0.45)) return t("slotMorning");
+      if (idx < Math.ceil(total * 0.8)) return t("slotAfternoon");
+      return t("slotEvening");
+    }
+
+    function estimateStraightMetrics(stops) {
+      const legs = [];
+      let totalKm = 0;
+      let totalMin = 0;
+      const speedKmh = state.planRouteMode === "foot" ? 4.5 : 32;
+      for (let i = 0; i < stops.length - 1; i++) {
+        const km = haversineKm(stops[i].lat, stops[i].lng, stops[i + 1].lat, stops[i + 1].lng) * 1.25;
+        const min = Math.max(2, Math.round((km / speedKmh) * 60));
+        totalKm += km;
+        totalMin += min;
+        legs.push({ km, min });
+      }
+      return {
+        coords: stops.map(p => [p.lat, p.lng]),
+        legs,
+        totalKm,
+        totalMin,
+        fallback: true,
+      };
+    }
+
+    async function fetchOsrmRouteForDay(stops) {
+      if (stops.length < 2) {
+        return { coords: stops.map(p => [p.lat, p.lng]), legs: [], totalKm: 0, totalMin: 0, fallback: false };
+      }
+      if (!state.planUseOsrm) {
+        return estimateStraightMetrics(stops);
+      }
+      let maxJump = 0;
+      for (let i = 0; i < stops.length - 1; i++) {
+        const j = haversineKm(stops[i].lat, stops[i].lng, stops[i + 1].lat, stops[i + 1].lng);
+        if (j > maxJump) maxJump = j;
+      }
+      if (maxJump > 220) {
+        return estimateStraightMetrics(stops);
+      }
+      const profile = state.planRouteMode === "foot" ? "foot" : "driving";
+      const key = `${profile}:${stops.map(p => p.id).join(",")}`;
+      if (osrmRouteCache.has(key)) return osrmRouteCache.get(key);
+
+      const coordsStr = stops.map(p => `${p.lng.toFixed(6)},${p.lat.toFixed(6)}`).join(";");
+      const url = `https://router.project-osrm.org/route/v1/${profile}/${coordsStr}?overview=simplified&geometries=geojson`;
+      const ctrl = typeof AbortController === "function" ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 6000) : null;
+      try {
+        const res = await fetch(url, ctrl ? { signal: ctrl.signal } : undefined);
+        if (timer) clearTimeout(timer);
+        if (!res.ok) throw new Error("OSRM HTTP " + res.status);
+        const data = await res.json();
+        const route = data && data.routes && data.routes[0];
+        if (!route || !route.geometry || !Array.isArray(route.geometry.coordinates)) throw new Error("No OSRM route");
+        const parsed = {
+          coords: route.geometry.coordinates.map(([lng, lat]) => [lat, lng]),
+          legs: (route.legs || []).map(l => ({ km: (l.distance || 0) / 1000, min: Math.max(1, Math.round((l.duration || 0) / 60)) })),
+          totalKm: (route.distance || 0) / 1000,
+          totalMin: Math.max(1, Math.round((route.duration || 0) / 60)),
+          fallback: false,
+        };
+        osrmRouteCache.set(key, parsed);
+        return parsed;
+      } catch {
+        if (timer) clearTimeout(timer);
+        return estimateStraightMetrics(stops);
+      }
+    }
+
+    function buildGoogleMapsDayUrl(stops) {
+      if (!stops || stops.length === 0) return "";
+      if (stops.length === 1) return stops[0].url;
+      const origin = `${stops[0].lat},${stops[0].lng}`;
+      const destination = `${stops[stops.length - 1].lat},${stops[stops.length - 1].lng}`;
+      const u = new URL("https://www.google.com/maps/dir/");
+      u.searchParams.set("api", "1");
+      u.searchParams.set("origin", origin);
+      u.searchParams.set("destination", destination);
+      if (stops.length > 2) {
+        u.searchParams.set("waypoints", stops.slice(1, 10).slice(0, -1).map(p => `${p.lat},${p.lng}`).join("|"));
+      }
+      u.searchParams.set("travelmode", state.planRouteMode === "foot" ? "walking" : "transit");
+      return u.toString();
+    }
+
+    async function renderPlanMapAndRoutes(fitBounds = false) {
+      const gen = ++planRenderGen;
+      planLayerGroup.clearLayers();
+      planDayMetrics.clear();
+      const statusEl = document.getElementById("planRouteStatus");
+      if (!state.plan || !Array.isArray(state.plan.days) || state.plan.days.length === 0) {
+        if (statusEl) statusEl.textContent = "";
+        return;
+      }
+
+      const visibleDayIndices = (state.planActiveDay >= 0 && state.plan.days[state.planActiveDay])
+        ? [state.planActiveDay]
+        : state.plan.days.map((_, idx) => idx);
+
+      const allBounds = [];
+      const previewLines = new Map();
+      for (const dayIdx of visibleDayIndices) {
+        const color = PLAN_DAY_COLORS[dayIdx % PLAN_DAY_COLORS.length];
+        const stops = (state.plan.days[dayIdx] || []).map(id => placeById.get(id)).filter(Boolean);
+        planDayMetrics.set(dayIdx, estimateStraightMetrics(stops));
+
+        stops.forEach((p, sIdx) => {
+          allBounds.push([p.lat, p.lng]);
+          const pin = L.marker([p.lat, p.lng], {
+            zIndexOffset: 600 + sIdx,
+            icon: L.divIcon({
+              className: "",
+              html: `<div class="plan-map-pin" style="background:${color};">${sIdx + 1}</div>`,
+              iconSize: [24, 24],
+              iconAnchor: [12, 12],
+            }),
+          });
+          pin.on("click", () => openPlaceDetail(p, true));
+          planLayerGroup.addLayer(pin);
+        });
+
+        if (stops.length >= 2) {
+          const preview = L.polyline(stops.map(p => [p.lat, p.lng]), {
+            color,
+            weight: 3.5,
+            opacity: 0.72,
+            dashArray: state.planUseOsrm ? "6 6" : undefined,
+          }).addTo(planLayerGroup);
+          previewLines.set(dayIdx, preview);
+        }
+      }
+
+      if (fitBounds && allBounds.length > 0) {
+        map.fitBounds(allBounds, { padding: [48, 48], maxZoom: 14 });
+      }
+      renderPlanDaysOnly();
+
+      if (!state.planUseOsrm) {
+        if (statusEl) statusEl.textContent = t("planOsrmOffStatus");
+        return;
+      }
+
+      if (statusEl) statusEl.textContent = t("planOsrmFetching");
+      let anyFallback = false;
+      let anyLive = false;
+      await Promise.all(visibleDayIndices.map(async dayIdx => {
+        const stops = (state.plan.days[dayIdx] || []).map(id => placeById.get(id)).filter(Boolean);
+        if (stops.length < 2) return;
+        const route = await fetchOsrmRouteForDay(stops);
+        if (gen !== planRenderGen) return;
+        planDayMetrics.set(dayIdx, route);
+        if (route.fallback) {
+          anyFallback = true;
+        } else {
+          anyLive = true;
+          const color = PLAN_DAY_COLORS[dayIdx % PLAN_DAY_COLORS.length];
+          const oldLine = previewLines.get(dayIdx);
+          if (oldLine) planLayerGroup.removeLayer(oldLine);
+          L.polyline(route.coords, { color, weight: 4.5, opacity: 0.88 }).addTo(planLayerGroup);
+        }
+      }));
+
+      if (gen !== planRenderGen) return;
+      if (statusEl) {
+        statusEl.textContent = anyLive ? (anyFallback ? t("planOsrmFallback") : t("planOsrmLive")) : t("planOsrmFallback");
+      }
+      renderPlanDaysOnly();
+    }
+
+    function renderPlanDaysOnly() {
+      const tabsEl = document.getElementById("planDayTabs");
+      const daysEl = document.getElementById("planDaysContainer");
+      if (!tabsEl || !daysEl || !state.plan) return;
+
+      const nDays = state.plan.days.length;
+      tabsEl.innerHTML = "";
+      const allBtn = document.createElement("button");
+      allBtn.type = "button";
+      allBtn.className = `plan-day-pill ${state.planActiveDay === -1 ? "active" : ""}`;
+      allBtn.textContent = t("planAllDaysTab", { n: nDays });
+      allBtn.onclick = () => {
+        state.planActiveDay = -1;
+        if (state.planMapOnly) applyFilters(false);
+        renderPlanMapAndRoutes(true);
+      };
+      tabsEl.appendChild(allBtn);
+
+      state.plan.days.forEach((dayIds, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `plan-day-pill ${state.planActiveDay === idx ? "active" : ""}`;
+        btn.textContent = t("planDayTab", { d: idx + 1, n: dayIds.length });
+        if (state.planActiveDay === idx) btn.style.background = PLAN_DAY_COLORS[idx % PLAN_DAY_COLORS.length];
+        btn.onclick = () => {
+          state.planActiveDay = idx;
+          if (state.planMapOnly) applyFilters(false);
+          renderPlanMapAndRoutes(true);
+        };
+        tabsEl.appendChild(btn);
+      });
+
+      const visibleDayIndices = (state.planActiveDay >= 0 && state.plan.days[state.planActiveDay])
+        ? [state.planActiveDay]
+        : state.plan.days.map((_, idx) => idx);
+
+      daysEl.innerHTML = visibleDayIndices.map(dayIdx => {
+        const color = PLAN_DAY_COLORS[dayIdx % PLAN_DAY_COLORS.length];
+        const stops = (state.plan.days[dayIdx] || []).map(id => placeById.get(id)).filter(Boolean);
+        const metrics = planDayMetrics.get(dayIdx) || estimateStraightMetrics(stops);
+        const metaText = stops.length >= 2
+          ? `${t("planStopCountUnit", { n: stops.length })} · ${metrics.totalKm.toFixed(1)} km · ~${metrics.totalMin}m`
+          : t("planStopCountUnit", { n: stops.length });
+        const gmapsUrl = buildGoogleMapsDayUrl(stops);
+
+        const rowsHtml = stops.map((p, sIdx) => {
+          const slot = getStopSlotLabel(p, sIdx, stops.length);
+          const leg = metrics.legs && metrics.legs[sIdx];
+          const legHtml = leg
+            ? `<div class="plan-leg-divider">↓ ${leg.km.toFixed(1)} km · ~${leg.min} min</div>`
+            : "";
+          return `
+            <div class="plan-stop-row" onclick="focusPlaceById(${p.id})">
+              <div class="plan-stop-num" style="background:${color};">${sIdx + 1}</div>
+              <div class="plan-stop-main">
+                <div class="plan-stop-name">${escapeHtml(p.title)}</div>
+                <div class="plan-stop-sub">${escapeHtml(slot)} · ${escapeHtml(displayPref(p.pref))} · ${CAT_ICONS[p.cat] || "📍"} ${escapeHtml(displayCat(p.cat))}${p.oh ? ` · 🕒` : ""}</div>
+              </div>
+              <div class="plan-stop-tools" onclick="event.stopPropagation()">
+                ${sIdx > 0 ? `<button class="mini-btn" type="button" title="${escapeHtml(t("planMoveUpTitle"))}" onclick="planMoveStop(${dayIdx}, ${sIdx}, -1)">↑</button>` : ""}
+                ${sIdx < stops.length - 1 ? `<button class="mini-btn" type="button" title="${escapeHtml(t("planMoveDownTitle"))}" onclick="planMoveStop(${dayIdx}, ${sIdx}, 1)">↓</button>` : ""}
+                ${nDays > 1 ? `<button class="mini-btn" type="button" title="${escapeHtml(t("planShiftDayTitle"))}" onclick="planShiftStopDay(${dayIdx}, ${sIdx})">D${((dayIdx + 1) % nDays) + 1}</button>` : ""}
+                <button class="mini-btn" type="button" title="${escapeHtml(t("planSwapSpotTitle"))}" onclick="planSwapStop(${dayIdx}, ${sIdx})">🔀</button>
+                <button class="mini-btn" type="button" title="${escapeHtml(t("planRemoveStopTitle"))}" onclick="planRemoveStop(${dayIdx}, ${sIdx})">✕</button>
+              </div>
+            </div>
+            ${legHtml}
+          `;
+        }).join("");
+
+        return `
+          <div class="plan-day-card">
+            <div class="plan-day-head">
+              <div>
+                <div class="plan-day-title"><span class="plan-day-dot" style="background:${color};"></span><span>Day ${dayIdx + 1}</span></div>
+                <div class="plan-day-meta">${escapeHtml(metaText)}</div>
+              </div>
+              ${gmapsUrl ? `<a class="mini-btn" href="${escapeHtml(gmapsUrl)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(t("planStopNavTitle"))}">${escapeHtml(t("planDayGmaps"))} ↗</a>` : ""}
+            </div>
+            ${rowsHtml}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderPlanUI() {
+      const modeAreaBtn = document.getElementById("planModeArea");
+      const modeStarBtn = document.getElementById("planModeStarred");
+      const areaRow = document.getElementById("planAreaRow");
+      const emptyHint = document.getElementById("planEmptyHint");
+      const resWrap = document.getElementById("planResultWrap");
+      const osrmBtn = document.getElementById("btnPlanOsrmToggle");
+      const mapOnlyBtn = document.getElementById("btnPlanMapOnly");
+
+      if (modeAreaBtn) modeAreaBtn.classList.toggle("active", state.planSource === "area");
+      if (modeStarBtn) modeStarBtn.classList.toggle("active", state.planSource === "starred");
+      if (areaRow) areaRow.style.display = state.planSource === "area" ? "grid" : "none";
+      if (osrmBtn) {
+        osrmBtn.classList.toggle("active", state.planUseOsrm);
+        osrmBtn.textContent = state.planUseOsrm ? t("btnPlanOsrmOn") : t("btnPlanOsrmOff");
+      }
+      if (mapOnlyBtn) mapOnlyBtn.classList.toggle("active", state.planMapOnly);
+
+      const hasPlan = Boolean(state.plan && Array.isArray(state.plan.days) && state.plan.days.length > 0);
+      if (emptyHint) emptyHint.style.display = hasPlan ? "none" : "block";
+      if (resWrap) resWrap.style.display = hasPlan ? "flex" : "none";
+      if (hasPlan) renderPlanDaysOnly();
+    }
+
+    function generateTripPlan() {
+      state.planDays = Number(document.getElementById("planDaysSelect")?.value || 3);
+      state.planPace = Number(document.getElementById("planPaceSelect")?.value || 6);
+      state.planStyle = document.getElementById("planStyleSelect")?.value || "balanced";
+      state.planRouteMode = document.getElementById("planRouteModeSelect")?.value || "driving";
+      state.planArea = document.getElementById("planAreaSelect")?.value || state.planArea;
+
+      let pool = [];
+      let defaultTitle = "";
+      if (state.planSource === "starred") {
+        if (userState.starred.size < 2) {
+          showToast(t("planNoStarredErr"));
+          return false;
+        }
+        pool = PLACES.filter(p => userState.starred.has(p.id));
+        defaultTitle = (document.getElementById("tripTitleInput")?.value || "").trim() || t("subTabStarred");
+      } else {
+        const targetCount = state.planDays * state.planPace;
+        pool = pickSpotsForAreaPlan(state.planArea, state.planStyle, targetCount);
+        if (pool.length === 0) {
+          showToast(t("planAreaEmptyErr"));
+          return false;
+        }
+        const [kind, val] = String(state.planArea || "").split(":");
+        defaultTitle = kind === "region" ? displayRegion(val) : displayPref(val);
+      }
+
+      const dayBuckets = clusterSpotsIntoDays(pool, state.planDays);
+      const orderedDays = dayBuckets.map(bucket => optimizeDayOrder(bucket).map(p => p.id));
+      state.plan = { title: defaultTitle, days: orderedDays };
+      state.planActiveDay = -1;
+      renderPlanUI();
+      renderPlanMapAndRoutes(true);
+      updateSheetHandleLabel();
+      showToast(t("planGeneratedToast", { days: orderedDays.length, spots: orderedDays.reduce((s, d) => s + d.length, 0) }));
+      return true;
+    }
+
+    function buildAiPlannerPrompt() {
+      if (!state.plan || !state.plan.days.length) return "";
+      const title = (document.getElementById("tripTitleInput")?.value || "").trim() || state.plan.title || "Japan Trip";
+      const lines = [t("aiPromptHeader", { title })];
+      state.plan.days.forEach((dayIds, dayIdx) => {
+        const stops = dayIds.map(id => placeById.get(id)).filter(Boolean);
+        const metrics = planDayMetrics.get(dayIdx) || estimateStraightMetrics(stops);
+        const meta = stops.length >= 2 ? `${metrics.totalKm.toFixed(1)} km / ~${metrics.totalMin} min` : t("planStopCountUnit", { n: stops.length });
+        lines.push(t("aiPromptDayHead", { d: dayIdx + 1, n: stops.length, meta }));
+        stops.forEach((p, sIdx) => {
+          const slot = getStopSlotLabel(p, sIdx, stops.length);
+          const jaPart = p.ja && p.ja !== p.title ? ` (${p.ja})` : "";
+          const ohPart = p.oh ? ` | ${t("aiPromptHours", { oh: p.oh })}` : "";
+          lines.push(`${sIdx + 1}. [${slot}] ${p.title}${jaPart} — ${displayPref(p.pref)}・${displayCat(p.cat)} (${p.lat.toFixed(5)}, ${p.lng.toFixed(5)})${ohPart}`);
+          const leg = metrics.legs && metrics.legs[sIdx];
+          if (leg) lines.push(t("aiPromptLeg", { km: leg.km.toFixed(1), min: leg.min }));
+        });
+      });
+      lines.push(t("aiPromptFooter"));
+      return lines.join("\n");
+    }
+
+    window.focusPlaceById = function(id) {
+      const p = placeById.get(id);
+      if (p) focusPlace(p);
+    };
+    window.planMoveStop = function(dayIdx, stopIdx, delta) {
+      if (!state.plan || !state.plan.days[dayIdx]) return;
+      const arr = state.plan.days[dayIdx];
+      const next = stopIdx + delta;
+      if (next < 0 || next >= arr.length) return;
+      [arr[stopIdx], arr[next]] = [arr[next], arr[stopIdx]];
+      renderPlanMapAndRoutes(false);
+    };
+    window.planShiftStopDay = function(dayIdx, stopIdx) {
+      if (!state.plan || state.plan.days.length < 2) return;
+      const [id] = state.plan.days[dayIdx].splice(stopIdx, 1);
+      const nextDay = (dayIdx + 1) % state.plan.days.length;
+      state.plan.days[nextDay].push(id);
+      const stops = state.plan.days[nextDay].map(x => placeById.get(x)).filter(Boolean);
+      state.plan.days[nextDay] = optimizeDayOrder(stops).map(p => p.id);
+      renderPlanMapAndRoutes(false);
+    };
+    window.planSwapStop = function(dayIdx, stopIdx) {
+      if (!state.plan || !state.plan.days[dayIdx]) return;
+      const cur = placeById.get(state.plan.days[dayIdx][stopIdx]);
+      if (!cur) return;
+      const used = new Set(state.plan.days.flat());
+      const candidates = PLACES.filter(p => !used.has(p.id) && p.pref === cur.pref)
+        .map(p => ({ p, d: haversineKm(cur.lat, cur.lng, p.lat, p.lng) }))
+        .sort((a, b) => a.d - b.d)
+        .slice(0, 8);
+      if (candidates.length === 0) {
+        showToast(t("planSwappedNone"));
+        return;
+      }
+      const chosen = candidates[Math.floor(Math.random() * candidates.length)].p;
+      state.plan.days[dayIdx][stopIdx] = chosen.id;
+      renderPlanMapAndRoutes(false);
+      showToast(t("planSwappedToast", { title: chosen.title }));
+    };
+    window.planRemoveStop = function(dayIdx, stopIdx) {
+      if (!state.plan || !state.plan.days[dayIdx]) return;
+      state.plan.days[dayIdx].splice(stopIdx, 1);
+      state.plan.days = state.plan.days.filter(d => d.length > 0);
+      if (state.plan.days.length === 0) {
+        state.plan = null;
+        state.planMapOnly = false;
+        applyFilters(false);
+      } else if (state.planActiveDay >= state.plan.days.length) {
+        state.planActiveDay = -1;
+      }
+      renderPlanUI();
+      renderPlanMapAndRoutes(false);
+      updateSheetHandleLabel();
+    };
+
     function renderTripList() {
       const shareCard = document.getElementById("tripShareCard");
+      const nudgeRow = document.getElementById("tripNudgeRow");
       const wrap = document.getElementById("tripList");
+      const plannerWrap = document.getElementById("tripPlannerWrap");
+      const isPlanner = state.tripSubTab === "planner";
       const isStarredView = state.tripSubTab === "starred";
-      shareCard.style.display = isStarredView ? "flex" : "none";
+
       document.getElementById("subTabStarred").classList.toggle("active", isStarredView);
-      document.getElementById("subTabVisited").classList.toggle("active", !isStarredView);
+      document.getElementById("subTabPlanner").classList.toggle("active", isPlanner);
+      document.getElementById("subTabVisited").classList.toggle("active", state.tripSubTab === "visited");
+
+      if (shareCard) shareCard.style.display = isStarredView ? "flex" : "none";
+      if (nudgeRow) nudgeRow.style.display = isPlanner ? "none" : "flex";
+      if (wrap) wrap.style.display = isPlanner ? "none" : "block";
+      if (plannerWrap) plannerWrap.style.display = isPlanner ? "flex" : "none";
+
+      if (isPlanner) {
+        renderPlanUI();
+        updateSheetHandleLabel();
+        return;
+      }
 
       const idSet = isStarredView ? userState.starred : userState.visited;
       const items = PLACES.filter(p => idSet.has(p.id));
@@ -3236,6 +4334,19 @@
 
     function checkInitialSharedTrip() {
       const params = new URLSearchParams(location.search);
+      const rawPlan = params.get("plan");
+      if (rawPlan) {
+        const days = decodePlanParam(rawPlan);
+        if (days.length > 0) {
+          const rawName = (params.get("name") || "").trim();
+          state.plan = { title: rawName || t("subTabPlanner"), days };
+          state.planActiveDay = -1;
+          state.tripSubTab = "planner";
+          switchTab("trip");
+          renderPlanMapAndRoutes(true);
+          showToast(t("planLoadedSharedToast", { days: days.length }));
+        }
+      }
       const rawTrip = params.get("trip");
       if (!rawTrip) return;
       const validIds = decodeTripParam(rawTrip);
@@ -3994,9 +5105,89 @@
       state.tripSubTab = "starred";
       renderTripList();
     };
+    document.getElementById("subTabPlanner").onclick = () => {
+      state.tripSubTab = "planner";
+      if (!state.plan && userState.starred.size >= 2) {
+        state.planSource = "starred";
+      }
+      renderTripList();
+    };
     document.getElementById("subTabVisited").onclick = () => {
       state.tripSubTab = "visited";
       renderTripList();
+    };
+
+    document.getElementById("btnQuickPlanStarred").onclick = () => {
+      if (userState.starred.size < 2) return showToast(t("planNoStarredErr"));
+      state.tripSubTab = "planner";
+      state.planSource = "starred";
+      renderTripList();
+      generateTripPlan();
+    };
+    document.getElementById("planModeArea").onclick = () => {
+      state.planSource = "area";
+      renderPlanUI();
+    };
+    document.getElementById("planModeStarred").onclick = () => {
+      state.planSource = "starred";
+      renderPlanUI();
+    };
+    document.getElementById("planRouteModeSelect").onchange = e => {
+      state.planRouteMode = e.target.value;
+      if (state.plan) renderPlanMapAndRoutes(false);
+    };
+    document.getElementById("btnGeneratePlan").onclick = generateTripPlan;
+    document.getElementById("btnPlanOsrmToggle").onclick = () => {
+      state.planUseOsrm = !state.planUseOsrm;
+      renderPlanUI();
+      if (state.plan) renderPlanMapAndRoutes(false);
+    };
+    document.getElementById("btnCopyAiPrompt").onclick = () => {
+      const prompt = buildAiPlannerPrompt();
+      if (!prompt) return showToast(t("planNeedPlanErr"));
+      copyToClipboard(prompt, t("planAiPromptCopied"));
+    };
+    document.getElementById("btnSharePlan").onclick = () => {
+      if (!state.plan || !state.plan.days.length) return showToast(t("planNeedPlanErr"));
+      const encoded = encodePlanDays(state.plan.days);
+      const u = new URL(`${location.origin}${location.pathname}`);
+      u.searchParams.set("plan", encoded);
+      const title = (document.getElementById("tripTitleInput")?.value || "").trim() || state.plan.title;
+      if (title) u.searchParams.set("name", title);
+      if (currentLang === "en") u.searchParams.set("lang", "en");
+      copyToClipboard(u.toString(), t("planShareCopied", { days: state.plan.days.length }));
+    };
+    document.getElementById("btnPlanMapOnly").onclick = () => {
+      if (!state.plan || !state.plan.days.length) return showToast(t("planNeedPlanErr"));
+      state.planMapOnly = !state.planMapOnly;
+      if (state.planMapOnly) {
+        state.tripMapOnly = false;
+        document.getElementById("btnTripMapOnly").classList.remove("active");
+      }
+      renderPlanUI();
+      applyFilters(state.planMapOnly);
+    };
+    document.getElementById("btnSavePlanToStar").onclick = () => {
+      if (!state.plan || !state.plan.days.length) return showToast(t("planNeedPlanErr"));
+      let added = 0;
+      state.plan.days.flat().forEach(id => {
+        if (!userState.starred.has(id)) {
+          userState.starred.add(id);
+          added++;
+        }
+      });
+      saveUserState();
+      renderList();
+      showToast(t("planSavedToast", { added, total: userState.starred.size }));
+    };
+    document.getElementById("btnClearPlan").onclick = () => {
+      state.plan = null;
+      state.planMapOnly = false;
+      planLayerGroup.clearLayers();
+      renderPlanUI();
+      applyFilters(false);
+      updateSheetHandleLabel();
+      showToast(t("planClearedToast"));
     };
 
     document.getElementById("btnShareTrip").onclick = () => {
@@ -4280,6 +5471,7 @@
 
       rebuildRegionSelect();
       populatePrefSelect();
+      populatePlanAreaSelect();
       renderCategoryChips();
       renderGmapsLists();
       renderChangelog();

@@ -1,13 +1,13 @@
-const CACHE_NAME = "jpgo-map-app-v9";
+const CACHE_NAME = "jpgo-map-app-v10";
 const CORE_ASSETS = [
   "./",
   "./index.html",
   "./places_data.js",
   "./pilgrimage_data.js",
   "./manifest.json",
-  "./icon.svg",
-  "./icon-192.png",
-  "./icon-512.png",
+  "./icon.svg?v=10",
+  "./icon-192.png?v=10",
+  "./icon-512.png?v=10",
 ];
 
 self.addEventListener("install", event => {
