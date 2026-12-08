@@ -1251,6 +1251,170 @@
       background: var(--warn-soft);
       color: var(--warn);
     }
+    .plan-stay-row {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+    }
+    .plan-stay-row input {
+      flex: 1;
+      min-width: 0;
+      font-size: 12px;
+      padding: 6px 8px;
+    }
+    .plan-stay-results {
+      display: none;
+      flex-direction: column;
+      gap: 3px;
+      max-height: 156px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--surface-2);
+      padding: 4px;
+      margin-top: 3px;
+    }
+    .plan-stay-results.show { display: flex; }
+    .plan-stay-res-item {
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+      padding: 5px 7px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: var(--surface-solid);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 11.5px;
+      gap: 1px;
+    }
+    .plan-stay-res-item:hover { border-color: var(--accent); }
+    .plan-stay-res-sub {
+      font-size: 10px;
+      color: var(--muted);
+    }
+    .plan-stay-active {
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 9px;
+      background: color-mix(in srgb, #10b981 11%, var(--surface-solid));
+      border: 1px solid color-mix(in srgb, #10b981 38%, var(--border));
+      font-size: 11px;
+      margin-top: 4px;
+    }
+    .plan-stay-active.show { display: flex; }
+    .plan-stay-active-name {
+      font-weight: 700;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 190px;
+    }
+    .plan-stay-active-tools {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .plan-stay-ret-lbl {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 10.5px;
+      color: var(--text);
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .plan-stay-pin {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: #ffffff;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 2px 10px rgba(5, 150, 105, 0.48);
+    }
+    .plan-stop-row.stay-row {
+      background: color-mix(in srgb, #10b981 8%, var(--surface-solid));
+      border-color: color-mix(in srgb, #10b981 36%, var(--border));
+      cursor: default;
+    }
+    .plan-stop-row.stay-row:hover { border-color: #10b981; }
+    .plan-concept-card {
+      background: linear-gradient(135deg, color-mix(in srgb, var(--purple) 8%, var(--surface-solid)), color-mix(in srgb, var(--accent) 8%, var(--surface-solid)));
+      border: 1px solid color-mix(in srgb, var(--purple) 32%, var(--border));
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12px;
+      line-height: 1.55;
+      box-shadow: var(--shadow-sm);
+    }
+    .plan-concept-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .plan-concept-title {
+      font-weight: 800;
+      font-size: 12.5px;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .plan-concept-tools {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .plan-concept-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+    .plan-concept-badge.ai-gemini {
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.14), rgba(124, 58, 237, 0.16));
+      color: var(--purple);
+      border-color: color-mix(in srgb, var(--purple) 36%, transparent);
+    }
+    .plan-concept-badge.ai-workers {
+      background: rgba(249, 115, 22, 0.14);
+      color: var(--warn);
+      border-color: color-mix(in srgb, var(--warn) 36%, transparent);
+    }
+    .plan-concept-badge.ai-local {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .plan-concept-badge.loading {
+      background: var(--chip-bg);
+      color: var(--muted);
+    }
+    .plan-concept-body {
+      color: var(--text);
+      font-size: 12px;
+      line-height: 1.58;
+    }
 
     /* Stats Pane */
     .kpi-grid {
@@ -2179,6 +2343,17 @@
             </div>
           </div>
 
+          <div class="planner-field" id="planStayField">
+            <label for="planStayInput" data-i18n="planStayLabel">🏨 住宿出發點（選填，留空則自動選起點）</label>
+            <div class="plan-stay-row">
+              <input id="planStayInput" type="text" data-i18n-placeholder="planStayPlaceholder" placeholder="搜飯店/車站，或貼座標/Google Maps 連結..." />
+              <button class="btn" id="btnStaySearch" type="button" data-i18n-title="planStaySearchTitle" title="搜尋住宿點">🔍</button>
+              <button class="btn" id="btnStayPickMap" type="button" data-i18n="planStayPickMap">🗺️ 點地圖</button>
+            </div>
+            <div class="plan-stay-results" id="planStayResults"></div>
+            <div class="plan-stay-active" id="planStayActive"></div>
+          </div>
+
           <button class="btn btn-primary planner-cta-btn" id="btnGeneratePlan" type="button" style="width:100%; padding:10px 12px; font-size:13px;" data-i18n="btnGeneratePlan">✨ 一鍵生成分天順路行程</button>
         </div>
 
@@ -2199,6 +2374,7 @@
             <div class="plan-route-status" id="planRouteStatus"></div>
           </div>
 
+          <div class="plan-concept-card" id="planConceptCard" style="display:none;"></div>
           <div class="plan-pass-banner" id="planPassBanner" style="display:none;"></div>
           <div class="plan-day-tabs" id="planDayTabs"></div>
           <div id="planDaysContainer" style="display:flex; flex-direction:column; gap:9px;"></div>
@@ -2348,6 +2524,7 @@
     // 📝 版本更新日誌（精簡紀錄 v1 ~ 最新版，每次更新新增一行即可）
     // ============================================================
     const CHANGELOG_ITEMS = [
+      { v: "v15", zh: "新增選填「🏨 住宿點出發」排程＋三層免費自動降級「✨ 行程遊玩概念簡介」（Gemini→Workers AI→本地智慧分析）", en: "Added optional Stay/Hotel origin routing & 3-tier free auto-fallback Trip Concept Summary (Gemini → Workers AI → Local)", ja: "任意の「🏨 宿泊先出発」ルート最適化と3段階無料自動フォールバック「✨ 旅のコンセプト紹介」を追加" },
       { v: "v14", zh: "統一「⭐ 客製化行程」頁籤與「✨ 自動規劃」漸層光暈強調視覺（桌機＋手機版）", en: "Unified Custom Trip tab styling with Auto-Planner gradient CTA glow (desktop & mobile)", ja: "「カスタム旅」タブを「自動計画」と同じグラデーション強調デザインへ統一" },
       { v: "v13", zh: "強化「✨ 自動規劃」引導視覺、支援多張套票疊加重疊搭配，預設主題改為「景點＋美食爽吃」", en: "Enhanced Auto-Planner CTA cue, added multi-pass stacking & overlap support, and set Sights & Foodie Feast as default", ja: "「自動計画」ボタンを視覚強調、複数パスの重ね掛け併用に対応、デフォルトテーマを「観光＋グルメ満喫」に変更" },
       { v: "v12", zh: "新增「🎫 套票優先（20種鐵路/巴士/觀光券）」與「🚗 自駕推薦版本」雙出行規劃", en: "Added Pass-First Transit (20 JR/bus/sightseeing passes) & Self-Drive Road-Trip modes", ja: "周遊パス優先（20種の鉄道・バス・観光パス）とレンタカー自走プランを追加" },
@@ -2667,6 +2844,36 @@
         aiPromptPassHeader: "請幫我以「🎫 {pass}（{note}）」為主軸，把以下「{title}」日本自由行路線優化成完整時刻表：\n要求：\n1. **優先使用上述套票可搭乘的 JR／地鐵／私鐵／指定巴士或渡輪路線**安排轉乘；若某站需額外補票，請明確標註與估價。\n2. 安排合理停留時間與建議抵達／用餐時段。\n3. 補充每站必看亮點與一個雨天備案。\n\n以下是我用 JPGO「套票優先」引擎排好的各天順路清單：",
         aiPromptMultiPassHeader: "請幫我以「🎫 多張套票疊加組合」為主軸，把以下「{title}」日本自由行路線優化成完整時刻表：\n使用套票：\n{passList}\n要求：\n1. **規劃各天應啟用哪一張套票（避免浪費效期天數）**，在重疊覆蓋區優先選最省時／直達的路線；若某站都不在套票範圍內請標註補票與估價。\n2. 安排合理停留時間與建議抵達／用餐時段。\n3. 補充每站必看亮點與一個雨天備案。\n\n以下是我用 JPGO「多套票疊加」引擎排好的各天順路清單：",
         aiPromptDriveHeader: "請幫我把以下「🚗 {title}（日本自駕推薦行程）」優化成實戰自駕旅遊表：\n要求：\n1. 計算各站實際開車時間，並推薦沿途值得順路停靠的 **休息站（道の駅）或觀景停車區**。\n2. 補充各景點周邊 **停車建議（無料／收費停車場難度）** 與日本自駕避坑提醒（如狹路／山路／冬季雪胎）。\n3. 評估是否划算搭配 **高速公路優惠券（{etc}）**。\n\n以下是我用 JPGO「自駕推薦」引擎排好的順路座標：",
+        planStayLabel: "🏨 住宿出發點（選填，留空則自動選起點）",
+        planStayPlaceholder: "搜飯店/車站，或貼座標/Google Maps 連結...",
+        planStaySearchTitle: "搜尋住宿或車站位置",
+        planStayPickMap: "🗺️ 點地圖",
+        planStayPickActive: "🎯 點地圖中（點一下設住宿）",
+        planStayPickToast: "🗺️ 請在地圖上直接點選你的住宿／飯店位置",
+        planStaySetToast: "🏨 已設住宿起點：{name}",
+        planStayClearedToast: "已清除自訂住宿起點，改回自動起點",
+        planStayReturnLabel: "晚上回住宿點",
+        planStayClearBtn: "清除",
+        planStaySearching: "⏳ 搜尋住宿座標中...",
+        planStayNoResult: "找不到對應地點，可試改用英文／日文或直接「🗺️ 點地圖」",
+        planStayDbTag: "收錄點",
+        planStayOsmTag: "OSM 地圖",
+        planStayDepartRow: "出發：{name}",
+        planStayReturnRow: "返抵住宿：{name}",
+        planStayOriginBadge: "每日起點",
+        planStayAiPromptLine: "🏨 住宿出發基準：{name}（{ret}）",
+        planStayAiReturnNote: "每日早上從住宿出發，玩完返回住宿",
+        planStayAiDepartOnlyNote: "每日早上從住宿出發",
+        planConceptTitle: "✨ 本趟行程遊玩概念簡介",
+        planConceptBadgeGemini: "✨ Gemini AI",
+        planConceptBadgeWorkers: "⚡ Workers AI",
+        planConceptBadgeLocal: "🧭 本地智慧簡介",
+        planConceptBadgeLoading: "⏳ AI 潤飾中...",
+        planConceptRefreshTitle: "重新生成 AI 遊玩簡介",
+        planConceptPassLocal: "這趟「{title}」走 {days} 天共 {spots} 站的{stayPart}輕快節奏，涵蓋 {prefs}，串起 {sightCount} 個文化風景與 {foodCount} 家美食（{passNote}）。",
+        planConceptDriveLocal: "這趟「{title}」為 {days} 天共 {spots} 站的{stayPart}自在自駕遊，跨足 {prefs}（{sightCount} 處景觀＋{foodCount} 家在地美味，高速建議 {etc}）。",
+        planConceptDayFlow: "推薦節奏從「{first}」開場，中段享受「{mid}」，尾聲以「{last}」收尾。",
+        planConceptStayNote: "以「{stay}」出發為主軸、",
         nudgeTripLead: "💡 也可匯入官方分區地圖：",
         nudgeTripCta: "嵌入進你的 Google 地圖（自動更新）→",
         statsTopPrefsHeading: "🏆 前 15 名都道府縣（點擊直接篩選）",
@@ -2966,6 +3173,36 @@
         aiPromptPassHeader: "Please optimize the following \"{title}\" Japan itinerary prioritizing \"🎫 {pass} ({note})\":\nRequirements:\n1. **Prioritize JR, metro, private rail, highway/city buses, or ferries covered by this pass**, and clearly flag any leg requiring extra fare.\n2. Suggest realistic visit durations and arrival/meal times.\n3. Add 1-line highlights and 1 rainy-day backup per day.\n\nOptimized stops from JPGO Pass-First Planner:",
         aiPromptMultiPassHeader: "Please optimize the following \"{title}\" Japan itinerary using this stacked pass combo:\nActive Passes:\n{passList}\nRequirements:\n1. **Plan which pass to activate on each day (maximizing validity overlap)** and pick the fastest route in overlapping zones; clearly flag any uncovered leg with estimated fare.\n2. Suggest realistic visit durations and meal/arrival times.\n3. Add 1-line highlights and 1 rainy-day backup per day.\n\nOptimized stops from JPGO Multi-Pass Planner:",
         aiPromptDriveHeader: "Please turn the following \"🚗 {title}\" Japan Self-Drive itinerary into a road-trip plan:\nRequirements:\n1. Estimate realistic driving times and suggest scenic **Michi-no-Eki (roadside stations)** along the way.\n2. Add parking tips (free vs paid lot availability) and local driving notes (narrow roads / tolls / seasonal tires).\n3. Evaluate whether an **ETC Expressway Pass ({etc})** saves money.\n\nOptimized stops from JPGO Self-Drive Planner:",
+        planStayLabel: "🏨 Stay / Hotel Origin (Optional, leave blank for auto)",
+        planStayPlaceholder: "Search hotel/station, or paste coords / Maps URL...",
+        planStaySearchTitle: "Search stay or station",
+        planStayPickMap: "🗺️ Pick on Map",
+        planStayPickActive: "🎯 Tap map to set stay...",
+        planStayPickToast: "🗺️ Tap anywhere on the map to pin your hotel/stay location",
+        planStaySetToast: "🏨 Stay origin set: {name}",
+        planStayClearedToast: "Cleared stay origin — using auto start",
+        planStayReturnLabel: "Return each night",
+        planStayClearBtn: "Clear",
+        planStaySearching: "⏳ Searching stay locations...",
+        planStayNoResult: "No matching spot found — try English/Japanese or \"🗺️ Pick on Map\"",
+        planStayDbTag: "Saved DB",
+        planStayOsmTag: "OSM Map",
+        planStayDepartRow: "Depart: {name}",
+        planStayReturnRow: "Back to stay: {name}",
+        planStayOriginBadge: "Day Start",
+        planStayAiPromptLine: "🏨 Stay Base: {name} ({ret})",
+        planStayAiReturnNote: "Depart stay each morning and return each night",
+        planStayAiDepartOnlyNote: "Depart stay each morning",
+        planConceptTitle: "✨ Trip Concept & Vibe",
+        planConceptBadgeGemini: "✨ Gemini AI",
+        planConceptBadgeWorkers: "⚡ Workers AI",
+        planConceptBadgeLocal: "🧭 Smart Summary",
+        planConceptBadgeLoading: "⏳ Writing AI pitch...",
+        planConceptRefreshTitle: "Regenerate AI concept pitch",
+        planConceptPassLocal: "This {days}-day \"{title}\" route packs {spots} stops across {prefs} ({stayPart}{sightCount} sights & {foodCount} food picks via {passNote}).",
+        planConceptDriveLocal: "This {days}-day \"{title}\" road trip spans {spots} stops across {prefs} ({stayPart}{sightCount} scenic spots & {foodCount} food stops; ETC tip: {etc}).",
+        planConceptDayFlow: "Kick off around {first}, savor {mid} along the way, and wrap up near {last}.",
+        planConceptStayNote: "anchored from {stay}, ",
         nudgeTripLead: "💡 Or follow curated regional lists:",
         nudgeTripCta: "Embed into your Google Maps (Auto-sync) →",
         statsTopPrefsHeading: "🏆 Top 15 Prefectures (Click to filter)",
@@ -3265,6 +3502,36 @@
         aiPromptPassHeader: "以下の「{title}」日本旅行ルートについて、「🎫 {pass}（{note}）」を最大限活用する行程表を作成してください：\n条件：\n1. **上記パスで乗車可能な JR・地下鉄・私鉄・バス・フェリー路線を最優先**で組み、別途運賃が必要な区間があれば明記。\n2. 適切な滞在時間と食事・到着時間帯を提案。\n3. 各日の見どころと雨天時の代替スポットも案内。\n\nJPGO パス優先プランナーで作成したルート：",
         aiPromptMultiPassHeader: "以下の「{title}」日本旅行ルートを、複数パスの重ね掛け併用で最適なタイムテーブルに仕上げてください：\n利用パス：\n{passList}\n条件：\n1. **各日にどのパスを有効化すべきか（重複エリアでは最速・直通ルート優先）**を設計し、対象外区間があれば運賃目安を明記。\n2. 適切な滞在時間と食事・到着時間帯を提案。\n3. 各日の見どころと雨天時の代替スポットも案内。\n\nJPGO マルチパス併用プランナーで作成したルート：",
         aiPromptDriveHeader: "以下の「🚗 {title}（日本ドライブ旅ルート）」を実用的なレンタカー行程表に仕上げてください：\n条件：\n1. 実走ベースでの移動時間と、途中で立ち寄れる **道の駅・絶景パーキング** を提案。\n2. 各スポットの **駐車場情報（無料・有料・混雑目安）** や運転時の注意点（山道・狭路など）を補足。\n3. **高速道路周遊パス（{etc}）** のお得度を判定。\n\nJPGO ドライブ推奨プランナーで作成したルート：",
+        planStayLabel: "🏨 宿泊先・出発拠点（任意／未入力なら自動最適化）",
+        planStayPlaceholder: "ホテル・駅を検索、または座標/GoogleマップURLを貼付...",
+        planStaySearchTitle: "宿泊先や駅を検索",
+        planStayPickMap: "🗺️ 地図で指定",
+        planStayPickActive: "🎯 地図をクリックして設定...",
+        planStayPickToast: "🗺️ 地図上のホテルや駅の場所をクリックしてください",
+        planStaySetToast: "🏨 出発拠点を設定：{name}",
+        planStayClearedToast: "宿泊先設定を解除し、自動スタートに戻しました",
+        planStayReturnLabel: "夜に宿へ戻る",
+        planStayClearBtn: "解除",
+        planStaySearching: "⏳ 宿泊候補を検索中...",
+        planStayNoResult: "見つかりません。地名を変えるか「🗺️ 地図で指定」をご利用ください",
+        planStayDbTag: "収録データ",
+        planStayOsmTag: "OSM地図",
+        planStayDepartRow: "出発：{name}",
+        planStayReturnRow: "宿へ戻る：{name}",
+        planStayOriginBadge: "毎朝出発",
+        planStayAiPromptLine: "🏨 宿泊拠点：{name}（{ret}）",
+        planStayAiReturnNote: "毎朝宿を出発し、夜に宿へ戻るルート",
+        planStayAiDepartOnlyNote: "毎朝宿を出発するルート",
+        planConceptTitle: "✨ この旅のコンセプト＆見どころ",
+        planConceptBadgeGemini: "✨ Gemini AI",
+        planConceptBadgeWorkers: "⚡ Workers AI",
+        planConceptBadgeLocal: "🧭 ローカル分析",
+        planConceptBadgeLoading: "⏳ AI 生成中...",
+        planConceptRefreshTitle: "AI 紹介文を再生成",
+        planConceptPassLocal: "「{title}」は{stayPart}{prefs}を巡る{days}日間全{spots}件のプラン。観光{sightCount}選とグルメ{foodCount}店をバランスよく結びます（{passNote}）。",
+        planConceptDriveLocal: "「{title}」は{stayPart}{prefs}を走る{days}日間全{spots}件のドライブ旅。絶景・文化{sightCount}選とグルメ{foodCount}店を自由に満喫（高速目安：{etc}）。",
+        planConceptDayFlow: "「{first}」から始まり、中盤の「{mid}」を経て「{last}」へ繋ぐ心地よい流れです。",
+        planConceptStayNote: "「{stay}」発着で",
         nudgeTripLead: "💡 公式エリア別リストも利用できます：",
         nudgeTripCta: "Googleマップへ追加（自動更新）→",
         statsTopPrefsHeading: "🏆 都道府県別スポット数 TOP15（クリックで絞り込み）",
@@ -3785,6 +4052,9 @@
       planTravelMode: "pass",   // pass | drive
       planPassIds: [],          // [] = auto-recommend pass; 1+ IDs = stacked explicit passes
       planDrivePreset: "",      // "" = use planArea
+      planStay: null,           // { name, lat, lng, source } | null
+      planReturnToStay: false,
+      stayPickMode: false,
       planSource: "area",       // starred | area
       planArea: "pref:京都府",
       planStyle: "sights_food",
@@ -4408,7 +4678,11 @@
     const PLAN_DAY_COLORS = ["#0284c7", "#f97316", "#16a34a", "#a855f7", "#e11d48", "#0d9488", "#d97706"];
     const osrmRouteCache = new Map();
     const planDayMetrics = new Map();
+    const tripSummaryCache = new Map();
+    const staySearchCache = new Map();
+    let lastStayResults = [];
     let planRenderGen = 0;
+    let tripSummaryReqGen = 0;
 
     function encodePlanDays(days) {
       return (days || [])
@@ -4854,6 +5128,7 @@
       const travelMode = opts.travelMode || state.planTravelMode || "pass";
       const passObjs = Array.isArray(opts.passObjs) ? opts.passObjs.filter(Boolean) : (opts.passObj ? [opts.passObj] : []);
       const drivePreset = opts.drivePreset || null;
+      const stayOpt = opts.stay || null;
 
       let pool = [];
       if (travelMode === "pass" && passObjs.length > 0 && !opts.strictArea) {
@@ -4893,8 +5168,15 @@
           if (p.cat === "自然風景・公園・展望" || p.cat === "溫泉・住宿飯店") modeScore += 2.2;
           if (p.cat === "交通・車站・機場・港") modeScore -= 4.5;
         }
+        let stayBonus = 0;
+        if (stayOpt && Number.isFinite(stayOpt.lat) && Number.isFinite(stayOpt.lng)) {
+          const dStay = haversineKm(p.lat, p.lng, stayOpt.lat, stayOpt.lng);
+          if (dStay <= 8) stayBonus = 1.5;
+          else if (dStay <= 20) stayBonus = 0.6;
+        }
         const w = (weights[p.cat] || 1.0)
           + modeScore
+          + stayBonus
           + (p.hasOsm ? 1.5 : 0)
           + (p.note ? 1.2 : 0)
           - (p.dup ? 2.5 : 0)
@@ -5007,11 +5289,76 @@
       return nonEmpty;
     }
 
-    function optimizeDayOrder(places) {
-      if (places.length <= 2) return places.slice();
+    function parseStayCoordsOrUrl(raw) {
+      const txt = String(raw || "").trim();
+      if (!txt) return null;
+      const isValidJpCoord = (lat, lng) => Number.isFinite(lat) && Number.isFinite(lng) && lat >= 20 && lat <= 46 && lng >= 122 && lng <= 154;
+
+      const directMatch = txt.match(/^\s*(-?\d+(?:\.\d+)?)\s*[,，\s]\s*(-?\d+(?:\.\d+)?)\s*$/);
+      if (directMatch) {
+        const lat = parseFloat(directMatch[1]);
+        const lng = parseFloat(directMatch[2]);
+        if (isValidJpCoord(lat, lng)) {
+          return { name: `${lat.toFixed(4)}, ${lng.toFixed(4)}`, lat, lng, source: "coords" };
+        }
+      }
+
+      const patterns = [
+        /@(-?\d+\.\d+),(-?\d+\.\d+)/,
+        /!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/,
+        /[?&](?:q|ll|destination)=(-?\d+\.\d+),(-?\d+\.\d+)/,
+      ];
+      for (const re of patterns) {
+        const m = txt.match(re);
+        if (m) {
+          const lat = parseFloat(m[1]);
+          const lng = parseFloat(m[2]);
+          if (isValidJpCoord(lat, lng)) {
+            let label = `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+            const placeMatch = txt.match(/\/place\/([^/@?]+)/);
+            if (placeMatch) {
+              try {
+                label = decodeURIComponent(placeMatch[1].replace(/\+/g, " ")).slice(0, 48);
+              } catch {}
+            }
+            return { name: label, lat, lng, source: "coords" };
+          }
+        }
+      }
+      return null;
+    }
+
+    function getDayRoutePoints(stops, stayOpt = null, returnToStay = false) {
+      const arr = Array.isArray(stops) ? stops : [];
+      if (!stayOpt || !Number.isFinite(stayOpt.lat) || !Number.isFinite(stayOpt.lng)) {
+        return arr;
+      }
+      const startNode = {
+        id: "stay_start",
+        lat: stayOpt.lat,
+        lng: stayOpt.lng,
+        title: stayOpt.name || "Stay",
+        isStay: true,
+      };
+      if (!returnToStay) return [startNode, ...arr];
+      return [startNode, ...arr, { ...startNode, id: "stay_end" }];
+    }
+
+    function optimizeDayOrder(places, stayOpt = null, returnToStay = false) {
+      if (!places || places.length === 0) return [];
+      const hasStay = Boolean(stayOpt && Number.isFinite(stayOpt.lat) && Number.isFinite(stayOpt.lng));
+      if (!hasStay && places.length <= 2) return places.slice();
+      if (hasStay && places.length === 1) return places.slice();
+
       const totalDist = arr => {
-        let s = 0;
-        for (let i = 0; i < arr.length - 1; i++) s += haversineKm(arr[i].lat, arr[i].lng, arr[i + 1].lat, arr[i + 1].lng);
+        if (!arr.length) return 0;
+        let s = hasStay ? haversineKm(stayOpt.lat, stayOpt.lng, arr[0].lat, arr[0].lng) : 0;
+        for (let i = 0; i < arr.length - 1; i++) {
+          s += haversineKm(arr[i].lat, arr[i].lng, arr[i + 1].lat, arr[i + 1].lng);
+        }
+        if (hasStay && returnToStay) {
+          s += haversineKm(arr[arr.length - 1].lat, arr[arr.length - 1].lng, stayOpt.lat, stayOpt.lng);
+        }
         return s;
       };
 
@@ -5037,9 +5384,12 @@
         let guard = 0;
         while (improved && guard++ < 40) {
           improved = false;
-          for (let i = 0; i < path.length - 2; i++) {
+          const minI = hasStay ? -1 : 0;
+          for (let i = minI; i < path.length - 2; i++) {
             for (let k = i + 2; k < path.length; k++) {
-              const cand = path.slice(0, i + 1).concat(path.slice(i + 1, k + 1).reverse(), path.slice(k + 1));
+              const cand = i === -1
+                ? path.slice(0, k + 1).reverse().concat(path.slice(k + 1))
+                : path.slice(0, i + 1).concat(path.slice(i + 1, k + 1).reverse(), path.slice(k + 1));
               if (totalDist(cand) + 1e-6 < totalDist(path)) {
                 path.splice(0, path.length, ...cand);
                 improved = true;
@@ -5054,8 +5404,8 @@
         }
       }
 
-      // If stays/onsen sit at index 0 rather than the end, reverse direction
-      if (bestPath.length >= 2 && bestPath[0].cat === "溫泉・住宿飯店" && bestPath[bestPath.length - 1].cat !== "溫泉・住宿飯店") {
+      // If no stay origin set and stays/onsen sit at index 0 rather than the end, reverse direction
+      if (!hasStay && bestPath.length >= 2 && bestPath[0].cat === "溫泉・住宿飯店" && bestPath[bestPath.length - 1].cat !== "溫泉・住宿飯店") {
         bestPath.reverse();
       }
       return bestPath;
@@ -5109,7 +5459,7 @@
         return estimateStraightMetrics(stops);
       }
       const profile = state.planRouteMode === "foot" ? "foot" : "driving";
-      const key = `${profile}:${stops.map(p => p.id).join(",")}`;
+      const key = `${profile}:${stops.map(p => p.isStay ? `S:${p.lat.toFixed(4)},${p.lng.toFixed(4)}` : p.id).join(",")}`;
       if (osrmRouteCache.has(key)) return osrmRouteCache.get(key);
 
       const coordsStr = stops.map(p => `${p.lng.toFixed(6)},${p.lat.toFixed(6)}`).join(";");
@@ -5138,17 +5488,18 @@
       }
     }
 
-    function buildGoogleMapsDayUrl(stops) {
-      if (!stops || stops.length === 0) return "";
-      if (stops.length === 1) return stops[0].url;
-      const origin = `${stops[0].lat},${stops[0].lng}`;
-      const destination = `${stops[stops.length - 1].lat},${stops[stops.length - 1].lng}`;
+    function buildGoogleMapsDayUrl(stops, stayOpt = null, returnToStay = false) {
+      const pts = getDayRoutePoints(stops, stayOpt, returnToStay);
+      if (!pts || pts.length === 0) return "";
+      if (pts.length === 1) return pts[0].url || `https://www.google.com/maps/search/?api=1&query=${pts[0].lat},${pts[0].lng}`;
+      const origin = `${pts[0].lat},${pts[0].lng}`;
+      const destination = `${pts[pts.length - 1].lat},${pts[pts.length - 1].lng}`;
       const u = new URL("https://www.google.com/maps/dir/");
       u.searchParams.set("api", "1");
       u.searchParams.set("origin", origin);
       u.searchParams.set("destination", destination);
-      if (stops.length > 2) {
-        u.searchParams.set("waypoints", stops.slice(1, 10).slice(0, -1).map(p => `${p.lat},${p.lng}`).join("|"));
+      if (pts.length > 2) {
+        u.searchParams.set("waypoints", pts.slice(1, -1).slice(0, 9).map(p => `${p.lat},${p.lng}`).join("|"));
       }
       const travelMode = (state.plan && state.plan.travelMode) || state.planTravelMode;
       u.searchParams.set("travelmode", travelMode === "drive" ? "driving" : (state.planRouteMode === "foot" ? "walking" : "transit"));
@@ -5165,16 +5516,35 @@
         return;
       }
 
+      const stayOpt = state.plan.stay || null;
+      const retStay = Boolean(stayOpt && state.plan.returnToStay);
       const visibleDayIndices = (state.planActiveDay >= 0 && state.plan.days[state.planActiveDay])
         ? [state.planActiveDay]
         : state.plan.days.map((_, idx) => idx);
 
       const allBounds = [];
       const previewLines = new Map();
+
+      if (stayOpt && Number.isFinite(stayOpt.lat) && Number.isFinite(stayOpt.lng)) {
+        allBounds.push([stayOpt.lat, stayOpt.lng]);
+        const stayPin = L.marker([stayOpt.lat, stayOpt.lng], {
+          zIndexOffset: 900,
+          icon: L.divIcon({
+            className: "",
+            html: `<div class="plan-stay-pin" title="${escapeHtml(stayOpt.name || "")}">🏨</div>`,
+            iconSize: [28, 28],
+            iconAnchor: [14, 14],
+          }),
+        });
+        stayPin.bindTooltip(`🏨 ${escapeHtml(stayOpt.name || "")}`, { direction: "top", offset: [0, -12] });
+        planLayerGroup.addLayer(stayPin);
+      }
+
       for (const dayIdx of visibleDayIndices) {
         const color = PLAN_DAY_COLORS[dayIdx % PLAN_DAY_COLORS.length];
         const stops = (state.plan.days[dayIdx] || []).map(id => placeById.get(id)).filter(Boolean);
-        planDayMetrics.set(dayIdx, estimateStraightMetrics(stops));
+        const routePts = getDayRoutePoints(stops, stayOpt, retStay);
+        planDayMetrics.set(dayIdx, estimateStraightMetrics(routePts));
 
         stops.forEach((p, sIdx) => {
           allBounds.push([p.lat, p.lng]);
@@ -5191,8 +5561,8 @@
           planLayerGroup.addLayer(pin);
         });
 
-        if (stops.length >= 2) {
-          const preview = L.polyline(stops.map(p => [p.lat, p.lng]), {
+        if (routePts.length >= 2) {
+          const preview = L.polyline(routePts.map(p => [p.lat, p.lng]), {
             color,
             weight: 3.5,
             opacity: 0.72,
@@ -5217,8 +5587,9 @@
       let anyLive = false;
       await Promise.all(visibleDayIndices.map(async dayIdx => {
         const stops = (state.plan.days[dayIdx] || []).map(id => placeById.get(id)).filter(Boolean);
-        if (stops.length < 2) return;
-        const route = await fetchOsrmRouteForDay(stops);
+        const routePts = getDayRoutePoints(stops, stayOpt, retStay);
+        if (routePts.length < 2) return;
+        const route = await fetchOsrmRouteForDay(routePts);
         if (gen !== planRenderGen) return;
         planDayMetrics.set(dayIdx, route);
         if (route.fallback) {
@@ -5275,18 +5646,40 @@
         ? [state.planActiveDay]
         : state.plan.days.map((_, idx) => idx);
 
+      const stayOpt = state.plan.stay || null;
+      const retStay = Boolean(stayOpt && state.plan.returnToStay);
+
       daysEl.innerHTML = visibleDayIndices.map(dayIdx => {
         const color = PLAN_DAY_COLORS[dayIdx % PLAN_DAY_COLORS.length];
         const stops = (state.plan.days[dayIdx] || []).map(id => placeById.get(id)).filter(Boolean);
-        const metrics = planDayMetrics.get(dayIdx) || estimateStraightMetrics(stops);
-        const metaText = stops.length >= 2
+        const routePts = getDayRoutePoints(stops, stayOpt, retStay);
+        const metrics = planDayMetrics.get(dayIdx) || estimateStraightMetrics(routePts);
+        const metaText = routePts.length >= 2
           ? `${t("planStopCountUnit", { n: stops.length })} · ${metrics.totalKm.toFixed(1)} km · ~${metrics.totalMin}m`
           : t("planStopCountUnit", { n: stops.length });
-        const gmapsUrl = buildGoogleMapsDayUrl(stops);
+        const gmapsUrl = buildGoogleMapsDayUrl(stops, stayOpt, retStay);
+
+        const stayStartHtml = stayOpt ? (() => {
+          const firstLeg = metrics.legs && metrics.legs[0];
+          const firstLegHtml = firstLeg
+            ? `<div class="plan-leg-divider">↓ ${firstLeg.km.toFixed(1)} km · ~${firstLeg.min} min</div>`
+            : "";
+          return `
+            <div class="plan-stop-row stay-row">
+              <div class="plan-stop-num" style="background:#059669;">🏨</div>
+              <div class="plan-stop-main">
+                <div class="plan-stop-name">${escapeHtml(t("planStayDepartRow", { name: stayOpt.name }))}</div>
+                <div class="plan-stop-sub">${escapeHtml(t("planStayOriginBadge"))}</div>
+              </div>
+            </div>
+            ${firstLegHtml}
+          `;
+        })() : "";
 
         const rowsHtml = stops.map((p, sIdx) => {
           const slot = getStopSlotLabel(p, sIdx, stops.length);
-          const leg = metrics.legs && metrics.legs[sIdx];
+          const legIdx = stayOpt ? sIdx + 1 : sIdx;
+          const leg = metrics.legs && metrics.legs[legIdx];
           const legHtml = leg
             ? `<div class="plan-leg-divider">↓ ${leg.km.toFixed(1)} km · ~${leg.min} min</div>`
             : "";
@@ -5328,6 +5721,15 @@
           `;
         }).join("");
 
+        const stayEndHtml = retStay ? `
+          <div class="plan-stop-row stay-row">
+            <div class="plan-stop-num" style="background:#059669;">🏨</div>
+            <div class="plan-stop-main">
+              <div class="plan-stop-name">${escapeHtml(t("planStayReturnRow", { name: stayOpt.name }))}</div>
+            </div>
+          </div>
+        ` : "";
+
         return `
           <div class="plan-day-card">
             <div class="plan-day-head">
@@ -5337,7 +5739,9 @@
               </div>
               ${gmapsUrl ? `<a class="mini-btn" href="${escapeHtml(gmapsUrl)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(t("planStopNavTitle"))}">${escapeHtml(t("planDayGmaps"))} ↗</a>` : ""}
             </div>
+            ${stayStartHtml}
             ${rowsHtml}
+            ${stayEndHtml}
           </div>
         `;
       }).join("");
@@ -5366,6 +5770,340 @@
       state.tripSubTab = "planner";
       renderTripList();
     };
+
+    function buildLocalTripConceptSummary(plan) {
+      if (!plan || !Array.isArray(plan.days) || !plan.days.length) return "";
+      const stopsAll = plan.days.flat().map(id => placeById.get(id)).filter(Boolean);
+      if (!stopsAll.length) return "";
+      const prefList = [...new Set(stopsAll.map(p => p.pref).filter(Boolean))].map(displayPref);
+      const prefStr = prefList.slice(0, 4).join(currentLang === "en" ? ", " : "・") || "Japan";
+      const foodCount = stopsAll.filter(p => FOOD_CATS.has(p.cat)).length;
+      const sightCount = stopsAll.length - foodCount;
+      const stayPart = plan.stay ? t("planConceptStayNote", { stay: plan.stay.name }) : "";
+      const title = plan.title || prefStr;
+      const activeMode = plan.travelMode || state.planTravelMode;
+
+      let lead;
+      if (activeMode === "drive") {
+        const dInfo = recommendDriveInfoForPlaces(stopsAll);
+        lead = t("planConceptDriveLocal", {
+          title,
+          days: plan.days.length,
+          spots: stopsAll.length,
+          stayPart,
+          prefs: prefStr,
+          sightCount,
+          foodCount,
+          etc: displayDriveEtc(dInfo),
+        });
+      } else {
+        const activePasses = (plan.resolvedPassIds || [])
+          .map(id => JAPAN_PASSES.find(ps => ps.id === id))
+          .filter(Boolean);
+        const passNote = activePasses.length
+          ? activePasses.map(displayPassName).join(" ＋ ")
+          : (recommendPassesForPlaces(stopsAll)[0] ? displayPassName(recommendPassesForPlaces(stopsAll)[0].pass) : t("planTravelPass"));
+        lead = t("planConceptPassLocal", {
+          title,
+          days: plan.days.length,
+          spots: stopsAll.length,
+          stayPart,
+          prefs: prefStr,
+          sightCount,
+          foodCount,
+          passNote,
+        });
+      }
+
+      const first = displayPlaceTitle(stopsAll[0]);
+      const mid = displayPlaceTitle(stopsAll[Math.floor(stopsAll.length / 2)]);
+      const last = displayPlaceTitle(stopsAll[stopsAll.length - 1]);
+      const flow = stopsAll.length >= 3 ? ` ${t("planConceptDayFlow", { first, mid, last })}` : "";
+      return `${lead}${flow}`;
+    }
+
+    function buildPlanSummarySignature(plan) {
+      if (!plan || !plan.days) return "";
+      return [
+        currentLang,
+        plan.travelMode || state.planTravelMode,
+        plan.title || "",
+        (plan.resolvedPassIds || []).join(","),
+        plan.stay ? `${plan.stay.name}@${plan.stay.lat.toFixed(3)},${plan.stay.lng.toFixed(3)}` : "",
+        plan.returnToStay ? 1 : 0,
+        plan.days.map(d => d.join(",")).join("/"),
+      ].join("|");
+    }
+
+    function renderConceptCardDom(text, badgeKind, canRefresh = true) {
+      const box = document.getElementById("planConceptCard");
+      if (!box) return;
+      if (!text) {
+        box.style.display = "none";
+        box.innerHTML = "";
+        return;
+      }
+      const badgeMap = {
+        gemini: { cls: "ai-gemini", label: t("planConceptBadgeGemini") },
+        workers: { cls: "ai-workers", label: t("planConceptBadgeWorkers") },
+        loading: { cls: "loading", label: t("planConceptBadgeLoading") },
+        local: { cls: "ai-local", label: t("planConceptBadgeLocal") },
+      };
+      const b = badgeMap[badgeKind] || badgeMap.local;
+      box.style.display = "flex";
+      box.innerHTML = `
+        <div class="plan-concept-head">
+          <div class="plan-concept-title">${escapeHtml(t("planConceptTitle"))}</div>
+          <div class="plan-concept-tools">
+            <span class="plan-concept-badge ${b.cls}">${escapeHtml(b.label)}</span>
+            ${canRefresh ? `<button class="mini-btn" type="button" title="${escapeHtml(t("planConceptRefreshTitle"))}" onclick="refreshTripConceptSummary()">↻</button>` : ""}
+          </div>
+        </div>
+        <div class="plan-concept-body">${escapeHtml(text)}</div>
+      `;
+    }
+
+    async function fetchRemoteTripSummary(plan, sig, reqGen) {
+      if (typeof navigator !== "undefined" && navigator.onLine === false) {
+        if (reqGen === tripSummaryReqGen) renderConceptCardDom(buildLocalTripConceptSummary(plan), "local");
+        return;
+      }
+      const stopsAll = plan.days.flat().map(id => placeById.get(id)).filter(Boolean);
+      const activePasses = (plan.resolvedPassIds || [])
+        .map(id => JAPAN_PASSES.find(ps => ps.id === id))
+        .filter(Boolean);
+      const dInfo = (plan.travelMode || state.planTravelMode) === "drive"
+        ? recommendDriveInfoForPlaces(stopsAll)
+        : null;
+      const bodyPayload = {
+        lang: currentLang,
+        title: plan.title || "Japan Trip",
+        travelMode: plan.travelMode || state.planTravelMode,
+        style: state.planStyle || "sights_food",
+        passes: activePasses.map(displayPassName),
+        driveEtc: dInfo ? displayDriveEtc(dInfo) : "",
+        stayName: plan.stay ? plan.stay.name : "",
+        returnToStay: Boolean(plan.stay && plan.returnToStay),
+        days: plan.days.map((dayIds, idx) => {
+          const dayStops = dayIds.map(id => placeById.get(id)).filter(Boolean);
+          const metrics = planDayMetrics.get(idx) || estimateStraightMetrics(dayStops);
+          return {
+            day: idx + 1,
+            km: Math.round((metrics.totalKm || 0) * 10) / 10,
+            stops: dayStops.map(p => `${displayPlaceTitle(p)}(${displayCat(p.cat)})`),
+          };
+        }),
+      };
+
+      const ctrl = typeof AbortController === "function" ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 12000) : null;
+      try {
+        const res = await fetch("/api/trip-summary", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(bodyPayload),
+          signal: ctrl ? ctrl.signal : undefined,
+        });
+        if (timer) clearTimeout(timer);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        if (reqGen !== tripSummaryReqGen) return;
+        if (data && data.ok && data.summary) {
+          const entry = {
+            summary: data.summary,
+            badgeKind: data.provider === "gemini" ? "gemini" : "workers",
+          };
+          tripSummaryCache.set(sig, entry);
+          renderConceptCardDom(entry.summary, entry.badgeKind);
+        } else {
+          renderConceptCardDom(buildLocalTripConceptSummary(plan), "local");
+        }
+      } catch {
+        if (timer) clearTimeout(timer);
+        if (reqGen === tripSummaryReqGen) {
+          renderConceptCardDom(buildLocalTripConceptSummary(plan), "local");
+        }
+      }
+    }
+
+    function renderTripConceptCard(triggerRemote = false, forceRefresh = false) {
+      const box = document.getElementById("planConceptCard");
+      if (!box) return;
+      if (!state.plan || !Array.isArray(state.plan.days) || !state.plan.days.length) {
+        box.style.display = "none";
+        box.innerHTML = "";
+        return;
+      }
+      const sig = buildPlanSummarySignature(state.plan);
+      if (!forceRefresh && tripSummaryCache.has(sig)) {
+        const cached = tripSummaryCache.get(sig);
+        renderConceptCardDom(cached.summary, cached.badgeKind);
+        return;
+      }
+      const localText = buildLocalTripConceptSummary(state.plan);
+      if (!triggerRemote) {
+        renderConceptCardDom(localText, "local");
+        return;
+      }
+      if (forceRefresh) tripSummaryCache.delete(sig);
+      const reqGen = ++tripSummaryReqGen;
+      renderConceptCardDom(localText, "loading", false);
+      fetchRemoteTripSummary(state.plan, sig, reqGen);
+    }
+
+    window.refreshTripConceptSummary = function() {
+      renderTripConceptCard(true, true);
+    };
+
+    function renderStayUI() {
+      const pickBtn = document.getElementById("btnStayPickMap");
+      const activeBox = document.getElementById("planStayActive");
+      if (pickBtn) {
+        pickBtn.classList.toggle("active", Boolean(state.stayPickMode));
+        pickBtn.textContent = state.stayPickMode ? t("planStayPickActive") : t("planStayPickMap");
+      }
+      if (!activeBox) return;
+      if (!state.planStay) {
+        activeBox.classList.remove("show");
+        activeBox.innerHTML = "";
+        return;
+      }
+      activeBox.classList.add("show");
+      activeBox.innerHTML = `
+        <span class="plan-stay-active-name" title="${escapeHtml(state.planStay.name)}">🏨 ${escapeHtml(state.planStay.name)}</span>
+        <div class="plan-stay-active-tools">
+          <label class="plan-stay-ret-lbl">
+            <input type="checkbox" id="planReturnToStayChk" ${state.planReturnToStay ? "checked" : ""} onchange="toggleReturnToStay(this.checked)" />
+            <span>${escapeHtml(t("planStayReturnLabel"))}</span>
+          </label>
+          <button type="button" class="mini-btn" onclick="clearPlanStay()">✕ ${escapeHtml(t("planStayClearBtn"))}</button>
+        </div>
+      `;
+    }
+
+    function setPlanStay(stayObj, autoReplan = true) {
+      state.planStay = stayObj || null;
+      state.stayPickMode = false;
+      const mapEl = map && typeof map.getContainer === "function" ? map.getContainer() : null;
+      if (mapEl) mapEl.style.cursor = "";
+      const resBox = document.getElementById("planStayResults");
+      if (resBox) {
+        resBox.classList.remove("show");
+        resBox.innerHTML = "";
+      }
+      const inp = document.getElementById("planStayInput");
+      if (inp) inp.value = stayObj ? stayObj.name : "";
+      renderStayUI();
+      if (stayObj) showToast(t("planStaySetToast", { name: stayObj.name }));
+      if (state.plan && autoReplan) {
+        state.plan.stay = state.planStay ? { ...state.planStay } : null;
+        state.plan.returnToStay = Boolean(state.plan.stay && state.planReturnToStay);
+        state.plan.days = state.plan.days.map(dayIds => {
+          const stops = dayIds.map(id => placeById.get(id)).filter(Boolean);
+          return optimizeDayOrder(stops, state.plan.stay, state.plan.returnToStay).map(p => p.id);
+        });
+        renderPlanMapAndRoutes(true);
+        renderTripConceptCard(true);
+      }
+    }
+
+    window.clearPlanStay = function() {
+      setPlanStay(null, true);
+      showToast(t("planStayClearedToast"));
+    };
+
+    window.toggleReturnToStay = function(checked) {
+      state.planReturnToStay = Boolean(checked);
+      if (state.plan && state.plan.stay) {
+        state.plan.returnToStay = state.planReturnToStay;
+        state.plan.days = state.plan.days.map(dayIds => {
+          const stops = dayIds.map(id => placeById.get(id)).filter(Boolean);
+          return optimizeDayOrder(stops, state.plan.stay, state.plan.returnToStay).map(p => p.id);
+        });
+        renderPlanMapAndRoutes(true);
+        renderTripConceptCard(false);
+      }
+    };
+
+    window.pickStayResultIdx = function(idx) {
+      const item = lastStayResults[idx];
+      if (!item) return;
+      setPlanStay({ name: item.name, lat: item.lat, lng: item.lng, source: item.source }, true);
+    };
+
+    async function searchStayCandidates(rawQuery) {
+      const q = String(rawQuery || "").trim();
+      const resBox = document.getElementById("planStayResults");
+      if (!q) {
+        if (resBox) { resBox.classList.remove("show"); resBox.innerHTML = ""; }
+        return;
+      }
+      const direct = parseStayCoordsOrUrl(q);
+      if (direct) {
+        setPlanStay(direct, true);
+        return;
+      }
+      if (resBox) {
+        resBox.classList.add("show");
+        resBox.innerHTML = `<div style="font-size:11px;color:var(--muted);padding:6px;">${escapeHtml(t("planStaySearching"))}</div>`;
+      }
+
+      const ql = q.toLowerCase();
+      const dbMatches = PLACES
+        .filter(p => p.search.includes(ql))
+        .sort((a, b) => {
+          const aPref = (a.cat === "溫泉・住宿飯店" || a.cat === "交通・車站・機場・港") ? 0 : 1;
+          const bPref = (b.cat === "溫泉・住宿飯店" || b.cat === "交通・車站・機場・港") ? 0 : 1;
+          return aPref - bPref;
+        })
+        .slice(0, 4)
+        .map(p => ({
+          name: displayPlaceTitle(p),
+          sub: `${displayPref(p.pref)} · ${t("planStayDbTag")}`,
+          lat: p.lat,
+          lng: p.lng,
+          source: "db",
+        }));
+
+      let osmMatches = [];
+      if (staySearchCache.has(ql)) {
+        osmMatches = staySearchCache.get(ql);
+      } else {
+        const ctrl = typeof AbortController === "function" ? new AbortController() : null;
+        const timer = ctrl ? setTimeout(() => ctrl.abort(), 6000) : null;
+        try {
+          const u = `https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=jp&limit=5&q=${encodeURIComponent(q)}`;
+          const res = await fetch(u, ctrl ? { signal: ctrl.signal } : undefined);
+          if (timer) clearTimeout(timer);
+          if (res.ok) {
+            const arr = await res.json();
+            osmMatches = (Array.isArray(arr) ? arr : []).map(it => ({
+              name: String(it.name || it.display_name || q).split(",")[0].trim().slice(0, 48),
+              sub: `${String(it.display_name || "").split(",").slice(1, 3).join(", ").trim()} · ${t("planStayOsmTag")}`,
+              lat: Number(it.lat),
+              lng: Number(it.lon),
+              source: "osm",
+            })).filter(it => Number.isFinite(it.lat) && Number.isFinite(it.lng));
+            staySearchCache.set(ql, osmMatches);
+          }
+        } catch {
+          if (timer) clearTimeout(timer);
+        }
+      }
+
+      lastStayResults = [...dbMatches, ...osmMatches].slice(0, 7);
+      if (!resBox) return;
+      if (!lastStayResults.length) {
+        resBox.innerHTML = `<div style="font-size:11px;color:var(--muted);padding:6px;">${escapeHtml(t("planStayNoResult"))}</div>`;
+        return;
+      }
+      resBox.innerHTML = lastStayResults.map((item, idx) => `
+        <button type="button" class="plan-stay-res-item" onclick="pickStayResultIdx(${idx})">
+          <strong>🏨 ${escapeHtml(item.name)}</strong>
+          <span class="plan-stay-res-sub">${escapeHtml(item.sub)}</span>
+        </button>
+      `).join("");
+    }
 
     function renderPlanPassBanner() {
       const box = document.getElementById("planPassBanner");
@@ -5480,9 +6218,13 @@
       const hasPlan = Boolean(state.plan && Array.isArray(state.plan.days) && state.plan.days.length > 0);
       if (emptyHint) emptyHint.style.display = hasPlan ? "none" : "block";
       if (resWrap) resWrap.style.display = hasPlan ? "flex" : "none";
+      renderStayUI();
       if (hasPlan) {
         renderPlanPassBanner();
         renderPlanDaysOnly();
+        renderTripConceptCard(false);
+      } else {
+        renderTripConceptCard(false);
       }
     }
 
@@ -5514,6 +6256,7 @@
           travelMode: state.planTravelMode,
           passObjs,
           drivePreset,
+          stay: state.planStay,
         });
         if (pool.length === 0) {
           showToast(t("planAreaEmptyErr"));
@@ -5528,7 +6271,7 @@
       }
 
       const dayBuckets = clusterSpotsIntoDays(pool, state.planDays);
-      const orderedDays = dayBuckets.map(bucket => optimizeDayOrder(bucket).map(p => p.id));
+      const orderedDays = dayBuckets.map(bucket => optimizeDayOrder(bucket, state.planStay, state.planReturnToStay).map(p => p.id));
       state.plan = {
         title: defaultTitle,
         days: orderedDays,
@@ -5536,10 +6279,13 @@
         passIds: passObjs.map(p => p.id),
         resolvedPassIds: passObjs.map(p => p.id),
         drivePreset: drivePreset ? drivePreset.id : "",
+        stay: state.planStay ? { ...state.planStay } : null,
+        returnToStay: Boolean(state.planStay && state.planReturnToStay),
       };
       state.planActiveDay = -1;
       renderPlanUI();
       renderPlanMapAndRoutes(true);
+      renderTripConceptCard(true);
       updateSheetHandleLabel();
       showToast(t("planGeneratedToast", { days: orderedDays.length, spots: orderedDays.reduce((s, d) => s + d.length, 0) }));
       return true;
@@ -5575,11 +6321,25 @@
       }
 
       const lines = [headerLine];
+      const stayOpt = state.plan.stay || null;
+      const retStay = Boolean(stayOpt && state.plan.returnToStay);
+      if (stayOpt) {
+        lines.push(t("planStayAiPromptLine", {
+          name: stayOpt.name,
+          ret: retStay ? t("planStayAiReturnNote") : t("planStayAiDepartOnlyNote"),
+        }));
+      }
       state.plan.days.forEach((dayIds, dayIdx) => {
         const stops = dayIds.map(id => placeById.get(id)).filter(Boolean);
-        const metrics = planDayMetrics.get(dayIdx) || estimateStraightMetrics(stops);
-        const meta = stops.length >= 2 ? `${metrics.totalKm.toFixed(1)} km / ~${metrics.totalMin} min` : t("planStopCountUnit", { n: stops.length });
+        const routePts = getDayRoutePoints(stops, stayOpt, retStay);
+        const metrics = planDayMetrics.get(dayIdx) || estimateStraightMetrics(routePts);
+        const meta = routePts.length >= 2 ? `${metrics.totalKm.toFixed(1)} km / ~${metrics.totalMin} min` : t("planStopCountUnit", { n: stops.length });
         lines.push(t("aiPromptDayHead", { d: dayIdx + 1, n: stops.length, meta }));
+        if (stayOpt) {
+          lines.push(`0. [🏨 ${t("planStayOriginBadge")}] ${stayOpt.name} (${stayOpt.lat.toFixed(5)}, ${stayOpt.lng.toFixed(5)})`);
+          const firstLeg = metrics.legs && metrics.legs[0];
+          if (firstLeg) lines.push(t("aiPromptLeg", { km: firstLeg.km.toFixed(1), min: firstLeg.min }));
+        }
         stops.forEach((p, sIdx) => {
           const slot = getStopSlotLabel(p, sIdx, stops.length);
           const titleDisp = displayPlaceTitle(p);
@@ -5591,9 +6351,12 @@
             : [];
           const passTag = passMatch.length ? ` [🎫 ${passMatch.map(displayPassName).join(" + ")}]` : "";
           lines.push(`${sIdx + 1}. [${slot}] ${titleDisp}${jaPart} — ${displayPref(p.pref)}・${displayCat(p.cat)} (${p.lat.toFixed(5)}, ${p.lng.toFixed(5)})${ohPart}${passTag}`);
-          const leg = metrics.legs && metrics.legs[sIdx];
+          const leg = metrics.legs && metrics.legs[stayOpt ? sIdx + 1 : sIdx];
           if (leg) lines.push(t("aiPromptLeg", { km: leg.km.toFixed(1), min: leg.min }));
         });
+        if (retStay && stayOpt) {
+          lines.push(`END. [🏨] ${t("planStayReturnRow", { name: stayOpt.name })} (${stayOpt.lat.toFixed(5)}, ${stayOpt.lng.toFixed(5)})`);
+        }
       });
       lines.push(t("aiPromptFooter"));
       return lines.join("\n");
@@ -5610,6 +6373,7 @@
       if (next < 0 || next >= arr.length) return;
       [arr[stopIdx], arr[next]] = [arr[next], arr[stopIdx]];
       renderPlanMapAndRoutes(false);
+      renderTripConceptCard(false);
     };
     window.planShiftStopDay = function(dayIdx, stopIdx) {
       if (!state.plan || state.plan.days.length < 2) return;
@@ -5617,8 +6381,9 @@
       const nextDay = (dayIdx + 1) % state.plan.days.length;
       state.plan.days[nextDay].push(id);
       const stops = state.plan.days[nextDay].map(x => placeById.get(x)).filter(Boolean);
-      state.plan.days[nextDay] = optimizeDayOrder(stops).map(p => p.id);
+      state.plan.days[nextDay] = optimizeDayOrder(stops, state.plan.stay, state.plan.returnToStay).map(p => p.id);
       renderPlanMapAndRoutes(false);
+      renderTripConceptCard(false);
     };
     window.planSwapStop = function(dayIdx, stopIdx) {
       if (!state.plan || !state.plan.days[dayIdx]) return;
@@ -5636,6 +6401,7 @@
       const chosen = candidates[Math.floor(Math.random() * candidates.length)].p;
       state.plan.days[dayIdx][stopIdx] = chosen.id;
       renderPlanMapAndRoutes(false);
+      renderTripConceptCard(false);
       showToast(t("planSwappedToast", { title: chosen.title }));
     };
     window.planRemoveStop = function(dayIdx, stopIdx) {
@@ -6446,6 +7212,10 @@
       state.radarPickMode = !state.radarPickMode;
       this.classList.toggle("active", state.radarPickMode);
       if (state.radarPickMode) {
+        if (state.stayPickMode) {
+          state.stayPickMode = false;
+          renderStayUI();
+        }
         map.getContainer().style.cursor = "crosshair";
         state.radarMeta = { kind: "pick" };
         document.getElementById("radarBanner").classList.add("show");
@@ -6465,7 +7235,18 @@
     };
 
     map.on("click", e => {
-      if (state.radarPickMode) {
+      if (state.stayPickMode) {
+        let bestPref = "";
+        let minD = Infinity;
+        for (const p of PLACES) {
+          const d = haversineKm(e.latlng.lat, e.latlng.lng, p.lat, p.lng);
+          if (d < minD) { minD = d; bestPref = p.pref; }
+        }
+        const coordLabel = `${e.latlng.lat.toFixed(4)}, ${e.latlng.lng.toFixed(4)}`;
+        const stayName = (bestPref && minD < 80) ? `${displayPref(bestPref)} (${coordLabel})` : coordLabel;
+        setPlanStay({ name: stayName, lat: e.latlng.lat, lng: e.latlng.lng, source: "map" }, true);
+        if (isMobileView()) setMobileSheetState("half");
+      } else if (state.radarPickMode) {
         setRadar(e.latlng.lat, e.latlng.lng);
       } else if (isMobileView() && state.mobileSheetState !== "collapsed") {
         setMobileSheetState("collapsed");
@@ -6562,6 +7343,30 @@
     document.getElementById("planRouteModeSelect").onchange = e => {
       state.planRouteMode = e.target.value;
       if (state.plan) renderPlanMapAndRoutes(false);
+    };
+    document.getElementById("btnStaySearch").onclick = () => {
+      searchStayCandidates(document.getElementById("planStayInput")?.value || "");
+    };
+    document.getElementById("planStayInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        searchStayCandidates(e.target.value);
+      }
+    });
+    document.getElementById("btnStayPickMap").onclick = () => {
+      state.stayPickMode = !state.stayPickMode;
+      if (state.stayPickMode) {
+        if (state.radarPickMode) {
+          state.radarPickMode = false;
+          document.getElementById("btnRadar").classList.remove("active");
+        }
+        map.getContainer().style.cursor = "crosshair";
+        showToast(t("planStayPickToast"));
+        if (isMobileView()) setMobileSheetState("collapsed");
+      } else {
+        map.getContainer().style.cursor = "";
+      }
+      renderStayUI();
     };
     document.getElementById("btnGeneratePlan").onclick = generateTripPlan;
     document.getElementById("btnPlanOsrmToggle").onclick = () => {
