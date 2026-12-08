@@ -1,4 +1,4 @@
-const CACHE_VERSION = "v17";
+const CACHE_VERSION = "v18";
 const MAX_BODY_BYTES = 20000;
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -547,6 +547,98 @@ async function handlePhraseCard(src, env, ctx) {
   });
 }
 
+function isAllowedGoogleMapsHost(hostname) {
+  const h = String(hostname || "").toLowerCase();
+  if (h === "maps.app.goo.gl" || h === "goo.gl" || h === "maps.google.com" || h === "www.google.com" || h === "google.com") {
+    return true;
+  }
+  return /^(?:www\.|maps\.)?google\.(?:com|co\.jp|com\.tw|com\.hk)$/.test(h);
+}
+
+function extractCoordsFromMapsUrl(rawUrl) {
+  const txt = String(rawUrl || "");
+  const isValidJp = (lat, lng) => Number.isFinite(lat) && Number.isFinite(lng) && lat >= 20 && lat <= 46 && lng >= 122 && lng <= 154;
+  const patterns = [
+    /@(-?\d+\.\d+),(-?\d+\.\d+)/,
+    /!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/,
+    /[?&](?:q|ll|destination)=(-?\d+\.\d+),(-?\d+\.\d+)/,
+  ];
+  for (const re of patterns) {
+    const m = txt.match(re);
+    if (m) {
+      const lat = parseFloat(m[1]);
+      const lng = parseFloat(m[2]);
+      if (isValidJp(lat, lng)) {
+        let name = `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+        const placeMatch = txt.match(/\/place\/([^/@?]+)/);
+        if (placeMatch) {
+          try {
+            name = decodeURIComponent(placeMatch[1].replace(/\+/g, " ")).slice(0, 48);
+          } catch {}
+        }
+        return { lat, lng, name };
+      }
+    }
+  }
+  return null;
+}
+
+async function handleResolveStayUrl(src) {
+  const rawInput = String(src?.url || "").trim();
+  if (!rawInput) return { ok: false, error: "Missing url" };
+
+  let currentUrl;
+  try {
+    currentUrl = new URL(rawInput);
+  } catch {
+    return { ok: false, error: "Invalid url" };
+  }
+  if (currentUrl.protocol !== "https:" || !isAllowedGoogleMapsHost(currentUrl.hostname)) {
+    return { ok: false, error: "Host not allowed" };
+  }
+
+  const direct = extractCoordsFromMapsUrl(currentUrl.href);
+  if (direct) return { ok: true, ...direct };
+
+  for (let hop = 0; hop < 3; hop++) {
+    const ctrl = typeof AbortController === "function" ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 5000) : null;
+    try {
+      const res = await fetch(currentUrl.href, {
+        method: "GET",
+        redirect: "manual",
+        headers: { "User-Agent": "Mozilla/5.0 (compatible; JPGO-Map/1.0)" },
+        signal: ctrl ? ctrl.signal : undefined,
+      });
+      if (timer) clearTimeout(timer);
+
+      const loc = res.headers?.get?.("location");
+      if (res.status >= 300 && res.status < 400 && loc) {
+        const nextUrl = new URL(loc, currentUrl.href);
+        if (nextUrl.protocol !== "https:" || !isAllowedGoogleMapsHost(nextUrl.hostname)) {
+          return { ok: false, error: "Redirect host not allowed" };
+        }
+        const hit = extractCoordsFromMapsUrl(nextUrl.href);
+        if (hit) return { ok: true, ...hit };
+        currentUrl = nextUrl;
+        continue;
+      }
+
+      if (res.ok && typeof res.text === "function") {
+        const snippet = (await res.text()).slice(0, 24000);
+        const bodyHit = extractCoordsFromMapsUrl(snippet);
+        if (bodyHit) return { ok: true, ...bodyHit };
+      }
+      break;
+    } catch {
+      if (timer) clearTimeout(timer);
+      break;
+    }
+  }
+
+  return { ok: false, error: "Could not resolve coordinates" };
+}
+
 const POST_ROUTES = {
   "/api/trip-summary": handleTripSummary,
   "/api/place-tip": handlePlaceTip,
@@ -554,6 +646,7 @@ const POST_ROUTES = {
   "/api/day-transit": handleDayTransit,
   "/api/rain-swap": handleRainSwap,
   "/api/phrase-card": handlePhraseCard,
+  "/api/resolve-stay-url": handleResolveStayUrl,
 };
 
 export default {

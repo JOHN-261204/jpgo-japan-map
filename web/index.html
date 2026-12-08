@@ -1251,16 +1251,67 @@
       background: var(--warn-soft);
       color: var(--warn);
     }
+    .plan-stay-box {
+      background: color-mix(in srgb, #10b981 6%, var(--surface-solid));
+      border: 1px solid color-mix(in srgb, #10b981 30%, var(--border));
+      border-radius: 10px;
+      padding: 8px 9px;
+      gap: 6px;
+    }
+    .plan-stay-night-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+    .plan-stay-night-row select {
+      flex: 1;
+      min-width: 135px;
+      font-size: 11.5px;
+    }
+    .plan-stay-input-row,
     .plan-stay-row {
       display: flex;
       gap: 5px;
       align-items: center;
     }
+    .plan-stay-input-row input,
     .plan-stay-row input {
       flex: 1;
       min-width: 0;
       font-size: 12px;
-      padding: 6px 8px;
+      padding: 7px 9px;
+    }
+    .plan-stay-input-row .btn {
+      flex-shrink: 0;
+      font-size: 11.5px;
+      padding: 6px 10px;
+      white-space: nowrap;
+    }
+    .plan-stay-methods {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 5px;
+    }
+    .plan-stay-methods .btn {
+      font-size: 11px;
+      padding: 6px 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: center;
+    }
+    .plan-stay-methods .btn.active {
+      background: #059669;
+      border-color: #059669;
+      color: #ffffff;
+    }
+    .plan-stay-list-head {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 2px 5px;
     }
     .plan-stay-results {
       display: none;
@@ -1627,6 +1678,7 @@
     }
     .float-banner.show { display: flex; }
     .float-banner.shared { border-color: var(--warn); }
+    .float-banner.stay { border-color: #059669; }
 
     /* Slide-Up / Slide-In Detail Sheet */
     .detail-sheet {
@@ -2287,6 +2339,10 @@
       </select>
       <button class="btn" id="btnClearRadar" type="button" data-i18n="btnClearRadar">清除雷達</button>
     </div>
+    <div class="float-banner stay" id="stayPickBanner">
+      <span id="stayPickBannerText" data-i18n="planStayPickBannerText">🏨 點地圖設住宿：請在地圖上點一下飯店／車站位置（或直接點現有地標）</span>
+      <button class="btn" id="btnCancelStayPick" type="button" data-i18n="planStayPickBannerCancel">✕ 取消</button>
+    </div>
   </div>
 
   <!-- Unified Responsive App Sheet -->
@@ -2505,19 +2561,29 @@
             </div>
           </div>
 
-          <div class="planner-field" id="planStayField">
+          <div class="planner-field plan-stay-box" id="planStayField">
             <div class="plan-stay-top-bar">
-              <label for="planStayInput" data-i18n="planStayLabel">🏨 每日住宿飯店（可逐晚指定，預設當晚返回、隔日出發）</label>
+              <label for="planStayInput" data-i18n="planStayLabel">🏨 住宿出發點（選填，留空則自動選起點）</label>
               <label class="plan-stay-ret-lbl">
                 <input type="checkbox" id="planAutoStayChk" checked />
                 <span data-i18n="planAutoStayLabel">✨ 未填自動安插順路住宿</span>
               </label>
             </div>
-            <div class="plan-stay-row">
-              <select id="planStayTargetSelect" style="max-width:118px; flex-shrink:0;"></select>
-              <input id="planStayInput" type="text" data-i18n-placeholder="planStayPlaceholder" placeholder="搜飯店/車站，或貼座標/Google Maps 連結..." />
-              <button class="btn" id="btnStaySearch" type="button" data-i18n-title="planStaySearchTitle" title="搜尋住宿點">🔍</button>
-              <button class="btn" id="btnStayPickMap" type="button" data-i18n="planStayPickMap">🗺️ 點地圖</button>
+            <div class="plan-stay-night-row">
+              <select id="planStayTargetSelect"></select>
+              <label class="plan-stay-ret-lbl">
+                <input type="checkbox" id="planReturnToStayTopChk" checked />
+                <span data-i18n="planStayReturnLabel">晚上回住宿點</span>
+              </label>
+            </div>
+            <div class="plan-stay-input-row">
+              <input id="planStayInput" type="text" data-i18n-placeholder="planStayPlaceholder" placeholder="搜飯店/車站，或貼 35.0037, 135.7588 / Google Maps 連結..." />
+              <button class="btn" id="btnStaySearch" type="button" data-i18n="planStayBtnSearch" data-i18n-title="planStaySearchTitle" title="搜尋住宿或車站位置">🔍 搜尋</button>
+            </div>
+            <div class="plan-stay-methods">
+              <button class="btn" id="btnStayPickMap" type="button" data-i18n="planStayPickMap">🗺️ 點地圖設住宿</button>
+              <button class="btn" id="btnStayPickDb" type="button" data-i18n="planStayBtnPickDb">🏨 挑收錄住宿</button>
+              <button class="btn" id="btnStayPasteLink" type="button" data-i18n="planStayBtnPaste">📋 貼座標／連結</button>
             </div>
             <div class="plan-stay-results" id="planStayResults"></div>
             <div class="plan-stay-active" id="planStayActive"></div>
@@ -2693,6 +2759,7 @@
     // 📝 版本更新日誌（精簡紀錄 v1 ~ 最新版，每次更新新增一行即可）
     // ============================================================
     const CHANGELOG_ITEMS = [
+      { v: "v18", zh: "獨立強化「🏨 住宿點」三大設點按鈕（🗺️ 點地圖設住宿、🔍 關鍵字／挑收錄溫泉住宿、📋 貼座標／Google Maps 短網址自動解析），並支援地標詳情一鍵設為住宿起點", en: "Upgraded 3-way Stay Origin UI (Map Pick, Keyword & DB Hotel Picker, Clipboard Coords & Google Maps Short-URL Resolver) plus 1-tap Set as Stay on place cards", ja: "「🏨 宿泊拠点」3方式UIを大幅強化（地図クリック・検索＆収録宿リスト・座標/短縮URL自動解析）＆詳細カードからの1タップ設定に対応" },
       { v: "v17", zh: "新增神戶機場(UKB)與抵達／離開雙機場分開設定，並全面整合 5 大三層免費 AI（一句話許願、必吃攻略、今日交通回本分析、雨天室內備案、指給店員看日文卡）", en: "Added Kobe Airport (UKB), separate arrival/departure open-jaw airports & 5 free 3-tier AI tools (Wish Planner, Place Tips, Day Transit Value, Rainy Swap, Japanese Phrase Card)", ja: "神戸空港(UKB)追加・到着／出発空港の個別設定に対応、さらに5種の3段階無料AI機能（一言プラン作成・攻略チップ・交通お得分析・雨天代替・指差し日本語カード）を実装" },
       { v: "v16", zh: "補齊中部／九州／東北等 29 款套票、新增起訖機場＋逐晚住宿自訂與自動安插、每日結尾無縫銜接隔日出發", en: "Expanded to 29 passes (Chubu/Kyushu/Tohoku JR), added Airport start/end, per-night & auto-recommended hotel stays, and continuous day-to-day chaining", ja: "中部・九州・東北など全29種パス拡充、発着空港・日別ホテル指定＆自動提案、前日終点〜翌日起点のシームレス連結に対応" },
       { v: "v15", zh: "新增選填「🏨 住宿點出發」排程＋三層免費自動降級「✨ 行程遊玩概念簡介」（Gemini→Workers AI→本地智慧分析）", en: "Added optional Stay/Hotel origin routing & 3-tier free auto-fallback Trip Concept Summary (Gemini → Workers AI → Local)", ja: "任意の「🏨 宿泊先出発」ルート最適化と3段階無料自動フォールバック「✨ 旅のコンセプト紹介」を追加" },
@@ -3018,8 +3085,20 @@
         planStayLabel: "🏨 住宿出發點（選填，留空則自動選起點）",
         planStayPlaceholder: "搜飯店/車站，或貼座標/Google Maps 連結...",
         planStaySearchTitle: "搜尋住宿或車站位置",
-        planStayPickMap: "🗺️ 點地圖",
+        planStayPickMap: "🗺️ 點地圖設住宿",
         planStayPickActive: "🎯 點地圖中（點一下設住宿）",
+        planStayBtnSearch: "🔍 搜尋",
+        planStayBtnPickDb: "🏨 挑收錄住宿",
+        planStayBtnPaste: "📋 貼座標／連結",
+        planStayPickBannerText: "🏨 點地圖設住宿：請在地圖上點一下飯店／車站位置（或直接點現有地標）",
+        planStayPickBannerCancel: "✕ 取消",
+        planStayPastePromptToast: "📋 請在上方住宿欄按 Ctrl+V 或長按貼上座標（例：35.0037, 135.7588）或 Google Maps 連結",
+        planStayPasteInvalidToast: "未偵測到日本範圍內的座標或 Google Maps 連結，已為你改用關鍵字搜尋",
+        planStayResolvingUrl: "⏳ 正在解析 Google Maps 連結座標...",
+        planStayDbEmptyToast: "目前篩選範圍內暫無收錄溫泉／住宿點",
+        planStayDbListTitle: "🏨 資料庫已收錄溫泉／住宿點（點選立即設為起點）：",
+        btnDetailSetStay: "🏨 設為自動規劃住宿起點",
+        detailSetStayToast: "🏨 已將「{name}」設為每日住宿起點",
         planStayPickToast: "🗺️ 請在地圖上直接點選你的住宿／飯店位置",
         planStaySetToast: "🏨 已設住宿起點：{name}",
         planStayClearedToast: "已清除自訂住宿起點，改回自動起點",
@@ -3397,6 +3476,18 @@
         planStaySearchTitle: "Search stay or station",
         planStayPickMap: "🗺️ Pick on Map",
         planStayPickActive: "🎯 Tap map to set stay...",
+        planStayBtnSearch: "🔍 Search",
+        planStayBtnPickDb: "🏨 Saved Stays",
+        planStayBtnPaste: "📋 Paste Link",
+        planStayPickBannerText: "🏨 Stay Pick Mode: Tap anywhere on the map or an existing pin to set your hotel",
+        planStayPickBannerCancel: "✕ Cancel",
+        planStayPastePromptToast: "📋 Paste coordinates (e.g. 35.0037, 135.7588) or a Google Maps URL into the stay box above",
+        planStayPasteInvalidToast: "No Japanese coordinates found in link — trying keyword search instead",
+        planStayResolvingUrl: "⏳ Resolving Google Maps link coordinates...",
+        planStayDbEmptyToast: "No saved onsen/hotel spots found for this area",
+        planStayDbListTitle: "🏨 Saved Onsen & Hotels in DB (tap to set):",
+        btnDetailSetStay: "🏨 Set as Planner Stay Origin",
+        detailSetStayToast: "🏨 Set \"{name}\" as planner stay origin",
         planStayPickToast: "🗺️ Tap anywhere on the map to pin your hotel/stay location",
         planStaySetToast: "🏨 Stay origin set: {name}",
         planStayClearedToast: "Cleared stay origin — using auto start",
@@ -3774,6 +3865,18 @@
         planStaySearchTitle: "宿泊先や駅を検索",
         planStayPickMap: "🗺️ 地図で指定",
         planStayPickActive: "🎯 地図をクリックして設定...",
+        planStayBtnSearch: "🔍 検索",
+        planStayBtnPickDb: "🏨 収録宿から選ぶ",
+        planStayBtnPaste: "📋 座標・URL貼付",
+        planStayPickBannerText: "🏨 宿泊拠点指定中：地図上のホテル・駅（または既存ピン）をクリックしてください",
+        planStayPickBannerCancel: "✕ 解除",
+        planStayPastePromptToast: "📋 上の入力欄に座標（例：35.0037, 135.7588）や Google マップ URL を貼り付けてください",
+        planStayPasteInvalidToast: "日本国内の座標が取得できないためキーワード検索を実行します",
+        planStayResolvingUrl: "⏳ Google マップの短縮URLから座標を取得中...",
+        planStayDbEmptyToast: "このエリアの収録温泉・宿泊データが見つかりません",
+        planStayDbListTitle: "🏨 収録済み温泉・宿泊スポット（クリックで設定）：",
+        btnDetailSetStay: "🏨 ルート計画の宿泊拠点に設定",
+        detailSetStayToast: "🏨 「{name}」を宿泊出発拠点に設定しました",
         planStayPickToast: "🗺️ 地図上のホテルや駅の場所をクリックしてください",
         planStaySetToast: "🏨 出発拠点を設定：{name}",
         planStayClearedToast: "宿泊先設定を解除し、自動スタートに戻しました",
@@ -4636,6 +4739,7 @@
         </div>
         <div class="detail-ai-card" id="detailAiTipBox_${p.id}" style="display:none;"></div>
         <div class="detail-phrase-card" id="detailPhraseBox_${p.id}" style="display:none;"></div>
+        <button class="btn" id="btnDetailSetStay_${p.id}" type="button" onclick="setPlaceAsPlanStay(${p.id})" style="width:100%;">${escapeHtml(t("btnDetailSetStay"))}</button>
         <div class="ui-nudge-row detail-nudge">
           <button class="ui-nudge" type="button" onclick="goToGmapsEmbed()">
             <span>${escapeHtml(t("nudgeDetailLead"))}</span><span class="ui-nudge-cta">${escapeHtml(t("nudgeDetailCta"))}</span>
@@ -4926,7 +5030,7 @@
       } else {
         const markers = filteredPlaces.map(p => {
           const mk = L.marker([p.lat, p.lng], { icon: makeIcon(p.cat) });
-          mk.on("click", () => openPlaceDetail(p, true));
+          mk.on("click", () => handleMapPlaceClick(p));
           markerById.set(p.id, mk);
           return mk;
         });
@@ -6500,7 +6604,7 @@
               iconAnchor: [12, 12],
             }),
           });
-          pin.on("click", () => openPlaceDetail(p, true));
+          pin.on("click", () => handleMapPlaceClick(p));
           planLayerGroup.addLayer(pin);
         });
 
@@ -6965,7 +7069,11 @@
       const pickBtn = document.getElementById("btnStayPickMap");
       const activeBox = document.getElementById("planStayActive");
       const autoChk = document.getElementById("planAutoStayChk");
+      const topRetChk = document.getElementById("planReturnToStayTopChk");
+      const pickBanner = document.getElementById("stayPickBanner");
       if (autoChk) autoChk.checked = state.planAutoStays !== false;
+      if (topRetChk) topRetChk.checked = state.planReturnToStay !== false;
+      if (pickBanner) pickBanner.classList.toggle("show", Boolean(state.stayPickMode));
       if (pickBtn) {
         pickBtn.classList.toggle("active", Boolean(state.stayPickMode));
         pickBtn.textContent = state.stayPickMode ? t("planStayPickActive") : t("planStayPickMap");
@@ -7147,6 +7255,10 @@
 
     window.toggleReturnToStay = function(checked) {
       state.planReturnToStay = Boolean(checked);
+      const topChk = document.getElementById("planReturnToStayTopChk");
+      if (topChk) topChk.checked = state.planReturnToStay;
+      const botChk = document.getElementById("planReturnToStayChk");
+      if (botChk) botChk.checked = state.planReturnToStay;
       if (state.plan) {
         recomputePlanContinuity(state.plan);
         renderPlanMapAndRoutes(true);
@@ -7201,7 +7313,8 @@
         const ctrl = typeof AbortController === "function" ? new AbortController() : null;
         const timer = ctrl ? setTimeout(() => ctrl.abort(), 6000) : null;
         try {
-          const u = `https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=jp&limit=5&q=${encodeURIComponent(q)}`;
+          const acceptLang = currentLang === "en" ? "en" : (currentLang === "ja" ? "ja" : "zh-TW,ja");
+          const u = `https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=jp&limit=5&accept-language=${encodeURIComponent(acceptLang)}&q=${encodeURIComponent(q)}`;
           const res = await fetch(u, ctrl ? { signal: ctrl.signal } : undefined);
           if (timer) clearTimeout(timer);
           if (res.ok) {
@@ -7222,6 +7335,51 @@
       return [...apMatches, ...dbMatches, ...osmMatches].slice(0, 7);
     }
 
+    function handleMapPlaceClick(p) {
+      if (!p) return;
+      if (state.stayPickMode) {
+        setPlanStay({ name: displayPlaceTitle(p), lat: p.lat, lng: p.lng, pref: p.pref, source: "db" }, true);
+        if (typeof isMobileView === "function" && isMobileView()) setMobileSheetState("half");
+        return;
+      }
+      openPlaceDetail(p, true);
+    }
+
+    function isGoogleMapsShortUrl(txt) {
+      return /^https?:\/\/(?:maps\.app\.goo\.gl|goo\.gl\/maps|(?:www\.|maps\.)?google\.[a-z.]+\/maps)/i.test(String(txt || "").trim());
+    }
+
+    async function resolveAndApplyStayUrl(txt) {
+      const direct = parseStayCoordsOrUrl(txt);
+      if (direct) return direct;
+      if (!isGoogleMapsShortUrl(txt)) return null;
+      const data = await postAiJson("/api/resolve-stay-url", { url: String(txt).trim() }, 8000);
+      if (data && data.ok && Number.isFinite(Number(data.lat)) && Number.isFinite(Number(data.lng))) {
+        const lat = Number(data.lat);
+        const lng = Number(data.lng);
+        return { name: data.name || `${lat.toFixed(4)}, ${lng.toFixed(4)}`, lat, lng, source: "coords" };
+      }
+      return null;
+    }
+
+    function renderStayResultsList(items, headerText = "") {
+      const resBox = document.getElementById("planStayResults");
+      if (!resBox) return;
+      if (!items || !items.length) {
+        resBox.classList.add("show");
+        resBox.innerHTML = `<div style="font-size:11px;color:var(--muted);padding:6px;">${escapeHtml(t("planStayNoResult"))}</div>`;
+        return;
+      }
+      resBox.classList.add("show");
+      const headHtml = headerText ? `<div class="plan-stay-list-head">${escapeHtml(headerText)}</div>` : "";
+      resBox.innerHTML = headHtml + items.map((item, idx) => `
+        <button type="button" class="plan-stay-res-item" onclick="pickStayResultIdx(${idx})">
+          <strong>🏨 ${escapeHtml(item.name)}</strong>
+          <span class="plan-stay-res-sub">${escapeHtml(item.sub)}</span>
+        </button>
+      `).join("");
+    }
+
     async function searchStayCandidates(rawQuery) {
       const q = String(rawQuery || "").trim();
       const resBox = document.getElementById("planStayResults");
@@ -7234,23 +7392,96 @@
         setPlanStay(direct, true);
         return;
       }
+      if (isGoogleMapsShortUrl(q)) {
+        if (resBox) {
+          resBox.classList.add("show");
+          resBox.innerHTML = `<div style="font-size:11px;color:var(--muted);padding:6px;">${escapeHtml(t("planStayResolvingUrl"))}</div>`;
+        }
+        const resolved = await resolveAndApplyStayUrl(q);
+        if (resolved) {
+          setPlanStay(resolved, true);
+          return;
+        }
+        showToast(t("planStayPasteInvalidToast"));
+      }
       if (resBox) {
         resBox.classList.add("show");
         resBox.innerHTML = `<div style="font-size:11px;color:var(--muted);padding:6px;">${escapeHtml(t("planStaySearching"))}</div>`;
       }
       lastStayResults = await findStayMatches(q);
-      if (!resBox) return;
+      renderStayResultsList(lastStayResults);
+    }
+
+    function openDbStayPicker() {
+      let candidates = PLACES.filter(p => p.cat === "溫泉・住宿飯店");
+      const passObjs = state.planTravelMode === "pass" ? getSelectedPassObjs() : [];
+      if (passObjs.length > 0) {
+        const regSet = new Set(passObjs.map(ps => ps.region).filter(Boolean));
+        const inReg = candidates.filter(p => regSet.has(p.region));
+        if (inReg.length) candidates = inReg;
+      } else if (state.planArea) {
+        const [kind, val] = String(state.planArea).split(":");
+        const inArea = candidates.filter(p => kind === "pref" ? p.pref === val : p.region === val);
+        if (inArea.length) candidates = inArea;
+      }
+      if (!candidates.length) candidates = PLACES.filter(p => p.cat === "溫泉・住宿飯店");
+      const center = (map && typeof map.getCenter === "function") ? map.getCenter() : { lat: 35.0, lng: 135.75 };
+      lastStayResults = candidates
+        .slice()
+        .sort((a, b) => haversineKm(center.lat, center.lng, a.lat, a.lng) - haversineKm(center.lat, center.lng, b.lat, b.lng))
+        .slice(0, 12)
+        .map(p => ({
+          name: displayPlaceTitle(p),
+          sub: `${displayPref(p.pref)} · ${t("planStayDbTag")}`,
+          lat: p.lat,
+          lng: p.lng,
+          pref: p.pref,
+          source: "db",
+        }));
       if (!lastStayResults.length) {
-        resBox.innerHTML = `<div style="font-size:11px;color:var(--muted);padding:6px;">${escapeHtml(t("planStayNoResult"))}</div>`;
+        showToast(t("planStayDbEmptyToast"));
         return;
       }
-      resBox.innerHTML = lastStayResults.map((item, idx) => `
-        <button type="button" class="plan-stay-res-item" onclick="pickStayResultIdx(${idx})">
-          <strong>🏨 ${escapeHtml(item.name)}</strong>
-          <span class="plan-stay-res-sub">${escapeHtml(item.sub)}</span>
-        </button>
-      `).join("");
+      renderStayResultsList(lastStayResults, t("planStayDbListTitle"));
     }
+
+    async function pasteStayFromClipboard() {
+      let clipTxt = "";
+      try {
+        if (navigator?.clipboard?.readText) {
+          clipTxt = String(await navigator.clipboard.readText() || "").trim();
+        }
+      } catch {}
+      const inp = document.getElementById("planStayInput");
+      if (!clipTxt) {
+        if (inp) {
+          inp.focus();
+          inp.select?.();
+        }
+        showToast(t("planStayPastePromptToast"));
+        return;
+      }
+      if (inp) inp.value = clipTxt;
+      const direct = parseStayCoordsOrUrl(clipTxt);
+      if (direct) {
+        setPlanStay(direct, true);
+        return;
+      }
+      if (isGoogleMapsShortUrl(clipTxt)) {
+        await searchStayCandidates(clipTxt);
+        return;
+      }
+      showToast(t("planStayPasteInvalidToast"));
+      await searchStayCandidates(clipTxt);
+    }
+
+    window.setPlaceAsPlanStay = function(placeId) {
+      const p = placeById.get(placeId);
+      if (!p) return;
+      const title = displayPlaceTitle(p);
+      setPlanStay({ name: title, lat: p.lat, lng: p.lng, pref: p.pref, source: "db" }, true);
+      showToast(t("detailSetStayToast", { name: title }));
+    };
 
     function renderPlanPassBanner() {
       const box = document.getElementById("planPassBanner");
@@ -9097,6 +9328,20 @@
         searchStayCandidates(e.target.value);
       }
     });
+    document.getElementById("planStayInput").addEventListener("paste", e => {
+      const pasted = e.clipboardData?.getData("text") || "";
+      if (parseStayCoordsOrUrl(pasted) || isGoogleMapsShortUrl(pasted)) {
+        setTimeout(() => searchStayCandidates(pasted), 20);
+      }
+    });
+    document.getElementById("btnStayPickDb").onclick = () => openDbStayPicker();
+    document.getElementById("btnStayPasteLink").onclick = () => pasteStayFromClipboard();
+    document.getElementById("planReturnToStayTopChk").onchange = e => toggleReturnToStay(e.target.checked);
+    document.getElementById("btnCancelStayPick").onclick = () => {
+      state.stayPickMode = false;
+      if (map && typeof map.getContainer === "function") map.getContainer().style.cursor = "";
+      renderStayUI();
+    };
     document.getElementById("btnStayPickMap").onclick = () => {
       state.stayPickMode = !state.stayPickMode;
       if (state.stayPickMode) {
