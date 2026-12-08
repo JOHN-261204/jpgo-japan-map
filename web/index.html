@@ -2712,6 +2712,101 @@
       .speed-yt-frame-wrap { width: 136px; height: 77px; }
       .speed-yt-dock.is-compact .speed-yt-frame-wrap { width: 96px; height: 54px; }
     }
+
+    /* Giant Hero CTA & 3-Mode Selector (v30) */
+    .planner-hero-cta {
+      width: 100%;
+      min-height: 76px;
+      padding: 16px 18px;
+      border-radius: 16px;
+      border: none;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: #ffffff;
+      background: linear-gradient(135deg, #2563eb 0%, #7c3aed 52%, #ec4899 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 10px 26px rgba(124, 58, 237, 0.42);
+      animation: plannerCtaGlow 2.4s ease-in-out infinite;
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .planner-hero-cta::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.42) 50%, transparent 80%);
+      transform: translateX(-120%);
+      animation: plannerCtaSheen 3.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .planner-hero-cta:hover { transform: translateY(-2px); filter: brightness(1.06); }
+    .planner-hero-cta:active { transform: scale(0.98); }
+    .planner-hero-cta-main {
+      font-size: 16.5px;
+      font-weight: 900;
+      line-height: 1.3;
+    }
+    .planner-hero-cta-sub {
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0.94;
+    }
+    .pace-mode-panel {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px;
+      border-radius: 14px;
+      background: var(--surface-solid);
+      border: 1.5px solid color-mix(in srgb, var(--purple) 40%, var(--border));
+      box-shadow: var(--shadow-sm);
+      text-align: left;
+    }
+    .pace-mode-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+      text-align: center;
+      margin-bottom: 2px;
+    }
+    .pace-mode-btn {
+      width: 100%;
+      min-height: 54px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 2px;
+      text-align: left;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 4px 12px rgba(15, 23, 42, 0.16);
+      transition: transform 0.12s ease, filter 0.14s ease;
+    }
+    .pace-mode-btn:hover { transform: translateY(-1px); filter: brightness(1.06); }
+    .pace-mode-btn:active { transform: scale(0.98); }
+    .pace-mode-btn.mode-easy { background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 55%, #14b8a6 100%); }
+    .pace-mode-btn.mode-march { background: linear-gradient(135deg, #2d3e1e 0%, #4b6431 52%, #365314 100%); border-color: #65a30d; }
+    .pace-mode-btn.mode-gigachad { background: linear-gradient(135deg, #b91c1c 0%, #ea580c 55%, #f59e0b 100%); }
+    .pace-mode-name {
+      font-size: 15px;
+      font-weight: 900;
+      line-height: 1.25;
+    }
+    .pace-mode-desc {
+      font-size: 11px;
+      font-weight: 600;
+      opacity: 0.92;
+      line-height: 1.3;
+    }
   </style>
 </head>
 <body>
@@ -2810,18 +2905,18 @@
         <button class="icon-btn" id="btnCollapsePanel" type="button" data-i18n-title="collapsePanelTitle" title="收合面板看滿版地圖">◀</button>
       </div>
       <div class="segmented-tabs" id="desktopTabBar">
-        <button class="seg-btn active" data-tab="explore" type="button"><span data-i18n="tabExplore">🗺️ 探索</span></button>
+        <button class="seg-btn" data-tab="explore" type="button"><span data-i18n="tabExplore">🗺️ 探索</span></button>
         <button class="seg-btn" data-tab="anime" type="button"><span data-i18n="tabAnime">🎬 聖地</span> <span class="seg-badge" id="deskAnimeBadge" style="display:none;">0</span></button>
-        <button class="seg-btn" data-tab="trip" type="button"><span data-i18n="tabTrip">⭐ 客製化行程</span> <span class="seg-badge" id="deskTripBadge" style="display:none;">0</span></button>
+        <button class="seg-btn active" data-tab="trip" type="button"><span data-i18n="tabTrip">⭐ 客製化行程</span> <span class="seg-badge" id="deskTripBadge" style="display:none;">0</span></button>
         <button class="seg-btn" data-tab="stats" type="button"><span data-i18n="tabStats">📊 制霸</span></button>
       </div>
     </div>
 
-    <!-- In-Flow Lazy-Loaded YouTube BGM Bar (shown only for pace 20/30, never overlaps UI) -->
+    <!-- In-Flow Lazy-Loaded YouTube BGM Bar (never overlaps UI) -->
     <div class="speed-yt-dock" id="speedYtDock" aria-label="BGM Player">
       <div class="speed-yt-top">
         <div class="speed-yt-meta">
-          <span class="speed-yt-title" data-i18n="bgmDockTitle">🎵 GigaChad BGM · 00:40–01:40</span>
+          <span class="speed-yt-title" id="speedYtTitle" data-i18n="bgmDockTitle">🎵 GigaChad BGM · 00:40–01:40</span>
           <div class="speed-yt-head-btns">
             <button class="mini-btn" id="btnYtDockCompact" type="button" data-i18n-title="bgmDockCompactTitle" title="縮小／展開迷你播放器" style="padding:2px 7px;font-size:11px;">▾</button>
             <button class="mini-btn" id="btnYtDockClose" type="button" data-i18n-title="bgmDockCloseTitle" title="靜音並隱藏 BGM 播放器" style="padding:2px 7px;font-size:11px;">✕</button>
@@ -2835,7 +2930,7 @@
     </div>
 
     <!-- Tab 1: Explore -->
-    <section class="tab-pane active" id="paneExplore">
+    <section class="tab-pane" id="paneExplore">
       <div class="explore-controls">
         <div class="filter-row">
           <select id="regionSelect"><option value="">全部大區域</option></select>
@@ -2899,7 +2994,7 @@
     </section>
 
     <!-- Tab 3: Trip & Sharing -->
-    <section class="tab-pane" id="paneTrip">
+    <section class="tab-pane active" id="paneTrip">
       <div class="trip-subtabs">
         <button class="btn active" id="subTabStarred" type="button"><span data-i18n="subTabStarred">⭐ 行程</span> (<span id="starCount">0</span>)</button>
         <button class="btn planner-cta-tab" id="subTabPlanner" type="button"><span data-i18n="subTabPlanner">✨ 自動規劃</span><span class="planner-hot-pill" data-i18n="subTabPlannerBadge">推薦</span></button>
@@ -3187,7 +3282,7 @@
 
   <!-- Mobile Bottom Tab Bar -->
   <nav class="mobile-tabbar" id="mobileTabBar" data-i18n-aria="mobileNavAria" aria-label="App 導覽列">
-    <button class="mob-tab active" data-tab="explore" type="button">
+    <button class="mob-tab" data-tab="explore" type="button">
       <span class="tab-ico">🗺️</span>
       <span data-i18n="mobExplore">探索</span>
     </button>
@@ -3196,7 +3291,7 @@
       <span data-i18n="mobAnime">聖地</span>
       <span class="mob-badge" id="tabAnimeBadge">0</span>
     </button>
-    <button class="mob-tab" data-tab="trip" type="button">
+    <button class="mob-tab active" data-tab="trip" type="button">
       <span class="tab-ico">⭐</span>
       <span data-i18n="mobTrip">客製化行程</span>
       <span class="mob-badge" id="tabTripBadge">0</span>
@@ -3240,6 +3335,11 @@
       speedBgmStartSec: 40,
       speedBgmEndSec: 100,
       speedBgmVolume: 50,
+      bgmTracks: {
+        chill: { paces: [1, 2], youtubeId: "_OeHAmaHYDY", startSec: 66, endSec: null, titleKey: "bgmDockTitleChill" },
+        march: { paces: [10], youtubeId: "IJ1zJIfyAXo", startSec: 0, endSec: null, titleKey: "bgmDockTitleMarch" },
+        gigachad: { paces: [20, 30], youtubeId: "EZEfN5z8Mlg", startSec: 40, endSec: 100, titleKey: "bgmDockTitle" },
+      },
     };
 
     // ============================================================
@@ -3264,6 +3364,7 @@
     // 📝 版本更新日誌（精簡紀錄 v1 ~ 最新版，每次更新新增一行即可）
     // ============================================================
     const CHANGELOG_ITEMS = [
+      { v: "v30", zh: "一打開預設進入「⭐ 客製化行程」頁面並打造超顯眼巨型開始規劃鈕，點擊可選「🦽 行動困難 (1)／🪖 行軍 (10)／⚡ gigachad (20)」三大模式，並替 1・2 站（_OeHAmaHYDY 從 01:06 播）與行軍 10 站（IJ1zJIfyAXo 從 00:00 播）補上專屬 50% 循環 YouTube BGM", en: "Set ⭐ Custom Trip as default landing tab with a large Hero Auto-Plan CTA opening 3 pace mode buttons (Mobility-Friendly 1, March 10, gigachad 20) + dedicated 50% looped YouTube BGMs for paces 1/2 (_OeHAmaHYDY 01:06+) and 10 (IJ1zJIfyAXo 00:00+)", ja: "初期画面を⭐カスタム旅に設定し特大ヒーローボタンから3つのペースモード（1/10/20）を選択可能に＋1・2件（_OeHAmaHYDY 01:06〜）＆強行軍10件（IJ1zJIfyAXo 00:00〜）向け50%ループBGMを追加" },
       { v: "v29", zh: "旅遊規劃「天數」上限從 7 天擴充至最高 15 天（下拉選單 1–15 天、15 天專屬路線配色、14 晚逐晚住宿設定、分享連結與 AI 一句話許願／交通分析全線打通）", en: "Expanded trip planner max duration from 7 to 15 days end-to-end (1–15d dropdown, 15-day route palette, 14-night stays, share URLs & AI wish/transit limits)", ja: "旅プランの日数上限を7日から最大15日へ拡大（1〜15日選択・15日専用配色・14泊宿泊設定・共有URL・AIおまかせ/交通分析までフル対応）" },
       { v: "v28", zh: "修復液態玻璃規則誤蓋「✨ 自動規劃」與詳情主按鈕造成白字看不見的問題，並將 BGM 播放器改為不遮擋面板內嵌條＋手機阻擋時顯示 46px 超大「▶ 點這裡播放 BGM」按鈕", en: "Fixed Liquid Glass CSS washing out the planner CTA tab & primary detail buttons, and moved the BGM dock in-flow inside the sheet with a large 46px tap-to-play button when autoplay is blocked", ja: "リキッドガラスCSSによる「自動計画」ボタン白飛び不具合を修正し、BGMバーをパネル内埋込型へ変更＋自動再生ブロック時の特大再生ボタンを追加" },
       { v: "v27", zh: "選用「甲亢哥(20)」／「影分身(30)」時懶載入官方 YouTube IFrame 播放器（EZEfN5z8Mlg 00:40–01:40 高潮片段 50% 音量無限循環，右下角可縮放／靜音，離線自動退回 0 KB 合成器）", en: "Lazy-loaded official YouTube IFrame BGM player for pace 20/30 (loops EZEfN5z8Mlg 00:40–01:40 at 50% volume with compact/mute dock & automatic 0 KB synth fallback)", ja: "20/30訪問選択時に公式 YouTube IFrame BGM を遅延読込（EZEfN5z8Mlg 00:40–01:40 を音量50%ループ再生、折りたたみ/ミュート可、オフライン時は自動シンセ代替）" },
@@ -3537,7 +3638,19 @@
         bgmOnLabel: "🔊 BGM 50%",
         bgmMutedLabel: "🔇 BGM 靜音",
         bgmDockTitle: "🎵 GigaChad BGM · 00:40–01:40",
+        bgmDockTitleChill: "🎵 廢人／無障礙 BGM · 01:06+",
+        bgmDockTitleMarch: "🪖 行軍 BGM · 自由之翼 00:00+",
         bgmBigPlayBtn: "▶ 點這裡播放 BGM（50% 循環）",
+        heroPlannerCtaMain: "✨ 點我一鍵自動規劃日本行程 →",
+        heroPlannerCtaSub: "👆 還沒挑點？立即選擇旅遊強度模式（套票／自駕皆支援）",
+        paceModeChooseHeading: "🎯 請選擇你的日本旅遊模式",
+        paceModeEasyName: "🦽 行動困難",
+        paceModeEasyDesc: "精神萎靡、陽痿、自由行廢人 (1 站／天) · 🎵 專屬 BGM",
+        paceModeMarchName: "🪖 行軍",
+        paceModeMarchDesc: "行軍 (10 站／天) · 迷彩模式 ＋ 🎵 自由之翼 BGM",
+        paceModeGigaName: "⚡ gigachad",
+        paceModeGigaDesc: "⚡ 甲亢哥 (20 站／天) · 紅橙超頻 ＋ 🎵 GigaChad BGM",
+        starterModeSelectedToast: "🎯 已切換至「{mode}」模式！設定地區與天數後點一鍵生成",
         bgmDockCompactTitle: "縮小／展開迷你播放器",
         bgmDockCloseTitle: "靜音並隱藏 BGM 播放器",
         planModeLabel: "交通畫線",
@@ -3962,7 +4075,19 @@
         bgmOnLabel: "🔊 BGM 50%",
         bgmMutedLabel: "🔇 BGM Muted",
         bgmDockTitle: "🎵 GigaChad BGM · 00:40–01:40",
+        bgmDockTitleChill: "🎵 Chill / Accessible BGM · 01:06+",
+        bgmDockTitleMarch: "🪖 March BGM · 00:00+",
         bgmBigPlayBtn: "▶ Tap Here to Play BGM (50% Loop)",
+        heroPlannerCtaMain: "✨ Tap to Auto-Plan Your Japan Trip →",
+        heroPlannerCtaSub: "👆 Pick your travel pace mode first (Rail Pass / Self-Drive)",
+        paceModeChooseHeading: "🎯 Choose Your Japan Travel Mode",
+        paceModeEasyName: "🦽 Mobility-Friendly",
+        paceModeEasyDesc: "Low-Battery Couch Mode (1 stop/day) · 🎵 Chill BGM",
+        paceModeMarchName: "🪖 Ironman March",
+        paceModeMarchDesc: "Ironman March (10 stops/day) · Camo Mode + 🎵 March BGM",
+        paceModeGigaName: "⚡ gigachad",
+        paceModeGigaDesc: "⚡ i show speed (20 stops/day) · Red-Orange + 🎵 GigaChad BGM",
+        starterModeSelectedToast: "🎯 Selected \"{mode}\" mode! Pick area & days to generate",
         bgmDockCompactTitle: "Toggle mini player size",
         bgmDockCloseTitle: "Mute & hide BGM player",
         planModeLabel: "Routing",
@@ -4387,7 +4512,19 @@
         bgmOnLabel: "🔊 BGM 50%",
         bgmMutedLabel: "🔇 BGM ミュート",
         bgmDockTitle: "🎵 GigaChad BGM · 00:40–01:40",
+        bgmDockTitleChill: "🎵 ゆる廃人／バリアフリー BGM · 01:06+",
+        bgmDockTitleMarch: "🪖 強行軍 BGM · 自由の翼 00:00+",
         bgmBigPlayBtn: "▶ ここをタップして BGM 再生（50%ループ）",
+        heroPlannerCtaMain: "✨ タップして日本旅行を自動計画 →",
+        heroPlannerCtaSub: "👆 まずは旅のペースを選択（周遊パス・ドライブ対応）",
+        paceModeChooseHeading: "🎯 日本旅行のスタイルを選択",
+        paceModeEasyName: "🦽 行動ゆったり・省エネ",
+        paceModeEasyDesc: "完全脱力・ゆる廃人 (1件/日) · 🎵 専用BGM",
+        paceModeMarchName: "🪖 強行軍",
+        paceModeMarchDesc: "強行軍 (10件/日) · 迷彩モード＋🎵 自由の翼BGM",
+        paceModeGigaName: "⚡ gigachad",
+        paceModeGigaDesc: "⚡ IShowSpeed級 (20件/日) · 紅橙モード＋🎵 GigaChad BGM",
+        starterModeSelectedToast: "🎯 「{mode}」モードに設定しました！エリアと日数を選んで作成",
         bgmDockCompactTitle: "ミニプレーヤーサイズ切替",
         bgmDockCloseTitle: "ミュートして非表示",
         planModeLabel: "経路ルート",
@@ -5087,8 +5224,9 @@
     // 📊 Application State
     // ============================================================
     const state = {
-      activeTab: "explore",     // explore | anime | trip | stats
+      activeTab: "trip",        // explore | anime | trip | stats
       tripSubTab: "starred",    // starred | planner | visited
+      paceModeOpen: false,
       tripMapOnly: false,
       sharedTrip: null,         // { name, ids: Set<number> } | null
       planTravelMode: "pass",   // pass | drive
@@ -5117,6 +5255,7 @@
       editingStopTimeKey: null,
       icsGuideOpen: false,
       bgmMuted: false,
+      bgmArmed: false,
       plan: null,               // { title, days: number[][], travelMode, passIds, resolvedPassIds, drivePreset } | null
       q: "",
       region: "",
@@ -8282,19 +8421,28 @@
       }
     }
 
-    // 50%-volume looping BGM engine: optional MP3 -> lazy YouTube IFrame (EZEfN5z8Mlg 00:40-01:40) -> 0 KB Web Audio synth fallback
+    // 50%-volume multi-track looping BGM engine: optional MP3 -> lazy YouTube IFrame (1/2, 10, 20/30 tracks) -> 0 KB Web Audio synth fallback
     const SpeedBgmEngine = (() => {
       const TARGET_VOL = Math.max(0, Math.min(1, Number(SITE_CONFIG.speedBgmVolume ?? 50) / 100));
       const YT_VOL = Math.round(TARGET_VOL * 100);
-      const YT_ID = String(SITE_CONFIG.speedBgmYoutubeId || "").trim();
-      const START_SEC = Number(SITE_CONFIG.speedBgmStartSec ?? 40);
-      const END_SEC = Number(SITE_CONFIG.speedBgmEndSec ?? 100);
+      const TRACKS = SITE_CONFIG.bgmTracks || {
+        chill: { paces: [1, 2], youtubeId: "_OeHAmaHYDY", startSec: 66, endSec: null, titleKey: "bgmDockTitleChill" },
+        march: { paces: [10], youtubeId: "IJ1zJIfyAXo", startSec: 0, endSec: null, titleKey: "bgmDockTitleMarch" },
+        gigachad: {
+          paces: [20, 30],
+          youtubeId: String(SITE_CONFIG.speedBgmYoutubeId || "EZEfN5z8Mlg").trim(),
+          startSec: Number(SITE_CONFIG.speedBgmStartSec ?? 40),
+          endSec: Number(SITE_CONFIG.speedBgmEndSec ?? 100),
+          titleKey: "bgmDockTitle",
+        },
+      };
 
       let ctx = null;
       let masterGain = null;
       let timerId = null;
       let stepIdx = 0;
       let activePace = 0;
+      let activeTrack = null;
       let running = false;
       let audioEl = null;
       let unlockBound = false;
@@ -8304,12 +8452,28 @@
       let ytPlayer = null;
       let ytReady = false;
       let ytFailed = false;
+      let ytLoadedVideoId = "";
       let ytLoopTimer = null;
       let ytLoadTimeout = null;
       let currentMode = "idle";
 
       const BASS_PATTERN = [55.0, 0, 55.0, 65.41, 55.0, 0, 73.42, 65.41, 49.0, 0, 49.0, 55.0, 49.0, 61.74, 55.0, 0];
       const COWBELL_PATTERN = [440, 523.25, 0, 523.25, 659.25, 0, 523.25, 587.33, 440, 0, 523.25, 587.33, 659.25, 587.33, 523.25, 0];
+
+      function getTrackForPace(paceVal) {
+        const p = Number(paceVal || 0);
+        if (p === 1 || p === 2) return TRACKS.chill || null;
+        if (p === 10) return TRACKS.march || null;
+        if (p >= 20) return TRACKS.gigachad || null;
+        return null;
+      }
+
+      function updateDockTitle(track) {
+        const titleEl = document.getElementById("speedYtTitle");
+        if (titleEl && track && track.titleKey) {
+          titleEl.textContent = t(track.titleKey);
+        }
+      }
 
       function setDockVisible(show) {
         const dock = document.getElementById("speedYtDock");
@@ -8411,7 +8575,7 @@
           window.removeEventListener("touchstart", resume);
           window.removeEventListener("click", resume);
           window.removeEventListener("keydown", resume);
-          if (!state.bgmMuted && activePace >= 20) {
+          if (state.bgmArmed && !state.bgmMuted && getTrackForPace(activePace)) {
             start(activePace, true);
           }
         };
@@ -8440,7 +8604,7 @@
         }
         setDockVisible(false);
         setBigPlayVisible(false);
-        if (running && !state.bgmMuted && activePace >= 20) {
+        if (running && state.bgmArmed && !state.bgmMuted && getTrackForPace(activePace)) {
           startSynth(activePace, lastGesture);
         }
       }
@@ -8448,12 +8612,18 @@
       function startYtLoopWatcher() {
         if (ytLoopTimer) clearInterval(ytLoopTimer);
         ytLoopTimer = setInterval(() => {
-          if (!running || state.bgmMuted || activePace < 20 || !ytPlayer || !ytReady || ytFailed) return;
+          const track = activeTrack || getTrackForPace(activePace);
+          if (!running || !state.bgmArmed || state.bgmMuted || !track || !ytPlayer || !ytReady || ytFailed) return;
+          const startS = Number(track.startSec || 0);
+          const hasEnd = track.endSec !== null && track.endSec !== undefined && Number.isFinite(Number(track.endSec));
+          const endS = hasEnd ? Number(track.endSec) : null;
           try {
             const pState = typeof ytPlayer.getPlayerState === "function" ? ytPlayer.getPlayerState() : -1;
-            const cur = typeof ytPlayer.getCurrentTime === "function" ? ytPlayer.getCurrentTime() : START_SEC;
-            if (pState === 0 || cur >= END_SEC - 0.35 || cur < START_SEC - 1) {
-              ytPlayer.seekTo(START_SEC, true);
+            const cur = typeof ytPlayer.getCurrentTime === "function" ? ytPlayer.getCurrentTime() : startS;
+            const pastEnd = endS !== null && cur >= endS - 0.35;
+            const beforeStart = startS > 0 && cur < startS - 1;
+            if (pState === 0 || pastEnd || beforeStart) {
+              ytPlayer.seekTo(startS, true);
               ytPlayer.playVideo();
             }
           } catch {}
@@ -8461,37 +8631,43 @@
       }
 
       function initYtPlayer() {
-        if (ytPlayer || ytFailed || !YT_ID || !window.YT || typeof window.YT.Player !== "function") return;
+        const track = activeTrack || getTrackForPace(activePace);
+        if (ytPlayer || ytFailed || !track || !track.youtubeId || !window.YT || typeof window.YT.Player !== "function") return;
         if (ytLoadTimeout) {
           clearTimeout(ytLoadTimeout);
           ytLoadTimeout = null;
         }
+        const startS = Number(track.startSec || 0);
+        const hasEnd = track.endSec !== null && track.endSec !== undefined && Number.isFinite(Number(track.endSec));
         const playerVars = {
           autoplay: 1,
           controls: 1,
           modestbranding: 1,
           rel: 0,
           playsinline: 1,
-          start: START_SEC,
-          end: END_SEC,
+          start: startS,
         };
+        if (hasEnd) playerVars.end = Number(track.endSec);
         if (typeof location !== "undefined" && (location.protocol === "http:" || location.protocol === "https:")) {
           playerVars.origin = location.origin;
         }
         try {
+          ytLoadedVideoId = track.youtubeId;
           ytPlayer = new window.YT.Player("speedYtPlayerHost", {
             width: "200",
             height: "113",
-            videoId: YT_ID,
+            videoId: track.youtubeId,
             playerVars,
             events: {
               onReady: ev => {
                 ytReady = true;
+                const curTrack = activeTrack || getTrackForPace(activePace) || track;
+                const sSec = Number(curTrack.startSec || 0);
                 try {
                   ev.target.setVolume(YT_VOL);
                   if (typeof ev.target.unMute === "function") ev.target.unMute();
-                  ev.target.seekTo(START_SEC, true);
-                  if (running && !state.bgmMuted && activePace >= 20) {
+                  if (sSec > 0) ev.target.seekTo(sSec, true);
+                  if (running && state.bgmArmed && !state.bgmMuted && getTrackForPace(activePace)) {
                     ev.target.playVideo();
                     startYtLoopWatcher();
                   } else {
@@ -8501,18 +8677,19 @@
               },
               onStateChange: ev => {
                 if (!ev) return;
+                const curTrack = activeTrack || getTrackForPace(activePace);
                 if (ev.data === 1) {
                   setBigPlayVisible(false);
                   try { ev.target.setVolume(YT_VOL); } catch {}
                   startYtLoopWatcher();
                 } else if (ev.data === 0) {
-                  if (running && !state.bgmMuted && activePace >= 20) {
+                  if (running && state.bgmArmed && !state.bgmMuted && curTrack) {
                     try {
-                      ev.target.seekTo(START_SEC, true);
+                      ev.target.seekTo(Number(curTrack.startSec || 0), true);
                       ev.target.playVideo();
                     } catch {}
                   }
-                } else if (running && !state.bgmMuted && activePace >= 20) {
+                } else if (running && state.bgmArmed && !state.bgmMuted && curTrack) {
                   setBigPlayVisible(true);
                 }
               },
@@ -8526,27 +8703,39 @@
         }
       }
 
-      function startYoutube(fromUserGesture) {
-        if (!YT_ID || ytFailed) return false;
+      function startYoutube(track, fromUserGesture) {
+        if (!track || !track.youtubeId || ytFailed) return false;
+        activeTrack = track;
         stopSynthOnly();
         currentMode = "youtube";
         running = true;
+        updateDockTitle(track);
         setDockVisible(true);
+
+        const startS = Number(track.startSec || 0);
+        const hasEnd = track.endSec !== null && track.endSec !== undefined && Number.isFinite(Number(track.endSec));
 
         if (ytPlayer && ytReady) {
           try {
             ytPlayer.setVolume(YT_VOL);
             if (typeof ytPlayer.unMute === "function") ytPlayer.unMute();
-            const cur = typeof ytPlayer.getCurrentTime === "function" ? ytPlayer.getCurrentTime() : START_SEC;
-            const pState = typeof ytPlayer.getPlayerState === "function" ? ytPlayer.getPlayerState() : -1;
-            if (cur < START_SEC - 1 || cur >= END_SEC - 0.5) {
-              ytPlayer.seekTo(START_SEC, true);
-            }
-            if (pState !== 1) {
+            if (ytLoadedVideoId !== track.youtubeId && typeof ytPlayer.loadVideoById === "function") {
+              ytLoadedVideoId = track.youtubeId;
+              const loadArgs = { videoId: track.youtubeId, startSeconds: startS };
+              if (hasEnd) loadArgs.endSeconds = Number(track.endSec);
               setBigPlayVisible(true);
-              ytPlayer.playVideo();
+              ytPlayer.loadVideoById(loadArgs);
             } else {
-              setBigPlayVisible(false);
+              const cur = typeof ytPlayer.getCurrentTime === "function" ? ytPlayer.getCurrentTime() : startS;
+              const pState = typeof ytPlayer.getPlayerState === "function" ? ytPlayer.getPlayerState() : -1;
+              const outOfRange = (startS > 0 && cur < startS - 1) || (hasEnd && cur >= Number(track.endSec) - 0.5);
+              if (outOfRange) ytPlayer.seekTo(startS, true);
+              if (pState !== 1) {
+                setBigPlayVisible(true);
+                ytPlayer.playVideo();
+              } else {
+                setBigPlayVisible(false);
+              }
             }
             startYtLoopWatcher();
           } catch {}
@@ -8588,13 +8777,16 @@
       function start(pace, fromUserGesture = false) {
         activePace = pace;
         lastGesture = Boolean(fromUserGesture);
-        if (state.bgmMuted || pace < 20) {
+        const track = getTrackForPace(pace);
+        if (state.bgmMuted || !state.bgmArmed || !track) {
           stop();
           return;
         }
-        const customUrl = String(SITE_CONFIG.speedBgmUrl || "").trim();
+        activeTrack = track;
+        const customUrl = pace >= 20 ? String(SITE_CONFIG.speedBgmUrl || "").trim() : "";
         if (customUrl && typeof Audio === "function") {
           setDockVisible(false);
+          setBigPlayVisible(false);
           currentMode = "audio";
           try {
             if (!audioEl || audioEl.src !== customUrl) {
@@ -8606,14 +8798,14 @@
             if (p && typeof p.then === "function") {
               running = true;
               p.catch(() => {
-                if (!startYoutube(fromUserGesture)) startSynth(pace, fromUserGesture);
+                if (!startYoutube(track, fromUserGesture)) startSynth(pace, fromUserGesture);
               });
               return;
             }
           } catch {}
         }
-        if (YT_ID && !ytFailed) {
-          if (startYoutube(fromUserGesture)) return;
+        if (track.youtubeId && !ytFailed) {
+          if (startYoutube(track, fromUserGesture)) return;
         }
         setDockVisible(false);
         startSynth(pace, fromUserGesture);
@@ -8633,7 +8825,7 @@
         }
         stopSynthOnly();
         running = true;
-        const bpm = pace >= 30 ? 156 : 132;
+        const bpm = pace <= 2 ? 84 : (pace === 10 ? 116 : (pace >= 30 ? 156 : 132));
         const stepMs = Math.round((60 / bpm / 4) * 1000);
         tick();
         timerId = setInterval(tick, stepMs);
@@ -8658,21 +8850,34 @@
       }
 
       function userPlayNow() {
-        const pace = activePace || Number(document.getElementById("planPaceSelect")?.value || state.planPace || 20);
+        const pace = activePace || Number(document.getElementById("planPaceSelect")?.value || state.planPace || 10);
+        const track = getTrackForPace(pace) || TRACKS.march;
+        state.bgmArmed = true;
         state.bgmMuted = false;
-        activePace = pace >= 20 ? pace : 20;
+        activePace = pace;
+        activeTrack = track;
         running = true;
+        updateDockTitle(track);
         setDockVisible(true);
         if (ytPlayer && ytReady && !ytFailed) {
           currentMode = "youtube";
           try {
             if (typeof ytPlayer.unMute === "function") ytPlayer.unMute();
             ytPlayer.setVolume(YT_VOL);
-            const cur = typeof ytPlayer.getCurrentTime === "function" ? ytPlayer.getCurrentTime() : START_SEC;
-            if (cur < START_SEC - 1 || cur >= END_SEC - 0.5) {
-              ytPlayer.seekTo(START_SEC, true);
+            const startS = Number(track.startSec || 0);
+            const hasEnd = track.endSec !== null && track.endSec !== undefined && Number.isFinite(Number(track.endSec));
+            if (ytLoadedVideoId !== track.youtubeId && typeof ytPlayer.loadVideoById === "function") {
+              ytLoadedVideoId = track.youtubeId;
+              const loadArgs = { videoId: track.youtubeId, startSeconds: startS };
+              if (hasEnd) loadArgs.endSeconds = Number(track.endSec);
+              ytPlayer.loadVideoById(loadArgs);
+            } else {
+              const cur = typeof ytPlayer.getCurrentTime === "function" ? ytPlayer.getCurrentTime() : startS;
+              if ((startS > 0 && cur < startS - 1) || (hasEnd && cur >= Number(track.endSec) - 0.5)) {
+                ytPlayer.seekTo(startS, true);
+              }
+              ytPlayer.playVideo();
             }
-            ytPlayer.playVideo();
             startYtLoopWatcher();
             return;
           } catch {}
@@ -8682,12 +8887,14 @@
 
       return {
         volume: TARGET_VOL,
-        config: { youtubeId: YT_ID, startSec: START_SEC, endSec: END_SEC, volume: TARGET_VOL },
+        config: { tracks: TRACKS, youtubeId: TRACKS.gigachad.youtubeId, startSec: TRACKS.gigachad.startSec, endSec: TRACKS.gigachad.endSec, volume: TARGET_VOL },
+        getTrackForPace,
+        activeTrack: () => activeTrack,
         mode: () => currentMode,
         start,
         stop,
         userPlayNow,
-        isPlaying: () => running && !state.bgmMuted,
+        isPlaying: () => running && state.bgmArmed && !state.bgmMuted,
       };
     })();
     window.SpeedBgmEngine = SpeedBgmEngine;
@@ -8708,13 +8915,18 @@
         document.documentElement.setAttribute("data-speed-mode", mode);
       }
       const bgmBtn = document.getElementById("btnSpeedBgmToggle");
-      if (val >= 20) {
+      const track = SpeedBgmEngine.getTrackForPace(val);
+      if (track) {
+        const titleEl = document.getElementById("speedYtTitle");
+        if (titleEl && track.titleKey) titleEl.textContent = t(track.titleKey);
+        if (fromUserGesture && !state.bgmMuted) state.bgmArmed = true;
+        const shouldPlay = Boolean(state.bgmArmed && !state.bgmMuted);
         if (bgmBtn) {
           bgmBtn.style.display = "inline-flex";
-          bgmBtn.classList.toggle("is-muted", Boolean(state.bgmMuted));
-          bgmBtn.textContent = state.bgmMuted ? t("bgmMutedLabel") : t("bgmOnLabel");
+          bgmBtn.classList.toggle("is-muted", !shouldPlay);
+          bgmBtn.textContent = shouldPlay ? t("bgmOnLabel") : t("bgmMutedLabel");
         }
-        if (!state.bgmMuted) {
+        if (shouldPlay) {
           SpeedBgmEngine.start(val, fromUserGesture);
         } else {
           SpeedBgmEngine.stop();
@@ -10276,23 +10488,82 @@
         return;
       }
 
+      const buildStarterChooserHtml = () => {
+        if (!state.paceModeOpen) return "";
+        return `
+          <div class="pace-mode-panel" id="paceModeChooser">
+            <div class="pace-mode-title">${escapeHtml(t("paceModeChooseHeading"))}</div>
+            <button class="pace-mode-btn mode-easy" type="button" onclick="selectStarterPaceMode(1)">
+              <span class="pace-mode-name">${escapeHtml(t("paceModeEasyName"))}</span>
+              <span class="pace-mode-desc">${escapeHtml(t("paceModeEasyDesc"))}</span>
+            </button>
+            <button class="pace-mode-btn mode-march" type="button" onclick="selectStarterPaceMode(10)">
+              <span class="pace-mode-name">${escapeHtml(t("paceModeMarchName"))}</span>
+              <span class="pace-mode-desc">${escapeHtml(t("paceModeMarchDesc"))}</span>
+            </button>
+            <button class="pace-mode-btn mode-gigachad" type="button" onclick="selectStarterPaceMode(20)">
+              <span class="pace-mode-name">${escapeHtml(t("paceModeGigaName"))}</span>
+              <span class="pace-mode-desc">${escapeHtml(t("paceModeGigaDesc"))}</span>
+            </button>
+          </div>
+        `;
+      };
+
       const idSet = isStarredView ? userState.starred : userState.visited;
       const items = PLACES.filter(p => idSet.has(p.id));
       wrap.innerHTML = "";
       if (items.length === 0) {
         wrap.innerHTML = `
-          <div style="text-align:center;color:var(--muted);padding:34px 16px;font-size:13px;line-height:1.6;display:flex;flex-direction:column;align-items:center;gap:12px;">
+          <div style="text-align:center;color:var(--muted);padding:20px 14px;font-size:13px;line-height:1.6;display:flex;flex-direction:column;align-items:center;gap:12px;">
             <div>${isStarredView ? t("emptyTripStarred") : t("emptyTripVisited")}</div>
-            ${isStarredView ? `<button class="btn planner-cta-btn" type="button" onclick="openTripPlannerTab()">${escapeHtml(t("emptyTripPlannerCta"))}</button>` : ""}
+            ${isStarredView ? `
+              <button class="planner-hero-cta" id="btnHeroStartPlanner" type="button" onclick="togglePaceModeChooser()">
+                <span class="planner-hero-cta-main">${escapeHtml(t("heroPlannerCtaMain"))}</span>
+                <span class="planner-hero-cta-sub">${escapeHtml(t("heroPlannerCtaSub"))}</span>
+              </button>
+              ${buildStarterChooserHtml()}
+            ` : ""}
           </div>
         `;
+        updateSheetHandleLabel();
         return;
+      }
+      if (isStarredView) {
+        const starterWrap = document.createElement("div");
+        starterWrap.style.cssText = "display:flex;flex-direction:column;gap:8px;margin-bottom:10px;";
+        starterWrap.innerHTML = `
+          <button class="planner-hero-cta" id="btnHeroStartPlanner" type="button" onclick="togglePaceModeChooser()">
+            <span class="planner-hero-cta-main">${escapeHtml(t("heroPlannerCtaMain"))}</span>
+            <span class="planner-hero-cta-sub">${escapeHtml(t("heroPlannerCtaSub"))}</span>
+          </button>
+          ${buildStarterChooserHtml()}
+        `;
+        wrap.appendChild(starterWrap);
       }
       const frag = document.createDocumentFragment();
       items.forEach(p => frag.appendChild(createPlaceCard(p, true)));
       wrap.appendChild(frag);
       updateSheetHandleLabel();
     }
+
+    window.togglePaceModeChooser = function() {
+      state.paceModeOpen = !state.paceModeOpen;
+      renderTripList();
+    };
+
+    window.selectStarterPaceMode = function(paceVal) {
+      const pace = Number(paceVal) || 10;
+      state.paceModeOpen = false;
+      state.tripSubTab = "planner";
+      state.planPace = pace;
+      state.bgmMuted = false;
+      state.bgmArmed = true;
+      const pSel = document.getElementById("planPaceSelect");
+      if (pSel) pSel.value = String(pace);
+      renderTripList();
+      syncPlanPaceStyle(true);
+      showToast(t("starterModeSelectedToast", { mode: t(`planPace_${pace}`) }));
+    };
 
     function buildShareTripUrl() {
       const encoded = encodeTripIds(userState.starred);
@@ -11202,12 +11473,21 @@
     });
     document.getElementById("planPaceSelect").onchange = e => {
       state.planPace = Number(e.target.value || 10);
+      if (SpeedBgmEngine.getTrackForPace(state.planPace)) {
+        state.bgmArmed = true;
+        state.bgmMuted = false;
+      }
       syncPlanPaceStyle(true);
     };
     const btnSpeedBgmToggle = document.getElementById("btnSpeedBgmToggle");
     if (btnSpeedBgmToggle) {
       btnSpeedBgmToggle.onclick = () => {
-        state.bgmMuted = !state.bgmMuted;
+        if (!state.bgmArmed) {
+          state.bgmArmed = true;
+          state.bgmMuted = false;
+        } else {
+          state.bgmMuted = !state.bgmMuted;
+        }
         syncPlanPaceStyle(true);
       };
     }
@@ -11698,6 +11978,7 @@
     applyLanguage(currentLang, false);
     syncPlanPaceStyle(false);
     applyFilters(false);
+    switchTab(state.activeTab || "trip");
     checkInitialSharedTrip();
     updateSheetHandleLabel();
   </script>
