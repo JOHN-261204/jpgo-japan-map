@@ -2993,6 +2993,14 @@
                 <option value="5">5</option>
                 <option value="6">6</option>
                 <option value="7">7</option>
+                <option value="8">8</option>
+                <option value="9">9</option>
+                <option value="10">10</option>
+                <option value="11">11</option>
+                <option value="12">12</option>
+                <option value="13">13</option>
+                <option value="14">14</option>
+                <option value="15">15</option>
               </select>
             </div>
             <div class="planner-field">
@@ -3256,6 +3264,7 @@
     // 📝 版本更新日誌（精簡紀錄 v1 ~ 最新版，每次更新新增一行即可）
     // ============================================================
     const CHANGELOG_ITEMS = [
+      { v: "v29", zh: "旅遊規劃「天數」上限從 7 天擴充至最高 15 天（下拉選單 1–15 天、15 天專屬路線配色、14 晚逐晚住宿設定、分享連結與 AI 一句話許願／交通分析全線打通）", en: "Expanded trip planner max duration from 7 to 15 days end-to-end (1–15d dropdown, 15-day route palette, 14-night stays, share URLs & AI wish/transit limits)", ja: "旅プランの日数上限を7日から最大15日へ拡大（1〜15日選択・15日専用配色・14泊宿泊設定・共有URL・AIおまかせ/交通分析までフル対応）" },
       { v: "v28", zh: "修復液態玻璃規則誤蓋「✨ 自動規劃」與詳情主按鈕造成白字看不見的問題，並將 BGM 播放器改為不遮擋面板內嵌條＋手機阻擋時顯示 46px 超大「▶ 點這裡播放 BGM」按鈕", en: "Fixed Liquid Glass CSS washing out the planner CTA tab & primary detail buttons, and moved the BGM dock in-flow inside the sheet with a large 46px tap-to-play button when autoplay is blocked", ja: "リキッドガラスCSSによる「自動計画」ボタン白飛び不具合を修正し、BGMバーをパネル内埋込型へ変更＋自動再生ブロック時の特大再生ボタンを追加" },
       { v: "v27", zh: "選用「甲亢哥(20)」／「影分身(30)」時懶載入官方 YouTube IFrame 播放器（EZEfN5z8Mlg 00:40–01:40 高潮片段 50% 音量無限循環，右下角可縮放／靜音，離線自動退回 0 KB 合成器）", en: "Lazy-loaded official YouTube IFrame BGM player for pace 20/30 (loops EZEfN5z8Mlg 00:40–01:40 at 50% volume with compact/mute dock & automatic 0 KB synth fallback)", ja: "20/30訪問選択時に公式 YouTube IFrame BGM を遅延読込（EZEfN5z8Mlg 00:40–01:40 を音量50%ループ再生、折りたたみ/ミュート可、オフライン時は自動シンセ代替）" },
       { v: "v26", zh: "修正切換「影分身(30)」與「行軍(10)」後展開每日站數選單時，其他選項白字白底看不見的問題，並微調標籤不換行", en: "Fixed invisible white-on-white dropdown options when switching from Shadow Clone (30) or March (10) pace presets", ja: "「影分身(30)」「行軍(10)」選択後にプルダウンを開いた際、他選択肢が見えなくなる文字色不具合を修正" },
@@ -5738,7 +5747,7 @@
     // ⭐ Trip Tab, 1-Click Share (?trip=...) & Level 2 Auto Planner (?plan=...)
     // ============================================================
     const planLayerGroup = L.layerGroup().addTo(map);
-    const PLAN_DAY_COLORS = ["#0284c7", "#f97316", "#16a34a", "#a855f7", "#e11d48", "#0d9488", "#d97706"];
+    const PLAN_DAY_COLORS = ["#0284c7", "#f97316", "#16a34a", "#a855f7", "#e11d48", "#0d9488", "#d97706", "#2563eb", "#db2777", "#65a30d", "#7c3aed", "#dc2626", "#0891b2", "#ca8a04", "#4f46e5"];
     const osrmRouteCache = new Map();
     const planDayMetrics = new Map();
     const tripSummaryCache = new Map();
@@ -5954,7 +5963,7 @@
     function decodePlanParam(str) {
       if (!str || typeof str !== "string") return [];
       const out = [];
-      const rawDays = str.split("|").slice(0, 10);
+      const rawDays = str.split("|").slice(0, 15);
       for (const dStr of rawDays) {
         const ids = [];
         const seen = new Set();
@@ -9999,8 +10008,10 @@
       let travelMode = /(自駕|開車|租車|自駕遊|車旅|drive|car|road\s*trip|レンタカー|ドライブ)/i.test(txt) ? "drive" : "pass";
 
       let days = 3;
-      const mDays = txt.match(/([1-7])\s*(?:天|日|days?|d\b)/i);
-      if (mDays) days = Math.max(1, Math.min(7, Number(mDays[1])));
+      const mDays = txt.match(/(?:^|[^\d])(1[0-5]|[1-9])\s*(?:天|日|days?|d\b)/i);
+      if (mDays) days = Math.max(1, Math.min(15, Number(mDays[1])));
+      else if (/(半個月|半个月)/.test(txt)) days = 15;
+      else if (/(兩週|兩周|两周|2週|2周)/.test(txt)) days = 14;
       else if (/(一週|一周|7天|7日)/.test(txt)) days = 7;
 
       let pace = 10;
@@ -10153,7 +10164,7 @@
           areaSel.value = parsed.areaKey;
         }
       }
-      if (parsed.days >= 1 && parsed.days <= 7) {
+      if (parsed.days >= 1 && parsed.days <= 15) {
         state.planDays = parsed.days;
         const dSel = document.getElementById("planDaysSelect");
         if (dSel) dSel.value = String(parsed.days);
