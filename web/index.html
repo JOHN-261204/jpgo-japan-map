@@ -1357,6 +1357,49 @@
       gap: 8px;
       flex-wrap: wrap;
     }
+    .changelog-card { padding: 10px 12px; }
+    .changelog-summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+      list-style: none;
+      user-select: none;
+    }
+    .changelog-summary::-webkit-details-marker { display: none; }
+    .changelog-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-family: ui-monospace, monospace;
+    }
+    .changelog-list {
+      max-height: 155px;
+      overflow-y: auto;
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .changelog-row {
+      font-size: 11.5px;
+      line-height: 1.4;
+      color: var(--muted);
+      display: flex;
+      gap: 6px;
+      align-items: baseline;
+    }
+    .changelog-ver {
+      font-weight: 700;
+      color: var(--accent);
+      flex-shrink: 0;
+      font-family: ui-monospace, monospace;
+    }
   </style>
 </head>
 <body>
@@ -1596,6 +1639,14 @@
           </div>
         </div>
 
+        <details class="stats-card changelog-card" id="changelogCard" open>
+          <summary class="changelog-summary">
+            <span data-i18n="changelogHeading">📝 更新日誌</span>
+            <span class="changelog-badge" id="changelogLatestVer">v9</span>
+          </summary>
+          <div class="changelog-list" id="changelogList"></div>
+        </details>
+
         <div id="statsGithubNote" style="font-size:12px; color:var(--muted); display:none; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; padding:4px 2px;"></div>
       </div>
     </section>
@@ -1670,6 +1721,34 @@
       { id: "tw-2", label: "台灣2.zip", labelEn: "Taiwan 2.zip", icon: "🇹🇼", url: "https://maps.app.goo.gl/djfdBVvvgNryYzXg8", group: "special" },
       { id: "vegan", label: "素食獨立區", labelEn: "Vegetarian / Vegan", icon: "🥗", url: "https://maps.app.goo.gl/1yn521PYnZmiYK7z8", group: "special" },
     ];
+
+    // ============================================================
+    // 📝 版本更新日誌（精簡紀錄 v1 ~ 最新版，每次更新新增一行即可）
+    // ============================================================
+    const CHANGELOG_ITEMS = [
+      { v: "v9", zh: "統計頁下方新增輕量更新日誌欄位", en: "Added compact changelog section in Stats tab" },
+      { v: "v8", zh: "切換英文模式時自動將底圖切為英文亮／深色地圖", en: "Auto-switch basemap to English (light/dark) in EN mode" },
+      { v: "v7", zh: "精簡中部按鈕，保留⭐中部地區「極致推薦」清單", en: "Streamlined Chubu list to featured Chubu Ultimate Picks" },
+      { v: "v6", zh: "全站繁中／English 雙語介面、英文搜尋與更新關東清單", en: "Full ZH/EN bilingual UI, English search & updated Kanto list" },
+      { v: "v5", zh: "新增「嵌入進你的 Google 地圖」追蹤按鈕與小字引導", en: "Added Google Maps follow-list buttons & subtle UI nudges" },
+      { v: "v4", zh: "模組化景點擴充腳本與開源 OSM／聖地資料整理", en: "Modular place-expansion pipeline & open-source OSM/anime data" },
+      { v: "v3", zh: "整合 16 部熱門動畫聖地巡禮秒開圖層與雷達搜尋", en: "Added 16 instant anime pilgrimage overlays & nearby radar" },
+      { v: "v2", zh: "App 化改版：底部抽屜、亮暗雙色、PWA 離線與行程分享", en: "App-style UI: bottom sheet, light/dark themes, PWA & trip share" },
+      { v: "v1", zh: "JPGO 初版上線（全日本 47 都道府縣 3,714 個點位）", en: "Initial launch (3,714 places across all 47 prefectures)" },
+    ];
+
+    function renderChangelog() {
+      const list = document.getElementById("changelogList");
+      const badge = document.getElementById("changelogLatestVer");
+      if (badge && CHANGELOG_ITEMS[0]) badge.textContent = CHANGELOG_ITEMS[0].v;
+      if (!list) return;
+      list.innerHTML = CHANGELOG_ITEMS.map(item => `
+        <div class="changelog-row">
+          <span class="changelog-ver">${escapeHtml(item.v)}</span>
+          <span>${escapeHtml(currentLang === "en" ? item.en : item.zh)}</span>
+        </div>
+      `).join("");
+    }
 
     // ============================================================
     // 🌐 雙語字典 (Traditional Chinese / English)
@@ -1817,6 +1896,7 @@
         installCardBodyHtml: "• <strong>iPhone (Safari)</strong>：點底部分享鈕 <strong>⬆️</strong> → <strong>「加入主畫面」</strong>。<br />• <strong>Android (Chrome)</strong>：點右上選單 <strong>⋮</strong> → <strong>「安裝應用程式」</strong>。",
         btnInstallAppStats: "📲 立即安裝為 App",
         backupCardHeading: "💾 個人足跡與行程備份",
+        changelogHeading: "📝 更新日誌",
         backupCardBody: "你的「⭐ 本次行程」與「✅ 已去過」皆儲存在本機瀏覽器，可隨時匯出 JSON 備份或換手機還原。",
         btnBackupJson: "⬇️ 匯出紀錄 JSON",
         btnRestoreJson: "⬆️ 匯入還原 JSON",
@@ -2016,6 +2096,7 @@
         installCardBodyHtml: "• <strong>iPhone (Safari)</strong>: Tap Share <strong>⬆️</strong> → <strong>\"Add to Home Screen\"</strong>.<br />• <strong>Android (Chrome)</strong>: Tap menu <strong>⋮</strong> → <strong>\"Install App\"</strong>.",
         btnInstallAppStats: "📲 Install App Now",
         backupCardHeading: "💾 Footprints & Trip Backup",
+        changelogHeading: "📝 Changelog",
         backupCardBody: "Your \"⭐ My Trip\" and \"✅ Visited\" data is saved locally in your browser. Export JSON anytime to back up or transfer devices.",
         btnBackupJson: "⬇️ Export JSON Backup",
         btnRestoreJson: "⬆️ Import JSON Restore",
@@ -4201,6 +4282,7 @@
       populatePrefSelect();
       renderCategoryChips();
       renderGmapsLists();
+      renderChangelog();
       initAnitabiPresets();
       renderAnimeUI();
       updateSharedTripBannerText();
