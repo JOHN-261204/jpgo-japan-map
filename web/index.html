@@ -1174,10 +1174,23 @@
       font-size: 11px;
       padding: 3px 5px;
     }
+    #planPaceSelect option {
+      color: #0f172a;
+      background-color: #ffffff;
+      font-weight: 600;
+    }
+    [data-theme="dark"] #planPaceSelect option {
+      color: #f1f5f9;
+      background-color: #1e293b;
+    }
     #planPaceSelect option.pace-opt-march {
       color: #365314;
-      background: #ecfccb;
+      background-color: #ecfccb;
       font-weight: 800;
+    }
+    [data-theme="dark"] #planPaceSelect option.pace-opt-march {
+      color: #bef264;
+      background-color: #1a2e05;
     }
     #planPaceSelect.pace-march-active {
       border-color: #4d7c0f;
@@ -1194,12 +1207,12 @@
     }
     #planPaceSelect option.pace-opt-speed {
       color: #dc2626;
-      background: #fff1f2;
+      background-color: #fff1f2;
       font-weight: 800;
     }
     [data-theme="dark"] #planPaceSelect option.pace-opt-speed {
       color: #fb7185;
-      background: #3f1219;
+      background-color: #3f1219;
     }
     #planPaceSelect.pace-speed-active {
       border-color: #ef4444;
@@ -1215,8 +1228,12 @@
     }
     #planPaceSelect option.pace-opt-shadow {
       color: #b91c1c;
-      background: #ffe4e6;
+      background-color: #ffe4e6;
       font-weight: 900;
+    }
+    [data-theme="dark"] #planPaceSelect option.pace-opt-shadow {
+      color: #fda4af;
+      background-color: #4c0519;
     }
     #planPaceSelect.pace-shadow-active {
       border-color: #ff002b;
@@ -2870,8 +2887,8 @@
             </div>
             <div class="planner-field">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;">
-                <label for="planPaceSelect" data-i18n="planPaceLabel">每日站數</label>
-                <button class="mini-btn" id="btnSpeedBgmToggle" type="button" style="display:none;padding:1px 6px;font-size:10px;">🔊 BGM 50%</button>
+                <label for="planPaceSelect" data-i18n="planPaceLabel" style="white-space:nowrap;">每日站數</label>
+                <button class="mini-btn" id="btnSpeedBgmToggle" type="button" style="display:none;white-space:nowrap;padding:1px 5px;font-size:9.5px;">🔊 BGM 50%</button>
               </div>
               <select id="planPaceSelect">
                 <option value="1" data-i18n="planPace_1">精神萎靡、陽痿、自由行廢人 (1)</option>
