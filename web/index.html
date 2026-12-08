@@ -1061,6 +1061,27 @@
       font-size: 11px;
       padding: 3px 5px;
     }
+    #planPaceSelect option.pace-opt-speed {
+      color: #dc2626;
+      background: #fff1f2;
+      font-weight: 800;
+    }
+    [data-theme="dark"] #planPaceSelect option.pace-opt-speed {
+      color: #fb7185;
+      background: #3f1219;
+    }
+    #planPaceSelect.pace-speed-active {
+      border-color: #ef4444;
+      color: #dc2626;
+      font-weight: 800;
+      background: linear-gradient(135deg, color-mix(in srgb, #ef4444 10%, var(--surface-solid)), color-mix(in srgb, #f59e0b 10%, var(--surface-solid)));
+      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.22);
+    }
+    [data-theme="dark"] #planPaceSelect.pace-speed-active {
+      color: #fb7185;
+      border-color: #f43f5e;
+      box-shadow: 0 0 0 2px rgba(244, 63, 94, 0.28);
+    }
     .plan-route-status {
       font-size: 11px;
       color: var(--muted);
@@ -2635,6 +2656,7 @@
                 <option value="8" data-i18n="planPace_8">充實 (8)</option>
                 <option value="10" selected data-i18n="planPace_10">行軍 (10)</option>
                 <option value="15" data-i18n="planPace_15">極限體能王+時間管理大師 (15)</option>
+                <option value="20" class="pace-opt-speed" data-i18n="planPace_20">⚡ 甲亢哥(20)</option>
               </select>
             </div>
             <div class="planner-field">
@@ -2875,6 +2897,7 @@
     // 📝 版本更新日誌（精簡紀錄 v1 ~ 最新版，每次更新新增一行即可）
     // ============================================================
     const CHANGELOG_ITEMS = [
+      { v: "v23", zh: "「每日站數」於極限體能王 (15) 下方新增「⚡ 甲亢哥(20)」（英文版 i show speed(20)），附紅橘外框與醒目高亮，並調校 20 站排程與後端 AI 容量", en: "Added ⚡ i show speed(20) option below 15 with crimson-amber highlight styling and tuned 20-stop scheduling & Worker AI caps", ja: "「1日の訪問数」15の下に「⚡ IShowSpeed級(20)」（英語 i show speed(20)）を強調カラー枠付きで追加し、20スポット対応へ最適化" },
       { v: "v22", zh: "「每日站數」新增「極限體能王+時間管理大師 (15)」選項，並擴充日曆時段與後端 AI 支援至單日 15 站", en: "Added Ninja Warrior + Time Master (15) pace option and scaled scheduler + Worker AI limits to 15 stops/day", ja: "1日の訪問数に「SASUKE＋時間管理マスター (15)」を追加し、1日15スポットのスケジュール計算・AI連携に対応" },
       { v: "v21", zh: "升級日曆匯出體驗：加入 iPhone／Google 日曆圖文匯入教學與快捷連結、依景點類型與 OSRM 車程自動推算停留／轉場時間、點擊時間膠囊原地微調時段、支援把🚆交通移動也寫成獨立 .ics 活動框，以及每站獨立 📅 存入 Google 日曆按鈕", en: "Upgraded calendar export with .ics import guide + direct Google import link, category + OSRM transit time scheduling, clickable inline stop time editor, optional standalone transit blocks, and per-stop 📅 Google Calendar buttons", ja: "カレンダー連携を大幅強化：.ics 取り込みガイド＋直接リンク、施設カテゴリ＆実移動時間に応じた滞在時間配分、スポットごとの時間編集、移動枠の独立エクスポート、各スポット専用📅ボタンを追加" },
       { v: "v20", zh: "新增行事曆雙重匯出：出發日選單＋一鍵匯出整趟標準 .ics（Asia/Tokyo 時區、含地圖連結與營業時間），每日卡片右上新增「📅 存這天到 Google 日曆」一鍵開啟範本，並升級 AI 提示詞自動帶出出發日與日曆擴充引導", en: "Added dual Calendar export: Departure Date + full-trip .ics export (Asia/Tokyo timezone with Maps links & hours), per-day 1-click Google Calendar template button, and Calendar-aware AI prompt", ja: "カレンダー連携機能を追加：出発日選択＆全行程 .ics 書き出し（Asia/Tokyo／地図リンク・営業時間付）、各日カードに Googleカレンダー登録ボタンを追加し AI プロンプトも連携強化" },
@@ -3128,6 +3151,7 @@
         planPace_8: "充實 (8)",
         planPace_10: "行軍 (10)",
         planPace_15: "極限體能王+時間管理大師 (15)",
+        planPace_20: "⚡ 甲亢哥(20)",
         planModeLabel: "交通畫線",
         planMode_driving: "🚗 車行/大眾估算",
         planMode_foot: "🚶 步行街景路線",
@@ -3537,6 +3561,7 @@
         planPace_8: "Packed (8)",
         planPace_10: "Ironman March (10)",
         planPace_15: "Ninja Warrior + Time Master (15)",
+        planPace_20: "⚡ i show speed(20)",
         planModeLabel: "Routing",
         planMode_driving: "🚗 Drive / Transit Est.",
         planMode_foot: "🚶 Walking Streets",
@@ -3946,6 +3971,7 @@
         planPace_8: "充実 (8)",
         planPace_10: "強行軍 (10)",
         planPace_15: "SASUKE＋時間管理マスター (15)",
+        planPace_20: "⚡ IShowSpeed級(20)",
         planModeLabel: "経路ルート",
         planMode_driving: "🚗 車・交通目安",
         planMode_foot: "🚶 徒歩ストリート",
@@ -7820,6 +7846,7 @@
       }
       const icsGuideEl = document.getElementById("planIcsGuide");
       if (icsGuideEl) icsGuideEl.classList.toggle("show", Boolean(state.icsGuideOpen));
+      syncPlanPaceStyle();
       renderStayUI();
       if (hasPlan) {
         renderPlanPassBanner();
@@ -7828,6 +7855,12 @@
       } else {
         renderTripConceptCard(false);
       }
+    }
+
+    function syncPlanPaceStyle() {
+      const pSel = document.getElementById("planPaceSelect");
+      if (!pSel) return;
+      pSel.classList.toggle("pace-speed-active", Number(pSel.value || state.planPace || 10) >= 20);
     }
 
     function generateTripPlan() {
@@ -8134,11 +8167,12 @@
       let endEvent = null;
 
       const n = stops.length;
+      const hyperSpeed = n >= 18;
+      const earlyHeavy = n >= 12;
       if (startAnchor) {
         const isAp = startAnchor.kind === "airport";
-        const earlyHeavy = n >= 12;
-        const startMin = earlyHeavy ? (isAp ? 7 * 60 : 7 * 60 + 15) : (isAp ? 8 * 60 : 8 * 60 + 25);
-        const endMin = earlyHeavy ? (isAp ? 7 * 60 + 25 : 7 * 60 + 30) : (isAp ? 8 * 60 + 35 : 8 * 60 + 40);
+        const startMin = hyperSpeed ? (isAp ? 6 * 60 + 15 : 6 * 60 + 25) : (earlyHeavy ? (isAp ? 7 * 60 : 7 * 60 + 15) : (isAp ? 8 * 60 : 8 * 60 + 25));
+        const endMin = hyperSpeed ? (isAp ? 6 * 60 + 35 : 6 * 60 + 40) : (earlyHeavy ? (isAp ? 7 * 60 + 25 : 7 * 60 + 30) : (isAp ? 8 * 60 + 35 : 8 * 60 + 40));
         const url = buildCoordMapsUrl(startAnchor.lat, startAnchor.lng);
         const firstLeg = metrics.legs && metrics.legs[0];
         startEvent = {
@@ -8165,20 +8199,27 @@
         for (let i = 0; i < n - 1; i++) {
           const leg = metrics.legs && metrics.legs[startAnchor ? i + 1 : i];
           const rawMin = leg && Number.isFinite(leg.min) ? Math.round(leg.min) : 10;
-          interGaps.push(n >= 12 ? Math.max(8, Math.min(35, rawMin + 3)) : Math.max(10, Math.min(60, rawMin + 5)));
+          interGaps.push(hyperSpeed
+            ? Math.max(5, Math.min(20, rawMin + 2))
+            : (earlyHeavy ? Math.max(8, Math.min(35, rawMin + 3)) : Math.max(10, Math.min(60, rawMin + 5))));
         }
         const totalGap = interGaps.reduce((s, g) => s + g, 0);
         const totalBaseStay = baseStays.reduce((s, v) => s + v, 0);
-        const budgetStay = n >= 12 ? Math.max(150, 860 - totalGap) : Math.max(120, 750 - totalGap);
+        const budgetStay = hyperSpeed
+          ? Math.max(200, 960 - totalGap)
+          : (earlyHeavy ? Math.max(150, 860 - totalGap) : Math.max(120, 750 - totalGap));
         const scale = (n >= 2 && totalBaseStay > budgetStay) ? (budgetStay / totalBaseStay) : 1;
-        const scaledStays = baseStays.map(v => Math.max(n >= 12 ? 20 : 25, Math.round(v * scale)));
+        const floorStay = hyperSpeed ? 15 : (earlyHeavy ? 20 : 25);
+        const scaledStays = baseStays.map(v => Math.max(floorStay, Math.round(v * scale)));
 
-        let cursorMin = n === 1 ? 11 * 60 : (n >= 12 ? 7 * 60 + 30 : 9 * 60);
+        let cursorMin = n === 1 ? 11 * 60 : (hyperSpeed ? 6 * 60 + 45 : (earlyHeavy ? 7 * 60 + 30 : 9 * 60));
         if (startEvent) {
           const firstLeg = metrics.legs && metrics.legs[0];
-          const firstGap = n >= 12
-            ? Math.max(8, Math.min(35, (firstLeg && Number.isFinite(firstLeg.min) ? Math.round(firstLeg.min) : 8) + 3))
-            : Math.max(10, Math.min(55, (firstLeg && Number.isFinite(firstLeg.min) ? Math.round(firstLeg.min) : 10) + 5));
+          const firstGap = hyperSpeed
+            ? Math.max(6, Math.min(25, (firstLeg && Number.isFinite(firstLeg.min) ? Math.round(firstLeg.min) : 6) + 2))
+            : (earlyHeavy
+              ? Math.max(8, Math.min(35, (firstLeg && Number.isFinite(firstLeg.min) ? Math.round(firstLeg.min) : 8) + 3))
+              : Math.max(10, Math.min(55, (firstLeg && Number.isFinite(firstLeg.min) ? Math.round(firstLeg.min) : 10) + 5)));
           cursorMin = Math.max(cursorMin, startEvent.endMin + firstGap);
         }
 
@@ -8812,7 +8853,8 @@
       else if (/(一週|一周|7天|7日)/.test(txt)) days = 7;
 
       let pace = 10;
-      if (/(極限|體能王|時間管理|sasuke|ninja|15站|狂魔|爆肝)/i.test(txt)) pace = 15;
+      if (/(甲亢|ishowspeed|i\s*show\s*speed|20站|狂奔|閃電俠|光速)/i.test(txt)) pace = 20;
+      else if (/(極限|體能王|時間管理|sasuke|ninja|15站|狂魔|爆肝)/i.test(txt)) pace = 15;
       else if (/(廢人|陽痿|萎靡|躺平|耍廢|只去1|一天1|1站|couch|lazy|完全脱力)/i.test(txt)) pace = 1;
       else if (/(悠閒|輕鬆|慢活|帶長輩|親子|孝親|不趕|relaxed|slow|chill|kids|parents|ゆったり|のんびり)/i.test(txt)) pace = 4;
       else if (/(適中|普通|一般|正常|balanced|normal|標準)/i.test(txt)) pace = 6;
@@ -8968,6 +9010,7 @@
         state.planPace = parsed.pace;
         const pSel = document.getElementById("planPaceSelect");
         if (pSel) pSel.value = String(parsed.pace);
+        syncPlanPaceStyle();
       }
       if (parsed.style) {
         state.planStyle = parsed.style;
@@ -9993,6 +10036,10 @@
         handlePlanWishSubmit();
       }
     });
+    document.getElementById("planPaceSelect").onchange = e => {
+      state.planPace = Number(e.target.value || 10);
+      syncPlanPaceStyle();
+    };
     document.getElementById("planDaysSelect").onchange = e => {
       state.planDays = Number(e.target.value || 3);
       populatePlanStayTargetSelect();
