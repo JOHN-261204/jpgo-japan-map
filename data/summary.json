@@ -1,5 +1,8 @@
 {
   "raw_total": 3725,
+  "dedup_skipped": 0,
+  "custom_places_added": 0,
+  "extra_lists_added": 0,
   "excluded_non_japan": 11,
   "excluded_by_region": [
     [
@@ -10,6 +13,13 @@
   "total": 3714,
   "geocoded": 3714,
   "prefectures_covered": 47,
+  "osm_reclassified": 282,
+  "osm_with_hours": 259,
+  "osm_with_website": 309,
+  "osm_with_phone": 216,
+  "osm_with_cuisine": 238,
+  "osm_with_photo": 325,
+  "osm_any_detail": 764,
   "by_region": [
     [
       "中部",
@@ -236,44 +246,44 @@
   ],
   "by_category": [
     [
-      "其他待分類",
-      916
+      "自然風景・公園・展望",
+      626
     ],
     [
-      "自然風景・公園・展望",
-      611
+      "其他待分類",
+      598
     ],
     [
       "咖啡・甜點・烘焙",
-      415
+      477
     ],
     [
       "神社・寺廟・城堡・文化",
-      378
-    ],
-    [
-      "溫泉・住宿飯店",
-      330
+      401
     ],
     [
       "購物・古著・選物・商圈",
-      299
+      355
     ],
     [
-      "拉麵・麵類",
-      255
+      "溫泉・住宿飯店",
+      349
     ],
     [
       "壽司・海鮮・和食・餐酒",
-      232
+      326
+    ],
+    [
+      "拉麵・麵類",
+      281
     ],
     [
       "燒肉・肉料理・炸物",
-      202
+      213
     ],
     [
       "交通・車站・機場・港",
-      76
+      88
     ]
   ],
   "dup_title_rows": 63,

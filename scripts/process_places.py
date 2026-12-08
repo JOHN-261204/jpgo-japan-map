@@ -3,12 +3,16 @@ import json
 import math
 import os
 import re
+import zlib
 from collections import Counter
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 INPUT_CSV = Path(os.environ.get("JAPAN_MAP_INPUT", r"D:\下載\261204 MAP\Takeout\已儲存\日本玩爆.exe"))
+CUSTOM_CSV = BASE_DIR / "data" / "custom_places.csv"
+EXTRA_LISTS_DIR = BASE_DIR / "data" / "extra_lists"
 GEOJSON_PATH = BASE_DIR / "data" / "japan_prefectures.geojson"
+OSM_ENRICH_PATH = BASE_DIR / "data" / "osm_enrichment.json"
 OUT_CSV = BASE_DIR / "data" / "japan_places.csv"
 OUT_JS = BASE_DIR / "web" / "places_data.js"
 OUT_SUMMARY = BASE_DIR / "data" / "summary.json"
@@ -137,10 +141,30 @@ def extract_coords(url: str) -> tuple[float | None, float | None, str]:
         if not (-90 <= lat <= 90 and -180 <= lng <= 180) or abs(lat - lng) < 1e-4:
             return None, None, ftid
         return round(lat, 6), round(lng, 6), ftid
-    m2 = re.search(r"/maps/search/(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)", url)
-    if m2:
-        return round(float(m2.group(1)), 6), round(float(m2.group(2)), 6), ""
+    for pat in (
+        r"/maps/search/(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)",
+        r"@(-?\d+\.\d+),(-?\d+\.\d+)",
+        r"[?&](?:q|query)=(-?\d+\.\d+),(-?\d+\.\d+)",
+    ):
+        m2 = re.search(pat, url)
+        if m2:
+            return round(float(m2.group(1)), 6), round(float(m2.group(2)), 6), ""
     return None, None, ""
+
+
+def make_stable_id(
+    ftid: str, url: str, title: str, lat: float | None, lng: float | None
+) -> tuple[int, str]:
+    if ftid:
+        key = f"ftid:{ftid.lower()}"
+    elif url.strip():
+        key = f"url:{url.strip()}"
+    else:
+        la = lat if lat is not None else 0.0
+        ln = lng if lng is not None else 0.0
+        key = f"custom:{title.strip()}|{la:.5f},{ln:.5f}"
+    stable_id = (zlib.crc32(key.encode("utf-8")) & 0x3FFFFFFF) or 1
+    return stable_id, key
 
 
 def point_in_ring(lng: float, lat: float, ring: list[list[float]]) -> bool:
@@ -243,19 +267,19 @@ def locate_prefecture(lat: float, lng: float, prefs: list[dict], title: str = ""
 CATEGORY_RULES = [
     (
         "拉麵・麵類",
-        r"拉麵|拉面|麵店|麺店|ラーメン|らーめん|らぁ麺|らぁめん|麺屋|麵屋|麺家|麵家|麺や|麵や|製麺|製麵|中華そば|中華蕎麥|中華麺|蕎麥|そば|蕎麦|烏龍|うどん|沾麵|つけ麺|つけめん|油そば|油組|まぜそば|担々麺|擔擔麵|辛麺|辛麵|味噌麵|醬油麵|豚骨|雞白湯|肉汁麵|肉汁麺|良麵|良麺|和麺|和麵|炒麵|炒麺|拌麵|拌麺|麵處|麺処|麵場|麺場|麵匠|麺匠|麵創|麵鬪|麺助|麺堂|麵堂|\b麺\s|\b麵\s|天下一品|一蘭|一風堂|山岡家|天天有|大勝軒|豚山|元祖長濱屋|春日亭|鯱輪|大聖家|駄目な隣人|武藏野Abura|ramen|soba|udon|noodle|tsukemen|menya|aburatei|abura\b|tonkotsu|seimen|menjiro|kirimen|nikujirumen|yamaokaya|butayama|mokkosu|yamamotoya|iruca|mugi no yoake|\bmen\s|teuchi\b",
+        r"拉麵|拉面|麵店|麺店|ラーメン|らーめん|らあめん|らぁ麺|らぁめん|麺屋|麵屋|麺家|麵家|麺や|麵や|製麺|製麵|中華そば|中華蕎麥|中華麺|蕎麥|そば|蕎麦|烏龍|うどん|沾麵|つけ麺|つけめん|油そば|油組|まぜそば|担々麺|擔擔麵|辛麺|辛麵|味噌麵|醬油麵|豚骨|雞白湯|肉汁麵|肉汁麺|良麵|良麺|和麺|和麵|炒麵|炒麺|拌麵|拌麺|麵處|麺処|麵場|麺場|麵匠|麺匠|麵創|麵鬪|麺助|麺堂|麵堂|\b麺\s|\b麵\s|天下一品|一蘭|一風堂|山岡家|天天有|大勝軒|豚山|元祖長濱屋|春日亭|鯱輪|大聖家|駄目な隣人|武藏野Abura|uchitate家|ramen|soba|udon|noodle|tsukemen|menya|aburatei|abura\b|tonkotsu|seimen|menjiro|kirimen|nikujirumen|yamaokaya|butayama|mokkosu|yamamotoya|iruca|mugi no yoake|\bmen\s|teuchi\b",
     ),
     (
         "咖啡・甜點・烘焙",
-        r"咖啡|珈琲|喫茶|カフェ|かふぇ|紅茶|抹茶|煎茶|焙茶|茶寮|茶房|茶屋|茶苑|茶舗|茶舖|甜點|甜品|甘味|蛋糕|糕點|烘焙|可麗餅|可麗露|カヌレ|泡芙|シュークリーム|舒芙蕾|スフレ|起司塔|起司蛋糕|チーズ|冰淇淋|霜淇淋|聖代|パフェ|布丁|鬆餅|甜甜圈|麵包|ベーカリー|パン|吐司|三明治|サンド|可頌|クロワッサン|貝果|ベーグル|和菓子|菓子|羊羹|大福|豆沙|團子|糰子|だんご|団子|鯛魚燒|鯛燒|鯛焼|たい焼き|銅鑼燒|今川燒|車輪餅|紅豆餅|五平餅|麻糬|饅頭|まんじゅう|最中|蕨餅|わらび餅|煎餅|仙貝|せんべい|餅乾|クッキー|蜂蜜蛋糕|カステラ|長崎蛋糕|蘋果派|アップルパイ|巧克力|ショコラ|草莓|果昔|冰店|刨冰|かき氷|ジェラート|ジェラテリア|アイスクリーム|ソフトクリーム|たまご|星巴克|羅多倫|丸久小山園|中村藤吉|八十八良葉舎|伊藤園|赤福|箔一|烏雞庵|木村家|鳴門鯛|神戶花式可麗露|觀音屋|黒玉子|kurotamago|coffee|cafe|café|caffe|roast|espresso|kissaten|tea|matcha|bakery|boulangerie|boul'ange|bread|cake|sweets|dessert|patisserie|pâtisserie|patissier|pâtissier|dolce|gelato|gelateria|ice cream|ice de night|ice at|soft serve|donut|doughnut|pancake|crepe|waffle|pudding|chocolate|scone|bagel|croissant|canele|canelé|souffle|soufflé|parlor|chaya|taiyaki|manju|cheese|butter|brunch|starbucks|blue bottle|arabica|komeda|doutor|godipan|paul |harbs|konparu|pain stock|full full|amam dacotan|rikuro|takano|manneken|châteraisé|chaterais|gin no an|frantz|nanaya|flipper's|la collina|beurre|itoen|noto milk|es koyama|momi&toy|ça marche|ca marche|eggstand|paquet mont",
+        r"咖啡|珈琲|喫茶|カフェ|かふぇ|紅茶|抹茶|煎茶|焙茶|茶寮|茶房|茶屋|茶苑|茶舗|茶舖|甜點|甜品|甘味|蛋糕|糕點|烘焙|可麗餅|可麗露|カヌレ|泡芙|シュークリーム|舒芙蕾|スフレ|起司塔|起司蛋糕|チーズ|冰淇淋|霜淇淋|聖代|パフェ|布丁|鬆餅|甜甜圈|麵包|ベーカリー|パン|吐司|三明治|サンド|可頌|クロワッサン|貝果|ベーグル|和菓子|菓子|羊羹|大福|豆沙|團子|糰子|だんご|団子|鯛魚燒|鯛燒|鯛焼|たい焼き|銅鑼燒|今川燒|車輪餅|紅豆餅|五平餅|麻糬|饅頭|まんじゅう|最中|蕨餅|わらび餅|煎餅|仙貝|せんべい|餅乾|クッキー|蜂蜜蛋糕|カステラ|長崎蛋糕|蘋果派|アップルパイ|巧克力|ショコラ|草莓|果昔|冰店|刨冰|かき氷|ジェラート|ジェラテリア|アイスクリーム|ソフトクリーム|たまご|星巴克|藍瓶|羅多倫|丸久小山園|中村藤吉|八十八良葉舎|伊藤園|赤福|箔一|烏雞庵|木村家|鳴門鯛|神戶花式可麗露|觀音屋|黒玉子|kurotamago|coffee|cafe|café|caffe|roast|espresso|kissaten|kissa\b|fuglen|pompadour|okashi|imonne|filter supply|tea|matcha|bakery|boulangerie|boul'ange|bread|cake|sweets|dessert|patisserie|pâtisserie|patissier|pâtissier|dolce|gelato|gelateria|ice cream|ice de night|ice at|soft serve|donut|doughnut|pancake|crepe|waffle|pudding|chocolate|scone|bagel|croissant|canele|canelé|souffle|soufflé|parlor|chaya|taiyaki|manju|cheese|butter|brunch|starbucks|blue bottle|arabica|komeda|doutor|godipan|paul |harbs|konparu|pain stock|full full|amam dacotan|rikuro|takano|manneken|châteraisé|chaterais|gin no an|frantz|nanaya|flipper's|la collina|beurre|itoen|noto milk|es koyama|momi&toy|ça marche|ca marche|eggstand|paquet mont",
     ),
     (
         "燒肉・肉料理・炸物",
-        r"燒肉|焼肉|烤肉|炭火焼|炭火燒|炭焼|炭燒|牛舌|牛たん|牛タン|利久|牛排|鐵板燒|鉄板焼|ステーキ|炸牛排|牛かつ|牛カツ|豬排|とんかつ|トンカツ|豚かつ|豚丼|豚八堂|燒鳥|焼鳥|焼き鳥|串燒|串焼|やきとり|串炸|串カツ|クシアゲ|串家|串揚|一揚|壽喜燒|すき焼き|涮涮鍋|しゃぶしゃぶ|漢堡排|ハンバーグ|漢堡|バーガー|炸物|炸豆腐|炸雞|雞排|雞腿|燒臘|唐揚|からあげ|から揚げ|可樂餅|コロッケ|炸蛋|成吉思汗|ジンギスカン|和牛|飛驒牛|飛騨牛|神戶牛|神戶肉|松阪牛|松阪丸吉|近江牛|米澤牛|米沢牛|仙台牛|肉料理|肉屋|肉店|精肉|畜産|畜產|ホルモン|內臟|チャーシュー|ぶたや|味藏天國|敘敘苑|叙々苑|鳥喜|鳥貴族|鳥人|ブリスクスタンド|yakiniku|steak|tonkatsu|gyukatsu|katuretu|katsu|burger|yakitori|sukiyaki|shabu|bbq|grill|pork|beef|chicken|hamburg|teppanyaki|croquette|frites|ushikoi|gyumasa|goodmeat|meat deli|butadon|briskstand|brisk stand|bikkuri donkey|kushiya|toribee|torikiku|toriya|yamatora|shake shack",
+        r"燒肉|焼肉|烤肉|炭火焼|炭火燒|炭焼|炭燒|牛舌|牛たん|牛タン|利久|牛恋|牛排|鐵板燒|鉄板焼|ステーキ|炸牛排|牛かつ|牛カツ|豬排|とんかつ|トンカツ|豚かつ|豚丼|豚八堂|燒鳥|焼鳥|焼き鳥|串燒|串焼|やきとり|串炸|串カツ|クシアゲ|串家|串揚|一揚|壽喜燒|すき焼き|涮涮鍋|しゃぶしゃぶ|漢堡排|ハンバーグ|漢堡|バーガー|炸物|炸豆腐|炸雞|雞排|雞腿|燒臘|唐揚|からあげ|から揚げ|可樂餅|コロッケ|炸蛋|成吉思汗|ジンギスカン|和牛|飛驒牛|飛騨牛|神戶牛|神戶肉|松阪牛|松阪丸吉|近江牛|米澤牛|米沢牛|仙台牛|肉料理|肉屋|肉店|精肉|畜産|畜產|ホルモン|內臟|チャーシュー|ぶたや|味藏天國|敘敘苑|叙々苑|鳥喜|鳥貴族|鳥人|ブリスクスタンド|yakiniku|steak|tonkatsu|gyukatsu|katuretu|katsu|burger|yakitori|sukiyaki|shabu|bbq|grill|pork|beef|chicken|hamburg|teppanyaki|croquette|frites|ushikoi|gyumasa|goodmeat|meat deli|butadon|briskstand|brisk stand|bikkuri donkey|kushiya|toribee|torikiku|toriya|yamatora|shake shack|shake tree|teraokafusha|kawaya|kachiteba",
     ),
     (
         "壽司・海鮮・和食・餐酒",
-        r"壽司|寿司|すし|鮨|海鮮|刺身|生魚片|海膽|鮪魚|螃蟹|蟹|牡蠣|蠔|魚市場|海女小屋|漁師|丼|天婦羅|天ぷら|天丼|鰻魚|うなぎ|鰻|居酒屋|酒場|立飲|立ち飲み|關東煮|おでん|咖哩|伽哩|カレー|カリー|湯咖哩|蛋包飯|オムライス|大阪燒|お好み焼き|文字燒|もんじゃ|章魚燒|たこ焼き|明石燒|餃子|鍋|もつ鍋|水炊き|釜飯|定食|食堂|めし処|熱炒|餐館|餐廳|餐厅|料理|廚房|キッチン|洋食|懷石|割烹|料亭|御膳|飯糰|おにぎり|おむすび|便當|弁当|松屋|披薩|ピザ|義大利麵|意大利|肉醬|パスタ|トラットリア|ダイニング|ビストロ|義式|法式|中華料理|琉球中華|酒造|酒廠|清酒|日本酒|地酒|精釀|啤酒|酒吧|餐酒|屋台|橫丁|橫町|横丁|爐端|炉端|B級美食|sushi|seafood|izakaya|curry|tempura|unagi|gyoza|okonomiyaki|takoyaki|tonjiru|donburi|kaisen|bistro|trattoria|osteria|pizzeria|pizza|spontini|pasta|restaurant|kitchen|dining|diner|eatery|deli\b|bar|pub|lounge|brewery|starbrew|sake|beer|wine|tapas|tacos|taco bell|mexican|thai|indian|korean|shokudo|yokocho|omuraisu|omurice|omusubi|onigiri|hanten|ryoshi|mala tang|denny's|joyfull|olive hill|breakfast|lunch|la bettola|potto|good munchies",
+        r"壽司|寿司|すし|鮨|海鮮|刺身|生魚片|海膽|鮪魚|螃蟹|蟹|牡蠣|蠔|魚市場|海女小屋|漁師|丼|天婦羅|天ぷら|天丼|鰻魚|うなぎ|鰻|居酒屋|酒場|立飲|立ち飲み|關東煮|おでん|咖哩|伽哩|カレー|カリー|湯咖哩|蛋包飯|オムライス|大阪燒|お好み焼き|文字燒|もんじゃ|章魚燒|たこ焼き|明石燒|餃子|鍋|もつ鍋|水炊き|釜飯|定食|食堂|めし処|熱炒|餐館|餐廳|餐厅|料理|廚房|キッチン|洋食|懷石|割烹|料亭|御膳|飯糰|おにぎり|おむすび|便當|弁当|松屋|披薩|ピザ|義大利麵|意大利|肉醬|パスタ|トラットリア|ダイニング|ビストロ|義式|法式|中華料理|琉球中華|酒造|酒廠|清酒|日本酒|地酒|精釀|啤酒|酒吧|餐酒|屋台|橫丁|橫町|横丁|爐端|炉端|B級美食|sushi|seafood|izakaya|curry|medicineman|spice|aashirwad|katchar|motsunabe|tuna and rice|unazen|omisoshiru|\bbal\b|-tei\b|tempura|unagi|gyoza|okonomiyaki|takoyaki|tonjiru|donburi|kaisen|bistro|trattoria|osteria|pizzeria|pizza|spontini|pasta|restaurant|kitchen|dining|diner|eatery|deli\b|bar|pub|lounge|brewery|starbrew|sake|beer|wine|tapas|tacos|taco bell|mexican|thai|indian|korean|shokudo|yokocho|omuraisu|omurice|omusubi|onigiri|hanten|ryoshi|mala tang|denny's|joyfull|olive hill|breakfast|lunch|la bettola|potto|good munchies",
     ),
     (
         "溫泉・住宿飯店",
@@ -271,7 +295,7 @@ CATEGORY_RULES = [
     ),
     (
         "購物・古著・選物・商圈",
-        r"商店街|地下街|市場|朝市|夜市|百貨|デパート|三越|大丸|伊勢丹|高島屋|阪急|阪神|松坂屋|西武|東武|近鐵|マルイ|商場|購物|暢貨|免稅|藥妝|電器|書店|書局|蔦屋|文具|雜貨|選物|セレクトショップ|古著|古着|二手|買取|倉庫|服飾|服裝|時裝|球鞋|鞋店|包|眼鏡|手錶|相機|底片|唱片|黑膠|樂器|玩具|模型|扭蛋|ガシャポン|シープラ|公仔|動漫|漫畫|寶可夢|任天堂|吉卜力|橡子共和國|無印|優衣庫|唐吉訶德|驚安|大創|百圓|超商|超市|賣店|売店|商店|伴手禮|土產|名產|物產|香舗|器音|ららぽーと|アウトレット|アリオ|ario|キャナルシティ|モザイク|エスカ|スノーピーク|ビームス|櫻町|索拉利亞|札幌工廠|中日大樓|硬幣戒指|コインリング|体験|體驗|廣場|広場|大廈|大樓|outlet|mall|parco|lumine|loft|hands|coredo|gransta|alpen|beams|freak|united arrows|journal standard|ships|urban research|stussy|supreme|bape|nike|adidas|abc-mart|uniqlo|muji|don quijote|komehyo|2nd street|book off|hard off|store|shop|market|boutique|vintage|antique|collectibles|select|apparel|fashion|books|records|pokemon|nintendo|ghibli|animate|mandarake|street|dori|arcade|plaza|プラザ|building|ビル|堂$|furugiya|loweco|caka\b|north face|diesel|studious|keen\b|fullmarks|lhp\b|nubian|beaver\b|kinetics|schott|donoban|newoman|sakura machi|umie|minaka|mina |sunshine|rinku|7-eleven|lawson|familymart|maxvalu|okuwa|super center|\blife\b|apfr|glänta|glanta|coin luck|vivo,va|sanbangai|namba-walk|mio\b",
+        r"商店街|地下街|市場|朝市|夜市|百貨|デパート|三越|大丸|伊勢丹|高島屋|阪急|阪神|松坂屋|西武|東武|近鐵|マルイ|商場|購物|暢貨|免稅|藥妝|電器|書店|書局|蔦屋|文具|雜貨|選物|セレクトショップ|古著|古着|二手|買取|倉庫|服飾|服裝|時裝|球鞋|鞋店|包|眼鏡|手錶|相機|底片|唱片|黑膠|樂器|玩具|模型|扭蛋|ガシャポン|シープラ|#c-pla|＃c-pla|公仔|動漫|漫畫|寶可夢|任天堂|吉卜力|橡子共和國|無印|優衣庫|唐吉訶德|驚安|大創|百圓|超商|超市|賣店|売店|商店|伴手禮|土產|名產|物產|香舗|アロマ|器音|ららぽーと|アウトレット|アリオ|ario|キャナルシティ|モザイク|エスカ|スノーピーク|ビームス|櫻町|索拉利亞|札幌工廠|中日大樓|硬幣戒指|コインリング|体験|體驗|廣場|広場|大廈|大樓|gateway city|humanmade|human made|coverchord|arc'teryx|nanamica|moonstar|f\.i\.l\.|outlet|mall|parco|lumine|loft|hands|coredo|gransta|alpen|beams|freak|united arrows|journal standard|ships|urban research|stussy|supreme|bape|nike|adidas|abc-mart|uniqlo|muji|don quijote|komehyo|2nd street|book off|hard off|store|shop|market|boutique|vintage|antique|collectibles|select|apparel|fashion|books|records|pokemon|nintendo|ghibli|animate|mandarake|street|dori|arcade|plaza|プラザ|building|ビル|堂$|furugiya|loweco|caka\b|north face|diesel|studious|keen\b|fullmarks|lhp\b|nubian|beaver\b|kinetics|schott|donoban|newoman|sakura machi|umie|minaka|mina |sunshine|rinku|7-eleven|lawson|familymart|maxvalu|okuwa|super center|\blife\b|apfr|glänta|glanta|coin luck|vivo,va|sanbangai|namba-walk|mio\b",
     ),
     (
         "交通・車站・機場・港",
@@ -303,19 +327,102 @@ def haversine_m(lat1: float, lng1: float, lat2: float, lng2: float) -> float:
     return 2 * r * math.asin(math.sqrt(a))
 
 
+def load_source_entries() -> list[dict]:
+    entries = []
+    # 1. Primary Takeout CSV
+    if INPUT_CSV.exists():
+        with open(INPUT_CSV, encoding="utf-8-sig") as f:
+            for r in csv.DictReader(f):
+                if not any(v.strip() for v in r.values()):
+                    continue
+                entries.append({
+                    "source": "takeout",
+                    "title": r.get("標題", "").strip(),
+                    "note": r.get("筆記", "").strip(),
+                    "url": r.get("網址", "").strip(),
+                    "lat_raw": "",
+                    "lng_raw": "",
+                    "custom_cat": "",
+                })
+
+    # 2. Optional extra Takeout CSVs in data/extra_lists/*.csv
+    if EXTRA_LISTS_DIR.exists():
+        for csv_path in sorted(EXTRA_LISTS_DIR.glob("*.csv")):
+            with open(csv_path, encoding="utf-8-sig") as f:
+                for r in csv.DictReader(f):
+                    if not any(v.strip() for v in r.values()):
+                        continue
+                    entries.append({
+                        "source": "extra",
+                        "title": (r.get("標題") or r.get("地點名稱") or "").strip(),
+                        "note": (r.get("筆記") or "").strip(),
+                        "url": (r.get("網址") or r.get("Google Maps 連結") or "").strip(),
+                        "lat_raw": (r.get("緯度") or "").strip(),
+                        "lng_raw": (r.get("經度") or "").strip(),
+                        "custom_cat": (r.get("自訂分類") or "").strip(),
+                    })
+
+    # 3. Optional manual / community places in data/custom_places.csv
+    if CUSTOM_CSV.exists():
+        with open(CUSTOM_CSV, encoding="utf-8-sig") as f:
+            for r in csv.DictReader(f):
+                if not any(v.strip() for v in r.values()):
+                    continue
+                entries.append({
+                    "source": "custom",
+                    "title": (r.get("地點名稱") or r.get("標題") or "").strip(),
+                    "note": (r.get("筆記") or "").strip(),
+                    "url": (r.get("Google Maps 連結") or r.get("網址") or "").strip(),
+                    "lat_raw": (r.get("緯度") or "").strip(),
+                    "lng_raw": (r.get("經度") or "").strip(),
+                    "custom_cat": (r.get("自訂分類") or "").strip(),
+                })
+    return entries
+
+
 def main():
     prefs = load_prefecture_polygons()
-    with open(INPUT_CSV, encoding="utf-8-sig") as f:
-        raw_rows = [r for r in csv.DictReader(f) if any(v.strip() for v in r.values())]
+    osm_data = {}
+    if OSM_ENRICH_PATH.exists():
+        try:
+            osm_data = json.loads(OSM_ENRICH_PATH.read_text(encoding="utf-8"))
+        except Exception:
+            osm_data = {}
+
+    raw_entries = load_source_entries()
 
     records = []
     excluded_counts = Counter()
+    seen_keys = set()
+    used_ids = set()
+    dup_skipped = 0
+    custom_added = 0
+    extra_added = 0
+    osm_reclassified = 0
 
-    for idx, r in enumerate(raw_rows, start=1):
-        title = r.get("標題", "").strip()
-        note = r.get("筆記", "").strip()
-        url = r.get("網址", "").strip()
+    for item in raw_entries:
+        title = item["title"]
+        note = item["note"]
+        url = item["url"]
         lat, lng, ftid = extract_coords(url)
+        if item["lat_raw"] and item["lng_raw"]:
+            try:
+                lat = round(float(item["lat_raw"]), 6)
+                lng = round(float(item["lng_raw"]), 6)
+            except ValueError:
+                pass
+        if not url and lat is not None and lng is not None:
+            url = f"https://www.google.com/maps/search/?api=1&query={lat},{lng}"
+
+        stable_id, canon_key = make_stable_id(ftid, url, title, lat, lng)
+        if canon_key in seen_keys:
+            dup_skipped += 1
+            continue
+        seen_keys.add(canon_key)
+        while stable_id in used_ids:
+            stable_id += 1
+        used_ids.add(stable_id)
+
         if lat is not None and lng is not None:
             pref, region = locate_prefecture(lat, lng, prefs, title)
         else:
@@ -323,10 +430,24 @@ def main():
         if region in EXCLUDED_REGIONS:
             excluded_counts[region] += 1
             continue
-        cat = classify_place(title, note)
+
+        osm_rec = osm_data.get(str(stable_id)) or {}
+        if item["custom_cat"]:
+            cat = item["custom_cat"]
+        else:
+            cat = classify_place(title, note)
+            if cat == "其他待分類" and osm_rec.get("osm_cat"):
+                cat = osm_rec["osm_cat"]
+                osm_reclassified += 1
+
+        if item["source"] == "custom":
+            custom_added += 1
+        elif item["source"] == "extra":
+            extra_added += 1
+
         records.append(
             {
-                "id": idx,
+                "id": stable_id,
                 "title": title,
                 "region": region,
                 "prefecture": pref,
@@ -338,6 +459,12 @@ def main():
                 "ftid": ftid,
                 "dup_title": False,
                 "near_dup": False,
+                "ja": osm_rec.get("ja", ""),
+                "cu": osm_rec.get("cu", ""),
+                "oh": osm_rec.get("oh", ""),
+                "ph": osm_rec.get("ph", ""),
+                "ws": osm_rec.get("ws", ""),
+                "im": osm_rec.get("im", ""),
             }
         )
 
@@ -368,9 +495,15 @@ def main():
             [
                 "編號",
                 "地點名稱",
+                "日文原名(OSM)",
                 "區域",
                 "都道府縣",
                 "自動分類",
+                "料理細項(OSM)",
+                "營業時間(OSM)",
+                "電話(OSM)",
+                "官方網站(OSM)",
+                "開源照片(Wikimedia)",
                 "緯度",
                 "經度",
                 "筆記",
@@ -386,9 +519,15 @@ def main():
                 [
                     rec["id"],
                     rec["title"],
+                    rec["ja"],
                     rec["region"],
                     rec["prefecture"],
                     rec["category"],
+                    rec["cu"],
+                    rec["oh"],
+                    rec["ph"],
+                    rec["ws"],
+                    rec["im"],
                     rec["lat"],
                     rec["lng"],
                     rec["note"],
@@ -398,8 +537,11 @@ def main():
             )
 
     # Write compact JS dataset for Web App
-    web_records = [
-        {
+    web_records = []
+    for rec in records:
+        if rec["lat"] is None:
+            continue
+        item = {
             "id": rec["id"],
             "t": rec["title"],
             "r": rec["region"],
@@ -411,9 +553,11 @@ def main():
             "u": rec["url"],
             "d": (1 if rec["dup_title"] else 0) | (2 if rec["near_dup"] else 0),
         }
-        for rec in records
-        if rec["lat"] is not None
-    ]
+        for k in ("ja", "cu", "oh", "ph", "ws", "im"):
+            if rec.get(k):
+                item[k] = rec[k]
+        web_records.append(item)
+
     OUT_JS.parent.mkdir(parents=True, exist_ok=True)
     with open(OUT_JS, "w", encoding="utf-8") as f:
         f.write("window.JAPAN_PLACES = ")
@@ -421,12 +565,22 @@ def main():
         f.write(";\n")
 
     summary = {
-        "raw_total": len(raw_rows),
+        "raw_total": len(raw_entries),
+        "dedup_skipped": dup_skipped,
+        "custom_places_added": custom_added,
+        "extra_lists_added": extra_added,
         "excluded_non_japan": sum(excluded_counts.values()),
         "excluded_by_region": excluded_counts.most_common(),
         "total": len(records),
         "geocoded": sum(1 for r in records if r["lat"] is not None),
         "prefectures_covered": len({r["prefecture"] for r in records if r["lat"] is not None}),
+        "osm_reclassified": osm_reclassified,
+        "osm_with_hours": sum(1 for r in records if r["oh"]),
+        "osm_with_website": sum(1 for r in records if r["ws"]),
+        "osm_with_phone": sum(1 for r in records if r["ph"]),
+        "osm_with_cuisine": sum(1 for r in records if r["cu"]),
+        "osm_with_photo": sum(1 for r in records if r["im"]),
+        "osm_any_detail": sum(1 for r in records if any(r[k] for k in ("oh", "ws", "ph", "cu", "im"))),
         "by_region": Counter(r["region"] for r in records).most_common(),
         "by_prefecture": Counter(r["prefecture"] for r in records).most_common(),
         "by_category": Counter(r["category"] for r in records).most_common(),

@@ -1,0 +1,13 @@
+{
+  "name": "jpgo-japan-map",
+  "compatibility_date": "2026-12-08",
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "assets": {
+    "directory": "./web"
+  }
+}
