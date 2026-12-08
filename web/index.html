@@ -1399,6 +1399,7 @@
     <button class="layer-opt" data-tile="gsi_std" type="button"><span data-i18n="tile_gsi_std">日本詳細地圖 (國土地理院)</span><span></span></button>
     <button class="layer-opt" data-tile="dark" type="button"><span data-i18n="tile_dark">深色地圖 (免金鑰)</span><span></span></button>
     <button class="layer-opt" data-tile="esri_str" type="button"><span data-i18n="tile_esri_str">英文街圖 (Esri)</span><span></span></button>
+    <button class="layer-opt" data-tile="esri_dark" type="button"><span data-i18n="tile_esri_dark">英文深色地圖 (Esri)</span><span></span></button>
     <button class="layer-opt" data-tile="esri_sat" type="button"><span data-i18n="tile_esri_sat">衛星影像 (Esri)</span><span></span></button>
   </div>
 
@@ -1761,6 +1762,7 @@
         tile_gsi_std: "日本詳細地圖 (國土地理院)",
         tile_dark: "深色地圖 (免金鑰)",
         tile_esri_str: "英文街圖 (Esri)",
+        tile_esri_dark: "英文深色地圖 (Esri)",
         tile_esri_sat: "衛星影像 (Esri)",
         expandPanelBtn: "🗺️ 展開面板",
         collapsePanelTitle: "收合面板看滿版地圖",
@@ -1938,7 +1940,7 @@
         gmapsBtnTitle: "{label} — 在你的 Google 地圖自動推送並更新推薦地圖",
         gmapsPrimarySub: "在你的 Google 地圖自動推送並更新推薦地圖",
         gmapsHighlightTag: "推薦",
-        langSwitchedToast: "🌐 已切換為繁體中文介面",
+        langSwitchedToast: "🌐 已切換為繁體中文（介面與地圖）",
       },
       en: {
         searchPlaceholder: "Search place, prefecture, food, notes (e.g. Ramen, Kyoto)...",
@@ -1959,6 +1961,7 @@
         tile_gsi_std: "Japan Detailed Map (GSI)",
         tile_dark: "Dark Map (No API Key)",
         tile_esri_str: "English Street Map (Esri)",
+        tile_esri_dark: "English Dark Map (Esri)",
         tile_esri_sat: "Satellite Imagery (Esri)",
         expandPanelBtn: "🗺️ Expand Panel",
         collapsePanelTitle: "Collapse panel for full-screen map",
@@ -2136,7 +2139,7 @@
         gmapsBtnTitle: "{label} — Auto-push & sync recommended places in Google Maps",
         gmapsPrimarySub: "Auto-push & sync recommended map in Google Maps",
         gmapsHighlightTag: "Pick",
-        langSwitchedToast: "🌐 Switched to English",
+        langSwitchedToast: "🌐 Switched to English (UI & Map)",
       },
     };
 
@@ -2367,7 +2370,14 @@
       if (saved === "light" || saved === "dark") return saved;
       return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
     })();
-    let activeTileKey = currentTheme === "dark" ? "dark" : "osm";
+    function getDefaultTileForState() {
+      if (currentLang === "en") {
+        return currentTheme === "dark" ? "esri_dark" : "esri_str";
+      }
+      return currentTheme === "dark" ? "dark" : "osm";
+    }
+    let lastZhTileKey = currentTheme === "dark" ? "dark" : "osm";
+    let activeTileKey = getDefaultTileForState();
 
     function applyTheme(theme, syncAutoTile = false) {
       currentTheme = theme === "dark" ? "dark" : "light";
@@ -2377,8 +2387,14 @@
       if (btn) btn.textContent = currentTheme === "dark" ? "☀️" : "🌙";
       const meta = document.getElementById("metaThemeColor");
       if (meta) meta.setAttribute("content", currentTheme === "dark" ? "#0f172a" : "#ffffff");
-      if (syncAutoTile && (activeTileKey === "osm" || activeTileKey === "dark")) {
-        setMapTile(currentTheme === "dark" ? "dark" : "osm");
+      if (syncAutoTile) {
+        if (activeTileKey === "osm" || activeTileKey === "dark") {
+          const next = currentTheme === "dark" ? "dark" : "osm";
+          lastZhTileKey = next;
+          setMapTile(next);
+        } else if (activeTileKey === "esri_str" || activeTileKey === "esri_dark") {
+          setMapTile(currentTheme === "dark" ? "esri_dark" : "esri_str");
+        }
       }
     }
 
@@ -2416,6 +2432,11 @@
         attribution: "Tiles &copy; Esri",
         maxZoom: 18,
       }),
+      esri_dark: L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
+        attribution: "Tiles &copy; Esri",
+        maxZoom: 18,
+        className: "dark-tiles",
+      }),
       esri_sat: L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
         attribution: "Tiles &copy; Esri",
         maxZoom: 18,
@@ -2427,6 +2448,9 @@
       if (!tileLayers[tileKey]) return;
       if (currentTile) map.removeLayer(currentTile);
       activeTileKey = tileKey;
+      if (tileKey === "osm" || tileKey === "dark" || tileKey === "gsi_pale" || tileKey === "gsi_std") {
+        lastZhTileKey = tileKey;
+      }
       currentTile = tileLayers[tileKey].addTo(map);
       document.querySelectorAll(".layer-opt").forEach(btn => {
         const on = btn.dataset.tile === tileKey;
@@ -4128,11 +4152,24 @@
       });
     }
 
-    function applyLanguage(lang, persist = true) {
+    function applyLanguage(lang, persist = true, syncMapTile = false) {
       currentLang = lang === "en" ? "en" : "zh";
       document.documentElement.lang = currentLang === "en" ? "en" : "zh-Hant";
       if (persist) {
         try { localStorage.setItem(LANG_KEY, currentLang); } catch {}
+      }
+
+      if (syncMapTile) {
+        if (currentLang === "en") {
+          if (activeTileKey !== "esri_sat") {
+            setMapTile(currentTheme === "dark" ? "esri_dark" : "esri_str");
+          }
+        } else if (activeTileKey === "esri_str" || activeTileKey === "esri_dark") {
+          const targetZh = (lastZhTileKey === "osm" || lastZhTileKey === "dark")
+            ? (currentTheme === "dark" ? "dark" : "osm")
+            : lastZhTileKey;
+          setMapTile(targetZh);
+        }
       }
 
       const btnLang = document.getElementById("btnLang");
@@ -4185,7 +4222,7 @@
     }
 
     function toggleLanguage() {
-      applyLanguage(currentLang === "en" ? "zh" : "en", true);
+      applyLanguage(currentLang === "en" ? "zh" : "en", true, true);
       showToast(t("langSwitchedToast"));
     }
 

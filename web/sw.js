@@ -1,4 +1,4 @@
-const CACHE_NAME = "jpgo-map-app-v7";
+const CACHE_NAME = "jpgo-map-app-v8";
 const CORE_ASSETS = [
   "./",
   "./index.html",
