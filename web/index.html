@@ -1415,6 +1415,87 @@
       margin-left: 4px;
       vertical-align: middle;
     }
+    .plan-wish-box {
+      background: linear-gradient(135deg, color-mix(in srgb, var(--purple) 7%, var(--surface-solid)), color-mix(in srgb, var(--accent) 6%, var(--surface-solid)));
+      border: 1px solid color-mix(in srgb, var(--purple) 28%, var(--border));
+      border-radius: 10px;
+      padding: 7px 9px;
+      gap: 4px;
+    }
+    .plan-wish-row {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+    }
+    .plan-wish-row input {
+      flex: 1;
+      min-width: 0;
+      font-size: 12px;
+      padding: 6px 8px;
+    }
+    .plan-wish-row .btn {
+      flex-shrink: 0;
+      font-size: 11.5px;
+      padding: 6px 10px;
+      white-space: nowrap;
+    }
+    .plan-day-transit-box {
+      background: color-mix(in srgb, var(--accent) 7%, var(--surface-solid));
+      border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--border));
+      border-radius: 9px;
+      padding: 7px 9px;
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .detail-ai-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .detail-ai-card,
+    .detail-phrase-card {
+      background: color-mix(in srgb, var(--purple) 7%, var(--surface-solid));
+      border: 1px solid color-mix(in srgb, var(--purple) 28%, var(--border));
+      border-radius: 10px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .detail-phrase-card {
+      background: color-mix(in srgb, var(--accent) 6%, var(--surface-solid));
+      border-color: color-mix(in srgb, var(--accent) 30%, var(--border));
+    }
+    .phrase-item {
+      padding: 7px 9px;
+      border-radius: 8px;
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .phrase-ja {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.35;
+    }
+    .phrase-romaji {
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+    .phrase-meaning {
+      font-size: 11.5px;
+      color: var(--accent);
+      font-weight: 600;
+    }
     .plan-concept-card {
       background: linear-gradient(135deg, color-mix(in srgb, var(--purple) 8%, var(--surface-solid)), color-mix(in srgb, var(--accent) 8%, var(--surface-solid)));
       border: 1px solid color-mix(in srgb, var(--purple) 32%, var(--border));
@@ -2330,6 +2411,14 @@
 
       <div class="trip-planner-wrap" id="tripPlannerWrap" style="display:none;">
         <div class="planner-card">
+          <div class="planner-field plan-wish-box" id="planWishBox">
+            <label for="planWishInput" data-i18n="planWishLabel">🧠 一句話許願排行程（AI 自動填好地區／天數／套票／機場）</label>
+            <div class="plan-wish-row">
+              <input id="planWishInput" type="text" data-i18n-placeholder="planWishPlaceholder" placeholder="例：關西5天、關西進神戶出、想吃拉麵泡溫泉..." />
+              <button class="btn planner-cta-btn" id="btnPlanWish" type="button" data-i18n="btnPlanWish">✨ 許願排程</button>
+            </div>
+          </div>
+
           <div class="planner-field">
             <label data-i18n="planTravelModeLabel">🚄 出行方式</label>
             <div class="planner-seg plan-travel-mode">
@@ -2405,9 +2494,15 @@
             </div>
           </div>
 
-          <div class="planner-field" id="planAirportRow">
-            <label for="planAirportSelect" data-i18n="planAirportLabel">✈️ 起訖機場（Day 1 降落 → 最後一天返程）</label>
-            <select id="planAirportSelect"></select>
+          <div class="planner-grid" id="planAirportRow">
+            <div class="planner-field">
+              <label for="planArriveAirportSelect" data-i18n="planArriveAirportLabel">🛬 抵達機場（Day 1 起點）</label>
+              <select id="planArriveAirportSelect"></select>
+            </div>
+            <div class="planner-field">
+              <label for="planDepartAirportSelect" data-i18n="planDepartAirportLabel">🛫 離開機場（最後一天終點）</label>
+              <select id="planDepartAirportSelect"></select>
+            </div>
           </div>
 
           <div class="planner-field" id="planStayField">
@@ -2598,6 +2693,7 @@
     // 📝 版本更新日誌（精簡紀錄 v1 ~ 最新版，每次更新新增一行即可）
     // ============================================================
     const CHANGELOG_ITEMS = [
+      { v: "v17", zh: "新增神戶機場(UKB)與抵達／離開雙機場分開設定，並全面整合 5 大三層免費 AI（一句話許願、必吃攻略、今日交通回本分析、雨天室內備案、指給店員看日文卡）", en: "Added Kobe Airport (UKB), separate arrival/departure open-jaw airports & 5 free 3-tier AI tools (Wish Planner, Place Tips, Day Transit Value, Rainy Swap, Japanese Phrase Card)", ja: "神戸空港(UKB)追加・到着／出発空港の個別設定に対応、さらに5種の3段階無料AI機能（一言プラン作成・攻略チップ・交通お得分析・雨天代替・指差し日本語カード）を実装" },
       { v: "v16", zh: "補齊中部／九州／東北等 29 款套票、新增起訖機場＋逐晚住宿自訂與自動安插、每日結尾無縫銜接隔日出發", en: "Expanded to 29 passes (Chubu/Kyushu/Tohoku JR), added Airport start/end, per-night & auto-recommended hotel stays, and continuous day-to-day chaining", ja: "中部・九州・東北など全29種パス拡充、発着空港・日別ホテル指定＆自動提案、前日終点〜翌日起点のシームレス連結に対応" },
       { v: "v15", zh: "新增選填「🏨 住宿點出發」排程＋三層免費自動降級「✨ 行程遊玩概念簡介」（Gemini→Workers AI→本地智慧分析）", en: "Added optional Stay/Hotel origin routing & 3-tier free auto-fallback Trip Concept Summary (Gemini → Workers AI → Local)", ja: "任意の「🏨 宿泊先出発」ルート最適化と3段階無料自動フォールバック「✨ 旅のコンセプト紹介」を追加" },
       { v: "v14", zh: "統一「⭐ 客製化行程」頁籤與「✨ 自動規劃」漸層光暈強調視覺（桌機＋手機版）", en: "Unified Custom Trip tab styling with Auto-Planner gradient CTA glow (desktop & mobile)", ja: "「カスタム旅」タブを「自動計画」と同じグラデーション強調デザインへ統一" },
@@ -2968,6 +3064,35 @@
         planAutoStayAreaName: "{pref} 順路推薦住宿區",
         planAirportAiPromptLine: "✈️ 起訖機場動線：{name}（Day 1 降落出發 → 最後一天返程搭機）",
         planNightStaysAiPromptLine: "🏨 逐晚住宿規劃：{stays}",
+        planArriveAirportLabel: "🛬 抵達機場（Day 1 起點）",
+        planDepartAirportLabel: "🛫 離開機場（最後一天終點）",
+        planDepartAirportSameOpt: "🔁 同抵達機場（原機來回）",
+        planDepartAirportAutoOpt: "✨ 自動推薦順路離境機場",
+        planDepartAirportNoneOpt: "🚫 最後一天不回機場",
+        planOpenJawAiPromptLine: "✈️ 雙機場動線：{arrive} 降落出發 → {depart} 離境搭機",
+        planWishLabel: "🧠 一句話許願排行程（AI 自動填好地區／天數／套票／機場）",
+        planWishPlaceholder: "例：關西5天、關西進神戶出、想吃拉麵泡溫泉...",
+        btnPlanWish: "✨ 許願排程",
+        planWishBusy: "⏳ 解析中...",
+        planWishEmptyErr: "請先輸入想去的地區、天數或交通需求",
+        planWishAppliedToast: "🧠 已依你的願望自動設定條件並排好行程！",
+        btnDayTransit: "🚆 交通回本分析",
+        planDayTransitLoading: "⏳ 正在分析本日轉乘與套票效益...",
+        planDayTransitTitle: "🚆 Day {d} 交通／套票精算速覽",
+        planDayTransitLocalPass: "本日約 {km} km（{stops} 站），推薦主攻 {pass} 核心圈（站點覆蓋 {cov}/{stops} 站）。建議依排序順路搭乘幹線／市區公車減少回頭。",
+        planDayTransitLocalDrive: "本日自駕總程約 {km} km（{stops} 站，約 {min} 分鐘車程），沿途較分散景觀建議留意停車場與 ETC 高速收費（{etc}）。",
+        planRainSwapTitle: "🌧️ 雨天／走不動一鍵換室內備案",
+        planRainSwapBusy: "⏳ 搜尋 3km 內室內備案中...",
+        planRainSwapNone: "附近暫無未排入的室內備選地點",
+        planRainSwapToast: "🌧️ 已換室內備案「{title}」：{reason}",
+        planRainSwapLocalReason: "距原點最近的高評分室內去處（避雨省體力）",
+        btnDetailAiTip: "✨ AI 必吃／必看攻略",
+        detailAiTipTitle: "✨ AI 必吃／必看與時段攻略",
+        detailAiTipLoading: "⏳ 正在整理這間的內行攻略...",
+        btnDetailPhrase: "🗣️ 指給店員看日文卡",
+        detailPhraseTitle: "🗣️ 現場指給店員看日文急救卡",
+        detailPhraseSub: "直接把手機螢幕拿給店員／站務人員看即可",
+        detailPhraseLoading: "⏳ 正在準備最實用的 3 句日文...",
         nudgeTripLead: "💡 也可匯入官方分區地圖：",
         nudgeTripCta: "嵌入進你的 Google 地圖（自動更新）→",
         statsTopPrefsHeading: "🏆 前 15 名都道府縣（點擊直接篩選）",
@@ -3316,6 +3441,35 @@
         planAutoStayAreaName: "{pref} Convenient Hotel Area",
         planAirportAiPromptLine: "✈️ Gateway Airport: {name} (Day 1 arrival → Final day departure)",
         planNightStaysAiPromptLine: "🏨 Nightly Hotels: {stays}",
+        planArriveAirportLabel: "🛬 Arrival Airport (Day 1 Start)",
+        planDepartAirportLabel: "🛫 Departure Airport (Final End)",
+        planDepartAirportSameOpt: "🔁 Same as Arrival (Round-trip)",
+        planDepartAirportAutoOpt: "✨ Auto-Select Best Exit Airport",
+        planDepartAirportNoneOpt: "🚫 No Departure Airport Anchor",
+        planOpenJawAiPromptLine: "✈️ Open-Jaw Airports: Arrive {arrive} → Depart {depart}",
+        planWishLabel: "🧠 One-Line AI Wish Planner (Auto-fills Region, Pass & Airports)",
+        planWishPlaceholder: "e.g. 5d Kansai, fly into KIX out UKB, onsen & ramen...",
+        btnPlanWish: "✨ AI Plan",
+        planWishBusy: "⏳ Parsing...",
+        planWishEmptyErr: "Enter your destination, days, or style wish first",
+        planWishAppliedToast: "🧠 Applied your wish settings and generated your route!",
+        btnDayTransit: "🚆 Transit & Payoff",
+        planDayTransitLoading: "⏳ Analyzing today's transit & pass value...",
+        planDayTransitTitle: "🚆 Day {d} Transit & Pass Value Brief",
+        planDayTransitLocalPass: "Day total ~{km} km ({stops} stops), anchored around {pass} ({cov}/{stops} stops near hubs). Follow numbered order to minimize transfers.",
+        planDayTransitLocalDrive: "Road-trip leg ~{km} km (~{min} min driving across {stops} stops). Watch local parking lots and consider {etc}.",
+        planRainSwapTitle: "🌧️ Swap to nearby indoor rainy-day backup",
+        planRainSwapBusy: "⏳ Finding indoor backup within 3 km...",
+        planRainSwapNone: "No unused nearby indoor backups found",
+        planRainSwapToast: "🌧️ Swapped to indoor pick \"{title}\": {reason}",
+        planRainSwapLocalReason: "Closest top-rated indoor venue nearby",
+        btnDetailAiTip: "✨ AI Insider Tip",
+        detailAiTipTitle: "✨ AI Must-Try & Timing Tip",
+        detailAiTipLoading: "⏳ Writing quick insider tip...",
+        btnDetailPhrase: "🗣️ Point-and-Show Japanese",
+        detailPhraseTitle: "🗣️ Point-and-Show Japanese Phrases",
+        detailPhraseSub: "Simply show this card on your screen to staff",
+        detailPhraseLoading: "⏳ Loading 3 handy Japanese phrases...",
         nudgeTripLead: "💡 Or follow curated regional lists:",
         nudgeTripCta: "Embed into your Google Maps (Auto-sync) →",
         statsTopPrefsHeading: "🏆 Top 15 Prefectures (Click to filter)",
@@ -3664,6 +3818,35 @@
         planAutoStayAreaName: "{pref} おすすめ宿泊エリア",
         planAirportAiPromptLine: "✈️ 発着空港：{name}（Day 1 到着出発 → 最終日空港戻り）",
         planNightStaysAiPromptLine: "🏨 日別宿泊先：{stays}",
+        planArriveAirportLabel: "🛬 到着空港（Day 1 スタート）",
+        planDepartAirportLabel: "🛫 出発空港（最終日ゴール）",
+        planDepartAirportSameOpt: "🔁 到着空港と同じ（往復）",
+        planDepartAirportAutoOpt: "✨ ルートに最適な出発空港を自動選択",
+        planDepartAirportNoneOpt: "🚫 出発空港は設定しない",
+        planOpenJawAiPromptLine: "✈️ オープンジョー動線：{arrive} 到着 → {depart} 出発",
+        planWishLabel: "🧠 一言AIおまかせ計画（希望からエリア・日数・パス・空港を自動設定）",
+        planWishPlaceholder: "例：関西5日間、関空イン神戸アウト、温泉とラーメン...",
+        btnPlanWish: "✨ おまかせ",
+        planWishBusy: "⏳ 解析中...",
+        planWishEmptyErr: "行きたい地域・日数・希望テーマを入力してください",
+        planWishAppliedToast: "🧠 ご希望に合わせて条件を設定し、ルートを作成しました！",
+        btnDayTransit: "🚆 交通お得分析",
+        planDayTransitLoading: "⏳ 本日の乗換ルートとパスお得度を分析中...",
+        planDayTransitTitle: "🚆 Day {d} 交通・パスお得度ガイド",
+        planDayTransitLocalPass: "本日計約 {km} km（{stops}件）。{pass} 圏内に {cov}/{stops} 件が含まれ、番号順の移動でムダな乗換を減らせます。",
+        planDayTransitLocalDrive: "本日ドライブ約 {km} km（約{min}分・{stops}件）。駐車場の混雑確認と高速利用（{etc}）の検討がおすすめです。",
+        planRainSwapTitle: "🌧️ 雨天・疲れ時の屋内代替スポットへ入替",
+        planRainSwapBusy: "⏳ 周辺3kmの屋内候補を検索中...",
+        planRainSwapNone: "近くに未使用の屋内候補が見つかりません",
+        planRainSwapToast: "🌧️ 屋内候補「{title}」へ変更：{reason}",
+        planRainSwapLocalReason: "現在地から最も近い高評価の屋内スポット",
+        btnDetailAiTip: "✨ AI 攻略メモ",
+        detailAiTipTitle: "✨ AI 名物・攻略タイミングメモ",
+        detailAiTipLoading: "⏳ 攻略メモを作成中...",
+        btnDetailPhrase: "🗣️ 指差し日本語カード",
+        detailPhraseTitle: "🗣️ 店員さんに見せる日本語フレーズ",
+        detailPhraseSub: "画面をそのまま相手に見せるだけで通じます",
+        detailPhraseLoading: "⏳ 実用フレーズ3選を準備中...",
         nudgeTripLead: "💡 公式エリア別リストも利用できます：",
         nudgeTripCta: "Googleマップへ追加（自動更新）→",
         statsTopPrefsHeading: "🏆 都道府県別スポット数 TOP15（クリックで絞り込み）",
@@ -4184,7 +4367,8 @@
       planTravelMode: "pass",   // pass | drive
       planPassIds: [],          // [] = auto-recommend pass; 1+ IDs = stacked explicit passes
       planDrivePreset: "",      // "" = use planArea
-      planAirportCode: "auto",  // "auto" | "none" | airport code (e.g. "KIX")
+      planArriveAirportCode: "auto", // "auto" | "none" | airport code (e.g. "KIX")
+      planDepartAirportCode: "same", // "same" | "auto" | "none" | airport code (e.g. "UKB")
       planStay: null,           // latest single stay reference
       planNightStays: {},       // { [nightIdx: number]: { name, lat, lng, pref?, source?, isAuto? } }
       planAutoStays: true,      // auto-recommend convenient night stays if not set manually
@@ -4446,6 +4630,12 @@
             : `<a class="detail-act-btn" href="${escapeHtml(buildSearchUrl(p))}" target="_blank" rel="noopener noreferrer"><span class="ico">🔍</span><span>Google</span></a>`}
           <button class="detail-act-btn" type="button" onclick="copyName(${p.id})"><span class="ico">📋</span><span>${escapeHtml(t("actCopyName"))}</span></button>
         </div>
+        <div class="detail-ai-row">
+          <button class="btn" id="btnDetailAiTip_${p.id}" type="button" onclick="loadDetailAiTip(${p.id})">${escapeHtml(t("btnDetailAiTip"))}</button>
+          <button class="btn" id="btnDetailPhrase_${p.id}" type="button" onclick="loadDetailPhraseCard(${p.id})">${escapeHtml(t("btnDetailPhrase"))}</button>
+        </div>
+        <div class="detail-ai-card" id="detailAiTipBox_${p.id}" style="display:none;"></div>
+        <div class="detail-phrase-card" id="detailPhraseBox_${p.id}" style="display:none;"></div>
         <div class="ui-nudge-row detail-nudge">
           <button class="ui-nudge" type="button" onclick="goToGmapsEmbed()">
             <span>${escapeHtml(t("nudgeDetailLead"))}</span><span class="ui-nudge-cta">${escapeHtml(t("nudgeDetailCta"))}</span>
@@ -4453,6 +4643,16 @@
         </div>
       `;
       document.getElementById("detailSheet").classList.add("open");
+      const tipCacheKey = `${currentLang}:${p.id}`;
+      if (placeTipCache.has(tipCacheKey)) {
+        const c = placeTipCache.get(tipCacheKey);
+        renderDetailAiTipDom(p.id, c.tip, c.badgeKind);
+      }
+      const phraseCacheKey = `${currentLang}:${p.cat || ""}:${p.cu || ""}`;
+      if (phraseCardCache.has(phraseCacheKey)) {
+        const c = phraseCardCache.get(phraseCacheKey);
+        renderDetailPhraseDom(p.id, c.phrases, c.badgeKind);
+      }
     }
 
     function openAnimeDetail(work, pt, lookupKey, panMap = true) {
@@ -4817,10 +5017,206 @@
     const osrmRouteCache = new Map();
     const planDayMetrics = new Map();
     const tripSummaryCache = new Map();
+    const placeTipCache = new Map();
+    const dayTransitCache = new Map();
+    const phraseCardCache = new Map();
     const staySearchCache = new Map();
     let lastStayResults = [];
     let planRenderGen = 0;
     let tripSummaryReqGen = 0;
+
+    const INDOOR_CATS = new Set([
+      "咖啡・甜點・烘焙",
+      "購物・古著・選物・商圈",
+      "拉麵・麵類",
+      "壽司・海鮮・和食・餐酒",
+      "燒肉・肉料理・炸物",
+      "溫泉・住宿飯店",
+    ]);
+
+    const LOCAL_PHRASE_BOOK = {
+      ramen: [
+        {
+          ja: "おすすめの一杯はどれですか？",
+          romaji: "Osusume no ippai wa dore desu ka?",
+          zh: "請問招牌推薦是哪一碗？",
+          en: "Which bowl do you recommend?",
+          jaNote: "一番人気のメニューを尋ねるときに使います",
+        },
+        {
+          ja: "麺は少し硬めでお願いします。",
+          romaji: "Men wa sukoshi katame de onegaishimasu.",
+          zh: "麵條請幫我煮稍微偏硬一點。",
+          en: "Slightly firm noodles, please.",
+          jaNote: "麺の硬さを頼むときの表現です",
+        },
+        {
+          ja: "お会計はどこですか？（食券機ですか？）",
+          romaji: "Okaikei wa doko desu ka? (Shokkenki desu ka?)",
+          zh: "請問在哪裡結帳？（需要用食券機嗎？）",
+          en: "Where do I pay? (Ticket machine?)",
+          jaNote: "支払い方法・券売機の場所を確認できます",
+        },
+      ],
+      sushi: [
+        {
+          ja: "本日のおすすめのお刺身はどれですか？",
+          romaji: "Honjitsu no osusume no osashimi wa dore desu ka?",
+          zh: "請問今天最推薦的生魚片／握壽司是哪一道？",
+          en: "What sashimi or sushi is freshest today?",
+          jaNote: "旬のおすすめを聞くときに便利です",
+        },
+        {
+          ja: "わさび抜きでお願いできますか？",
+          romaji: "Wasabi-nuki de onegaidekimasu ka?",
+          zh: "可以請您不要加芥末嗎？",
+          en: "Could you make it without wasabi?",
+          jaNote: "わさび抜きを頼むときの丁寧な言い方です",
+        },
+        {
+          ja: "クレジットカードは使えますか？",
+          romaji: "Kurejitto kādo wa tsukaemasu ka?",
+          zh: "請問可以使用信用卡結帳嗎？",
+          en: "Do you accept credit cards?",
+          jaNote: "カード払いの可否を確認できます",
+        },
+      ],
+      yakiniku: [
+        {
+          ja: "一番人気の盛り合わせをお願いします。",
+          romaji: "Ichiban ninki no moriawase wo onegaishimasu.",
+          zh: "請給我們一份最有人氣的綜合拼盤。",
+          en: "Your most popular assorted platter, please.",
+          jaNote: "初めてのお店で注文しやすい定番フレーズです",
+        },
+        {
+          ja: "網を交換していただけますか？",
+          romaji: "Ami wo kōkan shite itadakemasu ka?",
+          zh: "方便幫我們換一下烤網嗎？",
+          en: "Could we change the grill grate?",
+          jaNote: "焼き網の交換をお願いする表現です",
+        },
+        {
+          ja: "お水をいただけますか？",
+          romaji: "Omizu wo itadakemasu ka?",
+          zh: "可以麻煩給我們杯冰水嗎？",
+          en: "May we have some water, please?",
+          jaNote: "お冷をお願いしたいときに使えます",
+        },
+      ],
+      cafe: [
+        {
+          ja: "店内で利用できますか？（イートイン）",
+          romaji: "Tennai de riyō dekimasu ka? (Ītoin)",
+          zh: "請問可以內用嗎？",
+          en: "Can we dine in here?",
+          jaNote: "店内飲食できるか確認するときに使います",
+        },
+        {
+          ja: "一番人気のスイーツとドリンクはどれですか？",
+          romaji: "Ichiban ninki no suītsu to dorinku wa dore desu ka?",
+          zh: "請問招牌甜點和飲料分別是哪款？",
+          en: "What are your best-selling dessert & drink?",
+          jaNote: "人気メニューをセットで確認できます",
+        },
+        {
+          ja: "持ち帰り（テイクアウト）はできますか？",
+          romaji: "Mochikaeri (teikuauto) wa dekimasu ka?",
+          zh: "請問這家可以外帶嗎？",
+          en: "Is takeout available?",
+          jaNote: "テイクアウト可否を聞く表現です",
+        },
+      ],
+      shop: [
+        {
+          ja: "免税（タックスフリー）はできますか？",
+          romaji: "Menzei (Takkusu furī) wa dekimasu ka?",
+          zh: "請問這裡有提供免稅（Tax Free）服務嗎？",
+          en: "Do you offer tax-free shopping?",
+          jaNote: "免税対応の有無を確認できます",
+        },
+        {
+          ja: "別のサイズ・色はありますか？",
+          romaji: "Betsu no saizu / iro wa arimasu ka?",
+          zh: "請問還有其他尺寸或顏色嗎？",
+          en: "Do you have another size or color?",
+          jaNote: "在庫確認の定番フレーズです",
+        },
+        {
+          ja: "写真を撮っても大丈夫ですか？",
+          romaji: "Shashin wo tottemo daijōbu desu ka?",
+          zh: "請問這裡可以拍照嗎？",
+          en: "Is it okay to take photos here?",
+          jaNote: "撮影可否を確認するマナー表現です",
+        },
+      ],
+      onsen: [
+        {
+          ja: "日帰り入浴だけで入れますか？",
+          romaji: "Higaeri nyūyoku dake de hairemasu ka?",
+          zh: "請問沒有住宿也可以純泡湯嗎？",
+          en: "Can we use the hot spring for a day visit?",
+          jaNote: "日帰り入浴の可否を聞くときに使えます",
+        },
+        {
+          ja: "タオルのレンタルはありますか？",
+          romaji: "Taoru no rentaru wa arimasu ka?",
+          zh: "請問現場有提供毛巾租借嗎？",
+          en: "Can we rent towels here?",
+          jaNote: "手ぶら利用の確認に便利です",
+        },
+        {
+          ja: "荷物を預かっていただけますか？",
+          romaji: "Nimotsu wo azukatte itadakemasu ka?",
+          zh: "請問可以先寄放行李嗎？",
+          en: "Could you hold our luggage?",
+          jaNote: "チェックイン前後の荷物預けに使えます",
+        },
+      ],
+      default: [
+        {
+          ja: "すみません、おすすめの場所はどこですか？",
+          romaji: "Sumimasen, osusume no basho wa doko desu ka?",
+          zh: "不好意思，請問這裡最推薦看的重點是哪裡？",
+          en: "Excuse me, what is the must-see highlight here?",
+          jaNote: "見どころ・名物を案内してもらう表現です",
+        },
+        {
+          ja: "入口・チケット売り場はどちらですか？",
+          romaji: "Iriguchi / chiketto uriba wa dochira desu ka?",
+          zh: "請問入口／購票處在哪個方向？",
+          en: "Where is the entrance or ticket counter?",
+          jaNote: "入口や窓口の場所を尋ねるときに使います",
+        },
+        {
+          ja: "一番近い駅（バス停）はどちらですか？",
+          romaji: "Ichiban chikai eki (basutei) wa dochira desu ka?",
+          zh: "請問距離最近的車站／公車站怎麼走？",
+          en: "Which way is the nearest station or bus stop?",
+          jaNote: "帰りの交通機関を確認できます",
+        },
+      ],
+    };
+
+    async function postAiJson(endpoint, payload, timeoutMs = 11000) {
+      if (typeof navigator !== "undefined" && navigator.onLine === false) return null;
+      const ctrl = typeof AbortController === "function" ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+      try {
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+          signal: ctrl ? ctrl.signal : undefined,
+        });
+        if (timer) clearTimeout(timer);
+        if (!res.ok) return null;
+        return await res.json();
+      } catch {
+        if (timer) clearTimeout(timer);
+        return null;
+      }
+    }
 
     function encodePlanDays(days) {
       return (days || [])
@@ -4883,7 +5279,7 @@
     }
 
     // ============================================================
-    // 🎫 Japan Transit/Sightseeing Passes (29) & 🚗 Self-Drive Presets (8) & ✈️ Airports (23)
+    // 🎫 Japan Transit/Sightseeing Passes (29) & 🚗 Self-Drive Presets (8) & ✈️ Airports (24)
     // ============================================================
     const JAPAN_PASSES = [
       { id: "tokyo_subway", kind: "bus", days: [1, 2, 3], prefs: ["東京都"],
@@ -5073,6 +5469,7 @@
       { code: "NRT", region: "關東", pref: "千葉縣", lat: 35.7720, lng: 140.3929, intl: true, nameZh: "東京成田機場", nameEn: "Tokyo Narita Airport", nameJa: "東京・成田空港" },
       { code: "KIX", region: "關西", pref: "大阪府", lat: 34.4320, lng: 135.2304, intl: true, nameZh: "大阪關西機場", nameEn: "Osaka Kansai Airport", nameJa: "関西国際空港" },
       { code: "ITM", region: "關西", pref: "大阪府", lat: 34.7855, lng: 135.4382, intl: false, nameZh: "大阪伊丹機場", nameEn: "Osaka Itami Airport", nameJa: "大阪・伊丹空港" },
+      { code: "UKB", region: "關西", pref: "兵庫縣", lat: 34.6328, lng: 135.2239, intl: true, nameZh: "神戶機場", nameEn: "Kobe Airport", nameJa: "神戸空港" },
       { code: "NGO", region: "中部", pref: "愛知縣", lat: 34.8584, lng: 136.8054, intl: true, nameZh: "名古屋中部國際機場", nameEn: "Chubu Centrair (Nagoya)", nameJa: "中部国際空港セントレア" },
       { code: "KMQ", region: "中部", pref: "石川縣", lat: 36.3946, lng: 136.4065, intl: true, nameZh: "金澤小松機場", nameEn: "Kanazawa Komatsu Airport", nameJa: "小松空港（金沢）" },
       { code: "TOY", region: "中部", pref: "富山縣", lat: 36.6483, lng: 137.1875, intl: true, nameZh: "富山機場", nameEn: "Toyama Airport", nameJa: "富山空港" },
@@ -5346,14 +5743,8 @@
       state.planDrivePreset = sel.value;
     }
 
-    function populatePlanAirportSelect() {
-      const sel = document.getElementById("planAirportSelect");
-      if (!sel) return;
-      const prev = state.planAirportCode || "auto";
-      sel.innerHTML = `
-        <option value="auto">${escapeHtml(t("planAirportAutoOpt"))}</option>
-        <option value="none">${escapeHtml(t("planAirportNoneOpt"))}</option>
-      `;
+    function appendAirportOptions(sel, selectedVal, defaultFallback) {
+      if (!sel) return defaultFallback;
       const byReg = new Map();
       JAPAN_AIRPORTS.forEach(ap => {
         if (!byReg.has(ap.region)) byReg.set(ap.region, []);
@@ -5372,9 +5763,35 @@
         });
         sel.appendChild(og);
       });
-      const valid = prev === "auto" || prev === "none" || JAPAN_AIRPORTS.some(a => a.code === prev);
-      sel.value = valid ? prev : "auto";
-      state.planAirportCode = sel.value;
+      const isValidVal = selectedVal === defaultFallback
+        || selectedVal === "auto"
+        || selectedVal === "none"
+        || (defaultFallback === "same" && selectedVal === "same")
+        || JAPAN_AIRPORTS.some(a => a.code === selectedVal);
+      sel.value = isValidVal ? selectedVal : defaultFallback;
+      return sel.value;
+    }
+
+    function populatePlanAirportSelect() {
+      const arrSel = document.getElementById("planArriveAirportSelect");
+      if (arrSel) {
+        const prevArr = state.planArriveAirportCode || "auto";
+        arrSel.innerHTML = `
+          <option value="auto">${escapeHtml(t("planAirportAutoOpt"))}</option>
+          <option value="none">${escapeHtml(t("planAirportNoneOpt"))}</option>
+        `;
+        state.planArriveAirportCode = appendAirportOptions(arrSel, prevArr, "auto");
+      }
+      const depSel = document.getElementById("planDepartAirportSelect");
+      if (depSel) {
+        const prevDep = state.planDepartAirportCode || "same";
+        depSel.innerHTML = `
+          <option value="same">${escapeHtml(t("planDepartAirportSameOpt"))}</option>
+          <option value="auto">${escapeHtml(t("planDepartAirportAutoOpt"))}</option>
+          <option value="none">${escapeHtml(t("planDepartAirportNoneOpt"))}</option>
+        `;
+        state.planDepartAirportCode = appendAirportOptions(depSel, prevDep, "same");
+      }
     }
 
     function populatePlanStayTargetSelect() {
@@ -5617,14 +6034,15 @@
       return null;
     }
 
-    function orderDayClustersLoop(clusters, startAnchor = null, userNightStays = {}) {
+    function orderDayClustersLoop(clusters, arriveAnchor = null, departAnchor = arriveAnchor, userNightStays = {}) {
       const k = clusters.length;
       if (k <= 1) return clusters.slice();
       const centroids = clusters.map(arr => ({
         lat: arr.reduce((s, p) => s + p.lat, 0) / arr.length,
         lng: arr.reduce((s, p) => s + p.lng, 0) / arr.length,
       }));
-      const hasAnchor = Boolean(startAnchor && Number.isFinite(startAnchor.lat) && Number.isFinite(startAnchor.lng));
+      const hasArrive = Boolean(arriveAnchor && Number.isFinite(arriveAnchor.lat) && Number.isFinite(arriveAnchor.lng));
+      const hasDepart = Boolean(departAnchor && Number.isFinite(departAnchor.lat) && Number.isFinite(departAnchor.lng));
 
       // Exact permutation search for k <= 7 (at most 5040 permutations)
       const perm = Array.from({ length: k }, (_, i) => i);
@@ -5633,9 +6051,11 @@
 
       const evalCost = ord => {
         let cost = 0;
-        if (hasAnchor) {
-          cost += haversineKm(startAnchor.lat, startAnchor.lng, centroids[ord[0]].lat, centroids[ord[0]].lng);
-          cost += haversineKm(centroids[ord[k - 1]].lat, centroids[ord[k - 1]].lng, startAnchor.lat, startAnchor.lng);
+        if (hasArrive) {
+          cost += haversineKm(arriveAnchor.lat, arriveAnchor.lng, centroids[ord[0]].lat, centroids[ord[0]].lng);
+        }
+        if (hasDepart) {
+          cost += haversineKm(centroids[ord[k - 1]].lat, centroids[ord[k - 1]].lng, departAnchor.lat, departAnchor.lng);
         }
         for (let d = 0; d < k - 1; d++) {
           const cA = centroids[ord[d]];
@@ -5759,13 +6179,14 @@
       }
       const nDays = plan.days.length;
       const retStay = plan.returnToNightStay !== false;
-      const airport = plan.airport || null;
+      const arriveAp = plan.arriveAirport !== undefined ? plan.arriveAirport : (plan.airport || null);
+      const departAp = plan.departAirport !== undefined ? plan.departAirport : (plan.airport || null);
       const nightStays = plan.nightStays || {};
 
       let startAnchor = null;
       if (dayIdx === 0) {
-        if (airport) {
-          startAnchor = { name: displayAirportName(airport), code: airport.code, lat: airport.lat, lng: airport.lng, kind: "airport" };
+        if (arriveAp) {
+          startAnchor = { name: displayAirportName(arriveAp), code: arriveAp.code, lat: arriveAp.lat, lng: arriveAp.lng, kind: "airport" };
         } else if (nightStays[0]) {
           startAnchor = { ...nightStays[0], kind: "stay", nightIdx: 0 };
         }
@@ -5793,8 +6214,8 @@
           endAnchor = { ...nightStays[dayIdx], kind: "stay", nightIdx: dayIdx };
         }
       } else if (dayIdx === nDays - 1) {
-        if (airport) {
-          endAnchor = { name: displayAirportName(airport), code: airport.code, lat: airport.lat, lng: airport.lng, kind: "airport" };
+        if (departAp) {
+          endAnchor = { name: displayAirportName(departAp), code: departAp.code, lat: departAp.lat, lng: departAp.lng, kind: "airport" };
         } else if (retStay) {
           const fallbackNightIdx = nDays === 1 ? 0 : nDays - 2;
           if (nightStays[fallbackNightIdx]) {
@@ -6010,20 +6431,29 @@
       const allBounds = [];
       const previewLines = new Map();
 
-      if (state.plan.airport && Number.isFinite(state.plan.airport.lat) && Number.isFinite(state.plan.airport.lng)) {
-        const ap = state.plan.airport;
+      const arriveAp = state.plan.arriveAirport !== undefined ? state.plan.arriveAirport : (state.plan.airport || null);
+      const departAp = state.plan.departAirport !== undefined ? state.plan.departAirport : (state.plan.airport || null);
+      const addAirportMarker = (ap, iconChar, roleLabel) => {
+        if (!ap || !Number.isFinite(ap.lat) || !Number.isFinite(ap.lng)) return;
         allBounds.push([ap.lat, ap.lng]);
+        const titleTxt = `${iconChar} ${displayAirportName(ap)}${roleLabel ? ` (${roleLabel})` : ""}`;
         const apPin = L.marker([ap.lat, ap.lng], {
           zIndexOffset: 950,
           icon: L.divIcon({
             className: "",
-            html: `<div class="plan-airport-pin" title="${escapeHtml(displayAirportName(ap))}">✈️</div>`,
+            html: `<div class="plan-airport-pin" title="${escapeHtml(titleTxt)}">${iconChar}</div>`,
             iconSize: [28, 28],
             iconAnchor: [14, 14],
           }),
         });
-        apPin.bindTooltip(`✈️ ${escapeHtml(displayAirportName(ap))}`, { direction: "top", offset: [0, -12] });
+        apPin.bindTooltip(escapeHtml(titleTxt), { direction: "top", offset: [0, -12] });
         planLayerGroup.addLayer(apPin);
+      };
+      if (arriveAp && departAp && arriveAp.code === departAp.code) {
+        addAirportMarker(arriveAp, "✈️", "");
+      } else {
+        if (arriveAp) addAirportMarker(arriveAp, "🛬", "IN");
+        if (departAp) addAirportMarker(departAp, "🛫", "OUT");
       }
 
       // Deduplicate nightly stay pins cleanly on the map
@@ -6177,10 +6607,10 @@
             ? `<div class="plan-leg-divider">↓ ${firstLeg.km.toFixed(1)} km · ~${firstLeg.min} min</div>`
             : "";
           if (startAnchor.kind === "airport") {
-            const autoTag = state.plan.airportAuto ? `<span class="plan-stay-auto-badge">${escapeHtml(t("planAirportAutoBadge"))}</span>` : "";
+            const autoTag = (state.plan.arriveAirportAuto ?? state.plan.airportAuto) ? `<span class="plan-stay-auto-badge">${escapeHtml(t("planAirportAutoBadge"))}</span>` : "";
             return `
               <div class="plan-stop-row airport-row">
-                <div class="plan-stop-num" style="background:#0284c7;">✈️</div>
+                <div class="plan-stop-num" style="background:#0284c7;">🛬</div>
                 <div class="plan-stop-main">
                   <div class="plan-stop-name">${escapeHtml(t("planAirportArriveRow", { name: startAnchor.name }))}${autoTag}</div>
                   <div class="plan-stop-sub">${escapeHtml(t("planAirportBadge"))}</div>
@@ -6254,6 +6684,7 @@
                 ${sIdx < stops.length - 1 ? `<button class="mini-btn" type="button" title="${escapeHtml(t("planMoveDownTitle"))}" onclick="planMoveStop(${dayIdx}, ${sIdx}, 1)">↓</button>` : ""}
                 ${nDays > 1 ? `<button class="mini-btn" type="button" title="${escapeHtml(t("planShiftDayTitle"))}" onclick="planShiftStopDay(${dayIdx}, ${sIdx})">D${((dayIdx + 1) % nDays) + 1}</button>` : ""}
                 <button class="mini-btn" type="button" title="${escapeHtml(t("planSwapSpotTitle"))}" onclick="planSwapStop(${dayIdx}, ${sIdx})">🔀</button>
+                <button class="mini-btn" type="button" title="${escapeHtml(t("planRainSwapTitle"))}" onclick="planRainSwapStop(${dayIdx}, ${sIdx})">🌧️</button>
                 <button class="mini-btn" type="button" title="${escapeHtml(t("planRemoveStopTitle"))}" onclick="planRemoveStop(${dayIdx}, ${sIdx})">✕</button>
               </div>
             </div>
@@ -6266,7 +6697,7 @@
           if (endAnchor.kind === "airport") {
             endAnchorHtml = `
               <div class="plan-stop-row airport-row">
-                <div class="plan-stop-num" style="background:#0284c7;">✈️</div>
+                <div class="plan-stop-num" style="background:#0284c7;">🛫</div>
                 <div class="plan-stop-main">
                   <div class="plan-stop-name">${escapeHtml(t("planAirportDepartRow", { name: endAnchor.name }))}</div>
                 </div>
@@ -6290,6 +6721,9 @@
           }
         }
 
+        const transitKey = getDayTransitCacheKey(state.plan, dayIdx, stops, startAnchor, endAnchor);
+        const cachedTransit = dayTransitCache.get(transitKey);
+        const transitBoxHtml = `<div class="plan-day-transit-box" id="planDayTransit_${dayIdx}" style="${cachedTransit ? "" : "display:none;"}">${cachedTransit ? buildDayTransitHtml(dayIdx, cachedTransit.text, cachedTransit.badgeKind) : ""}</div>`;
         return `
           <div class="plan-day-card">
             <div class="plan-day-head">
@@ -6297,8 +6731,12 @@
                 <div class="plan-day-title"><span class="plan-day-dot" style="background:${color};"></span><span>Day ${dayIdx + 1}</span></div>
                 <div class="plan-day-meta">${escapeHtml(metaText)}</div>
               </div>
-              ${gmapsUrl ? `<a class="mini-btn" href="${escapeHtml(gmapsUrl)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(t("planStopNavTitle"))}">${escapeHtml(t("planDayGmaps"))} ↗</a>` : ""}
+              <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;">
+                <button class="mini-btn" type="button" onclick="analyzeDayTransit(${dayIdx})">${escapeHtml(t("btnDayTransit"))}</button>
+                ${gmapsUrl ? `<a class="mini-btn" href="${escapeHtml(gmapsUrl)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(t("planStopNavTitle"))}">${escapeHtml(t("planDayGmaps"))} ↗</a>` : ""}
+              </div>
             </div>
+            ${transitBoxHtml}
             ${startAnchorHtml}
             ${rowsHtml}
             ${endAnchorHtml}
@@ -6340,7 +6778,13 @@
       const foodCount = stopsAll.filter(p => FOOD_CATS.has(p.cat)).length;
       const sightCount = stopsAll.length - foodCount;
       const anchorLabels = [];
-      if (plan.airport) anchorLabels.push(displayAirportName(plan.airport));
+      const arriveAp = plan.arriveAirport !== undefined ? plan.arriveAirport : (plan.airport || null);
+      const departAp = plan.departAirport !== undefined ? plan.departAirport : (plan.airport || null);
+      if (arriveAp && departAp && arriveAp.code !== departAp.code) {
+        anchorLabels.push(`${displayAirportName(arriveAp)} → ${displayAirportName(departAp)}`);
+      } else if (arriveAp || departAp) {
+        anchorLabels.push(displayAirportName(arriveAp || departAp));
+      }
       const stayNames = [...new Set(Object.values(plan.nightStays || {}).filter(Boolean).map(s => s.name))];
       if (stayNames.length) anchorLabels.push(stayNames.slice(0, 2).join(" / "));
       else if (plan.stay) anchorLabels.push(plan.stay.name);
@@ -6398,7 +6842,7 @@
         plan.travelMode || state.planTravelMode,
         plan.title || "",
         (plan.resolvedPassIds || []).join(","),
-        plan.airport ? plan.airport.code : "noap",
+        `${plan.arriveAirport ? plan.arriveAirport.code : "noarr"}->${plan.departAirport ? plan.departAirport.code : "nodep"}`,
         staysSig,
         plan.returnToNightStay !== false ? 1 : 0,
         plan.days.map(d => d.join(",")).join("/"),
@@ -6446,6 +6890,8 @@
         ? recommendDriveInfoForPlaces(stopsAll)
         : null;
       const uniqueNightNames = [...new Set(Object.values(plan.nightStays || {}).filter(Boolean).map(s => s.name))];
+      const arriveAp = plan.arriveAirport !== undefined ? plan.arriveAirport : (plan.airport || null);
+      const departAp = plan.departAirport !== undefined ? plan.departAirport : (plan.airport || null);
       const bodyPayload = {
         lang: currentLang,
         title: plan.title || "Japan Trip",
@@ -6453,7 +6899,9 @@
         style: state.planStyle || "sights_food",
         passes: activePasses.map(displayPassName),
         driveEtc: dInfo ? displayDriveEtc(dInfo) : "",
-        airportName: plan.airport ? displayAirportName(plan.airport) : "",
+        arriveAirportName: arriveAp ? displayAirportName(arriveAp) : "",
+        departAirportName: departAp ? displayAirportName(departAp) : "",
+        airportName: (arriveAp || departAp) ? displayAirportName(arriveAp || departAp) : "",
         stayName: uniqueNightNames[0] || (plan.stay ? plan.stay.name : ""),
         nightStays: Object.keys(plan.nightStays || {}).sort((a, b) => Number(a) - Number(b)).map(k => plan.nightStays[k]?.name).filter(Boolean),
         returnToStay: Boolean(plan.returnToNightStay !== false),
@@ -6470,34 +6918,17 @@
         }),
       };
 
-      const ctrl = typeof AbortController === "function" ? new AbortController() : null;
-      const timer = ctrl ? setTimeout(() => ctrl.abort(), 12000) : null;
-      try {
-        const res = await fetch("/api/trip-summary", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(bodyPayload),
-          signal: ctrl ? ctrl.signal : undefined,
-        });
-        if (timer) clearTimeout(timer);
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const data = await res.json();
-        if (reqGen !== tripSummaryReqGen) return;
-        if (data && data.ok && data.summary) {
-          const entry = {
-            summary: data.summary,
-            badgeKind: data.provider === "gemini" ? "gemini" : "workers",
-          };
-          tripSummaryCache.set(sig, entry);
-          renderConceptCardDom(entry.summary, entry.badgeKind);
-        } else {
-          renderConceptCardDom(buildLocalTripConceptSummary(plan), "local");
-        }
-      } catch {
-        if (timer) clearTimeout(timer);
-        if (reqGen === tripSummaryReqGen) {
-          renderConceptCardDom(buildLocalTripConceptSummary(plan), "local");
-        }
+      const data = await postAiJson("/api/trip-summary", bodyPayload, 12000);
+      if (reqGen !== tripSummaryReqGen) return;
+      if (data && data.ok && data.summary) {
+        const entry = {
+          summary: data.summary,
+          badgeKind: data.provider === "gemini" ? "gemini" : "workers",
+        };
+        tripSummaryCache.set(sig, entry);
+        renderConceptCardDom(entry.summary, entry.badgeKind);
+      } else {
+        renderConceptCardDom(buildLocalTripConceptSummary(plan), "local");
       }
     }
 
@@ -6574,22 +7005,34 @@
       `;
     }
 
+    function resolveAirportSelection(code, allStops, fallbackObj = null) {
+      if (code === "none") return { airport: null, isAuto: false };
+      if (code === "same") return { airport: fallbackObj, isAuto: false };
+      if (code === "auto") {
+        const picked = autoPickAirportForPlaces(allStops);
+        return { airport: picked, isAuto: Boolean(picked) };
+      }
+      const exact = JAPAN_AIRPORTS.find(a => a.code === code);
+      if (exact) return { airport: exact, isAuto: false };
+      const picked = autoPickAirportForPlaces(allStops);
+      return { airport: picked, isAuto: Boolean(picked) };
+    }
+
     function recomputePlanContinuity(plan) {
       if (!plan || !Array.isArray(plan.days) || !plan.days.length) return plan;
       const allStops = plan.days.flat().map(id => placeById.get(id)).filter(Boolean);
-      const airportCode = state.planAirportCode || "auto";
-      let airportObj = null;
-      let airportAuto = false;
-      if (airportCode === "none") {
-        airportObj = null;
-      } else if (airportCode === "auto") {
-        airportObj = autoPickAirportForPlaces(allStops);
-        airportAuto = Boolean(airportObj);
-      } else {
-        airportObj = JAPAN_AIRPORTS.find(a => a.code === airportCode) || autoPickAirportForPlaces(allStops);
-      }
-      plan.airport = airportObj;
-      plan.airportAuto = airportAuto;
+      const arrRes = resolveAirportSelection(state.planArriveAirportCode || "auto", allStops, null);
+      const depCode = state.planDepartAirportCode || "same";
+      const depRes = depCode === "same"
+        ? { airport: arrRes.airport, isAuto: arrRes.isAuto }
+        : resolveAirportSelection(depCode, allStops, arrRes.airport);
+
+      plan.arriveAirport = arrRes.airport;
+      plan.arriveAirportAuto = arrRes.isAuto;
+      plan.departAirport = depRes.airport;
+      plan.departAirportAuto = depRes.isAuto;
+      plan.airport = arrRes.airport || depRes.airport || null;
+      plan.airportAuto = Boolean(arrRes.isAuto || depRes.isAuto);
       plan.returnToNightStay = state.planReturnToStay !== false;
 
       const nDays = plan.days.length;
@@ -6599,7 +7042,7 @@
       const travelMode = plan.travelMode || state.planTravelMode || "pass";
 
       if (nDays === 1) {
-        if (!airportObj && state.planNightStays?.[0]) {
+        if (!plan.arriveAirport && !plan.departAirport && state.planNightStays?.[0]) {
           resolvedStays[0] = { ...state.planNightStays[0], isAuto: false };
         }
       } else {
@@ -6717,22 +7160,11 @@
       setPlanStay({ name: item.name, lat: item.lat, lng: item.lng, source: item.source }, true);
     };
 
-    async function searchStayCandidates(rawQuery) {
+    async function findStayMatches(rawQuery) {
       const q = String(rawQuery || "").trim();
-      const resBox = document.getElementById("planStayResults");
-      if (!q) {
-        if (resBox) { resBox.classList.remove("show"); resBox.innerHTML = ""; }
-        return;
-      }
+      if (!q) return [];
       const direct = parseStayCoordsOrUrl(q);
-      if (direct) {
-        setPlanStay(direct, true);
-        return;
-      }
-      if (resBox) {
-        resBox.classList.add("show");
-        resBox.innerHTML = `<div style="font-size:11px;color:var(--muted);padding:6px;">${escapeHtml(t("planStaySearching"))}</div>`;
-      }
+      if (direct) return [direct];
 
       const ql = q.toLowerCase();
       const apMatches = JAPAN_AIRPORTS
@@ -6787,8 +7219,26 @@
           if (timer) clearTimeout(timer);
         }
       }
+      return [...apMatches, ...dbMatches, ...osmMatches].slice(0, 7);
+    }
 
-      lastStayResults = [...apMatches, ...dbMatches, ...osmMatches].slice(0, 7);
+    async function searchStayCandidates(rawQuery) {
+      const q = String(rawQuery || "").trim();
+      const resBox = document.getElementById("planStayResults");
+      if (!q) {
+        if (resBox) { resBox.classList.remove("show"); resBox.innerHTML = ""; }
+        return;
+      }
+      const direct = parseStayCoordsOrUrl(q);
+      if (direct) {
+        setPlanStay(direct, true);
+        return;
+      }
+      if (resBox) {
+        resBox.classList.add("show");
+        resBox.innerHTML = `<div style="font-size:11px;color:var(--muted);padding:6px;">${escapeHtml(t("planStaySearching"))}</div>`;
+      }
+      lastStayResults = await findStayMatches(q);
       if (!resBox) return;
       if (!lastStayResults.length) {
         resBox.innerHTML = `<div style="font-size:11px;color:var(--muted);padding:6px;">${escapeHtml(t("planStayNoResult"))}</div>`;
@@ -6932,7 +7382,8 @@
       state.planRouteMode = document.getElementById("planRouteModeSelect")?.value || "driving";
       state.planArea = document.getElementById("planAreaSelect")?.value || state.planArea;
       state.planDrivePreset = document.getElementById("planDriveSelect")?.value ?? state.planDrivePreset;
-      state.planAirportCode = document.getElementById("planAirportSelect")?.value || state.planAirportCode || "auto";
+      state.planArriveAirportCode = document.getElementById("planArriveAirportSelect")?.value || state.planArriveAirportCode || "auto";
+      state.planDepartAirportCode = document.getElementById("planDepartAirportSelect")?.value || state.planDepartAirportCode || "same";
 
       const passObjs = state.planTravelMode === "pass" ? getSelectedPassObjs() : [];
       const drivePreset = state.planTravelMode === "drive" && state.planDrivePreset
@@ -6969,12 +7420,14 @@
         }
       }
 
-      const startSeed = (state.planAirportCode && state.planAirportCode !== "auto" && state.planAirportCode !== "none")
-        ? JAPAN_AIRPORTS.find(a => a.code === state.planAirportCode)
-        : (state.planAirportCode === "none" ? stayPoints[0] || null : autoPickAirportForPlaces(pool));
+      const arriveSeed = resolveAirportSelection(state.planArriveAirportCode, pool, null).airport || stayPoints[0] || null;
+      const departCode = state.planDepartAirportCode || "same";
+      const departSeed = departCode === "same"
+        ? arriveSeed
+        : (resolveAirportSelection(departCode, pool, arriveSeed).airport || stayPoints[0] || null);
 
       const rawBuckets = clusterSpotsIntoDays(pool, state.planDays);
-      const loopBuckets = orderDayClustersLoop(rawBuckets, startSeed, state.planNightStays || {});
+      const loopBuckets = orderDayClustersLoop(rawBuckets, arriveSeed, departSeed, state.planNightStays || {});
 
       state.plan = {
         title: defaultTitle,
@@ -7024,8 +7477,12 @@
       }
 
       const lines = [headerLine];
-      if (state.plan.airport) {
-        lines.push(t("planAirportAiPromptLine", { name: displayAirportName(state.plan.airport) }));
+      const arriveAp = state.plan.arriveAirport !== undefined ? state.plan.arriveAirport : (state.plan.airport || null);
+      const departAp = state.plan.departAirport !== undefined ? state.plan.departAirport : (state.plan.airport || null);
+      if (arriveAp && departAp && arriveAp.code !== departAp.code) {
+        lines.push(t("planOpenJawAiPromptLine", { arrive: displayAirportName(arriveAp), depart: displayAirportName(departAp) }));
+      } else if (arriveAp || departAp) {
+        lines.push(t("planAirportAiPromptLine", { name: displayAirportName(arriveAp || departAp) }));
       }
       const nightKeys = Object.keys(state.plan.nightStays || {}).sort((a, b) => Number(a) - Number(b));
       if (nightKeys.length) {
@@ -7111,6 +7568,547 @@
       renderTripConceptCard(false);
       showToast(t("planSwappedToast", { title: chosen.title }));
     };
+
+    function getAiBadgeInfo(badgeKind) {
+      const map = {
+        gemini: { cls: "ai-gemini", label: t("planConceptBadgeGemini") },
+        workers: { cls: "ai-workers", label: t("planConceptBadgeWorkers") },
+        loading: { cls: "loading", label: t("planConceptBadgeLoading") },
+        local: { cls: "ai-local", label: t("planConceptBadgeLocal") },
+      };
+      return map[badgeKind] || map.local;
+    }
+
+    function buildLocalPlaceTip(p) {
+      if (!p) return "";
+      const name = displayPlaceTitle(p);
+      const pref = displayPref(p.pref);
+      const cat = displayCat(p.cat);
+      const ohNote = p.oh ? (currentLang === "en" ? ` Open hours: ${p.oh}.` : (currentLang === "ja" ? ` 営業時間：${p.oh}。` : ` 參考營業時段：${p.oh}。`)) : "";
+      if (FOOD_CATS.has(p.cat)) {
+        const cu = p.cu || cat;
+        if (currentLang === "en") return `Popular ${cu} pick in ${pref}. Try the house signature of ${name} and arrive 20 mins before 12:00 or 18:00 peak hours.${ohNote}`;
+        if (currentLang === "ja") return `${pref}で注目の${cu}。${name}の看板メニューを狙うなら12時前または夕方早めの来店がスムーズです。${ohNote}`;
+        return `位於${pref}的人氣${cu}名店「${name}」，建議點店家招牌主打餐點，避開 12:00–13:30 或 18:00 尖峰時段排隊較省時。${ohNote}`;
+      }
+      if (p.cat === "溫泉・住宿飯店") {
+        if (currentLang === "en") return `Hot spring / stay highlight in ${pref}: check day-use bath hours & towel rental in advance if not staying overnight.${ohNote}`;
+        if (currentLang === "ja") return `${pref}の癒やしスポット。日帰り入浴の場合は最終受付時間とタオルの有無を事前確認しておくと安心です。${ohNote}`;
+        return `${pref}療癒系溫泉／住宿點「${name}」，若為純泡湯建議先確認日歸最後入場與毛巾租借規定；傍晚入池最放鬆。${ohNote}`;
+      }
+      if (p.cat === "購物・古著・選物・商圈") {
+        if (currentLang === "en") return `Shopping spot in ${pref} (${name}). Bring your passport for tax-free checkout and browse afternoon indoors to dodge rain or heat.${ohNote}`;
+        if (currentLang === "ja") return `${pref}の買い物エリア（${name}）。免税対応にパスポートを携帯し、雨天や昼過ぎの休憩枠に組むと快適です。${ohNote}`;
+        return `${pref}逛街採買熱點「${name}」，記得隨身攜帶護照辦免稅（Tax Free），也非常適合作為午後或雨天吹冷氣的室內備案。${ohNote}`;
+      }
+      if (currentLang === "en") return `Must-visit ${cat} in ${pref}: ${name} is brightest early morning (before 09:30) or golden hour for photos and lighter crowds.${ohNote}`;
+      if (currentLang === "ja") return `${pref}の注目${cat}スポット。朝の開門直後または夕方の時間帯に訪れると写真も撮りやすく快適です。${ohNote}`;
+      return `${pref}代表性${cat}「${name}」，建議安排在早上 09:30 前或傍晚光線柔和時造訪，人潮較少、拍照與動線最順暢。${ohNote}`;
+    }
+
+    function renderDetailAiTipDom(placeId, text, badgeKind) {
+      const box = document.getElementById(`detailAiTipBox_${placeId}`);
+      if (!box) return;
+      const b = getAiBadgeInfo(badgeKind);
+      box.style.display = "flex";
+      box.innerHTML = `
+        <div class="plan-concept-head">
+          <div class="plan-concept-title">${escapeHtml(t("detailAiTipTitle"))}</div>
+          <span class="plan-concept-badge ${b.cls}">${escapeHtml(b.label)}</span>
+        </div>
+        <div style="color:var(--text);">${escapeHtml(text)}</div>
+      `;
+    }
+
+    window.loadDetailAiTip = async function(placeId) {
+      const p = placeById.get(placeId);
+      if (!p) return;
+      const cacheKey = `${currentLang}:${p.id}`;
+      if (placeTipCache.has(cacheKey)) {
+        const cached = placeTipCache.get(cacheKey);
+        renderDetailAiTipDom(p.id, cached.tip, cached.badgeKind);
+        return;
+      }
+      renderDetailAiTipDom(p.id, t("detailAiTipLoading"), "loading");
+      const data = await postAiJson("/api/place-tip", {
+        lang: currentLang,
+        placeId: p.id,
+        name: displayPlaceTitle(p),
+        ja: p.ja || p.title || "",
+        pref: displayPref(p.pref),
+        cat: displayCat(p.cat),
+        cuisine: p.cu || "",
+        hours: p.oh || "",
+        note: p.note || "",
+      }, 10000);
+      if (data && data.ok && data.tip) {
+        const badgeKind = data.provider === "gemini" ? "gemini" : "workers";
+        placeTipCache.set(cacheKey, { tip: data.tip, badgeKind });
+        renderDetailAiTipDom(p.id, data.tip, badgeKind);
+      } else {
+        const localTip = buildLocalPlaceTip(p);
+        placeTipCache.set(cacheKey, { tip: localTip, badgeKind: "local" });
+        renderDetailAiTipDom(p.id, localTip, "local");
+      }
+    };
+
+    function getLocalPhrasesForPlace(p) {
+      const cat = p?.cat || "";
+      let key = "default";
+      if (cat === "拉麵・麵類") key = "ramen";
+      else if (cat === "壽司・海鮮・和食・餐酒") key = "sushi";
+      else if (cat === "燒肉・肉料理・炸物") key = "yakiniku";
+      else if (cat === "咖啡・甜點・烘焙") key = "cafe";
+      else if (cat === "購物・古著・選物・商圈") key = "shop";
+      else if (cat === "溫泉・住宿飯店") key = "onsen";
+      const list = LOCAL_PHRASE_BOOK[key] || LOCAL_PHRASE_BOOK.default;
+      return list.map(item => ({
+        ja: item.ja,
+        romaji: item.romaji,
+        meaning: currentLang === "en" ? item.en : (currentLang === "ja" ? item.jaNote : item.zh),
+      }));
+    }
+
+    function renderDetailPhraseDom(placeId, phrases, badgeKind) {
+      const box = document.getElementById(`detailPhraseBox_${placeId}`);
+      if (!box) return;
+      box.style.display = "flex";
+      const b = getAiBadgeInfo(badgeKind);
+      if (!phrases || !phrases.length) {
+        box.innerHTML = `
+          <div class="plan-concept-head">
+            <div class="plan-concept-title">${escapeHtml(t("detailPhraseTitle"))}</div>
+            <span class="plan-concept-badge ${b.cls}">${escapeHtml(b.label)}</span>
+          </div>
+          <div style="color:var(--muted);">${escapeHtml(t("detailPhraseLoading"))}</div>
+        `;
+        return;
+      }
+      box.innerHTML = `
+        <div class="plan-concept-head">
+          <div class="plan-concept-title">${escapeHtml(t("detailPhraseTitle"))}</div>
+          <span class="plan-concept-badge ${b.cls}">${escapeHtml(b.label)}</span>
+        </div>
+        <div style="font-size:10.5px; color:var(--muted);">${escapeHtml(t("detailPhraseSub"))}</div>
+        ${phrases.map(ph => `
+          <div class="phrase-item">
+            <div class="phrase-ja">${escapeHtml(ph.ja)}</div>
+            ${ph.romaji ? `<div class="phrase-romaji">${escapeHtml(ph.romaji)}</div>` : ""}
+            <div class="phrase-meaning">${escapeHtml(ph.meaning)}</div>
+          </div>
+        `).join("")}
+      `;
+    }
+
+    window.loadDetailPhraseCard = async function(placeId) {
+      const p = placeById.get(placeId);
+      if (!p) return;
+      const cacheKey = `${currentLang}:${p.cat || ""}:${p.cu || ""}`;
+      if (phraseCardCache.has(cacheKey)) {
+        const cached = phraseCardCache.get(cacheKey);
+        renderDetailPhraseDom(p.id, cached.phrases, cached.badgeKind);
+        return;
+      }
+      renderDetailPhraseDom(p.id, null, "loading");
+      const data = await postAiJson("/api/phrase-card", {
+        lang: currentLang,
+        cat: p.cat || "旅遊景點",
+        cuisine: p.cu || "",
+      }, 10000);
+      if (data && data.ok && Array.isArray(data.phrases) && data.phrases.length) {
+        const badgeKind = data.provider === "gemini" ? "gemini" : "workers";
+        phraseCardCache.set(cacheKey, { phrases: data.phrases, badgeKind });
+        renderDetailPhraseDom(p.id, data.phrases, badgeKind);
+      } else {
+        const localPhrases = getLocalPhrasesForPlace(p);
+        phraseCardCache.set(cacheKey, { phrases: localPhrases, badgeKind: "local" });
+        renderDetailPhraseDom(p.id, localPhrases, "local");
+      }
+    };
+
+    function getDayTransitCacheKey(plan, dayIdx, stops, startAnchor, endAnchor) {
+      const mode = (plan && plan.travelMode) || state.planTravelMode;
+      const passStr = (plan?.resolvedPassIds || []).join(",");
+      const stopIds = (stops || []).map(p => p.id).join(",");
+      return `${currentLang}|${mode}|${dayIdx}|${passStr}|${stopIds}|${startAnchor ? startAnchor.name : ""}|${endAnchor ? endAnchor.name : ""}`;
+    }
+
+    function buildDayTransitHtml(dayIdx, text, badgeKind) {
+      const b = getAiBadgeInfo(badgeKind);
+      return `
+        <div class="plan-concept-head">
+          <div class="plan-concept-title">${escapeHtml(t("planDayTransitTitle", { d: dayIdx + 1 }))}</div>
+          <span class="plan-concept-badge ${b.cls}">${escapeHtml(b.label)}</span>
+        </div>
+        <div>${escapeHtml(text)}</div>
+      `;
+    }
+
+    function buildLocalDayTransitBrief(plan, dayIdx, stops, metrics) {
+      const activeMode = (plan && plan.travelMode) || state.planTravelMode;
+      const km = (metrics?.totalKm || 0).toFixed(1);
+      const min = metrics?.totalMin || Math.round((metrics?.totalKm || 0) * 1.5);
+      if (activeMode === "drive") {
+        const dInfo = recommendDriveInfoForPlaces(stops);
+        return t("planDayTransitLocalDrive", {
+          km,
+          stops: stops.length,
+          min,
+          etc: displayDriveEtc(dInfo),
+        });
+      }
+      let activePasses = (plan?.resolvedPassIds || []).map(id => JAPAN_PASSES.find(ps => ps.id === id)).filter(Boolean);
+      if (!activePasses.length) {
+        const rec = recommendPassesForPlaces(stops)[0]?.pass;
+        if (rec) activePasses = [rec];
+      }
+      const passName = activePasses.length ? activePasses.map(displayPassName).join(" ＋ ") : t("planTravelPass");
+      const cov = activePasses.length ? stops.filter(p => getSpotCoveringPasses(p, activePasses).length > 0).length : 0;
+      return t("planDayTransitLocalPass", {
+        km,
+        stops: stops.length,
+        pass: passName,
+        cov,
+      });
+    }
+
+    window.analyzeDayTransit = async function(dayIdx) {
+      if (!state.plan || !state.plan.days || !state.plan.days[dayIdx]) return;
+      const stops = state.plan.days[dayIdx].map(id => placeById.get(id)).filter(Boolean);
+      if (!stops.length) return;
+      const { startAnchor, endAnchor } = getDayStartEndAnchors(state.plan, dayIdx);
+      const routePts = getDayRoutePoints(stops, startAnchor, endAnchor);
+      const metrics = planDayMetrics.get(dayIdx) || estimateStraightMetrics(routePts);
+      const key = getDayTransitCacheKey(state.plan, dayIdx, stops, startAnchor, endAnchor);
+      const box = document.getElementById(`planDayTransit_${dayIdx}`);
+
+      if (dayTransitCache.has(key)) {
+        const c = dayTransitCache.get(key);
+        if (box) {
+          box.style.display = "flex";
+          box.innerHTML = buildDayTransitHtml(dayIdx, c.text, c.badgeKind);
+        }
+        return;
+      }
+      if (box) {
+        box.style.display = "flex";
+        box.innerHTML = buildDayTransitHtml(dayIdx, t("planDayTransitLoading"), "loading");
+      }
+
+      const activeMode = state.plan.travelMode || state.planTravelMode;
+      const activePasses = (state.plan.resolvedPassIds || []).map(id => JAPAN_PASSES.find(ps => ps.id === id)).filter(Boolean);
+      const dInfo = activeMode === "drive" ? recommendDriveInfoForPlaces(stops) : null;
+      const data = await postAiJson("/api/day-transit", {
+        lang: currentLang,
+        day: dayIdx + 1,
+        travelMode: activeMode,
+        passes: activePasses.map(displayPassName),
+        driveEtc: dInfo ? displayDriveEtc(dInfo) : "",
+        startName: startAnchor ? startAnchor.name : "",
+        endName: endAnchor ? endAnchor.name : "",
+        totalKm: Math.round((metrics.totalKm || 0) * 10) / 10,
+        stops: stops.map(p => `${displayPlaceTitle(p)}(${displayCat(p.cat)})`),
+      }, 11000);
+
+      if (data && data.ok && data.analysis) {
+        const badgeKind = data.provider === "gemini" ? "gemini" : "workers";
+        dayTransitCache.set(key, { text: data.analysis, badgeKind });
+        const curBox = document.getElementById(`planDayTransit_${dayIdx}`);
+        if (curBox) {
+          curBox.style.display = "flex";
+          curBox.innerHTML = buildDayTransitHtml(dayIdx, data.analysis, badgeKind);
+        }
+      } else {
+        const localTxt = buildLocalDayTransitBrief(state.plan, dayIdx, stops, metrics);
+        dayTransitCache.set(key, { text: localTxt, badgeKind: "local" });
+        const curBox = document.getElementById(`planDayTransit_${dayIdx}`);
+        if (curBox) {
+          curBox.style.display = "flex";
+          curBox.innerHTML = buildDayTransitHtml(dayIdx, localTxt, "local");
+        }
+      }
+    };
+
+    window.planRainSwapStop = async function(dayIdx, stopIdx) {
+      if (!state.plan || !state.plan.days[dayIdx]) return;
+      const cur = placeById.get(state.plan.days[dayIdx][stopIdx]);
+      if (!cur) return;
+      const used = new Set(state.plan.days.flat());
+      let candidates = PLACES
+        .filter(p => !used.has(p.id) && INDOOR_CATS.has(p.cat) && p.pref === cur.pref)
+        .map(p => ({ p, d: haversineKm(cur.lat, cur.lng, p.lat, p.lng) }))
+        .filter(x => x.d <= 12)
+        .sort((a, b) => a.d - b.d)
+        .slice(0, 6);
+      if (!candidates.length) {
+        candidates = PLACES
+          .filter(p => !used.has(p.id) && INDOOR_CATS.has(p.cat))
+          .map(p => ({ p, d: haversineKm(cur.lat, cur.lng, p.lat, p.lng) }))
+          .filter(x => x.d <= 15)
+          .sort((a, b) => a.d - b.d)
+          .slice(0, 6);
+      }
+      if (!candidates.length) {
+        showToast(t("planRainSwapNone"));
+        return;
+      }
+      showToast(t("planRainSwapBusy"));
+      const dayStops = state.plan.days[dayIdx].map(id => placeById.get(id)).filter(Boolean);
+      const slot = getStopSlotLabel(cur, stopIdx, dayStops.length);
+      const data = await postAiJson("/api/rain-swap", {
+        lang: currentLang,
+        currentName: displayPlaceTitle(cur),
+        currentCat: displayCat(cur.cat),
+        slot,
+        candidates: candidates.map(c => ({
+          id: c.p.id,
+          name: displayPlaceTitle(c.p),
+          cat: displayCat(c.p.cat),
+          distKm: Math.round(c.d * 10) / 10,
+        })),
+      }, 9000);
+
+      let chosen = candidates[0].p;
+      let reason = t("planRainSwapLocalReason");
+      if (data && data.ok && data.chosenId) {
+        const found = candidates.find(c => c.p.id === Number(data.chosenId));
+        if (found) {
+          chosen = found.p;
+          if (data.reason) reason = data.reason;
+        }
+      }
+      state.plan.days[dayIdx][stopIdx] = chosen.id;
+      renderPlanMapAndRoutes(false);
+      renderTripConceptCard(false);
+      showToast(t("planRainSwapToast", { title: displayPlaceTitle(chosen), reason }));
+    };
+
+    function parseWishLocally(wishText) {
+      const txt = String(wishText || "").trim();
+      const lower = txt.toLowerCase();
+
+      let travelMode = /(自駕|開車|租車|自駕遊|車旅|drive|car|road\s*trip|レンタカー|ドライブ)/i.test(txt) ? "drive" : "pass";
+
+      let days = 3;
+      const mDays = txt.match(/([1-7])\s*(?:天|日|days?|d\b)/i);
+      if (mDays) days = Math.max(1, Math.min(7, Number(mDays[1])));
+      else if (/(一週|一周|7天|7日)/.test(txt)) days = 7;
+
+      let pace = 6;
+      if (/(悠閒|輕鬆|慢活|帶長輩|親子|孝親|不趕|relaxed|slow|chill|kids|parents|ゆったり|のんびり)/i.test(txt)) pace = 4;
+      else if (/(緊湊|充實|爆玩|特攻|衝刺|塞滿|packed|busy|intense|ぎっしり)/i.test(txt)) pace = 8;
+
+      let style = "sights_food";
+      if (/(溫泉|泡湯|湯屋|onsen|hot\s*spring|温泉)/i.test(txt)) style = "onsen";
+      else if (/(咖啡|甜點|逛街|購物|古著|選物|cafe|coffee|shop|カフェ|買い物)/i.test(txt)) style = "cafe_shop";
+      else if (/(神社|寺廟|古蹟|文化|建築|博物館|shrine|temple|culture|museum|神社|お寺)/i.test(txt)) style = "culture";
+      else if (/(全吃|只吃|純吃|美食之旅|吃爆|foodie|gourmet\s*only)/i.test(txt)) style = "food";
+      else if (/(拉麵|燒肉|壽司|海鮮|グルメ|食べ歩き|美食)/i.test(txt)) style = "sights_food";
+
+      const AP_PATTERNS = [
+        ["UKB", /(神戶機場|神戶進|神戶出|kobe\s*airport|\bukb\b)/i],
+        ["KIX", /(關西機場|關空|關西進|關西出|大阪進|大阪出|kansai\s*airport|\bkix\b)/i],
+        ["ITM", /(伊丹|itami|\bitm\b)/i],
+        ["HND", /(羽田|haneda|\bhnd\b)/i],
+        ["NRT", /(成田|narita|\bnrt\b)/i],
+        ["NGO", /(中部國際|中部機場|新特麗亞|名古屋機場|centrair|\bngo\b)/i],
+        ["KMQ", /(小松機場|komatsu|\bkmq\b)/i],
+        ["TOY", /(富山機場|toyama\s*airport|\btoy\b)/i],
+        ["FSZ", /(靜岡機場|shizuoka\s*airport|\bfsz\b)/i],
+        ["FUK", /(福岡機場|福岡進|福岡出|博多機場|fukuoka\s*airport|\bfuk\b)/i],
+        ["KMJ", /(熊本機場|kumamoto\s*airport|\bkmj\b)/i],
+        ["KOJ", /(鹿兒島機場|kagoshima\s*airport|\bkoj\b)/i],
+        ["OIT", /(大分機場|oita\s*airport|\boit\b)/i],
+        ["NGS", /(長崎機場|nagasaki\s*airport|\bngs\b)/i],
+        ["OKA", /(那霸機場|沖繩機場|那覇空港|naha\s*airport|\boka\b)/i],
+        ["CTS", /(新千歲|千歲機場|札幌機場|chitose|\bcts\b)/i],
+        ["HKD", /(函館機場|hakodate\s*airport|\bhkd\b)/i],
+        ["AKJ", /(旭川機場|asahikawa\s*airport|\bakj\b)/i],
+        ["SDJ", /(仙台機場|仙台空港|sendai\s*airport|\bsdj\b)/i],
+        ["AOJ", /(青森機場|aomori\s*airport|\baoj\b)/i],
+        ["AXT", /(秋田機場|akita\s*airport|\baxt\b)/i],
+        ["HIJ", /(廣島機場|hiroshima\s*airport|\bhij\b)/i],
+        ["TAK", /(高松機場|takamatsu\s*airport|\btak\b)/i],
+        ["MYJ", /(松山機場|matsuyama\s*airport|\bmyj\b)/i],
+      ];
+      const apHits = [];
+      let areaTxt = txt;
+      for (const [code, re] of AP_PATTERNS) {
+        const m = re.exec(txt);
+        if (m) {
+          apHits.push({ code, idx: m.index });
+          const stripRe = new RegExp(`(?:進出|進|出)?\\s*${re.source}\\s*(?:進出|進|出)?`, "gi");
+          areaTxt = areaTxt.replace(stripRe, " ");
+        }
+      }
+      apHits.sort((a, b) => a.idx - b.idx);
+      let arriveAirport = "auto";
+      let departAirport = "same";
+      if (apHits.length >= 2) {
+        arriveAirport = apHits[0].code;
+        departAirport = apHits[apHits.length - 1].code === arriveAirport ? "same" : apHits[apHits.length - 1].code;
+      } else if (apHits.length === 1) {
+        const outOnly = new RegExp(`(${apHits[0].code}|機場).*出|離境|飛回`, "i").test(txt);
+        if (outOnly && !/進|降落/.test(txt)) {
+          departAirport = apHits[0].code;
+        } else {
+          arriveAirport = apHits[0].code;
+        }
+      }
+
+      const passIds = [];
+      if (/(關西廣域|kansai wide)/i.test(txt)) passIds.push("kansai_wide");
+      if (/(關西鐵路|thru pass|kansai railway)/i.test(txt)) passIds.push("kansai_railway_pass");
+      if (/(近鐵|kintetsu)/i.test(txt)) passIds.push("kintetsu_pass");
+      if (/(北九州|north kyushu)/i.test(txt)) passIds.push("jr_north_kyushu");
+      else if (/(全九州|all kyushu)/i.test(txt)) passIds.push("jr_all_kyushu");
+      if (/(sunq|太陽巴士)/i.test(lower)) passIds.push("sunq_bus");
+      if (/(昇龍道|shoryudo)/i.test(txt)) passIds.push("shoryudo_bus");
+      if (/(高山北陸|takayama.?hokuriku)/i.test(txt)) passIds.push("takayama_hokuriku");
+      if (/(立山黑部|alpine)/i.test(txt)) passIds.push("alpine_takayama");
+      if (/(東北周遊|jr east tohoku)/i.test(txt)) passIds.push("jr_east_tohoku");
+      if (/(四國|shikoku)/i.test(txt) && /(通票|pass|周遊)/i.test(txt)) passIds.push("all_shikoku");
+      if (/(廣域周遊券|tokyo wide)/i.test(txt)) passIds.push("jr_tokyo_wide");
+      if (/(箱根|hakone)/i.test(txt)) passIds.push("hakone_kamakura");
+
+      const AREA_RULES = [
+        [/東京|浅草|淺草|新宿|渋谷|澀谷|銀座|tokyo/i, "pref:東京都"],
+        [/京都|嵐山|清水寺|祇園|伏見|kyoto/i, "pref:京都府"],
+        [/大阪|難波|心齋橋|梅田|環球|osaka/i, "pref:大阪府"],
+        [/神戶|有馬|姫路|姬路|兵庫|kobe/i, "pref:兵庫縣"],
+        [/奈良|宇治|nara/i, "pref:奈良縣"],
+        [/福岡|博多|天神|太宰府|fukuoka|hakata/i, "pref:福岡縣"],
+        [/熊本|阿蘇|kumamoto|aso/i, "pref:熊本縣"],
+        [/沖繩|那霸|石垣|宮古|okinawa|naha/i, "pref:沖繩縣"],
+        [/名古屋|犬山|愛知|nagoya|aichi/i, "pref:愛知縣"],
+        [/金澤|能登|石川|加賀|kanazawa/i, "pref:石川縣"],
+        [/仙台|松島|宮城|sendai/i, "pref:宮城縣"],
+        [/廣島|宮島|尾道|hiroshima/i, "pref:廣島縣"],
+        [/香川|高松|直島|小豆島|takamatsu/i, "pref:香川縣"],
+        [/愛媛|松山|道後|ehime|matsuyama/i, "pref:愛媛縣"],
+        [/札幌|函館|小樽|旭川|富良野|北海道|hokkaido|sapporo/i, "region:北海道"],
+        [/東北|青森|秋田|山形|岩手|福島|tohoku/i, "region:東北"],
+        [/北陸|高山|合掌村|白川鄉|立山|名古屋|中部|富士山|靜岡|長野|輕井澤|chubu/i, "region:中部"],
+        [/關西|京阪神|kansai/i, "region:關西"],
+        [/九州|北九州|南九州|由布院|別府|長崎|鹿兒島|kyushu/i, "region:九州・沖繩"],
+        [/四國|高松|德島|高知|松山|shikoku/i, "region:四國"],
+        [/山陰|山陽|岡山|鳥取|島根|中國地區/i, "region:中國"],
+        [/關東|箱根|鎌倉|日光|橫濱|kanto/i, "region:關東"],
+      ];
+      let areaKey = "";
+      for (const [re, key] of AREA_RULES) {
+        if (re.test(areaTxt)) { areaKey = key; break; }
+      }
+      if (!areaKey) {
+        for (const [re, key] of AREA_RULES) {
+          if (re.test(txt)) { areaKey = key; break; }
+        }
+      }
+      if (!areaKey && passIds.length > 0) {
+        const ps = JAPAN_PASSES.find(x => x.id === passIds[0]);
+        if (ps && ps.region) areaKey = `region:${ps.region}`;
+      }
+
+      let stayQuery = "";
+      const mStay = txt.match(/住(?:在|於)?\s*([^\s，,、。]{2,12})(?:飯店|車站|附近|周邊)?/);
+      if (mStay) stayQuery = mStay[1];
+
+      return {
+        travelMode,
+        areaKey: areaKey || state.planArea || "pref:京都府",
+        days,
+        pace,
+        style,
+        arriveAirport,
+        departAirport,
+        passIds: passIds.slice(0, 2),
+        stayQuery,
+      };
+    }
+
+    async function applyWishConfigAndGenerate(parsed) {
+      if (!parsed) return;
+      state.planSource = "area";
+      state.planTravelMode = parsed.travelMode === "drive" ? "drive" : "pass";
+      if (parsed.areaKey) {
+        const areaSel = document.getElementById("planAreaSelect");
+        if (areaSel && Array.from(areaSel.options).some(o => o.value === parsed.areaKey)) {
+          state.planArea = parsed.areaKey;
+          areaSel.value = parsed.areaKey;
+        }
+      }
+      if (parsed.days >= 1 && parsed.days <= 7) {
+        state.planDays = parsed.days;
+        const dSel = document.getElementById("planDaysSelect");
+        if (dSel) dSel.value = String(parsed.days);
+        populatePlanStayTargetSelect();
+      }
+      if (parsed.pace) {
+        state.planPace = parsed.pace;
+        const pSel = document.getElementById("planPaceSelect");
+        if (pSel) pSel.value = String(parsed.pace);
+      }
+      if (parsed.style) {
+        state.planStyle = parsed.style;
+        const sSel = document.getElementById("planStyleSelect");
+        if (sSel) sSel.value = parsed.style;
+      }
+      state.planPassIds = Array.isArray(parsed.passIds) ? parsed.passIds.slice(0, 2) : [];
+      populatePlanPassSelect();
+      if (parsed.arriveAirport) {
+        state.planArriveAirportCode = parsed.arriveAirport;
+      }
+      if (parsed.departAirport) {
+        state.planDepartAirportCode = parsed.departAirport;
+      }
+      populatePlanAirportSelect();
+
+      if (parsed.stayQuery) {
+        try {
+          const hits = await findStayMatches(parsed.stayQuery);
+          if (Array.isArray(hits) && hits.length > 0) {
+            const top = hits[0];
+            state.planNightStays = {};
+            const nNights = Math.max(1, (state.planDays || 3) - 1);
+            for (let n = 0; n < nNights; n++) {
+              state.planNightStays[n] = { name: top.name, lat: top.lat, lng: top.lng, source: top.source, isAuto: false };
+            }
+            state.planStay = state.planNightStays[0];
+          }
+        } catch {}
+      }
+
+      renderPlanUI();
+      generateTripPlan();
+      showToast(t("planWishAppliedToast"));
+    }
+
+    async function handlePlanWishSubmit() {
+      const inp = document.getElementById("planWishInput");
+      const btn = document.getElementById("btnPlanWish");
+      const wish = (inp?.value || "").trim();
+      if (!wish) {
+        showToast(t("planWishEmptyErr"));
+        if (inp) inp.focus();
+        return;
+      }
+      const origText = btn ? btn.textContent : "";
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = t("planWishBusy");
+      }
+      try {
+        const data = await postAiJson("/api/parse-wish", { lang: currentLang, wish }, 9500);
+        const parsed = (data && data.ok && data.parsed) ? data.parsed : parseWishLocally(wish);
+        if (!parsed.areaKey) parsed.areaKey = parseWishLocally(wish).areaKey;
+        await applyWishConfigAndGenerate(parsed);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = origText || t("btnPlanWish");
+        }
+      }
+    }
     window.planRemoveStop = function(dayIdx, stopIdx) {
       if (!state.plan || !state.plan.days[dayIdx]) return;
       state.plan.days[dayIdx].splice(stopIdx, 1);
@@ -8051,14 +9049,29 @@
       state.planRouteMode = e.target.value;
       if (state.plan) renderPlanMapAndRoutes(false);
     };
-    document.getElementById("planAirportSelect").onchange = e => {
-      state.planAirportCode = e.target.value || "auto";
+    document.getElementById("planArriveAirportSelect").onchange = e => {
+      state.planArriveAirportCode = e.target.value || "auto";
       if (state.plan) {
         recomputePlanContinuity(state.plan);
         renderPlanMapAndRoutes(true);
         renderTripConceptCard(false);
       }
     };
+    document.getElementById("planDepartAirportSelect").onchange = e => {
+      state.planDepartAirportCode = e.target.value || "same";
+      if (state.plan) {
+        recomputePlanContinuity(state.plan);
+        renderPlanMapAndRoutes(true);
+        renderTripConceptCard(false);
+      }
+    };
+    document.getElementById("btnPlanWish").onclick = () => handlePlanWishSubmit();
+    document.getElementById("planWishInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        handlePlanWishSubmit();
+      }
+    });
     document.getElementById("planDaysSelect").onchange = e => {
       state.planDays = Number(e.target.value || 3);
       populatePlanStayTargetSelect();
