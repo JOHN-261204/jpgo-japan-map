@@ -480,7 +480,7 @@
 
     .segmented-tabs {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: 0.85fr 0.85fr 1.4fr 0.85fr;
       gap: 4px;
       background: var(--bg);
       padding: 4px;
@@ -500,13 +500,29 @@
       align-items: center;
       justify-content: center;
       gap: 3px;
-      transition: background 0.15s, color 0.15s;
+      transition: background 0.15s, color 0.15s, box-shadow 0.15s;
       white-space: nowrap;
     }
     .seg-btn.active {
       background: var(--surface-solid);
       color: var(--accent);
       box-shadow: var(--shadow-sm);
+    }
+    .seg-btn[data-tab="trip"] {
+      color: var(--warn);
+      background: color-mix(in srgb, var(--warn) 10%, transparent);
+      border: 1px solid color-mix(in srgb, var(--warn) 36%, transparent);
+      font-weight: 700;
+    }
+    .seg-btn[data-tab="trip"].active {
+      background: linear-gradient(135deg, var(--warn), #f97316);
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 2px 9px color-mix(in srgb, var(--warn) 35%, transparent);
+    }
+    .seg-btn[data-tab="trip"].active .seg-badge {
+      background: rgba(255, 255, 255, 0.25);
+      color: #ffffff;
     }
     .seg-badge {
       font-size: 10px;
@@ -1315,7 +1331,7 @@
 
       .mobile-tabbar {
         display: grid;
-        grid-template-columns: repeat(4, 1fr);
+        grid-template-columns: 0.85fr 0.85fr 1.35fr 0.85fr;
         position: fixed;
         left: 0;
         right: 0;
@@ -1343,6 +1359,20 @@
       }
       .mob-tab .tab-ico { font-size: 19px; line-height: 1.1; }
       .mob-tab.active { color: var(--accent); font-weight: 800; }
+      .mob-tab[data-tab="trip"] {
+        color: var(--warn);
+        font-weight: 700;
+        background: color-mix(in srgb, var(--warn) 10%, transparent);
+        border: 1px solid color-mix(in srgb, var(--warn) 32%, transparent);
+        border-radius: 10px;
+        margin: 4px 2px;
+      }
+      .mob-tab[data-tab="trip"].active {
+        background: color-mix(in srgb, var(--warn) 22%, transparent);
+        border-color: var(--warn);
+        color: var(--warn);
+        font-weight: 800;
+      }
       .mob-badge {
         position: absolute;
         top: 6px;
@@ -1544,13 +1574,29 @@
     .gmaps-list-btn.is-highlight .gmaps-list-cta {
       color: var(--warn);
     }
-    .icon-btn.lang-btn {
-      width: auto;
-      min-width: 36px;
-      padding: 0 8px;
+    .lang-select {
+      height: 34px;
+      padding: 0 7px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
       font-size: 11.5px;
-      font-weight: 800;
-      letter-spacing: 0.3px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .lang-select:hover, .lang-select:focus {
+      background: var(--hover);
+      border-color: var(--accent);
+    }
+    .lang-select-stats {
+      padding: 4px 8px;
+      border-radius: 9px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
     }
     .stats-head-row {
       display: flex;
@@ -1615,7 +1661,11 @@
         <input id="searchInput" type="text" data-i18n-placeholder="searchPlaceholder" placeholder="搜尋店名、都道府縣、料理、筆記（例：拉麵、京都）..." />
         <button class="search-clear" id="searchClear" type="button" data-i18n-title="clearSearch" title="清除搜尋">✕</button>
       </div>
-      <button class="icon-btn lang-btn" id="btnLang" type="button" data-i18n-title="langToggleTitle" title="切換語言 / Switch Language" aria-label="Switch language">EN</button>
+      <select class="lang-select" id="langSelect" data-i18n-title="langToggleTitle" title="切換語言 (繁中 / EN / 日本語)" aria-label="Language">
+        <option value="zh">繁中</option>
+        <option value="en">EN</option>
+        <option value="ja">日本語</option>
+      </select>
       <button class="icon-btn" id="btnTheme" type="button" data-i18n-title="toggleTheme" title="切換亮色 / 深色主題">🌙</button>
       <button class="icon-btn" id="btnInstallApp" type="button" data-i18n-title="installAppTitle" title="安裝為桌面 / 手機 App" style="display:none;">📲</button>
       <a class="icon-btn" id="btnGithub" href="https://github.com/JOHN-261204/jpgo-japan-map" target="_blank" rel="noopener noreferrer" data-i18n-title="githubTitle" title="前往 GitHub 專案">
@@ -1694,7 +1744,7 @@
       <div class="segmented-tabs" id="desktopTabBar">
         <button class="seg-btn active" data-tab="explore" type="button"><span data-i18n="tabExplore">🗺️ 探索</span></button>
         <button class="seg-btn" data-tab="anime" type="button"><span data-i18n="tabAnime">🎬 聖地</span> <span class="seg-badge" id="deskAnimeBadge" style="display:none;">0</span></button>
-        <button class="seg-btn" data-tab="trip" type="button"><span data-i18n="tabTrip">⭐ 行程</span> <span class="seg-badge" id="deskTripBadge" style="display:none;">0</span></button>
+        <button class="seg-btn" data-tab="trip" type="button"><span data-i18n="tabTrip">⭐ 客製化行程</span> <span class="seg-badge" id="deskTripBadge" style="display:none;">0</span></button>
         <button class="seg-btn" data-tab="stats" type="button"><span data-i18n="tabStats">📊 制霸</span></button>
       </div>
     </div>
@@ -1879,7 +1929,11 @@
       <div class="pane-scroll">
         <div class="stats-head-row">
           <h2 id="statsModalTitle" style="font-size:15px; font-weight:800;">📊 JPGO｜日本玩爆地圖 — 制霸統計儀表板</h2>
-          <button class="btn" id="btnLangStats" type="button" style="padding:5px 9px; font-size:11.5px;">🌐 English</button>
+          <select class="lang-select-stats" id="langSelectStats" aria-label="Language">
+            <option value="zh">🌐 繁體中文</option>
+            <option value="en">🌐 English</option>
+            <option value="ja">🌐 日本語</option>
+          </select>
         </div>
         <div class="kpi-grid" id="kpiGrid"></div>
 
@@ -1951,7 +2005,7 @@
     </button>
     <button class="mob-tab" data-tab="trip" type="button">
       <span class="tab-ico">⭐</span>
-      <span data-i18n="mobTrip">行程</span>
+      <span data-i18n="mobTrip">客製化行程</span>
       <span class="mob-badge" id="tabTripBadge">0</span>
     </button>
     <button class="mob-tab" data-tab="stats" type="button">
@@ -1994,34 +2048,35 @@
     // 📍 Google 地圖官方追蹤清單（修改或新增連結請直接編輯此處）
     // ============================================================
     const GOOGLE_MAPS_LISTS = [
-      { id: "jp-all", label: "日本全域", labelEn: "All Japan", icon: "🇯🇵", url: "https://maps.app.goo.gl/MFihhG6Q4qicSx1F9", featured: true, group: "japan" },
-      { id: "chubu-ultimate", label: "中部地區「極致推薦」", labelEn: "Chubu \"Ultimate Picks\"", icon: "⭐", url: "https://maps.app.goo.gl/hUVtrytpC2Neopsk8", group: "japan", highlight: true },
-      { id: "kanto", label: "關東", labelEn: "Kanto", icon: "🗼", url: "https://maps.app.goo.gl/Wur3QytZx7G8FX4q7", group: "japan" },
-      { id: "kansai", label: "關西", labelEn: "Kansai", icon: "⛩️", url: "https://maps.app.goo.gl/AJiqJaY6pnVRsSn56", group: "japan" },
-      { id: "setouchi", label: "環瀨戶內海", labelEn: "Seto Inland Sea", icon: "⛵", url: "https://maps.app.goo.gl/Po8noXF2BEyPMH3V6", group: "japan" },
-      { id: "tohoku", label: "東北", labelEn: "Tohoku", icon: "🌲", url: "https://maps.app.goo.gl/9Mjs5RH66h5VmXFH9", group: "japan" },
-      { id: "hokkaido", label: "北海道", labelEn: "Hokkaido", icon: "❄️", url: "https://maps.app.goo.gl/XcsvDnu7VVjqs7Ub9", group: "japan" },
-      { id: "kyushu", label: "九州", labelEn: "Kyushu", icon: "♨️", url: "https://maps.app.goo.gl/ztPQiPgY7jaGAE9r5", group: "japan" },
-      { id: "okinawa", label: "沖繩", labelEn: "Okinawa", icon: "🏝️", url: "https://maps.app.goo.gl/WgzkqqgVP6b8XoHQ9", group: "japan" },
-      { id: "tw-1", label: "台灣1.zip", labelEn: "Taiwan 1.zip", icon: "🇹🇼", url: "https://maps.app.goo.gl/5XU8kdKegB1tfXAf9", group: "special" },
-      { id: "tw-2", label: "台灣2.zip", labelEn: "Taiwan 2.zip", icon: "🇹🇼", url: "https://maps.app.goo.gl/djfdBVvvgNryYzXg8", group: "special" },
-      { id: "vegan", label: "素食獨立區", labelEn: "Vegetarian / Vegan", icon: "🥗", url: "https://maps.app.goo.gl/1yn521PYnZmiYK7z8", group: "special" },
+      { id: "jp-all", label: "日本全域", labelEn: "All Japan", labelJa: "日本全域", icon: "🇯🇵", url: "https://maps.app.goo.gl/MFihhG6Q4qicSx1F9", featured: true, group: "japan" },
+      { id: "chubu-ultimate", label: "中部地區「極致推薦」", labelEn: "Chubu \"Ultimate Picks\"", labelJa: "中部「厳選おすすめ」", icon: "⭐", url: "https://maps.app.goo.gl/hUVtrytpC2Neopsk8", group: "japan", highlight: true },
+      { id: "kanto", label: "關東", labelEn: "Kanto", labelJa: "関東", icon: "🗼", url: "https://maps.app.goo.gl/Wur3QytZx7G8FX4q7", group: "japan" },
+      { id: "kansai", label: "關西", labelEn: "Kansai", labelJa: "関西", icon: "⛩️", url: "https://maps.app.goo.gl/AJiqJaY6pnVRsSn56", group: "japan" },
+      { id: "setouchi", label: "環瀨戶內海", labelEn: "Seto Inland Sea", labelJa: "瀬戸内海周辺", icon: "⛵", url: "https://maps.app.goo.gl/Po8noXF2BEyPMH3V6", group: "japan" },
+      { id: "tohoku", label: "東北", labelEn: "Tohoku", labelJa: "東北", icon: "🌲", url: "https://maps.app.goo.gl/9Mjs5RH66h5VmXFH9", group: "japan" },
+      { id: "hokkaido", label: "北海道", labelEn: "Hokkaido", labelJa: "北海道", icon: "❄️", url: "https://maps.app.goo.gl/XcsvDnu7VVjqs7Ub9", group: "japan" },
+      { id: "kyushu", label: "九州", labelEn: "Kyushu", labelJa: "九州", icon: "♨️", url: "https://maps.app.goo.gl/ztPQiPgY7jaGAE9r5", group: "japan" },
+      { id: "okinawa", label: "沖繩", labelEn: "Okinawa", labelJa: "沖縄", icon: "🏝️", url: "https://maps.app.goo.gl/WgzkqqgVP6b8XoHQ9", group: "japan" },
+      { id: "tw-1", label: "台灣1.zip", labelEn: "Taiwan 1.zip", labelJa: "台湾1.zip", icon: "🇹🇼", url: "https://maps.app.goo.gl/5XU8kdKegB1tfXAf9", group: "special" },
+      { id: "tw-2", label: "台灣2.zip", labelEn: "Taiwan 2.zip", labelJa: "台湾2.zip", icon: "🇹🇼", url: "https://maps.app.goo.gl/djfdBVvvgNryYzXg8", group: "special" },
+      { id: "vegan", label: "素食獨立區", labelEn: "Vegetarian / Vegan", labelJa: "ベジタリアン・ヴィーガン", icon: "🥗", url: "https://maps.app.goo.gl/1yn521PYnZmiYK7z8", group: "special" },
     ];
 
     // ============================================================
     // 📝 版本更新日誌（精簡紀錄 v1 ~ 最新版，每次更新新增一行即可）
     // ============================================================
     const CHANGELOG_ITEMS = [
-      { v: "v10", zh: "新增「✨ 自動規劃」分天順路＋OSRM 街道路線＋複製 AI 提示詞，換回日本列島小 LOGO", en: "Added Level 2 Auto Trip Planner (OSRM street routes + AI Prompt) & Japan archipelago logo" },
-      { v: "v9", zh: "統計頁下方新增輕量更新日誌欄位", en: "Added compact changelog section in Stats tab" },
-      { v: "v8", zh: "切換英文模式時自動將底圖切為英文亮／深色地圖", en: "Auto-switch basemap to English (light/dark) in EN mode" },
-      { v: "v7", zh: "精簡中部按鈕，保留⭐中部地區「極致推薦」清單", en: "Streamlined Chubu list to featured Chubu Ultimate Picks" },
-      { v: "v6", zh: "全站繁中／English 雙語介面、英文搜尋與更新關東清單", en: "Full ZH/EN bilingual UI, English search & updated Kanto list" },
-      { v: "v5", zh: "新增「嵌入進你的 Google 地圖」追蹤按鈕與小字引導", en: "Added Google Maps follow-list buttons & subtle UI nudges" },
-      { v: "v4", zh: "模組化景點擴充腳本與開源 OSM／聖地資料整理", en: "Modular place-expansion pipeline & open-source OSM/anime data" },
-      { v: "v3", zh: "整合 16 部熱門動畫聖地巡禮秒開圖層與雷達搜尋", en: "Added 16 instant anime pilgrimage overlays & nearby radar" },
-      { v: "v2", zh: "App 化改版：底部抽屜、亮暗雙色、PWA 離線與行程分享", en: "App-style UI: bottom sheet, light/dark themes, PWA & trip share" },
-      { v: "v1", zh: "JPGO 初版上線（全日本 47 都道府縣 3,714 個點位）", en: "Initial launch (3,714 places across all 47 prefectures)" },
+      { v: "v11", zh: "新增日本語介面與下拉語言選單，「行程」升級凸顯為「⭐ 客製化行程」", en: "Added Japanese UI, dropdown language selector & highlighted Custom Trip tab", ja: "日本語UI・言語ドロップダウンを追加し、「カスタム旅」タブを強調表示" },
+      { v: "v10", zh: "新增「✨ 自動規劃」分天順路＋OSRM 街道路線＋複製 AI 提示詞，換回日本列島小 LOGO", en: "Added Level 2 Auto Trip Planner (OSRM street routes + AI Prompt) & Japan archipelago logo", ja: "自動ルート計画（OSRM経路＋AIプロンプト）追加・日本列島アイコンへ刷新" },
+      { v: "v9", zh: "統計頁下方新增輕量更新日誌欄位", en: "Added compact changelog section in Stats tab", ja: "統計タブ下部に軽量更新履歴を追加" },
+      { v: "v8", zh: "切換英文模式時自動將底圖切為英文亮／深色地圖", en: "Auto-switch basemap to English (light/dark) in EN mode", ja: "英語モード時に背景地図を自動で英語マップ（ライト/ダーク）へ連動" },
+      { v: "v7", zh: "精簡中部按鈕，保留⭐中部地區「極致推薦」清單", en: "Streamlined Chubu list to featured Chubu Ultimate Picks", ja: "中部リストを⭐中部「厳選おすすめ」へ整理" },
+      { v: "v6", zh: "全站繁中／English 雙語介面、英文搜尋與更新關東清單", en: "Full ZH/EN bilingual UI, English search & updated Kanto list", ja: "繁体字中国語／英語のバイリンガルUI・英語検索に対応" },
+      { v: "v5", zh: "新增「嵌入進你的 Google 地圖」追蹤按鈕與小字引導", en: "Added Google Maps follow-list buttons & subtle UI nudges", ja: "Googleマップ連携リストボタンと案内リンクを追加" },
+      { v: "v4", zh: "模組化景點擴充腳本與開源 OSM／聖地資料整理", en: "Modular place-expansion pipeline & open-source OSM/anime data", ja: "スポット自動拡張スクリプトとOSM・聖地データの整備" },
+      { v: "v3", zh: "整合 16 部熱門動畫聖地巡禮秒開圖層與雷達搜尋", en: "Added 16 instant anime pilgrimage overlays & nearby radar", ja: "アニメ聖地巡礼16作品の即時表示と周辺レーダー機能を追加" },
+      { v: "v2", zh: "App 化改版：底部抽屜、亮暗雙色、PWA 離線與行程分享", en: "App-style UI: bottom sheet, light/dark themes, PWA & trip share", ja: "アプリ風UI・ダークモード・PWAオフライン・旅プラン共有に対応" },
+      { v: "v1", zh: "JPGO 初版上線（全日本 47 都道府縣 3,714 個點位）", en: "Initial launch (3,714 places across all 47 prefectures)", ja: "JPGO 初版公開（全国47都道府県 3,714スポット収録）" },
     ];
 
     function renderChangelog() {
@@ -2032,7 +2087,7 @@
       list.innerHTML = CHANGELOG_ITEMS.map(item => `
         <div class="changelog-row">
           <span class="changelog-ver">${escapeHtml(item.v)}</span>
-          <span>${escapeHtml(currentLang === "en" ? item.en : item.zh)}</span>
+          <span>${escapeHtml(item[currentLang] || item.zh)}</span>
         </div>
       `).join("");
     }
@@ -2098,21 +2153,79 @@
       49294: { title: "Love Live!", area: "Akihabara & Kanda" },
     };
 
+    const REGION_JA = {
+      "北海道": "北海道",
+      "東北": "東北",
+      "關東": "関東",
+      "中部": "中部",
+      "關西": "関西",
+      "中國": "中国",
+      "四國": "四国",
+      "九州・沖繩": "九州・沖縄",
+    };
+
+    const PREF_JA = {
+      "北海道": "北海道", "青森縣": "青森県", "岩手縣": "岩手県", "宮城縣": "宮城県",
+      "秋田縣": "秋田県", "山形縣": "山形県", "福島縣": "福島県", "茨城縣": "茨城県",
+      "栃木縣": "栃木県", "群馬縣": "群馬県", "埼玉縣": "埼玉県", "千葉縣": "千葉県",
+      "東京都": "東京都", "神奈川縣": "神奈川県", "新潟縣": "新潟県", "富山縣": "富山県",
+      "石川縣": "石川県", "福井縣": "福井県", "山梨縣": "山梨県", "長野縣": "長野県",
+      "岐阜縣": "岐阜県", "靜岡縣": "静岡県", "愛知縣": "愛知県", "三重縣": "三重県",
+      "滋賀縣": "滋賀県", "京都府": "京都府", "大阪府": "大阪府", "兵庫縣": "兵庫県",
+      "奈良縣": "奈良県", "和歌山縣": "和歌山県", "鳥取縣": "鳥取県", "島根縣": "島根県",
+      "岡山縣": "岡山県", "廣島縣": "広島県", "山口縣": "山口県", "德島縣": "徳島県",
+      "香川縣": "香川県", "愛媛縣": "愛媛県", "高知縣": "高知県", "福岡縣": "福岡県",
+      "佐賀縣": "佐賀県", "長崎縣": "長崎県", "熊本縣": "熊本県", "大分縣": "大分県",
+      "宮崎縣": "宮崎県", "鹿兒島縣": "鹿児島県", "沖繩縣": "沖縄県",
+    };
+
+    const CAT_JA = {
+      "拉麵・麵類": "ラーメン・麺類",
+      "燒肉・肉料理・炸物": "焼肉・肉料理・揚げ物",
+      "壽司・海鮮・和食・餐酒": "寿司・海鮮・和食・居酒屋",
+      "咖啡・甜點・烘焙": "カフェ・スイーツ・パン",
+      "溫泉・住宿飯店": "温泉・ホテル・旅館",
+      "神社・寺廟・城堡・文化": "神社・寺社・城・文化",
+      "自然風景・公園・展望": "自然・公園・展望",
+      "購物・古著・選物・商圈": "ショッピング・古着・雑貨",
+      "交通・車站・機場・港": "交通・駅・空港・港",
+      "其他待分類": "その他スポット",
+    };
+
+    const ANIME_WORK_JA = {
+      328609: { title: "ぼっち・ざ・ろっく！", area: "下北沢・江ノ島" },
+      160209: { title: "君の名は。", area: "新宿・飛騨高山" },
+      362577: { title: "すずめの戸締まり", area: "九州・神戸・東京" },
+      269235: { title: "天気の子", area: "新宿・代々木" },
+      115908: { title: "響け！ユーフォニアム", area: "京都・宇治" },
+      207195: { title: "ゆるキャン△", area: "山梨・富士山" },
+      464376: { title: "負けヒロインが多すぎる！", area: "愛知・豊橋" },
+      240038: { title: "青春ブタ野郎シリーズ", area: "江ノ島・藤沢" },
+      1608: { title: "SLAM DUNK", area: "鎌倉・湘南" },
+      27364: { title: "氷菓", area: "岐阜・飛騨高山" },
+      364450: { title: "リコリス・リコイル", area: "東京・墨田押上" },
+      294993: { title: "呪術廻戦", area: "渋谷・新宿・京都" },
+      386809: { title: "【推しの子】", area: "東京・高千穂" },
+      252655: { title: "ゾンビランドサガ", area: "佐賀・唐津" },
+      1424: { title: "けいおん！", area: "京都・滋賀豊郷" },
+      49294: { title: "ラブライブ！", area: "秋葉原・神田" },
+    };
+
     const LANG_KEY = "jpgo_lang_v1";
     let currentLang = (() => {
       try {
         const p = new URLSearchParams(location.search).get("lang");
-        if (p === "en" || p === "zh") return p;
+        if (p === "en" || p === "zh" || p === "ja") return p;
       } catch {}
       const saved = localStorage.getItem(LANG_KEY);
-      return saved === "en" ? "en" : "zh";
+      return (saved === "en" || saved === "ja") ? saved : "zh";
     })();
 
     const I18N = {
       zh: {
         searchPlaceholder: "搜尋店名、都道府縣、料理、筆記（例：拉麵、京都）...",
         clearSearch: "清除搜尋",
-        langToggleTitle: "切換至英文 / Switch to English",
+        langToggleTitle: "切換語言 (繁中 / EN / 日本語)",
         toggleTheme: "切換亮色 / 深色主題",
         installAppTitle: "安裝為桌面 / 手機 App",
         githubTitle: "前往 GitHub 專案",
@@ -2138,11 +2251,11 @@
         btnClearRadar: "清除雷達",
         tabExplore: "🗺️ 探索",
         tabAnime: "🎬 聖地",
-        tabTrip: "⭐ 行程",
+        tabTrip: "⭐ 客製化行程",
         tabStats: "📊 制霸",
         mobExplore: "探索",
         mobAnime: "聖地",
-        mobTrip: "行程",
+        mobTrip: "客製化行程",
         mobStats: "制霸",
         mobileNavAria: "App 導覽列",
         allRegionsOpt: "全部大區域",
@@ -2336,7 +2449,7 @@
         kpiPref: "涵蓋日本都道府縣",
         kpiOsm: "🕒 開源營業/官網",
         kpiVisited: "✅ 已標記去過",
-        kpiStarred: "⭐ 已加入本次行程（可在「⭐ 行程」一鍵分享網址）",
+        kpiStarred: "⭐ 已加入客製化行程（可在「⭐ 客製化行程」自動規劃與分享網址）",
         animePresetHeadingText: "🔥 熱門日本聖地一鍵疊加（共 {n} 部・0秒秒開）",
         animeActiveSummaryText: "已開啟 {cnt} 部・共 {pts} 個聖地",
         animeLoadingStatus: "⏳ 正在載入《{title}》的聖地巡禮座標...",
@@ -2380,7 +2493,7 @@
       en: {
         searchPlaceholder: "Search place, prefecture, food, notes (e.g. Ramen, Kyoto)...",
         clearSearch: "Clear search",
-        langToggleTitle: "切換回繁體中文 / Switch to Traditional Chinese",
+        langToggleTitle: "Select Language (繁中 / EN / 日本語)",
         toggleTheme: "Toggle Light / Dark theme",
         installAppTitle: "Install as Desktop / Mobile App",
         githubTitle: "Open GitHub Repository",
@@ -2406,11 +2519,11 @@
         btnClearRadar: "Clear Radar",
         tabExplore: "🗺️ Explore",
         tabAnime: "🎬 Anime",
-        tabTrip: "⭐ Trip",
+        tabTrip: "⭐ Custom Trip",
         tabStats: "📊 Stats",
         mobExplore: "Explore",
         mobAnime: "Anime",
-        mobTrip: "Trip",
+        mobTrip: "Custom Trip",
         mobStats: "Stats",
         mobileNavAria: "App navigation",
         allRegionsOpt: "All Regions",
@@ -2604,7 +2717,7 @@
         kpiPref: "Prefectures Covered",
         kpiOsm: "🕒 Hours / Web Data",
         kpiVisited: "✅ Places Visited",
-        kpiStarred: "⭐ Saved in My Trip (1-click share link in ⭐ Trip tab)",
+        kpiStarred: "⭐ Saved in Custom Trip (auto-plan & share in ⭐ Custom Trip)",
         animePresetHeadingText: "🔥 Instant Anime Pilgrimage ({n} Works・0ms)",
         animeActiveSummaryText: "{cnt} Active・{pts} Spots",
         animeLoadingStatus: "⏳ Loading pilgrimage spots for \"{title}\"...",
@@ -2645,6 +2758,274 @@
         gmapsHighlightTag: "Pick",
         langSwitchedToast: "🌐 Switched to English (UI & Map)",
       },
+      ja: {
+        searchPlaceholder: "店名・都道府県・ジャンル・メモを検索（例：ラーメン、京都）...",
+        clearSearch: "検索をクリア",
+        langToggleTitle: "言語を選択 (繁中 / EN / 日本語)",
+        toggleTheme: "ライト / ダークモード切替",
+        installAppTitle: "デスクトップ / スマホアプリとしてインストール",
+        githubTitle: "GitHub リポジトリを開く",
+        mapToolsAria: "地図ツール",
+        toolHeatTitle: "ヒートマップ（密度表示）",
+        toolRadarTitle: "周辺レーダー選択モード",
+        toolMyLocTitle: "現在地周辺を検索",
+        toolFitTitle: "絞り込み結果にズーム",
+        toolLayersTitle: "地図レイヤー切替",
+        chooseMapTile: "🗺️ 背景地図を選択",
+        tile_osm: "標準マップ (OSM)",
+        tile_gsi_pale: "日本淡色地図 (国土地理院)",
+        tile_gsi_std: "日本標準地図 (国土地理院)",
+        tile_dark: "ダークマップ (キー不要)",
+        tile_esri_str: "英語マップ (Esri)",
+        tile_esri_dark: "英語ダークマップ (Esri)",
+        tile_esri_sat: "衛星写真 (Esri)",
+        expandPanelBtn: "🗺️ パネルを開く",
+        collapsePanelTitle: "パネルを閉じて全画面地図を見る",
+        btnImportShared: "📥 マイ旅に取り込む",
+        btnFitShared: "🎯 全体を見る",
+        btnExitShared: "✕ 全地図へ戻る",
+        btnClearRadar: "レーダー解除",
+        tabExplore: "🗺️ 探索",
+        tabAnime: "🎬 聖地",
+        tabTrip: "⭐ カスタム旅",
+        tabStats: "📊 制覇",
+        mobExplore: "探索",
+        mobAnime: "聖地",
+        mobTrip: "カスタム旅",
+        mobStats: "制覇",
+        mobileNavAria: "アプリナビゲーション",
+        allRegionsOpt: "すべてのエリア",
+        allPrefsOpt: "すべての都道府県",
+        filterOsm: "🕒 営業/公式",
+        filterNotes: "📝 メモあり",
+        filterDup: "⚠️ 重複",
+        filterBounds: "🔍 表示範囲内",
+        btnReset: "↺ リセット",
+        btnExportCsv: "📤 CSV",
+        filterResultPrefix: "表示件数：",
+        filterResultSuffix: " 件",
+        nudgeExploreLead: "📌 リスト丸ごとフォローしますか？",
+        nudgeExploreCta: "Googleマップへ連携（自動更新）↗",
+        animeSearchPlaceholder: "作品名（日本語/中国語）や場所を検索...",
+        btnAnimeSearch: "検索",
+        tgAnimeImg: "🖼️ 写真のみ",
+        btnAnimeFit: "🎯 聖地表示",
+        btnAnimeClear: "🗑️ クリア",
+        animeOpenSource: "オープンデータ：OpenStreetMap (ODbL) ・ Wikimedia Commons",
+        animeLicenseLink: "ライセンス",
+        subTabStarred: "⭐ リスト",
+        subTabPlanner: "✨ 自動計画",
+        subTabVisited: "✅ 訪問済",
+        tripTitlePlaceholder: "旅のタイトル（任意 例：福岡5日間）",
+        btnShareTrip: "🔗 共有リンクコピー",
+        btnQuickPlanStarred: "✨ ルート自動作成",
+        btnNativeShare: "📤 共有",
+        btnTripMapOnly: "🗺️ 旅スポットのみ",
+        btnExportTripCsv: "📤 CSV出力",
+        btnClearTrip: "🗑️ クリア",
+        planSourceLabel: "📌 プラン作成元",
+        planModeArea: "🌏 エリアから自動厳選",
+        planModeStarred: "⭐ マイリストから作成",
+        planAreaLabel: "エリア／都道府県",
+        planStyleLabel: "旅のテーマ",
+        planStyle_balanced: "✨ バランス（グルメ＋観光）",
+        planStyle_food: "🍜 グルメ旅（ラーメン・寿司・焼肉）",
+        planStyle_culture: "⛩️ 神社仏閣・城・自然巡り",
+        planStyle_cafe_shop: "☕ カフェ・スイーツ＆買い物",
+        planStyle_onsen: "♨️ 温泉宿＆絶景リラックス",
+        planDaysLabel: "日数",
+        planDayUnit: "日",
+        planPaceLabel: "1日の訪問数",
+        planPace_4: "ゆったり (4)",
+        planPace_6: "標準 (6)",
+        planPace_8: "充実 (8)",
+        planModeLabel: "経路ルート",
+        planMode_driving: "🚗 車・交通目安",
+        planMode_foot: "🚶 徒歩ストリート",
+        btnGeneratePlan: "✨ 日別最適ルートを自動生成",
+        planEmptyHintHtml: "3,714件のスポットからエリア・日数別に自動厳選＆最適順へ並び替え！OpenStreetMap (OSRM) で実際の道路ルートを描画し、そのまま AI に電車時刻表を作ってもらうプロンプトも1タップでコピーできます。",
+        btnPlanOsrmOn: "🛣️ 実道路ルート：ON",
+        btnPlanOsrmOff: "📐 直線プレビュー",
+        btnCopyAiPrompt: "🤖 AI用プロンプトコピー",
+        btnSharePlan: "🔗 プラン共有",
+        btnSavePlanToStar: "⭐ リスト保存",
+        btnPlanMapOnly: "🗺️ ルートのみ表示",
+        btnClearPlan: "🗑️ クリア",
+        planAllDaysTab: "全日 ({n}日)",
+        planDayTab: "Day {d} ({n})",
+        planDayGmaps: "🧭 Googleマップ経路",
+        planOsrmFetching: "⏳ OpenStreetMap (OSRM) から実道路の距離・経路を取得中...",
+        planOsrmLive: "🛣️ OpenStreetMap (OSRM) の実道路距離・所要時間を取得しました",
+        planOsrmFallback: "📐 直線距離ベースの目安を表示中（長距離移動またはOSRM混雑）",
+        planOsrmOffStatus: "📐 高速直線プレビューモードで表示中",
+        planNoStarredErr: "先に「⭐ リスト」へ2件以上追加するか、「🌏 エリアから自動厳選」を選んでください",
+        planAreaEmptyErr: "該当エリアのスポットが見つかりません",
+        planGeneratedToast: "✨ {days}日間・計{spots}件の最適ルートを作成しました！",
+        planSwappedNone: "同じエリアの未使用スポットが他にありません",
+        planSwappedToast: "🔀 別の近隣スポットへ変更しました：{title}",
+        planSavedToast: "⭐ {added}件を「⭐ リスト」へ保存しました（計{total}件）",
+        planClearedToast: "自動プランをクリアしました",
+        planShareCopied: "🔗 {days}日間のカスタム旅プラン共有URLをコピーしました！",
+        planAiPromptCopied: "🤖 AI用プロンプトをコピーしました！Gemini や ChatGPT に貼り付けてください",
+        planLoadedSharedToast: "✨ 共有された{days}日間の旅プランを読み込みました",
+        planNeedPlanErr: "先にプランを作成または読み込んでください",
+        radarInfoPlanOnly: "✨ 計画ルートのみ表示中",
+        planStopCountUnit: "{n}件",
+        planStopNavTitle: "Googleマップで開く",
+        planMoveUpTitle: "1つ前へ",
+        planMoveDownTitle: "1つ後へ",
+        planShiftDayTitle: "次の日へ移動",
+        planSwapSpotTitle: "近隣の別スポットと入替",
+        planRemoveStopTitle: "このスポットを削除",
+        slotMorning: "🌅 午前",
+        slotLunch: "🍜 ランチ",
+        slotAfternoon: "☀️ 午後",
+        slotCafe: "☕ カフェ",
+        slotDinner: "🍽️ ディナー",
+        slotEvening: "♨️ 夜・宿泊",
+        aiPromptHeader: "以下の「{title}」日本旅行ルートを、実用的なタイムスケジュールへ仕上げてください：\n条件：\n1. 各スポットの座標と訪問順に基づき、具体的な公共交通機関（JR・私鉄・地下鉄・バス路線と概算所要時間）を補完。\n2. 適切な滞在時間と到着／食事時間を提案し、営業時間と合わない場合は調整案を提示。\n3. 各スポットの一言ポイントと、各日1つの雨天時代替案も追加。\n\nJPGO マップで最適化済みのルート：",
+        aiPromptDayHead: "\n【Day {d}｜全{n}件（移動目安：{meta}）】",
+        aiPromptHours: "営業時間：{oh}",
+        aiPromptLeg: "  ↓ 約 {km} km（目安 {min}分）",
+        aiPromptFooter: "\n見やすいタイムラインまたは表形式で出力してください！",
+        nudgeTripLead: "💡 公式エリア別リストも利用できます：",
+        nudgeTripCta: "Googleマップへ追加（自動更新）→",
+        statsTopPrefsHeading: "🏆 都道府県別スポット数 TOP15（クリックで絞り込み）",
+        statsTopCatsHeading: "🏷️ カテゴリー内訳（クリックで絞り込み）",
+        gmapsEmbedHeading: "📍 Googleマップへ追加",
+        gmapsEmbedSidenote: "Googleマップにおすすめリストを自動配信・同期",
+        gmapsEmbedDesc: "下のエリアボタンから Google マップのリストを開き「フォロー」を押すと、今後の追加・更新スポットがスマホのマップへ自動反映されます。",
+        installCardHeading: "📲 アプリ化＆オフライン利用",
+        installCardBodyHtml: "• <strong>iPhone (Safari)</strong>：下部の共有 <strong>⬆️</strong> → <strong>「ホーム画面に追加」</strong>。<br />• <strong>Android (Chrome)</strong>：右上メニュー <strong>⋮</strong> → <strong>「アプリをインストール」</strong>。",
+        btnInstallAppStats: "📲 アプリをインストール",
+        backupCardHeading: "💾 訪問記録＆旅データのバックアップ",
+        changelogHeading: "📝 更新履歴",
+        backupCardBody: "「⭐ リスト」と「✅ 訪問済」はブラウザにローカル保存されます。JSON形式で書き出し・復元が可能です。",
+        btnBackupJson: "⬇️ JSON バックアップ",
+        btnRestoreJson: "⬆️ JSON 復元",
+        placeDetailAria: "スポット詳細",
+        closeDetail: "閉じる",
+        siteBrandTitle: "🇯🇵 JPGO｜日本グルメ＆観光マップ",
+        sitePageTitle: "JPGO｜日本グルメ＆観光マップ — 47都道府県 3,714スポット収録",
+        siteStatsTitle: "📊 JPGO｜日本マップ — 制覇ダッシュボード",
+        siteExportPrefix: "JPGO_日本マップ",
+        githubInviteNote: "💡 GitHub で改善提案や不具合報告をお待ちしています！",
+        githubProjectCta: "GitHub を開く →",
+        githubPlaceholderToast: "web/index.html の SITE_CONFIG.githubUrl を設定してください",
+        totalBadge: "{n} 件",
+        chipAll: "✨ すべて",
+        handleExplore: "🗺️ 探索リスト：{n} 件",
+        handleAnime: "🎬 聖地巡礼（{n}作品表示）",
+        handleTripStarred: "⭐ カスタム旅（{n} 件）",
+        handleTripPlanner: "✨ 自動計画（{n}日間）",
+        handleTripVisited: "✅ 訪問済（{n} 件）",
+        handleStats: "📊 制覇統計・Google連携",
+        hintCollapsed: "上にスワイプ",
+        hintFull: "タップで縮小",
+        hintHalf: "ドラッグで調整",
+        radarInfoDist: "📍 半径 {km} km 以内",
+        radarInfoTripOnly: "⭐ 旅リストのみ表示",
+        cardDupPill: "⚠️ 重複",
+        cardNav: "🧭 ナビ",
+        cardWebsite: "🌐 公式",
+        cardStarred: "⭐ 旅に追加済",
+        cardAddStar: "☆ 旅に追加",
+        cardVisited: "✅ 訪問済",
+        cardMarkVisit: "○ 訪問済",
+        emptyExplore: "条件に合うスポットがありません。フィルターや検索ワードを変更してみてください。",
+        loadMore: "さらに表示（残り {n} 件）",
+        emptyTripStarred: "⭐ まだ旅リストにスポットがありません。<br>地図上のピンを開いて「☆ 旅に追加」を押すと、ルート作成や1タップ共有ができます。",
+        emptyTripVisited: "✅ まだ訪問済みのスポットがありません。<br>旅先で「○ 訪問済」を押すと、日本制覇の記録が貯まります！",
+        dupBoth: "同名・極近重複",
+        dupSameName: "同名重複",
+        dupNear: "近接(<20m)",
+        osmHours: "営業時間：",
+        osmPhone: "電話：",
+        osmWebsite: "公式：",
+        osmSource: "データ提供：© OpenStreetMap contributors",
+        searchNearbyPhoto: "📸 周辺のオープン実景写真を探す (Wikimedia)",
+        searchingPhoto: "⏳ 周辺写真を検索中...",
+        noNearbyPhoto: "半径180m以内に公開写真がありません（下のストリートビューをご確認ください）",
+        viewOriginalCredit: "元画像とライセンスを確認",
+        actNav: "ナビ",
+        actStreetView: "ストリート",
+        actRadarHere: "周辺検索",
+        actSearch: "検索",
+        actStarred: "追加済",
+        actAddStar: "旅に追加",
+        actVisited: "訪問済",
+        actMarkVisited: "訪問記録",
+        actWebsite: "公式サイト",
+        actCopyName: "名称コピー",
+        nudgeDetailLead: "🗺️ このエリアのおすすめリストをGoogleマップに保存？",
+        nudgeDetailCta: "自動同期リスト一覧へ →",
+        animeFindNearby: "周辺の保存スポットを探す",
+        animeCoordsSource: "座標：© OpenStreetMap (ODbL)",
+        copySuccess: "「{name}」をコピーしました",
+        copyDefaultSuccess: "クリップボードにコピーしました",
+        copyFail: "自動コピーに失敗しました。手動でURLをコピーしてください",
+        toastStarAdded: "⭐ カスタム旅に追加しました",
+        toastStarRemoved: "カスタム旅から削除しました",
+        toastVisitAdded: "✅ 訪問済みにマークしました",
+        toastVisitRemoved: "訪問済みマークを解除しました",
+        sharedDefaultName: "共有された旅プラン",
+        sharedBannerText: "🎁 {name}（計 {n} 件）",
+        radarBannerDefault: "📍 レーダー中心 ({lat}, {lng})",
+        radarPickPrompt: "👆 地図上の任意の場所をクリックして保存済みスポットを検索",
+        radarBannerAnime: "🎬 「{work}」{point} 周辺 {km} km 以内のスポット",
+        geoUnsupported: "お使いのブラウザは位置情報に対応していません",
+        geoDenied: "現在地を取得できません。「📍 周辺レーダー」で地図を直接クリックしてください",
+        exportAllTag: "すべて",
+        exportTripLabel: "カスタム旅",
+        exportVisitedLabel: "訪問済み",
+        exportSuffixCount: "{n}件",
+        csvHeaders: ["ID", "表示名", "日本語名", "エリア", "都道府県", "カテゴリー", "料理ジャンル", "営業時間(OSM)", "電話番号(OSM)", "公式サイト(OSM)", "緯度", "経度", "メモ", "訪問済み", "カスタム旅", "GoogleマップURL"],
+        csvYes: "はい",
+        kpiTotal: "収録スポット総数",
+        kpiPref: "カバー都道府県",
+        kpiOsm: "🕒 営業/公式情報あり",
+        kpiVisited: "✅ 訪問済み",
+        kpiStarred: "⭐ カスタム旅保存数（「⭐ カスタム旅」で自動計画・共有可能）",
+        animePresetHeadingText: "🔥 人気アニメ聖地ワンタップ表示（{n}作品・即表示）",
+        animeActiveSummaryText: "{cnt}作品表示中・計{pts}地点",
+        animeLoadingStatus: "⏳ 「{title}」の聖地座標を読み込み中...",
+        animeLoadedStatus: "✅ 「{title}」の聖地 {n} 地点を表示しました！紫のダイヤをタップして周辺グルメを探せます。",
+        animeLoadErrStatus: "⚠️ 「{title}」を取得できませんでした（{msg}）。",
+        animeLoadErrDefault: "接続制限",
+        animeFallbackLink: "↗ Anitabi 公式サイトで直接開く",
+        animeNoPublicData: "公開されている聖地座標データがありません",
+        animeCorsErr: "Anitabi API はブラウザからの直接接続が制限されています。下の16作品はオフライン内蔵データで即表示できます。",
+        animeSearchingStatus: "🔍 作品を検索中...",
+        animeBuiltInSub: "内蔵オープンデータ{pts}・{area}",
+        animeAddedChip: "表示中",
+        animeAddChip: "＋ 表示",
+        animeNotFound: "該当作品が見つかりません。別のキーワードをお試しください。",
+        animeFoundCount: "{n} 件の作品が見つかりました：",
+        animeFoundBuiltinCount: "内蔵データから {n} 件見つかりました：",
+        animeSearchOffline: "⚠️ 検索サーバーへ接続できません。下の内蔵16作品またはAnitabiをご利用ください。",
+        shareNeedOne: "先に「☆ 旅に追加」で1件以上追加してください",
+        shareCopied: "🔗 {n} 件の共有リンクをコピーしました！",
+        shareNativeTitle: "JPGO 日本厳選カスタム旅",
+        shareNativeText: "{title}（計 {n} 件）",
+        tripMapEmpty: "表示する旅スポットがありません",
+        listEmpty: "リストは空です",
+        tripAlreadyEmpty: "旅リストはすでに空です",
+        clearTripConfirm: "「⭐ カスタム旅」の {n} 件をすべて削除しますか？",
+        clearTripDone: "カスタム旅をクリアしました",
+        importedSharedToast: "📥 旅リストに取り込みました（新規 +{added} 件・計 {total} 件）",
+        backupExportedToast: "⬇️ JSON バックアップを書き出しました",
+        backupFilePrefix: "JPGO_バックアップ_",
+        restoreDoneToast: "⬆️ 復元完了：旅 +{sAdd} 件、訪問 +{vAdd} 件",
+        restoreErrToast: "⚠️ ファイル形式が正しくありません。JPGO の JSON ファイルを指定してください",
+        installAcceptedToast: "📲 JPGO アプリのインストールを開始しました！",
+        gmapsBtnCta: "Googleマップに追加 ↗",
+        gmapsJapanGroup: "🇯🇵 日本エリア別リスト",
+        gmapsSpecialGroup: "🌏 台湾・ベジタリアン専用",
+        gmapsBtnTitle: "{label} — Googleマップで自動同期・更新されるおすすめリスト",
+        gmapsPrimarySub: "Googleマップにおすすめリストを自動配信・同期",
+        gmapsHighlightTag: "厳選",
+        langSwitchedToast: "🌐 日本語に切り替えました（UI・地図）",
+      },
     };
 
     function t(key, vars = {}) {
@@ -2656,28 +3037,48 @@
       return s;
     }
     function displayRegion(r) {
-      return currentLang === "en" ? (REGION_EN[r] || r) : r;
+      if (currentLang === "en") return REGION_EN[r] || r;
+      if (currentLang === "ja") return REGION_JA[r] || r;
+      return r;
     }
     function displayPref(p) {
-      return currentLang === "en" ? (PREF_EN[p] || p) : p;
+      if (currentLang === "en") return PREF_EN[p] || p;
+      if (currentLang === "ja") return PREF_JA[p] || p;
+      return p;
     }
     function displayCat(c) {
-      return currentLang === "en" ? (CAT_EN[c] || c) : c;
+      if (currentLang === "en") return CAT_EN[c] || c;
+      if (currentLang === "ja") return CAT_JA[c] || c;
+      return c;
+    }
+    function displayPlaceTitle(p) {
+      if (!p) return "";
+      if (currentLang === "ja" && p.ja) return p.ja;
+      return p.title;
+    }
+    function displayPlaceSub(p) {
+      if (!p) return "";
+      if (currentLang === "ja") return (p.ja && p.title && p.title !== p.ja) ? p.title : "";
+      return (p.ja && p.ja !== p.title) ? p.ja : "";
     }
     function displayAnimeTitle(workOrId, fallback = "") {
       const id = typeof workOrId === "object" && workOrId ? Number(workOrId.id) : Number(workOrId);
       const raw = (typeof workOrId === "object" && workOrId ? workOrId.title : "") || fallback;
       if (currentLang === "en" && ANIME_WORK_EN[id]) return ANIME_WORK_EN[id].title;
+      if (currentLang === "ja" && ANIME_WORK_JA[id]) return ANIME_WORK_JA[id].title;
       return raw || `#${id}`;
     }
     function displayAnimeArea(workOrId, fallback = "") {
       const id = typeof workOrId === "object" && workOrId ? Number(workOrId.id) : Number(workOrId);
       const raw = (typeof workOrId === "object" && workOrId ? (workOrId.area || workOrId.city) : "") || fallback;
       if (currentLang === "en" && ANIME_WORK_EN[id]) return ANIME_WORK_EN[id].area;
+      if (currentLang === "ja" && ANIME_WORK_JA[id]) return ANIME_WORK_JA[id].area;
       return raw || "";
     }
     function displayGmapsLabel(item) {
-      return currentLang === "en" ? (item.labelEn || item.label) : item.label;
+      if (currentLang === "en") return item.labelEn || item.label;
+      if (currentLang === "ja") return item.labelJa || item.label;
+      return item.label;
     }
 
     const CAT_COLORS = {
@@ -2727,7 +3128,7 @@
       note: p.n || "",
       url: p.u,
       dup: p.d || 0,
-      search: `${p.t} ${p.ja || ""} ${p.r} ${REGION_EN[p.r] || ""} ${p.p} ${PREF_EN[p.p] || ""} ${p.c} ${CAT_EN[p.c] || ""} ${p.cu || ""} ${p.oh || ""} ${p.n || ""}`.toLowerCase(),
+      search: `${p.t} ${p.ja || ""} ${p.r} ${REGION_EN[p.r] || ""} ${REGION_JA[p.r] || ""} ${p.p} ${PREF_EN[p.p] || ""} ${PREF_JA[p.p] || ""} ${p.c} ${CAT_EN[p.c] || ""} ${CAT_JA[p.c] || ""} ${p.cu || ""} ${p.oh || ""} ${p.n || ""}`.toLowerCase(),
     }));
     const placeById = new Map(PLACES.map(p => [p.id, p]));
 
@@ -3231,9 +3632,10 @@
       if (p.ph) osmRows.push(`<div>☎️ <strong>${escapeHtml(t("osmPhone"))}</strong><a href="tel:${escapeHtml(p.ph)}">${escapeHtml(p.ph)}</a></div>`);
       if (p.ws) osmRows.push(`<div>🌐 <strong>${escapeHtml(t("osmWebsite"))}</strong><a href="${escapeHtml(p.ws)}" target="_blank" rel="noopener noreferrer">${escapeHtml(p.ws.replace(/^https?:\/\/(www\.)?/, "").slice(0, 40))} ↗</a></div>`);
 
+      const detSub = displayPlaceSub(p);
       body.innerHTML = `
-        <div class="detail-title">${escapeHtml(p.title)}</div>
-        ${p.ja && p.ja !== p.title ? `<div class="detail-sub">${escapeHtml(p.ja)}</div>` : ""}
+        <div class="detail-title">${escapeHtml(displayPlaceTitle(p))}</div>
+        ${detSub ? `<div class="detail-sub">${escapeHtml(detSub)}</div>` : ""}
         <div class="place-meta">
           <span class="pill pref">${escapeHtml(displayRegion(p.region))}・${escapeHtml(displayPref(p.pref))}</span>
           <span class="pill">${CAT_ICONS[p.cat] || "📍"} ${escapeHtml(displayCat(p.cat))}</span>
@@ -3553,7 +3955,7 @@
       const dupBadge = !compactForTrip && p.dup ? `<span class="pill dup">${escapeHtml(t("cardDupPill"))}</span>` : "";
       const distBadge = p._dist != null ? `<span class="pill dist">📏 ${p._dist.toFixed(2)} km</span>` : "";
       card.innerHTML = `
-        <div class="place-title"><span>${escapeHtml(p.title)}</span></div>
+        <div class="place-title"><span>${escapeHtml(displayPlaceTitle(p))}</span></div>
         <div class="place-meta">
           <span class="pill pref">${escapeHtml(displayPref(p.pref))}</span>
           <span class="pill">${CAT_ICONS[p.cat] || "📍"} ${escapeHtml(displayCat(p.cat))}</span>
@@ -3662,7 +4064,7 @@
 
       sel.innerHTML = "";
       const ogReg = document.createElement("optgroup");
-      ogReg.label = currentLang === "en" ? "Regions" : "日本大區域";
+      ogReg.label = currentLang === "en" ? "Regions" : (currentLang === "ja" ? "エリア" : "日本大區域");
       REGION_ORDER.filter(r => FILTER_REG_COUNTS[r]).forEach(r => {
         const opt = document.createElement("option");
         opt.value = `region:${r}`;
@@ -3672,7 +4074,7 @@
       sel.appendChild(ogReg);
 
       const ogPref = document.createElement("optgroup");
-      ogPref.label = currentLang === "en" ? "Prefectures" : "都道府縣";
+      ogPref.label = currentLang === "en" ? "Prefectures" : (currentLang === "ja" ? "都道府県" : "都道府縣");
       Object.entries(prefCounts).sort((a, b) => b[1] - a[1]).forEach(([pref, cnt]) => {
         const opt = document.createElement("option");
         opt.value = `pref:${pref}`;
@@ -4086,7 +4488,7 @@
             <div class="plan-stop-row" onclick="focusPlaceById(${p.id})">
               <div class="plan-stop-num" style="background:${color};">${sIdx + 1}</div>
               <div class="plan-stop-main">
-                <div class="plan-stop-name">${escapeHtml(p.title)}</div>
+                <div class="plan-stop-name">${escapeHtml(displayPlaceTitle(p))}</div>
                 <div class="plan-stop-sub">${escapeHtml(slot)} · ${escapeHtml(displayPref(p.pref))} · ${CAT_ICONS[p.cat] || "📍"} ${escapeHtml(displayCat(p.cat))}${p.oh ? ` · 🕒` : ""}</div>
               </div>
               <div class="plan-stop-tools" onclick="event.stopPropagation()">
@@ -4189,9 +4591,11 @@
         lines.push(t("aiPromptDayHead", { d: dayIdx + 1, n: stops.length, meta }));
         stops.forEach((p, sIdx) => {
           const slot = getStopSlotLabel(p, sIdx, stops.length);
-          const jaPart = p.ja && p.ja !== p.title ? ` (${p.ja})` : "";
+          const titleDisp = displayPlaceTitle(p);
+          const subDisp = displayPlaceSub(p);
+          const jaPart = subDisp ? ` (${subDisp})` : "";
           const ohPart = p.oh ? ` | ${t("aiPromptHours", { oh: p.oh })}` : "";
-          lines.push(`${sIdx + 1}. [${slot}] ${p.title}${jaPart} — ${displayPref(p.pref)}・${displayCat(p.cat)} (${p.lat.toFixed(5)}, ${p.lng.toFixed(5)})${ohPart}`);
+          lines.push(`${sIdx + 1}. [${slot}] ${titleDisp}${jaPart} — ${displayPref(p.pref)}・${displayCat(p.cat)} (${p.lat.toFixed(5)}, ${p.lng.toFixed(5)})${ohPart}`);
           const leg = metrics.legs && metrics.legs[sIdx];
           if (leg) lines.push(t("aiPromptLeg", { km: leg.km.toFixed(1), min: leg.min }));
         });
@@ -4529,12 +4933,13 @@
     (window.OPEN_PILGRIMAGE_WORKS || []).forEach(w => LOCAL_PILGRIMAGE_MAP.set(Number(w.id), w));
     const ANITABI_PRESETS = (window.OPEN_PILGRIMAGE_WORKS || []).map(w => {
       const en = ANIME_WORK_EN[Number(w.id)];
+      const ja = ANIME_WORK_JA[Number(w.id)];
       return {
         id: Number(w.id),
         title: w.title || `#${w.id}`,
         area: w.area || "",
         color: safeHexColor(w.color),
-        alias: `${w.jp || ""} ${w.alias || ""} ${en ? `${en.title} ${en.area}` : ""}`.trim(),
+        alias: `${w.jp || ""} ${w.alias || ""} ${en ? `${en.title} ${en.area}` : ""} ${ja ? `${ja.title} ${ja.area}` : ""}`.trim(),
       };
     });
 
@@ -4905,9 +5310,9 @@
     // 🔌 Event Wiring & Site Config
     // ============================================================
     function applySiteConfig() {
-      document.title = currentLang === "en" ? t("sitePageTitle") : SITE_CONFIG.pageTitle;
-      document.getElementById("brandTitle").textContent = currentLang === "en" ? t("siteBrandTitle") : SITE_CONFIG.brandTitle;
-      document.getElementById("statsModalTitle").textContent = currentLang === "en" ? t("siteStatsTitle") : SITE_CONFIG.statsTitle;
+      document.title = currentLang === "zh" ? SITE_CONFIG.pageTitle : t("sitePageTitle");
+      document.getElementById("brandTitle").textContent = currentLang === "zh" ? SITE_CONFIG.brandTitle : t("siteBrandTitle");
+      document.getElementById("statsModalTitle").textContent = currentLang === "zh" ? SITE_CONFIG.statsTitle : t("siteStatsTitle");
 
       const btnGithub = document.getElementById("btnGithub");
       const statsNote = document.getElementById("statsGithubNote");
@@ -5154,7 +5559,7 @@
       u.searchParams.set("plan", encoded);
       const title = (document.getElementById("tripTitleInput")?.value || "").trim() || state.plan.title;
       if (title) u.searchParams.set("name", title);
-      if (currentLang === "en") u.searchParams.set("lang", "en");
+      if (currentLang !== "zh") u.searchParams.set("lang", currentLang);
       copyToClipboard(u.toString(), t("planShareCopied", { days: state.plan.days.length }));
     };
     document.getElementById("btnPlanMapOnly").onclick = () => {
@@ -5425,8 +5830,8 @@
     }
 
     function applyLanguage(lang, persist = true, syncMapTile = false) {
-      currentLang = lang === "en" ? "en" : "zh";
-      document.documentElement.lang = currentLang === "en" ? "en" : "zh-Hant";
+      currentLang = (lang === "en" || lang === "ja") ? lang : "zh";
+      document.documentElement.lang = currentLang === "en" ? "en" : (currentLang === "ja" ? "ja" : "zh-Hant");
       if (persist) {
         try { localStorage.setItem(LANG_KEY, currentLang); } catch {}
       }
@@ -5444,10 +5849,10 @@
         }
       }
 
-      const btnLang = document.getElementById("btnLang");
-      if (btnLang) btnLang.textContent = currentLang === "en" ? "中文" : "EN";
-      const btnLangStats = document.getElementById("btnLangStats");
-      if (btnLangStats) btnLangStats.textContent = currentLang === "en" ? "🌐 繁體中文" : "🌐 English";
+      const langSelect = document.getElementById("langSelect");
+      if (langSelect) langSelect.value = currentLang;
+      const langSelectStats = document.getElementById("langSelectStats");
+      if (langSelectStats) langSelectStats.value = currentLang;
 
       document.querySelectorAll("[data-i18n]").forEach(el => {
         el.textContent = t(el.dataset.i18n);
@@ -5495,13 +5900,13 @@
       updateSheetHandleLabel();
     }
 
-    function toggleLanguage() {
-      applyLanguage(currentLang === "en" ? "zh" : "en", true, true);
+    function selectLanguage(nextLang) {
+      applyLanguage(nextLang, true, true);
       showToast(t("langSwitchedToast"));
     }
 
-    document.getElementById("btnLang").onclick = toggleLanguage;
-    document.getElementById("btnLangStats").onclick = toggleLanguage;
+    document.getElementById("langSelect").onchange = e => selectLanguage(e.target.value);
+    document.getElementById("langSelectStats").onchange = e => selectLanguage(e.target.value);
 
     // Boot Sequence
     applyTheme(currentTheme, false);
