@@ -783,7 +783,7 @@
     /* Trip Pane */
     .trip-subtabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: 1fr 1.28fr 0.92fr;
       gap: 6px;
       padding: 10px 12px 0;
       flex-shrink: 0;
@@ -795,6 +795,86 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+    .planner-cta-tab {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      background: linear-gradient(135deg, #2563eb 0%, #7c3aed 56%, #ec4899 100%);
+      color: #ffffff;
+      border-color: transparent;
+      font-weight: 800;
+      box-shadow: 0 3px 12px rgba(124, 58, 237, 0.36);
+      animation: plannerCtaGlow 2.6s ease-in-out infinite;
+    }
+    .planner-cta-tab::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.42) 50%, transparent 80%);
+      transform: translateX(-120%);
+      animation: plannerCtaSheen 3.4s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .planner-cta-tab:hover {
+      filter: brightness(1.07);
+      transform: translateY(-1px);
+      border-color: transparent;
+      color: #ffffff;
+      background: linear-gradient(135deg, #2563eb 0%, #7c3aed 56%, #ec4899 100%);
+    }
+    .planner-cta-tab.active {
+      animation: none;
+      background: linear-gradient(135deg, #0284c7, #6366f1);
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 32%, transparent), 0 3px 10px rgba(37, 99, 235, 0.32);
+    }
+    .planner-cta-tab.active::after { display: none; }
+    .planner-hot-pill {
+      font-size: 9px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.24);
+      color: #ffffff;
+      letter-spacing: 0.02em;
+      line-height: 1.25;
+      flex-shrink: 0;
+    }
+    .planner-cta-btn {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #0284c7 0%, #4f46e5 55%, #7c3aed 100%);
+      color: #ffffff;
+      border-color: transparent;
+      font-weight: 800;
+      box-shadow: 0 4px 14px rgba(79, 70, 229, 0.32);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+    }
+    .planner-cta-btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.06);
+      box-shadow: 0 6px 18px rgba(79, 70, 229, 0.42);
+      background: linear-gradient(135deg, #0284c7 0%, #4f46e5 55%, #7c3aed 100%);
+      color: #ffffff;
+      border-color: transparent;
+    }
+    .planner-cta-btn:active { transform: translateY(0); }
+    @keyframes plannerCtaGlow {
+      0%, 100% { box-shadow: 0 3px 12px rgba(124, 58, 237, 0.34); }
+      50% { box-shadow: 0 4px 18px rgba(236, 72, 153, 0.56); }
+    }
+    @keyframes plannerCtaSheen {
+      0%, 62% { transform: translateX(-120%); }
+      88%, 100% { transform: translateX(130%); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .planner-cta-tab,
+      .planner-cta-tab::after { animation: none; }
     }
     .trip-share-card {
       margin: 10px 12px 0;
@@ -1072,6 +1152,60 @@
       color: #fff;
       border-color: transparent;
     }
+    .plan-pass-chips {
+      display: none;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+      margin-top: 4px;
+    }
+    .plan-pass-chips.has-items { display: flex; }
+    .plan-pass-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 700;
+      max-width: 100%;
+    }
+    .plan-pass-chip-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 210px;
+    }
+    .plan-pass-chip-rm {
+      border: none;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1;
+      padding: 0 2px;
+      opacity: 0.78;
+    }
+    .plan-pass-chip-rm:hover { opacity: 1; }
+    .plan-pass-overlap-note {
+      width: 100%;
+      font-size: 10.5px;
+      color: var(--purple);
+      background: var(--purple-soft);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+    .plan-pass-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
     .plan-spot-badge {
       display: inline-block;
       font-size: 9.5px;
@@ -1082,6 +1216,10 @@
       color: var(--accent);
       margin-left: 4px;
       vertical-align: middle;
+    }
+    .plan-spot-badge.overlap {
+      background: var(--purple-soft);
+      color: var(--purple);
     }
     .plan-spot-badge.drive {
       background: var(--warn-soft);
@@ -1899,7 +2037,7 @@
     <section class="tab-pane" id="paneTrip">
       <div class="trip-subtabs">
         <button class="btn active" id="subTabStarred" type="button"><span data-i18n="subTabStarred">⭐ 行程</span> (<span id="starCount">0</span>)</button>
-        <button class="btn" id="subTabPlanner" type="button" data-i18n="subTabPlanner">✨ 自動規劃</button>
+        <button class="btn planner-cta-tab" id="subTabPlanner" type="button"><span data-i18n="subTabPlanner">✨ 自動規劃</span><span class="planner-hot-pill" data-i18n="subTabPlannerBadge">推薦</span></button>
         <button class="btn" id="subTabVisited" type="button"><span data-i18n="subTabVisited">✅ 去過</span> (<span id="visitCount">0</span>)</button>
       </div>
 
@@ -1942,8 +2080,9 @@
           </div>
 
           <div class="planner-field" id="planPassRow">
-            <label for="planPassSelect" data-i18n="planPassLabel">🎫 指定交通／觀光套票（含 JR・地鐵・巴士）</label>
+            <label for="planPassSelect" data-i18n="planPassLabel">🎫 指定／疊加交通觀光套票（可選多張重疊搭配）</label>
             <select id="planPassSelect"></select>
+            <div class="plan-pass-chips" id="planPassChips"></div>
           </div>
 
           <div class="planner-field" id="planDriveRow" style="display:none;">
@@ -1959,6 +2098,7 @@
             <div class="planner-field">
               <label for="planStyleSelect" data-i18n="planStyleLabel">主題偏好</label>
               <select id="planStyleSelect">
+                <option value="sights_food" selected data-i18n="planStyle_sights_food">🗾 景點＋美食爽吃</option>
                 <option value="balanced" data-i18n="planStyle_balanced">✨ 綜合精選（美食+景點）</option>
                 <option value="food" data-i18n="planStyle_food">🍜 美食吃爆（拉麵/燒肉/壽司）</option>
                 <option value="culture" data-i18n="planStyle_culture">⛩️ 神社風景文化巡禮</option>
@@ -1998,7 +2138,7 @@
             </div>
           </div>
 
-          <button class="btn btn-primary" id="btnGeneratePlan" type="button" style="width:100%; padding:8px 12px; font-weight:700;" data-i18n="btnGeneratePlan">✨ 一鍵生成分天順路行程</button>
+          <button class="btn btn-primary planner-cta-btn" id="btnGeneratePlan" type="button" style="width:100%; padding:10px 12px; font-size:13px;" data-i18n="btnGeneratePlan">✨ 一鍵生成分天順路行程</button>
         </div>
 
         <div class="planner-card" id="planEmptyHint" style="font-size:12px; color:var(--muted); line-height:1.55;" data-i18n-html="planEmptyHintHtml">
@@ -2167,6 +2307,7 @@
     // 📝 版本更新日誌（精簡紀錄 v1 ~ 最新版，每次更新新增一行即可）
     // ============================================================
     const CHANGELOG_ITEMS = [
+      { v: "v13", zh: "強化「✨ 自動規劃」引導視覺、支援多張套票疊加重疊搭配，預設主題改為「景點＋美食爽吃」", en: "Enhanced Auto-Planner CTA cue, added multi-pass stacking & overlap support, and set Sights & Foodie Feast as default", ja: "「自動計画」ボタンを視覚強調、複数パスの重ね掛け併用に対応、デフォルトテーマを「観光＋グルメ満喫」に変更" },
       { v: "v12", zh: "新增「🎫 套票優先（20種鐵路/巴士/觀光券）」與「🚗 自駕推薦版本」雙出行規劃", en: "Added Pass-First Transit (20 JR/bus/sightseeing passes) & Self-Drive Road-Trip modes", ja: "周遊パス優先（20種の鉄道・バス・観光パス）とレンタカー自走プランを追加" },
       { v: "v11", zh: "新增日本語介面與下拉語言選單，「行程」升級凸顯為「⭐ 客製化行程」", en: "Added Japanese UI, dropdown language selector & highlighted Custom Trip tab", ja: "日本語UI・言語ドロップダウンを追加し、「カスタム旅」タブを強調表示" },
       { v: "v10", zh: "新增「✨ 自動規劃」分天順路＋OSRM 街道路線＋複製 AI 提示詞，換回日本列島小 LOGO", en: "Added Level 2 Auto Trip Planner (OSRM street routes + AI Prompt) & Japan archipelago logo", ja: "自動ルート計画（OSRM経路＋AIプロンプト）追加・日本列島アイコンへ刷新" },
@@ -2381,6 +2522,7 @@
         animeLicenseLink: "授權說明",
         subTabStarred: "⭐ 行程",
         subTabPlanner: "✨ 自動規劃",
+        subTabPlannerBadge: "推薦",
         subTabVisited: "✅ 去過",
         tripTitlePlaceholder: "行程標題（選填，例：福岡五日遊）",
         btnShareTrip: "🔗 複製分享連結",
@@ -2394,6 +2536,7 @@
         planModeStarred: "⭐ 用我的行程排",
         planAreaLabel: "地區／都道府縣",
         planStyleLabel: "主題偏好",
+        planStyle_sights_food: "🗾 景點＋美食爽吃",
         planStyle_balanced: "✨ 綜合精選（美食+景點）",
         planStyle_food: "🍜 美食吃爆（拉麵/燒肉/壽司）",
         planStyle_culture: "⛩️ 神社風景文化巡禮",
@@ -2457,21 +2600,30 @@
         planTravelModeLabel: "🚄 出行方式",
         planTravelPass: "🎫 套票優先（大眾運輸）",
         planTravelDrive: "🚗 自駕推薦版本",
-        planPassLabel: "🎫 指定交通／觀光套票（含 JR・地鐵・巴士）",
-        planPassAutoOpt: "✨ 自動推薦最佳套票（依所選地區與天數）",
+        planPassLabel: "🎫 指定／疊加交通觀光套票（可選多張重疊搭配）",
+        planPassAutoOpt: "✨ 自動推薦最佳套票（或從下方點選套票疊加）",
+        planPassAddMoreOpt: "➕ 再疊加一張套票（目前已有 {n} 張）...",
+        planPassClearAll: "全部清除",
+        planPassOverlapChip: "🔁 已疊加 {n} 張套票｜重疊交會區：{prefs}",
+        planPassStackChip: "🎫 已疊加 {n} 張套票（跨區串聯覆蓋）",
+        planPassAlreadyAdded: "已套用此套票，可再疊加其他套票",
         planDriveLabel: "🛣️ 自駕推薦專區（可選經典公路或自選地區）",
         planDriveCustomOpt: "📍 使用下方自選地區／都道府縣",
         planPassGroupRail: "🚆 JR 鐵路周遊券",
         planPassGroupBus: "🚌 巴士・地鐵・觀光聯票",
         planPassBannerHead: "🎫 推薦／套用套票：{name}",
+        planPassBannerMultiHead: "🎫 疊加套票組合（{n} 張）：{names}",
         planPassOfficial: "官網詳情 ↗",
         planPassCoverage: "車站／巴士核心圈覆蓋 {covered}/{total} 站",
-        planPassSwitchHint: "切換套票方案：",
+        planPassOverlapCoverage: "（其中 {overlap} 站重疊適用多張套票）",
+        planPassSwitchHint: "點擊可疊加／取消套票：",
         planDriveBannerTitle: "🚗 自駕推薦公路模式：{name}",
         planDriveEtcTip: "💡 建議高速公路 ETC 周遊券：{etc}",
         planStopPassPill: "🎫 套票圈內",
+        planStopPassOverlapPill: "🎫×{n} 重疊適用",
         planStopDrivePill: "🚗 秘境／景觀",
         aiPromptPassHeader: "請幫我以「🎫 {pass}（{note}）」為主軸，把以下「{title}」日本自由行路線優化成完整時刻表：\n要求：\n1. **優先使用上述套票可搭乘的 JR／地鐵／私鐵／指定巴士或渡輪路線**安排轉乘；若某站需額外補票，請明確標註與估價。\n2. 安排合理停留時間與建議抵達／用餐時段。\n3. 補充每站必看亮點與一個雨天備案。\n\n以下是我用 JPGO「套票優先」引擎排好的各天順路清單：",
+        aiPromptMultiPassHeader: "請幫我以「🎫 多張套票疊加組合」為主軸，把以下「{title}」日本自由行路線優化成完整時刻表：\n使用套票：\n{passList}\n要求：\n1. **規劃各天應啟用哪一張套票（避免浪費效期天數）**，在重疊覆蓋區優先選最省時／直達的路線；若某站都不在套票範圍內請標註補票與估價。\n2. 安排合理停留時間與建議抵達／用餐時段。\n3. 補充每站必看亮點與一個雨天備案。\n\n以下是我用 JPGO「多套票疊加」引擎排好的各天順路清單：",
         aiPromptDriveHeader: "請幫我把以下「🚗 {title}（日本自駕推薦行程）」優化成實戰自駕旅遊表：\n要求：\n1. 計算各站實際開車時間，並推薦沿途值得順路停靠的 **休息站（道の駅）或觀景停車區**。\n2. 補充各景點周邊 **停車建議（無料／收費停車場難度）** 與日本自駕避坑提醒（如狹路／山路／冬季雪胎）。\n3. 評估是否划算搭配 **高速公路優惠券（{etc}）**。\n\n以下是我用 JPGO「自駕推薦」引擎排好的順路座標：",
         nudgeTripLead: "💡 也可匯入官方分區地圖：",
         nudgeTripCta: "嵌入進你的 Google 地圖（自動更新）→",
@@ -2520,6 +2672,7 @@
         emptyExplore: "沒有符合條件的地點，試試重設篩選或調整關鍵字。",
         loadMore: "載入更多（還有 {n} 筆）",
         emptyTripStarred: "⭐ 尚未加入任何行程景點！<br>點選地圖上任何地標並按下「☆ 加入行程」，即可建立清單並一鍵產生分享網址給旅伴。",
+        emptyTripPlannerCta: "✨ 還沒挑點？直接點我「自動規劃」套票／自駕行程 →",
         emptyTripVisited: "✅ 尚未標記去過的地點。<br>旅途中造訪後點「○ 標記去過」，就能累積你的日本制霸足跡！",
         dupBoth: "同名+極近重複",
         dupSameName: "同名重複",
@@ -2668,6 +2821,7 @@
         animeLicenseLink: "License",
         subTabStarred: "⭐ Trip",
         subTabPlanner: "✨ Auto Plan",
+        subTabPlannerBadge: "HOT",
         subTabVisited: "✅ Visited",
         tripTitlePlaceholder: "Trip name (optional, e.g. Fukuoka 5 Days)",
         btnShareTrip: "🔗 Copy Share Link",
@@ -2681,6 +2835,7 @@
         planModeStarred: "⭐ Use My Trip",
         planAreaLabel: "Region / Prefecture",
         planStyleLabel: "Trip Style",
+        planStyle_sights_food: "🗾 Sights & Foodie Feast",
         planStyle_balanced: "✨ Balanced (Food + Sights)",
         planStyle_food: "🍜 Foodie Tour (Ramen/Sushi/Meat)",
         planStyle_culture: "⛩️ Shrines, Castles & Nature",
@@ -2744,21 +2899,30 @@
         planTravelModeLabel: "🚄 Travel Mode",
         planTravelPass: "🎫 Pass-First (Transit)",
         planTravelDrive: "🚗 Self-Drive Road Trip",
-        planPassLabel: "🎫 Transit / Sightseeing Pass (JR, Metro & Bus)",
-        planPassAutoOpt: "✨ Auto-Recommend Best Pass for Area",
+        planPassLabel: "🎫 Transit & Sightseeing Passes (Stackable)",
+        planPassAutoOpt: "✨ Auto-Recommend Best Pass (or pick below to stack)",
+        planPassAddMoreOpt: "➕ Stack another pass ({n} active)...",
+        planPassClearAll: "Clear all",
+        planPassOverlapChip: "🔁 Stacked {n} passes | Overlap: {prefs}",
+        planPassStackChip: "🎫 Stacked {n} passes (multi-region link)",
+        planPassAlreadyAdded: "Pass already stacked — pick another to combine",
         planDriveLabel: "🛣️ Curated Road-Trip Region (or Custom Area)",
         planDriveCustomOpt: "📍 Use Region / Prefecture Below",
         planPassGroupRail: "🚆 JR Rail Passes",
         planPassGroupBus: "🚌 Bus, Metro & Sightseeing Passes",
         planPassBannerHead: "🎫 Active / Best Pass: {name}",
+        planPassBannerMultiHead: "🎫 Stacked Passes ({n}): {names}",
         planPassOfficial: "Official Info ↗",
         planPassCoverage: "{covered}/{total} stops near pass rail/bus hubs",
-        planPassSwitchHint: "Switch pass:",
+        planPassOverlapCoverage: " ({overlap} stops covered by 2+ passes)",
+        planPassSwitchHint: "Tap to stack / toggle passes:",
         planDriveBannerTitle: "🚗 Self-Drive Mode: {name}",
         planDriveEtcTip: "💡 Suggested ETC Expressway Pass: {etc}",
         planStopPassPill: "🎫 Pass Hub",
+        planStopPassOverlapPill: "🎫×{n} Overlap",
         planStopDrivePill: "🚗 Scenic / Drive",
         aiPromptPassHeader: "Please optimize the following \"{title}\" Japan itinerary prioritizing \"🎫 {pass} ({note})\":\nRequirements:\n1. **Prioritize JR, metro, private rail, highway/city buses, or ferries covered by this pass**, and clearly flag any leg requiring extra fare.\n2. Suggest realistic visit durations and arrival/meal times.\n3. Add 1-line highlights and 1 rainy-day backup per day.\n\nOptimized stops from JPGO Pass-First Planner:",
+        aiPromptMultiPassHeader: "Please optimize the following \"{title}\" Japan itinerary using this stacked pass combo:\nActive Passes:\n{passList}\nRequirements:\n1. **Plan which pass to activate on each day (maximizing validity overlap)** and pick the fastest route in overlapping zones; clearly flag any uncovered leg with estimated fare.\n2. Suggest realistic visit durations and meal/arrival times.\n3. Add 1-line highlights and 1 rainy-day backup per day.\n\nOptimized stops from JPGO Multi-Pass Planner:",
         aiPromptDriveHeader: "Please turn the following \"🚗 {title}\" Japan Self-Drive itinerary into a road-trip plan:\nRequirements:\n1. Estimate realistic driving times and suggest scenic **Michi-no-Eki (roadside stations)** along the way.\n2. Add parking tips (free vs paid lot availability) and local driving notes (narrow roads / tolls / seasonal tires).\n3. Evaluate whether an **ETC Expressway Pass ({etc})** saves money.\n\nOptimized stops from JPGO Self-Drive Planner:",
         nudgeTripLead: "💡 Or follow curated regional lists:",
         nudgeTripCta: "Embed into your Google Maps (Auto-sync) →",
@@ -2807,6 +2971,7 @@
         emptyExplore: "No matching places found. Try resetting filters or changing keywords.",
         loadMore: "Load More ({n} remaining)",
         emptyTripStarred: "⭐ No places in your trip yet!<br>Tap any pin on the map and press \"☆ Add to Trip\" to build a list and share a 1-click link.",
+        emptyTripPlannerCta: "✨ Empty list? Tap to Auto-Plan a Pass or Road Trip →",
         emptyTripVisited: "✅ No visited places marked yet.<br>Mark places as \"○ Visited\" during your trip to track your Japan progress!",
         dupBoth: "Same Name & <20m",
         dupSameName: "Duplicate Name",
@@ -2955,6 +3120,7 @@
         animeLicenseLink: "ライセンス",
         subTabStarred: "⭐ リスト",
         subTabPlanner: "✨ 自動計画",
+        subTabPlannerBadge: "人気",
         subTabVisited: "✅ 訪問済",
         tripTitlePlaceholder: "旅のタイトル（任意 例：福岡5日間）",
         btnShareTrip: "🔗 共有リンクコピー",
@@ -2968,6 +3134,7 @@
         planModeStarred: "⭐ マイリストから作成",
         planAreaLabel: "エリア／都道府県",
         planStyleLabel: "旅のテーマ",
+        planStyle_sights_food: "🗾 観光＋グルメ満喫",
         planStyle_balanced: "✨ バランス（グルメ＋観光）",
         planStyle_food: "🍜 グルメ旅（ラーメン・寿司・焼肉）",
         planStyle_culture: "⛩️ 神社仏閣・城・自然巡り",
@@ -3031,21 +3198,30 @@
         planTravelModeLabel: "🚄 移動スタイル",
         planTravelPass: "🎫 パス優先（公共交通）",
         planTravelDrive: "🚗 ドライブ・レンタカー推奨",
-        planPassLabel: "🎫 利用する周遊パス（JR・地下鉄・バス・観光）",
-        planPassAutoOpt: "✨ エリアと日数から最適パスを自動提案",
+        planPassLabel: "🎫 交通・観光周遊パス（複数重ね掛けOK）",
+        planPassAutoOpt: "✨ エリア最適パスを自動提案（下から複数追加可）",
+        planPassAddMoreOpt: "➕ もう1枚パスを重ねる（現在 {n} 枚）...",
+        planPassClearAll: "すべて解除",
+        planPassOverlapChip: "🔁 {n}枚のパスを併用中｜重複エリア：{prefs}",
+        planPassStackChip: "🎫 {n}枚のパスを併用中（広域連携カバー）",
+        planPassAlreadyAdded: "このパスは追加済みです（別パスを重ねられます）",
         planDriveLabel: "🛣️ おすすめドライブコース（または地域選択）",
         planDriveCustomOpt: "📍 下のエリア／都道府県を使用",
         planPassGroupRail: "🚆 JR レールパス",
         planPassGroupBus: "🚌 バス・地下鉄・周遊観光パス",
         planPassBannerHead: "🎫 推奨・適用パス：{name}",
+        planPassBannerMultiHead: "🎫 併用パス（{n}枚）：{names}",
         planPassOfficial: "公式情報 ↗",
         planPassCoverage: "主要駅・バス停圏内 {covered}/{total} 件",
-        planPassSwitchHint: "パス切替：",
+        planPassOverlapCoverage: "（うち {overlap} 件は複数パス重複対応）",
+        planPassSwitchHint: "タップでパスの重ね掛け・解除：",
         planDriveBannerTitle: "🚗 ドライブ推奨モード：{name}",
         planDriveEtcTip: "💡 おすすめ高速周遊パス（ETC）：{etc}",
         planStopPassPill: "🎫 パス圏内",
+        planStopPassOverlapPill: "🎫×{n} 重複対応",
         planStopDrivePill: "🚗 絶景・車向け",
         aiPromptPassHeader: "以下の「{title}」日本旅行ルートについて、「🎫 {pass}（{note}）」を最大限活用する行程表を作成してください：\n条件：\n1. **上記パスで乗車可能な JR・地下鉄・私鉄・バス・フェリー路線を最優先**で組み、別途運賃が必要な区間があれば明記。\n2. 適切な滞在時間と食事・到着時間帯を提案。\n3. 各日の見どころと雨天時の代替スポットも案内。\n\nJPGO パス優先プランナーで作成したルート：",
+        aiPromptMultiPassHeader: "以下の「{title}」日本旅行ルートを、複数パスの重ね掛け併用で最適なタイムテーブルに仕上げてください：\n利用パス：\n{passList}\n条件：\n1. **各日にどのパスを有効化すべきか（重複エリアでは最速・直通ルート優先）**を設計し、対象外区間があれば運賃目安を明記。\n2. 適切な滞在時間と食事・到着時間帯を提案。\n3. 各日の見どころと雨天時の代替スポットも案内。\n\nJPGO マルチパス併用プランナーで作成したルート：",
         aiPromptDriveHeader: "以下の「🚗 {title}（日本ドライブ旅ルート）」を実用的なレンタカー行程表に仕上げてください：\n条件：\n1. 実走ベースでの移動時間と、途中で立ち寄れる **道の駅・絶景パーキング** を提案。\n2. 各スポットの **駐車場情報（無料・有料・混雑目安）** や運転時の注意点（山道・狭路など）を補足。\n3. **高速道路周遊パス（{etc}）** のお得度を判定。\n\nJPGO ドライブ推奨プランナーで作成したルート：",
         nudgeTripLead: "💡 公式エリア別リストも利用できます：",
         nudgeTripCta: "Googleマップへ追加（自動更新）→",
@@ -3094,6 +3270,7 @@
         emptyExplore: "条件に合うスポットがありません。フィルターや検索ワードを変更してみてください。",
         loadMore: "さらに表示（残り {n} 件）",
         emptyTripStarred: "⭐ まだ旅リストにスポットがありません。<br>地図上のピンを開いて「☆ 旅に追加」を押すと、ルート作成や1タップ共有ができます。",
+        emptyTripPlannerCta: "✨ まずはワンタップで「自動計画」を試してみる →",
         emptyTripVisited: "✅ まだ訪問済みのスポットがありません。<br>旅先で「○ 訪問済」を押すと、日本制覇の記録が貯まります！",
         dupBoth: "同名・極近重複",
         dupSameName: "同名重複",
@@ -3564,18 +3741,18 @@
       tripMapOnly: false,
       sharedTrip: null,         // { name, ids: Set<number> } | null
       planTravelMode: "pass",   // pass | drive
-      planPassId: "",           // "" = auto-recommend pass
+      planPassIds: [],          // [] = auto-recommend pass; 1+ IDs = stacked explicit passes
       planDrivePreset: "",      // "" = use planArea
       planSource: "area",       // starred | area
       planArea: "pref:京都府",
-      planStyle: "balanced",
+      planStyle: "sights_food",
       planDays: 3,
       planPace: 6,
       planRouteMode: "driving",
       planUseOsrm: true,
       planMapOnly: false,
       planActiveDay: -1,        // -1 = all days, 0..N-1 = specific day
-      plan: null,               // { title, days: number[][], travelMode, passId, drivePreset } | null
+      plan: null,               // { title, days: number[][], travelMode, passIds, resolvedPassIds, drivePreset } | null
       q: "",
       region: "",
       pref: "",
@@ -4441,6 +4618,39 @@
       return pass.prefs.includes(place.pref) && nearestPassHubRatio(place, pass).ratio <= 1.25;
     }
 
+    function getSelectedPassObjs() {
+      return (state.planPassIds || []).map(id => JAPAN_PASSES.find(ps => ps.id === id)).filter(Boolean);
+    }
+
+    function getSpotCoveringPasses(place, passObjs) {
+      return (passObjs || []).filter(ps => isSpotPassCovered(place, ps));
+    }
+
+    function isSpotCoveredByAnyPass(place, passObjs) {
+      return getSpotCoveringPasses(place, passObjs).length > 0;
+    }
+
+    function getOverlappingPrefs(passObjs) {
+      const counts = new Map();
+      (passObjs || []).forEach(ps => {
+        new Set(ps.prefs).forEach(pr => counts.set(pr, (counts.get(pr) || 0) + 1));
+      });
+      return [...counts.entries()].filter(([, n]) => n >= 2).map(([pr]) => pr);
+    }
+
+    function bestPassesHubRatio(place, passObjs) {
+      if (!place || !passObjs || !passObjs.length) return { ratio: 999, coverCount: 0 };
+      let bestRatio = Infinity;
+      let coverCount = 0;
+      for (const ps of passObjs) {
+        if (!ps.prefs.includes(place.pref)) continue;
+        const { ratio } = nearestPassHubRatio(place, ps);
+        if (ratio < bestRatio) bestRatio = ratio;
+        if (ratio <= 1.25) coverCount++;
+      }
+      return { ratio: bestRatio, coverCount };
+    }
+
     function recommendPassesForPlaces(places) {
       if (!places || !places.length) return [];
       const scored = JAPAN_PASSES.map(pass => {
@@ -4453,6 +4663,38 @@
         return { pass, score, hubMatches, prefOverlap };
       }).filter(Boolean).sort((a, b) => b.score - a.score);
       return scored.slice(0, 4);
+    }
+
+    function recommendComplementaryPasses(activePasses, places) {
+      const activeIds = new Set((activePasses || []).map(ps => ps.id));
+      const activePrefs = new Set((activePasses || []).flatMap(ps => ps.prefs));
+      const result = [...(activePasses || [])];
+      const added = new Set(result.map(ps => ps.id));
+      const recs = recommendPassesForPlaces(places);
+      recs.forEach(r => {
+        if (!added.has(r.pass.id)) {
+          result.push(r.pass);
+          added.add(r.pass.id);
+        }
+      });
+      if (activePrefs.size > 0) {
+        const comp = JAPAN_PASSES
+          .filter(ps => !added.has(ps.id))
+          .map(ps => {
+            const overlap = ps.prefs.filter(pr => activePrefs.has(pr)).length;
+            if (overlap === 0) return null;
+            const diffKindBonus = (activePasses || []).some(a => a.kind !== ps.kind) ? 1.5 : 0;
+            return { pass: ps, score: overlap * 2 + diffKindBonus + (ps.kind === "bus" ? 0.5 : 0) };
+          })
+          .filter(Boolean)
+          .sort((a, b) => b.score - a.score);
+        for (const item of comp) {
+          if (result.length >= Math.max(4, activeIds.size + 2)) break;
+          result.push(item.pass);
+          added.add(item.pass.id);
+        }
+      }
+      return result.slice(0, Math.max(4, activeIds.size + 1));
     }
 
     function recommendDriveInfoForPlaces(places) {
@@ -4471,11 +4713,43 @@
       return best;
     }
 
+    function renderSelectedPassChips() {
+      const box = document.getElementById("planPassChips");
+      if (!box) return;
+      const activePasses = getSelectedPassObjs();
+      if (!activePasses.length) {
+        box.classList.remove("has-items");
+        box.innerHTML = "";
+        return;
+      }
+      box.classList.add("has-items");
+      const chipsHtml = activePasses.map(ps => `
+        <span class="plan-pass-chip" title="${escapeHtml(displayPassName(ps))}">
+          <span class="plan-pass-chip-label">🎫 ${escapeHtml(displayPassName(ps))}</span>
+          <button type="button" class="plan-pass-chip-rm" onclick="removePlanPassId('${escapeHtml(ps.id)}')" aria-label="Remove">✕</button>
+        </span>
+      `).join("");
+      const clearHtml = activePasses.length >= 2
+        ? `<button type="button" class="mini-btn" onclick="clearPlanPassIds()">${escapeHtml(t("planPassClearAll"))}</button>`
+        : "";
+      let overlapHtml = "";
+      if (activePasses.length >= 2) {
+        const overlaps = getOverlappingPrefs(activePasses);
+        const msg = overlaps.length > 0
+          ? t("planPassOverlapChip", { n: activePasses.length, prefs: overlaps.map(displayPref).join("・") })
+          : t("planPassStackChip", { n: activePasses.length });
+        overlapHtml = `<div class="plan-pass-overlap-note">${escapeHtml(msg)}</div>`;
+      }
+      box.innerHTML = `${chipsHtml}${clearHtml}${overlapHtml}`;
+    }
+
     function populatePlanPassSelect() {
       const sel = document.getElementById("planPassSelect");
       if (!sel) return;
-      const prev = state.planPassId;
-      sel.innerHTML = `<option value="">${escapeHtml(t("planPassAutoOpt"))}</option>`;
+      state.planPassIds = (state.planPassIds || []).filter(id => JAPAN_PASSES.some(ps => ps.id === id));
+      const nActive = state.planPassIds.length;
+      const firstLabel = nActive > 0 ? t("planPassAddMoreOpt", { n: nActive }) : t("planPassAutoOpt");
+      sel.innerHTML = `<option value="">${escapeHtml(firstLabel)}</option>`;
       const ogBus = document.createElement("optgroup");
       ogBus.label = t("planPassGroupBus");
       const ogRail = document.createElement("optgroup");
@@ -4483,15 +4757,29 @@
       JAPAN_PASSES.forEach(ps => {
         const opt = document.createElement("option");
         opt.value = ps.id;
-        opt.textContent = displayPassName(ps);
+        opt.textContent = (state.planPassIds.includes(ps.id) ? "✓ " : "") + displayPassName(ps);
         if (ps.kind === "bus") ogBus.appendChild(opt);
         else ogRail.appendChild(opt);
       });
       sel.appendChild(ogBus);
       sel.appendChild(ogRail);
-      sel.value = JAPAN_PASSES.some(ps => ps.id === prev) ? prev : "";
-      state.planPassId = sel.value;
+      sel.value = "";
+      renderSelectedPassChips();
     }
+
+    window.removePlanPassId = function(passId) {
+      state.planPassIds = (state.planPassIds || []).filter(id => id !== passId);
+      populatePlanPassSelect();
+      if (state.plan && state.planTravelMode === "pass") generateTripPlan();
+      else renderPlanUI();
+    };
+
+    window.clearPlanPassIds = function() {
+      state.planPassIds = [];
+      populatePlanPassSelect();
+      if (state.plan && state.planTravelMode === "pass") generateTripPlan();
+      else renderPlanUI();
+    };
 
     function populatePlanDriveSelect() {
       const sel = document.getElementById("planDriveSelect");
@@ -4508,7 +4796,11 @@
       state.planDrivePreset = sel.value;
     }
 
+    const FOOD_CATS = new Set(["拉麵・麵類", "壽司・海鮮・和食・餐酒", "燒肉・肉料理・炸物", "咖啡・甜點・烘焙"]);
+    const SIGHT_CATS = new Set(["神社・寺廟・城堡・文化", "自然風景・公園・展望"]);
+
     const STYLE_CAT_WEIGHTS = {
+      sights_food: { "拉麵・麵類": 4.0, "壽司・海鮮・和食・餐酒": 4.2, "燒肉・肉料理・炸物": 4.0, "咖啡・甜點・烘焙": 3.3, "神社・寺廟・城堡・文化": 4.1, "自然風景・公園・展望": 3.9, "溫泉・住宿飯店": 1.4, "購物・古著・選物・商圈": 1.3, "交通・車站・機場・港": 0.4, "其他待分類": 0.6 },
       balanced: { "拉麵・麵類": 2.5, "壽司・海鮮・和食・餐酒": 2.8, "燒肉・肉料理・炸物": 2.4, "咖啡・甜點・烘焙": 2.2, "神社・寺廟・城堡・文化": 2.8, "自然風景・公園・展望": 2.8, "購物・古著・選物・商圈": 2.0, "溫泉・住宿飯店": 1.6, "交通・車站・機場・港": 0.6, "其他待分類": 0.9 },
       food: { "拉麵・麵類": 4.2, "壽司・海鮮・和食・餐酒": 4.2, "燒肉・肉料理・炸物": 4.0, "咖啡・甜點・烘焙": 3.4, "購物・古著・選物・商圈": 1.0, "神社・寺廟・城堡・文化": 0.9, "自然風景・公園・展望": 0.8, "溫泉・住宿飯店": 0.6, "交通・車站・機場・港": 0.3, "其他待分類": 0.5 },
       culture: { "神社・寺廟・城堡・文化": 4.5, "自然風景・公園・展望": 4.2, "咖啡・甜點・烘焙": 2.1, "壽司・海鮮・和食・餐酒": 2.0, "拉麵・麵類": 1.6, "溫泉・住宿飯店": 1.4, "購物・古著・選物・商圈": 1.1, "燒肉・肉料理・炸物": 1.0, "交通・車站・機場・港": 0.7, "其他待分類": 0.6 },
@@ -4518,12 +4810,13 @@
 
     function pickSpotsForAreaPlan(areaKey, style, targetCount, opts = {}) {
       const travelMode = opts.travelMode || state.planTravelMode || "pass";
-      const passObj = opts.passObj || null;
+      const passObjs = Array.isArray(opts.passObjs) ? opts.passObjs.filter(Boolean) : (opts.passObj ? [opts.passObj] : []);
       const drivePreset = opts.drivePreset || null;
 
       let pool = [];
-      if (travelMode === "pass" && passObj && !opts.strictArea) {
-        pool = PLACES.filter(p => passObj.prefs.includes(p.pref));
+      if (travelMode === "pass" && passObjs.length > 0 && !opts.strictArea) {
+        const prefUnion = new Set(passObjs.flatMap(ps => ps.prefs));
+        pool = PLACES.filter(p => prefUnion.has(p.pref));
       } else if (travelMode === "drive" && drivePreset) {
         pool = PLACES.filter(p => drivePreset.prefs.includes(p.pref));
       } else {
@@ -4532,18 +4825,20 @@
       }
       if (pool.length === 0) return [];
 
-      const areaPasses = travelMode === "pass" ? (passObj ? [{ pass: passObj }] : recommendPassesForPlaces(pool)) : [];
-      const refPass = (areaPasses[0] && areaPasses[0].pass) || null;
+      const refPasses = travelMode === "pass"
+        ? (passObjs.length ? passObjs : recommendPassesForPlaces(pool).slice(0, 1).map(r => r.pass))
+        : [];
 
-      const weights = STYLE_CAT_WEIGHTS[style] || STYLE_CAT_WEIGHTS.balanced;
+      const weights = STYLE_CAT_WEIGHTS[style] || STYLE_CAT_WEIGHTS.sights_food;
       const scored = pool.map(p => {
         let modeScore = 0;
         if (travelMode === "pass") {
-          if (refPass) {
-            const { ratio } = nearestPassHubRatio(p, refPass);
+          if (refPasses.length > 0) {
+            const { ratio, coverCount } = bestPassesHubRatio(p, refPasses);
             if (ratio <= 1.0) modeScore = 4.6;
             else if (ratio <= 1.6) modeScore = 2.0;
             else if (ratio > 2.6) modeScore = -5.0;
+            if (refPasses.length >= 2 && coverCount >= 2) modeScore += 1.4;
           } else {
             const dHub = nearestAnyHubKm(p);
             if (dHub <= 3.5) modeScore = 3.5;
@@ -4567,13 +4862,25 @@
 
       const picked = [];
       const catCounts = {};
-      const maxPerCat = style === "balanced" ? Math.max(2, Math.ceil(targetCount * 0.28)) : targetCount;
+      let foodCount = 0;
+      let sightCount = 0;
+      const maxPerCat = (style === "balanced" || style === "sights_food") ? Math.max(2, Math.ceil(targetCount * 0.28)) : targetCount;
+      const maxFood = Math.ceil(targetCount * 0.55);
+      const maxSight = Math.ceil(targetCount * 0.50);
       for (const { p } of scored) {
         if (picked.length >= targetCount) break;
         if ((catCounts[p.cat] || 0) >= maxPerCat) continue;
+        const isFood = FOOD_CATS.has(p.cat);
+        const isSight = SIGHT_CATS.has(p.cat);
+        if (style === "sights_food") {
+          if (isFood && foodCount >= maxFood) continue;
+          if (isSight && sightCount >= maxSight) continue;
+        }
         if (picked.some(q => haversineKm(p.lat, p.lng, q.lat, q.lng) < 0.06)) continue;
         picked.push(p);
         catCounts[p.cat] = (catCounts[p.cat] || 0) + 1;
+        if (isFood) foodCount++;
+        if (isSight) sightCount++;
       }
       if (picked.length < Math.min(targetCount, scored.length)) {
         const usedIds = new Set(picked.map(x => x.id));
@@ -4944,9 +5251,19 @@
           const activeMode = (state.plan && state.plan.travelMode) || state.planTravelMode;
           let spotBadgeHtml = "";
           if (activeMode === "pass") {
-            const pObj = state.plan?.resolvedPassId ? JAPAN_PASSES.find(x => x.id === state.plan.resolvedPassId) : null;
-            const covered = pObj ? isSpotPassCovered(p, pObj) : nearestAnyHubKm(p) <= 4.5;
-            if (covered) spotBadgeHtml = `<span class="plan-spot-badge">${escapeHtml(t("planStopPassPill"))}</span>`;
+            const activePasses = (state.plan?.resolvedPassIds || [])
+              .map(id => JAPAN_PASSES.find(x => x.id === id))
+              .filter(Boolean);
+            if (activePasses.length > 0) {
+              const matched = getSpotCoveringPasses(p, activePasses);
+              if (matched.length >= 2) {
+                spotBadgeHtml = `<span class="plan-spot-badge overlap" title="${escapeHtml(matched.map(displayPassName).join(" + "))}">${escapeHtml(t("planStopPassOverlapPill", { n: matched.length }))}</span>`;
+              } else if (matched.length === 1) {
+                spotBadgeHtml = `<span class="plan-spot-badge" title="${escapeHtml(displayPassName(matched[0]))}">${escapeHtml(t("planStopPassPill"))}</span>`;
+              }
+            } else if (nearestAnyHubKm(p) <= 4.5) {
+              spotBadgeHtml = `<span class="plan-spot-badge">${escapeHtml(t("planStopPassPill"))}</span>`;
+            }
           } else if (nearestAnyHubKm(p) >= 2.2 || p.cat === "自然風景・公園・展望" || p.cat === "溫泉・住宿飯店") {
             spotBadgeHtml = `<span class="plan-spot-badge drive">${escapeHtml(t("planStopDrivePill"))}</span>`;
           }
@@ -4984,12 +5301,28 @@
       }).join("");
     }
 
-    window.selectPlanPassChip = function(passId) {
+    window.togglePlanPassChip = function(passId) {
       state.planTravelMode = "pass";
-      state.planPassId = passId;
-      const sel = document.getElementById("planPassSelect");
-      if (sel) sel.value = passId;
+      if (!Array.isArray(state.planPassIds)) state.planPassIds = [];
+      if (state.planPassIds.length === 0) {
+        const currentAuto = (state.plan && Array.isArray(state.plan.resolvedPassIds)) ? state.plan.resolvedPassIds : [];
+        if (currentAuto.length && !currentAuto.includes(passId)) {
+          state.planPassIds = [...currentAuto, passId];
+        } else {
+          state.planPassIds = [passId];
+        }
+      } else if (state.planPassIds.includes(passId)) {
+        state.planPassIds = state.planPassIds.filter(id => id !== passId);
+      } else {
+        state.planPassIds = [...state.planPassIds, passId];
+      }
+      populatePlanPassSelect();
       generateTripPlan();
+    };
+
+    window.openTripPlannerTab = function() {
+      state.tripSubTab = "planner";
+      renderTripList();
     };
 
     function renderPlanPassBanner() {
@@ -5017,34 +5350,52 @@
         return;
       }
 
+      const explicitPasses = (state.plan.passIds || [])
+        .map(id => JAPAN_PASSES.find(ps => ps.id === id))
+        .filter(Boolean);
       const recs = recommendPassesForPlaces(stops);
-      const explicitPass = state.plan.passId ? JAPAN_PASSES.find(ps => ps.id === state.plan.passId) : null;
-      const activePass = explicitPass || (recs[0] && recs[0].pass) || null;
-      if (!activePass) {
+      const activePasses = explicitPasses.length
+        ? explicitPasses
+        : (recs[0] ? [recs[0].pass] : []);
+      if (!activePasses.length) {
         box.style.display = "none";
         return;
       }
-      state.plan.resolvedPassId = activePass.id;
-      const covered = stops.filter(p => isSpotPassCovered(p, activePass)).length;
-      const pills = [];
-      if (explicitPass && !recs.some(r => r.pass.id === explicitPass.id)) {
-        pills.push(explicitPass);
-      }
-      recs.forEach(r => { if (!pills.some(x => x.id === r.pass.id)) pills.push(r.pass); });
+      state.plan.resolvedPassIds = activePasses.map(ps => ps.id);
 
+      const covered = stops.filter(p => isSpotCoveredByAnyPass(p, activePasses)).length;
+      const overlapStops = activePasses.length >= 2
+        ? stops.filter(p => getSpotCoveringPasses(p, activePasses).length >= 2).length
+        : 0;
+
+      const headText = activePasses.length >= 2
+        ? t("planPassBannerMultiHead", { n: activePasses.length, names: activePasses.map(displayPassName).join(" ＋ ") })
+        : t("planPassBannerHead", { name: displayPassName(activePasses[0]) });
+
+      const linksHtml = activePasses.length >= 2
+        ? `<div class="plan-pass-links">${activePasses.map((ps, idx) => `<a class="mini-btn" href="${escapeHtml(ps.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t("planPassOfficial"))} #${idx + 1}</a>`).join("")}</div>`
+        : `<a class="mini-btn" href="${escapeHtml(activePasses[0].url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t("planPassOfficial"))}</a>`;
+
+      const noteCombined = activePasses.map(displayPassNote).join(" / ");
+      const overlapPart = overlapStops > 0 ? t("planPassOverlapCoverage", { overlap: overlapStops }) : "";
+
+      const pills = recommendComplementaryPasses(activePasses, stops);
       const pillsHtml = pills.length > 1 ? `
         <div class="plan-pass-pills">
           <span style="color:var(--muted); font-size:10.5px;">${escapeHtml(t("planPassSwitchHint"))}</span>
-          ${pills.map(ps => `<button type="button" class="plan-pass-pill ${ps.id === activePass.id ? "active" : ""}" onclick="selectPlanPassChip('${escapeHtml(ps.id)}')">${escapeHtml(displayPassName(ps))}</button>`).join("")}
+          ${pills.map(ps => {
+            const isAct = activePasses.some(a => a.id === ps.id);
+            return `<button type="button" class="plan-pass-pill ${isAct ? "active" : ""}" onclick="togglePlanPassChip('${escapeHtml(ps.id)}')">${isAct ? "✓ " : "+ "}${escapeHtml(displayPassName(ps))}</button>`;
+          }).join("")}
         </div>
       ` : "";
 
       box.innerHTML = `
         <div class="plan-pass-head">
-          <div class="plan-pass-title">${escapeHtml(t("planPassBannerHead", { name: displayPassName(activePass) }))}</div>
-          <a class="mini-btn" href="${escapeHtml(activePass.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t("planPassOfficial"))}</a>
+          <div class="plan-pass-title">${escapeHtml(headText)}</div>
+          ${linksHtml}
         </div>
-        <div class="plan-pass-note">${escapeHtml(displayPassNote(activePass))} · <strong>${escapeHtml(t("planPassCoverage", { covered, total: stops.length }))}</strong></div>
+        <div class="plan-pass-note">${escapeHtml(noteCombined)} · <strong>${escapeHtml(t("planPassCoverage", { covered, total: stops.length }))}${escapeHtml(overlapPart)}</strong></div>
         ${pillsHtml}
       `;
     }
@@ -5073,10 +5424,11 @@
       if (modeStarBtn) modeStarBtn.classList.toggle("active", state.planSource === "starred");
       if (areaRow) areaRow.style.display = state.planSource === "area" ? "grid" : "none";
       if (areaSelect) {
-        const lockedByPreset = (!isDrive && Boolean(state.planPassId)) || (isDrive && Boolean(state.planDrivePreset));
+        const lockedByPreset = (!isDrive && (state.planPassIds || []).length > 0) || (isDrive && Boolean(state.planDrivePreset));
         areaSelect.disabled = lockedByPreset;
         areaSelect.style.opacity = lockedByPreset ? "0.55" : "1";
       }
+      renderSelectedPassChips();
       if (osrmBtn) {
         osrmBtn.classList.toggle("active", state.planUseOsrm);
         osrmBtn.textContent = state.planUseOsrm ? t("btnPlanOsrmOn") : t("btnPlanOsrmOff");
@@ -5095,15 +5447,12 @@
     function generateTripPlan() {
       state.planDays = Number(document.getElementById("planDaysSelect")?.value || 3);
       state.planPace = Number(document.getElementById("planPaceSelect")?.value || 6);
-      state.planStyle = document.getElementById("planStyleSelect")?.value || "balanced";
+      state.planStyle = document.getElementById("planStyleSelect")?.value || "sights_food";
       state.planRouteMode = document.getElementById("planRouteModeSelect")?.value || "driving";
       state.planArea = document.getElementById("planAreaSelect")?.value || state.planArea;
-      state.planPassId = document.getElementById("planPassSelect")?.value ?? state.planPassId;
       state.planDrivePreset = document.getElementById("planDriveSelect")?.value ?? state.planDrivePreset;
 
-      const passObj = state.planTravelMode === "pass" && state.planPassId
-        ? JAPAN_PASSES.find(ps => ps.id === state.planPassId) || null
-        : null;
+      const passObjs = state.planTravelMode === "pass" ? getSelectedPassObjs() : [];
       const drivePreset = state.planTravelMode === "drive" && state.planDrivePreset
         ? SELF_DRIVE_PRESETS.find(d => d.id === state.planDrivePreset) || null
         : null;
@@ -5121,14 +5470,14 @@
         const targetCount = state.planDays * state.planPace;
         pool = pickSpotsForAreaPlan(state.planArea, state.planStyle, targetCount, {
           travelMode: state.planTravelMode,
-          passObj,
+          passObjs,
           drivePreset,
         });
         if (pool.length === 0) {
           showToast(t("planAreaEmptyErr"));
           return false;
         }
-        if (passObj) defaultTitle = displayPassName(passObj);
+        if (passObjs.length > 0) defaultTitle = passObjs.map(displayPassName).join(" ＋ ");
         else if (drivePreset) defaultTitle = displayDriveName(drivePreset);
         else {
           const [kind, val] = String(state.planArea || "").split(":");
@@ -5142,9 +5491,9 @@
         title: defaultTitle,
         days: orderedDays,
         travelMode: state.planTravelMode,
-        passId: passObj ? passObj.id : "",
+        passIds: passObjs.map(p => p.id),
+        resolvedPassIds: passObjs.map(p => p.id),
         drivePreset: drivePreset ? drivePreset.id : "",
-        resolvedPassId: passObj ? passObj.id : "",
       };
       state.planActiveDay = -1;
       renderPlanUI();
@@ -5161,16 +5510,26 @@
       const activeMode = state.plan.travelMode || state.planTravelMode;
 
       let headerLine;
+      let activePasses = [];
       if (activeMode === "drive") {
         const dInfo = recommendDriveInfoForPlaces(stopsAll);
         headerLine = t("aiPromptDriveHeader", { title, etc: displayDriveEtc(dInfo) });
       } else {
-        const pObj = (state.plan.resolvedPassId && JAPAN_PASSES.find(x => x.id === state.plan.resolvedPassId))
-          || (recommendPassesForPlaces(stopsAll)[0]?.pass)
-          || null;
-        headerLine = pObj
-          ? t("aiPromptPassHeader", { title, pass: displayPassName(pObj), note: displayPassNote(pObj) })
-          : t("aiPromptHeader", { title });
+        activePasses = (state.plan.resolvedPassIds || [])
+          .map(id => JAPAN_PASSES.find(x => x.id === id))
+          .filter(Boolean);
+        if (!activePasses.length) {
+          const topRec = recommendPassesForPlaces(stopsAll)[0]?.pass;
+          if (topRec) activePasses = [topRec];
+        }
+        if (activePasses.length >= 2) {
+          const passList = activePasses.map((ps, i) => `${i + 1}. ${displayPassName(ps)}（${displayPassNote(ps)}）`).join("\n");
+          headerLine = t("aiPromptMultiPassHeader", { title, passList });
+        } else if (activePasses.length === 1) {
+          headerLine = t("aiPromptPassHeader", { title, pass: displayPassName(activePasses[0]), note: displayPassNote(activePasses[0]) });
+        } else {
+          headerLine = t("aiPromptHeader", { title });
+        }
       }
 
       const lines = [headerLine];
@@ -5185,7 +5544,11 @@
           const subDisp = displayPlaceSub(p);
           const jaPart = subDisp ? ` (${subDisp})` : "";
           const ohPart = p.oh ? ` | ${t("aiPromptHours", { oh: p.oh })}` : "";
-          lines.push(`${sIdx + 1}. [${slot}] ${titleDisp}${jaPart} — ${displayPref(p.pref)}・${displayCat(p.cat)} (${p.lat.toFixed(5)}, ${p.lng.toFixed(5)})${ohPart}`);
+          const passMatch = (activeMode === "pass" && activePasses.length >= 2)
+            ? getSpotCoveringPasses(p, activePasses)
+            : [];
+          const passTag = passMatch.length ? ` [🎫 ${passMatch.map(displayPassName).join(" + ")}]` : "";
+          lines.push(`${sIdx + 1}. [${slot}] ${titleDisp}${jaPart} — ${displayPref(p.pref)}・${displayCat(p.cat)} (${p.lat.toFixed(5)}, ${p.lng.toFixed(5)})${ohPart}${passTag}`);
           const leg = metrics.legs && metrics.legs[sIdx];
           if (leg) lines.push(t("aiPromptLeg", { km: leg.km.toFixed(1), min: leg.min }));
         });
@@ -5277,8 +5640,9 @@
       wrap.innerHTML = "";
       if (items.length === 0) {
         wrap.innerHTML = `
-          <div style="text-align:center;color:var(--muted);padding:34px 16px;font-size:13px;line-height:1.6;">
-            ${isStarredView ? t("emptyTripStarred") : t("emptyTripVisited")}
+          <div style="text-align:center;color:var(--muted);padding:34px 16px;font-size:13px;line-height:1.6;display:flex;flex-direction:column;align-items:center;gap:12px;">
+            <div>${isStarredView ? t("emptyTripStarred") : t("emptyTripVisited")}</div>
+            ${isStarredView ? `<button class="btn planner-cta-btn" type="button" onclick="openTripPlannerTab()">${escapeHtml(t("emptyTripPlannerCta"))}</button>` : ""}
           </div>
         `;
         return;
@@ -6128,7 +6492,17 @@
       renderPlanUI();
     };
     document.getElementById("planPassSelect").onchange = e => {
-      state.planPassId = e.target.value;
+      const val = e.target.value;
+      if (val) {
+        if (!Array.isArray(state.planPassIds)) state.planPassIds = [];
+        if (!state.planPassIds.includes(val)) {
+          state.planPassIds.push(val);
+        } else {
+          showToast(t("planPassAlreadyAdded"));
+        }
+        e.target.value = "";
+        populatePlanPassSelect();
+      }
       renderPlanUI();
     };
     document.getElementById("planDriveSelect").onchange = e => {
