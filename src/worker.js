@@ -1,4 +1,4 @@
-const CACHE_VERSION = "v15";
+const CACHE_VERSION = "v16";
 const MAX_BODY_BYTES = 20000;
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -30,6 +30,9 @@ function sanitizePayload(raw) {
           : [],
       }))
     : [];
+  const nightStays = Array.isArray(src.nightStays)
+    ? src.nightStays.slice(0, 6).map(s => sanitizeText(s, 50)).filter(Boolean)
+    : [];
   return {
     lang,
     title: sanitizeText(src.title, 80) || "Japan Trip",
@@ -37,7 +40,9 @@ function sanitizePayload(raw) {
     style: sanitizeText(src.style, 30) || "sights_food",
     passes,
     driveEtc: sanitizeText(src.driveEtc, 80),
+    airportName: sanitizeText(src.airportName, 60),
     stayName: sanitizeText(src.stayName, 60),
+    nightStays,
     returnToStay: Boolean(src.returnToStay),
     days,
   };
@@ -98,6 +103,9 @@ function buildPrompts(p) {
   const stayDesc = p.stayName
     ? `${p.stayName}${p.returnToStay ? " (round-trip back to stay each night)" : " (morning departure)"}`
     : "Auto route anchor";
+  const nightDesc = p.nightStays && p.nightStays.length
+    ? p.nightStays.map((s, i) => `Night ${i + 1}: ${s}`).join(", ")
+    : "";
   const dayLines = p.days
     .map(d => `Day ${d.day} (~${d.km} km): ${d.stops.join(" -> ")}`)
     .join("\n");
@@ -106,7 +114,9 @@ function buildPrompts(p) {
     `Title: ${p.title}`,
     `Mode: ${modeDesc}`,
     `Style: ${p.style}`,
+    p.airportName ? `Airport: ${p.airportName}` : "",
     `Stay origin: ${stayDesc}`,
+    nightDesc ? `Night stays: ${nightDesc}` : "",
     dayLines,
   ].filter(Boolean).join("\n");
 
@@ -178,17 +188,6 @@ async function tryWorkersAiTier(env, sysPrompt, userPrompt) {
   if (!env?.AI || typeof env.AI.run !== "function") return null;
   const candidates = [
     {
-      model: "@cf/google/gemma-4-26b-a4b-it",
-      input: {
-        messages: [
-          { role: "system", content: sysPrompt },
-          { role: "user", content: userPrompt },
-        ],
-        max_tokens: 420,
-        reasoning_effort: "low",
-      },
-    },
-    {
       model: "@cf/meta/llama-4-scout-17b-16e-instruct",
       input: {
         messages: [
@@ -196,6 +195,16 @@ async function tryWorkersAiTier(env, sysPrompt, userPrompt) {
           { role: "user", content: userPrompt },
         ],
         max_tokens: 280,
+      },
+    },
+    {
+      model: "@cf/google/gemma-4-26b-a4b-it",
+      input: {
+        messages: [
+          { role: "system", content: sysPrompt },
+          { role: "user", content: userPrompt },
+        ],
+        max_tokens: 360,
       },
     },
   ];
