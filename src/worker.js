@@ -1,4 +1,4 @@
-const CACHE_VERSION = "v24";
+const CACHE_VERSION = "v25";
 const MAX_BODY_BYTES = 20000;
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -246,7 +246,7 @@ async function handleTripSummary(src, env, ctx) {
     ? src.days.slice(0, 7).map((d, idx) => ({
         day: Math.max(1, Math.min(7, Number(d?.day) || idx + 1)),
         km: Math.max(0, Math.min(9999, Math.round((Number(d?.km) || 0) * 10) / 10)),
-        stops: Array.isArray(d?.stops) ? d.stops.slice(0, 20).map(s => sanitizeText(s, 45)).filter(Boolean) : [],
+        stops: Array.isArray(d?.stops) ? d.stops.slice(0, 30).map(s => sanitizeText(s, 45)).filter(Boolean) : [],
       }))
     : [];
   if (!days.length) return { ok: false, provider: "local", fallback: true };
@@ -368,7 +368,7 @@ async function handleParseWish(src, env, ctx) {
     '- travelMode: "pass" or "drive"',
     '- areaKey: one of "region:北海道","region:東北","region:關東","region:中部","region:關西","region:中國","region:四國","region:九州・沖繩", OR "pref:<PrefInTraditionalChinese>" (e.g. "pref:京都府","pref:福岡縣","pref:東京都","pref:沖繩縣","pref:愛知縣","pref:石川縣","pref:宮城縣"), OR "" if passIds already defines region',
     "- days: integer 1..7",
-    "- pace: 1 (ultra-lazy/couch mode), 4 (relaxed/elderly/family), 6 (balanced), 8 (packed), 10 (ironman march, default), 15 (extreme ninja warrior / time management master), or 20 (IShowSpeed 20-stop hyper sprint)",
+    "- pace: 1 (ultra-lazy/couch mode), 2 (accessible/zero-rush), 4 (relaxed/elderly/family), 6 (balanced), 8 (packed), 10 (ironman march, default), 15 (extreme ninja warrior / time management master), 20 (IShowSpeed 20-stop hyper sprint), or 30 (shadow clone / teleport 30-stop max)",
     '- style: one of "sights_food","balanced","food","culture","cafe_shop","onsen"',
     '- arriveAirport: "auto", "none", or 3-letter IATA code from [HND,NRT,KIX,ITM,UKB,NGO,KMQ,TOY,FSZ,FUK,KMJ,KOJ,OIT,NGS,OKA,CTS,HKD,AKJ,SDJ,AOJ,AXT,HIJ,TAK,MYJ]',
     '- departAirport: "same", "auto", "none", or IATA code above (use IATA code for open-jaw like KIX in & UKB out)',
@@ -391,7 +391,8 @@ async function handleParseWish(src, env, ctx) {
       if (!obj) return null;
       const days = Math.max(1, Math.min(7, Math.round(Number(obj.days) || 3)));
       const rawPace = Number(obj.pace);
-      const pace = (rawPace === 1 || rawPace === 4 || rawPace === 6 || rawPace === 8 || rawPace === 10 || rawPace === 15 || rawPace === 20) ? rawPace : 10;
+      const VALID_PACES = new Set([1, 2, 4, 6, 8, 10, 15, 20, 30]);
+      const pace = VALID_PACES.has(rawPace) ? rawPace : 10;
       const travelMode = obj.travelMode === "drive" ? "drive" : "pass";
       const style = VALID_STYLES.has(obj.style) ? obj.style : "sights_food";
       const rawArr = String(obj.arriveAirport || "auto").toUpperCase();
@@ -420,7 +421,7 @@ async function handleParseWish(src, env, ctx) {
 
 async function handleDayTransit(src, env, ctx) {
   const lang = normLang(src.lang);
-  const stops = Array.isArray(src.stops) ? src.stops.slice(0, 20).map(s => sanitizeText(s, 45)).filter(Boolean) : [];
+  const stops = Array.isArray(src.stops) ? src.stops.slice(0, 30).map(s => sanitizeText(s, 45)).filter(Boolean) : [];
   if (!stops.length) return { ok: false, provider: "local", fallback: true };
 
   const payload = {

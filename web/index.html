@@ -116,6 +116,51 @@
       box-shadow: 0 4px 16px rgba(220, 38, 38, 0.36);
     }
 
+    :root[data-speed-mode="crimson"] {
+      --bg: #fff0f2;
+      --surface: rgba(255, 232, 236, 0.94);
+      --surface-solid: #fff2f4;
+      --surface-2: #ffe1e6;
+      --border: #ff5c77;
+      --border-strong: #ff1e42;
+      --accent: #e60026;
+      --accent-soft: rgba(255, 0, 43, 0.18);
+      --accent-2: #ff002b;
+      --purple: #d90429;
+      --purple-soft: rgba(217, 4, 41, 0.18);
+      --chip-bg: #ffd6dd;
+      --hover: #ffc2cc;
+    }
+
+    [data-theme="dark"][data-speed-mode="crimson"] {
+      --bg: #1e0207;
+      --surface: rgba(44, 4, 12, 0.94);
+      --surface-solid: #2b040c;
+      --surface-2: #3d0611;
+      --border: #99001a;
+      --border-strong: #ff1e42;
+      --accent: #ff2449;
+      --accent-soft: rgba(255, 36, 73, 0.26);
+      --accent-2: #ff4d6d;
+      --purple: #ff1e42;
+      --purple-soft: rgba(255, 30, 66, 0.26);
+      --chip-bg: #4d0816;
+      --hover: #6b0c1e;
+    }
+
+    [data-speed-mode="crimson"] .app-sheet {
+      border-color: #ff002b;
+      box-shadow: 0 14px 40px rgba(255, 0, 43, 0.34);
+    }
+    [data-speed-mode="crimson"] .planner-cta-btn,
+    [data-speed-mode="crimson"] .planner-cta-tab,
+    [data-speed-mode="crimson"] #desktopTabBar .seg-btn[data-tab="trip"] {
+      background: linear-gradient(135deg, #990018, #e60026, #ff1e42) !important;
+      color: #ffffff !important;
+      border-color: #ff4d6d !important;
+      box-shadow: 0 6px 20px rgba(255, 0, 43, 0.48);
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
@@ -152,13 +197,27 @@
       right: 12px;
     }
 
-    /* Buttons & Inputs */
+    /* Buttons & Inputs — Liquid Glass UI */
+    .btn, .mini-btn, .icon-btn, .chip, .plan-day-pill, .detail-act-btn, .plan-day-move-sel {
+      -webkit-backdrop-filter: blur(14px) saturate(165%);
+      backdrop-filter: blur(14px) saturate(165%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), inset 0 -1px 0 rgba(15, 23, 42, 0.06), 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+    [data-theme="dark"] .btn,
+    [data-theme="dark"] .mini-btn,
+    [data-theme="dark"] .icon-btn,
+    [data-theme="dark"] .chip,
+    [data-theme="dark"] .plan-day-pill,
+    [data-theme="dark"] .detail-act-btn,
+    [data-theme="dark"] .plan-day-move-sel {
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(0, 0, 0, 0.25), 0 3px 10px rgba(0, 0, 0, 0.35);
+    }
     .btn {
-      background: var(--chip-bg);
+      background: linear-gradient(180deg, color-mix(in srgb, #ffffff 42%, var(--chip-bg)), color-mix(in srgb, var(--chip-bg) 82%, transparent));
       color: var(--text);
-      border: 1px solid var(--border);
+      border: 1px solid color-mix(in srgb, #ffffff 55%, var(--border));
       padding: 6px 11px;
-      border-radius: 9px;
+      border-radius: 10px;
       font-size: 12px;
       font-weight: 500;
       cursor: pointer;
@@ -166,26 +225,35 @@
       align-items: center;
       justify-content: center;
       gap: 5px;
-      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease, box-shadow 0.16s ease;
       white-space: nowrap;
       text-decoration: none;
     }
-    .btn:hover { background: var(--hover); border-color: var(--accent); }
+    [data-theme="dark"] .btn {
+      background: linear-gradient(180deg, color-mix(in srgb, #ffffff 10%, var(--chip-bg)), color-mix(in srgb, var(--chip-bg) 78%, transparent));
+      border-color: color-mix(in srgb, #ffffff 18%, var(--border));
+    }
+    .btn:hover {
+      background: linear-gradient(180deg, color-mix(in srgb, #ffffff 52%, var(--hover)), var(--hover));
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
     .btn:active { transform: scale(0.97); }
     .btn.active {
-      background: var(--accent-soft);
+      background: color-mix(in srgb, var(--accent-soft) 92%, rgba(255,255,255,0.22));
       border-color: var(--accent);
       color: var(--accent);
       font-weight: 700;
     }
     .btn-primary {
-      background: var(--accent);
+      background: linear-gradient(180deg, color-mix(in srgb, #ffffff 18%, var(--accent)), var(--accent));
       color: #ffffff;
-      border-color: var(--accent);
+      border-color: color-mix(in srgb, #ffffff 35%, var(--accent));
       font-weight: 600;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 4px 14px color-mix(in srgb, var(--accent) 30%, transparent);
     }
     [data-theme="dark"] .btn-primary { color: #082f49; }
-    .btn-primary:hover { opacity: 0.92; background: var(--accent); }
+    .btn-primary:hover { opacity: 0.94; background: var(--accent); }
 
     .mini-btn {
       font-size: 11.5px;
@@ -1106,6 +1174,24 @@
       font-size: 11px;
       padding: 3px 5px;
     }
+    #planPaceSelect option.pace-opt-march {
+      color: #365314;
+      background: #ecfccb;
+      font-weight: 800;
+    }
+    #planPaceSelect.pace-march-active {
+      border-color: #4d7c0f;
+      color: #f7fee7;
+      font-weight: 800;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
+      background-color: #365314;
+      background-image:
+        radial-gradient(ellipse 36% 65% at 18% 28%, rgba(132, 204, 22, 0.36) 0%, transparent 72%),
+        radial-gradient(ellipse 42% 55% at 54% 72%, rgba(28, 37, 17, 0.62) 0%, transparent 70%),
+        radial-gradient(ellipse 34% 60% at 84% 30%, rgba(101, 163, 13, 0.42) 0%, transparent 72%),
+        linear-gradient(135deg, #2d3e1e 0%, #4b6431 48%, #344722 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 0 0 2px rgba(101, 163, 13, 0.25);
+    }
     #planPaceSelect option.pace-opt-speed {
       color: #dc2626;
       background: #fff1f2;
@@ -1126,6 +1212,44 @@
       color: #fb7185;
       border-color: #f43f5e;
       box-shadow: 0 0 0 2px rgba(244, 63, 94, 0.28);
+    }
+    #planPaceSelect option.pace-opt-shadow {
+      color: #b91c1c;
+      background: #ffe4e6;
+      font-weight: 900;
+    }
+    #planPaceSelect.pace-shadow-active {
+      border-color: #ff002b;
+      color: #ffffff;
+      font-weight: 900;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+      background: linear-gradient(135deg, #990018 0%, #e60026 52%, #ff1e42 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 0 0 2px rgba(255, 0, 43, 0.35);
+    }
+    .plan-drag-handle {
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1;
+      padding: 4px 3px 0 1px;
+      flex-shrink: 0;
+    }
+    .plan-drag-handle:active { cursor: grabbing; color: var(--accent); }
+    .plan-stop-row.is-dragging { opacity: 0.45; transform: scale(0.98); }
+    .plan-stop-row.drag-over-top { box-shadow: inset 0 3px 0 var(--accent); }
+    .plan-stop-row.drag-over-bottom { box-shadow: inset 0 -3px 0 var(--accent); }
+    .plan-day-move-sel {
+      width: auto !important;
+      padding: 2px 4px !important;
+      font-size: 10.5px !important;
+      font-weight: 700;
+      border-radius: 7px;
+      background: color-mix(in srgb, var(--surface-solid) 86%, transparent);
+      color: var(--text);
+      border: 1px solid var(--border);
+      cursor: pointer;
     }
     .plan-route-status {
       font-size: 11px;
@@ -2427,6 +2551,57 @@
       flex-shrink: 0;
       font-family: ui-monospace, monospace;
     }
+
+    /* Final Liquid Glass Button Override (v25) */
+    .btn:not(.btn-primary):not(.active):not(.planner-cta-btn),
+    .mini-btn:not(.active):not(.on-visited):not(.on-starred),
+    .icon-btn:not(.active),
+    .chip:not(.active),
+    .plan-day-pill:not(.active),
+    .detail-act-btn:not(.active),
+    .plan-day-move-sel,
+    .fab-btn:not(.active) {
+      background: linear-gradient(160deg, color-mix(in srgb, #ffffff 58%, var(--surface)) 0%, color-mix(in srgb, var(--surface) 78%, transparent) 100%);
+      backdrop-filter: blur(14px) saturate(165%);
+      -webkit-backdrop-filter: blur(14px) saturate(165%);
+      border-color: color-mix(in srgb, #ffffff 48%, var(--border));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.62), 0 3px 10px rgba(15, 23, 42, 0.08);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+    [data-theme="dark"] .btn:not(.btn-primary):not(.active):not(.planner-cta-btn),
+    [data-theme="dark"] .mini-btn:not(.active):not(.on-visited):not(.on-starred),
+    [data-theme="dark"] .icon-btn:not(.active),
+    [data-theme="dark"] .chip:not(.active),
+    [data-theme="dark"] .plan-day-pill:not(.active),
+    [data-theme="dark"] .detail-act-btn:not(.active),
+    [data-theme="dark"] .plan-day-move-sel,
+    [data-theme="dark"] .fab-btn:not(.active) {
+      background: linear-gradient(160deg, color-mix(in srgb, #ffffff 12%, var(--surface)) 0%, color-mix(in srgb, var(--surface) 76%, transparent) 100%);
+      border-color: color-mix(in srgb, #ffffff 22%, var(--border));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 12px rgba(0, 0, 0, 0.28);
+    }
+    .btn:not(.btn-primary):not(.active):not(.planner-cta-btn):hover,
+    .mini-btn:not(.active):not(.on-visited):not(.on-starred):hover,
+    .icon-btn:not(.active):hover,
+    .chip:not(.active):hover,
+    .plan-day-pill:not(.active):hover,
+    .detail-act-btn:not(.active):hover,
+    .plan-day-move-sel:hover,
+    .fab-btn:not(.active):hover {
+      transform: translateY(-1px);
+      border-color: var(--accent);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 5px 14px color-mix(in srgb, var(--accent) 20%, transparent);
+    }
+    [data-theme="dark"] .btn:not(.btn-primary):not(.active):not(.planner-cta-btn):hover,
+    [data-theme="dark"] .mini-btn:not(.active):not(.on-visited):not(.on-starred):hover,
+    [data-theme="dark"] .icon-btn:not(.active):hover,
+    [data-theme="dark"] .chip:not(.active):hover,
+    [data-theme="dark"] .plan-day-pill:not(.active):hover,
+    [data-theme="dark"] .detail-act-btn:not(.active):hover,
+    [data-theme="dark"] .plan-day-move-sel:hover,
+    [data-theme="dark"] .fab-btn:not(.active):hover {
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 5px 14px color-mix(in srgb, var(--accent) 28%, transparent);
+    }
   </style>
 </head>
 <body>
@@ -2612,6 +2787,7 @@
           <button class="btn" id="btnNativeShare" type="button" style="display:none;" data-i18n="btnNativeShare">📤 系統分享</button>
           <button class="btn" id="btnTripMapOnly" type="button" data-i18n="btnTripMapOnly">🗺️ 僅看行程地圖</button>
           <button class="btn" id="btnExportTripCsv" type="button" data-i18n="btnExportTripCsv">📤 匯出 CSV</button>
+          <button class="btn" id="btnTripAppleNotes" type="button" data-i18n="btnExportAppleNotes">📝 蘋果記事本</button>
           <button class="btn" id="btnClearTrip" type="button" data-i18n="btnClearTrip">🗑️ 清空</button>
         </div>
       </div>
@@ -2693,15 +2869,20 @@
               </select>
             </div>
             <div class="planner-field">
-              <label for="planPaceSelect" data-i18n="planPaceLabel">每日站數</label>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;">
+                <label for="planPaceSelect" data-i18n="planPaceLabel">每日站數</label>
+                <button class="mini-btn" id="btnSpeedBgmToggle" type="button" style="display:none;padding:1px 6px;font-size:10px;">🔊 BGM 50%</button>
+              </div>
               <select id="planPaceSelect">
                 <option value="1" data-i18n="planPace_1">精神萎靡、陽痿、自由行廢人 (1)</option>
+                <option value="2" data-i18n="planPace_2">輪椅無障礙、空間認知障礙(2)</option>
                 <option value="4" data-i18n="planPace_4">悠閒 (4)</option>
                 <option value="6" data-i18n="planPace_6">適中 (6)</option>
                 <option value="8" data-i18n="planPace_8">充實 (8)</option>
-                <option value="10" selected data-i18n="planPace_10">行軍 (10)</option>
+                <option value="10" class="pace-opt-march" selected data-i18n="planPace_10">行軍 (10)</option>
                 <option value="15" data-i18n="planPace_15">極限體能王+時間管理大師 (15)</option>
                 <option value="20" class="pace-opt-speed" data-i18n="planPace_20">⚡ 甲亢哥(20)</option>
+                <option value="30" class="pace-opt-shadow" data-i18n="planPace_30">🔥 影分身之術、瞬間移動(30)</option>
               </select>
             </div>
             <div class="planner-field">
@@ -2767,6 +2948,7 @@
               <button class="btn active" id="btnPlanOsrmToggle" type="button" data-i18n="btnPlanOsrmOn">🛣️ 街道線：開</button>
               <button class="btn" id="btnPlanMapOnly" type="button" data-i18n="btnPlanMapOnly">🗺️ 僅看路線點</button>
               <button class="btn" id="btnSavePlanToStar" type="button" data-i18n="btnSavePlanToStar">⭐ 存進行程</button>
+              <button class="btn" id="btnExportAppleNotes" type="button" data-i18n="btnExportAppleNotes">📝 蘋果記事本</button>
               <button class="btn" id="btnClearPlan" type="button" data-i18n="btnClearPlan">🗑️ 清除</button>
             </div>
             <div class="plan-cal-bar" id="planCalendarBar">
@@ -2918,6 +3100,7 @@
       exportPrefix: "JPGO_日本玩爆地圖",
       githubUrl: "https://github.com/JOHN-261204/jpgo-japan-map",
       githubLabel: "GitHub",
+      speedBgmUrl: "", // Optional licensed MP3 URL (played looped at 50% volume when pace >= 20; falls back to Web Audio synth)
     };
 
     // ============================================================
@@ -2942,6 +3125,7 @@
     // 📝 版本更新日誌（精簡紀錄 v1 ~ 最新版，每次更新新增一行即可）
     // ============================================================
     const CHANGELOG_ITEMS = [
+      { v: "v25", zh: "重大體驗升級：新增「輪椅無障礙(2)」與「🔥 影分身之術、瞬間移動(30)」（附高飽和赤紅全彩主題），「行軍(10)」變身迷彩綠按鈕，20/30站切換自動背景 50% 音量循環播放 GigaChad 風格 BGM；修復 iOS Google 日曆無法開啟並加「📥 單日.ics」，新增「📝 蘋果記事本」匯出、個別站點「改天數下拉＋拖曳滑動排序」，與全站按鈕 Liquid Glass 液態玻璃質感", en: "Major v25 upgrade: Accessible (2) & Shadow Clone (30) high-saturation crimson theme, camo green March (10), 50%-volume looping Phonk BGM on 20/30 pace, iOS Google Calendar r/eventedit fix + single-day .ics, Apple Notes export, per-stop Day dropdown + touch/mouse drag reorder, and Liquid Glass buttons", ja: "v25 大型アップデート：車椅子対応(2)＆影分身(30)高彩度クリムゾンテーマ、行軍(10)迷彩グリーン化、20/30選択時の50%音量BGMループ、iOS向けGoogleカレンダー修正＆単日.ics、Appleメモ出力、日程ドロップダウン＋ドラッグ並替、リキッドガラス風ボタンを実装" },
       { v: "v24", zh: "選用「⚡ 甲亢哥(20)」時整個介面即時切換成紅橙超頻全彩主題（純 CSS 變數零算力消耗，切回其他站數即恢復原色）", en: "Selecting ⚡ i show speed(20) dynamically switches the entire UI into a fiery red-orange overdrive palette via zero-cost CSS variables", ja: "「⚡ IShowSpeed級(20)」選択時にUI全体が赤〜オレンジのオーバードライブ配色へ瞬時に切り替わるテーマ連動を追加" },
       { v: "v23", zh: "「每日站數」於極限體能王 (15) 下方新增「⚡ 甲亢哥(20)」（英文版 i show speed(20)），附紅橘外框與醒目高亮，並調校 20 站排程與後端 AI 容量", en: "Added ⚡ i show speed(20) option below 15 with crimson-amber highlight styling and tuned 20-stop scheduling & Worker AI caps", ja: "「1日の訪問数」15の下に「⚡ IShowSpeed級(20)」（英語 i show speed(20)）を強調カラー枠付きで追加し、20スポット対応へ最適化" },
       { v: "v22", zh: "「每日站數」新增「極限體能王+時間管理大師 (15)」選項，並擴充日曆時段與後端 AI 支援至單日 15 站", en: "Added Ninja Warrior + Time Master (15) pace option and scaled scheduler + Worker AI limits to 15 stops/day", ja: "1日の訪問数に「SASUKE＋時間管理マスター (15)」を追加し、1日15スポットのスケジュール計算・AI連携に対応" },
@@ -3192,12 +3376,23 @@
         planDayUnit: "天",
         planPaceLabel: "每日站數",
         planPace_1: "精神萎靡、陽痿、自由行廢人 (1)",
+        planPace_2: "輪椅無障礙、空間認知障礙(2)",
         planPace_4: "悠閒 (4)",
         planPace_6: "適中 (6)",
         planPace_8: "充實 (8)",
         planPace_10: "行軍 (10)",
         planPace_15: "極限體能王+時間管理大師 (15)",
         planPace_20: "⚡ 甲亢哥(20)",
+        planPace_30: "🔥 影分身之術、瞬間移動(30)",
+        btnExportAppleNotes: "📝 蘋果記事本",
+        appleNotesCopiedToast: "📝 已複製蘋果記事本清單（直接貼入 iPhone「備忘錄」即可變打勾待辦）",
+        btnDayIcs: "📥 單日.ics",
+        btnDayIcsTitle: "iOS Safari 一鍵下載當天 .ics，點開即可加入蘋果行事曆（或同步的 Google 日曆）",
+        planMoveDaySelectTitle: "選擇要將此站改排到哪一天",
+        planMovedDayToast: "📅 已將「{title}」移動至 Day {d} 並重排順路",
+        planDragHandleTitle: "按住拖曳可上下調整順序，或拖到另一天卡片",
+        bgmOnLabel: "🔊 BGM 50%",
+        bgmMutedLabel: "🔇 BGM 靜音",
         planModeLabel: "交通畫線",
         planMode_driving: "🚗 車行/大眾估算",
         planMode_foot: "🚶 步行街景路線",
@@ -3256,7 +3451,7 @@
         btnIcsHelpToggle: "❓ 匯入教學",
         planIcsTransitLabel: "🚆 交通移動也建成獨立活動框",
         btnResetPlanTimes: "↺ 重設時間",
-        planIcsGuideHtml: "<div><strong>📌 怎麼把整趟 <code>.ics</code> 匯入日曆（每一站獨立時段框）？</strong></div><div>🍎 <strong>iPhone / Mac：</strong>按「📅 匯出整趟行程 (.ics)」下載後點開檔名 → 按「全部加入」（若要同步 Google 日曆，選你的 Google 帳號日曆即可）。</div><div>🖥️ <strong>電腦版 Google 日曆：</strong>打開 <a href=\"https://calendar.google.com/calendar/r/settings/export\" target=\"_blank\" rel=\"noopener noreferrer\">Google 日曆「匯入及匯出」頁面 ↗</a> → 上傳剛下載的 <code>.ics</code> 檔（建議先在左欄建專屬子日曆再匯入，方便上色與整批管理）。</div><div>📱 <strong>Android 手機不想匯入檔案？</strong>可直接點每站右側 <strong>📅</strong> 1 秒單站存入 Google 日曆，或複製「🤖 AI 提示詞」貼給 Gemini（支援日曆擴充直接幫你建滿整趟）！</div><div style=\"color:var(--muted);\">🌏 時區採日本標準時間 <code>Asia/Tokyo (GMT+9)</code>，在台灣先看到早 1 小時為正常現象，落地日本會自動對齊。</div>",
+        planIcsGuideHtml: "<div><strong>📌 怎麼把行程匯入 iPhone / Google 日曆？</strong></div><div>🍎 <strong>iPhone / Safari（推薦）：</strong>點每日卡片右上角 <strong>📥 單日.ics</strong> 或「📅 匯出整趟行程 (.ics)」→ 點開檔案選「全部加入」；也已修復 Google 日曆網址（改用 UTC 標準格式 <code>/r/eventedit</code>）。</div><div>🖥️ <strong>電腦版 Google 日曆：</strong>打開 <a href=\"https://calendar.google.com/calendar/r/settings/export\" target=\"_blank\" rel=\"noopener noreferrer\">Google 日曆「匯入及匯出」頁面 ↗</a> → 上傳剛下載的 <code>.ics</code> 檔（可建專屬子日曆方便上色）。</div><div>📝 <strong>iPhone 蘋果備忘錄：</strong>按「📝 蘋果記事本」可透過系統分享表或剪貼簿，一秒貼進 Apple 備忘錄變可打勾待辦清單！</div><div style=\"color:var(--muted);\">🌏 時區採日本標準時間 <code>Asia/Tokyo (GMT+9)</code>，在台灣先看到早 1 小時為正常現象，落地日本會自動對齊。</div>",
         planStopGcalTitle: "把這一站獨立存成 Google 日曆時段框",
         planEditTimeTitle: "點擊修改此站開始與結束時間",
         planTimeSaveBtn: "套用",
@@ -3602,12 +3797,23 @@
         planDayUnit: "d",
         planPaceLabel: "Stops / Day",
         planPace_1: "Low-Battery Couch Mode (1)",
+        planPace_2: "Wheelchair Accessible & Easy Navigation (2)",
         planPace_4: "Relaxed (4)",
         planPace_6: "Balanced (6)",
         planPace_8: "Packed (8)",
         planPace_10: "Ironman March (10)",
         planPace_15: "Ninja Warrior + Time Master (15)",
         planPace_20: "⚡ i show speed(20)",
+        planPace_30: "🔥 Shadow Clone + Teleport(30)",
+        btnExportAppleNotes: "📝 Apple Notes",
+        appleNotesCopiedToast: "📝 Copied checklist for Apple Notes (paste into Notes for checkable items)",
+        btnDayIcs: "📥 Day .ics",
+        btnDayIcsTitle: "Download this single day as .ics for 1-tap iOS Apple / Google Calendar import",
+        planMoveDaySelectTitle: "Move this stop to another day",
+        planMovedDayToast: "📅 Moved \"{title}\" to Day {d} & re-optimized route",
+        planDragHandleTitle: "Drag handle to reorder within day or drop onto another day",
+        bgmOnLabel: "🔊 BGM 50%",
+        bgmMutedLabel: "🔇 BGM Muted",
         planModeLabel: "Routing",
         planMode_driving: "🚗 Drive / Transit Est.",
         planMode_foot: "🚶 Walking Streets",
@@ -3666,7 +3872,7 @@
         btnIcsHelpToggle: "❓ Import Guide",
         planIcsTransitLabel: "🚆 Include transit legs as separate events",
         btnResetPlanTimes: "↺ Reset Times",
-        planIcsGuideHtml: "<div><strong>📌 How to import the full-trip <code>.ics</code> (individual time blocks per stop):</strong></div><div>🍎 <strong>iPhone / Mac:</strong> Tap \"📅 Export Full Trip (.ics)\", open the downloaded file → tap \"Add All\" (pick your synced Google account calendar if you want it in Google Calendar).</div><div>🖥️ <strong>Desktop Google Calendar:</strong> Open the <a href=\"https://calendar.google.com/calendar/r/settings/export\" target=\"_blank\" rel=\"noopener noreferrer\">Google Calendar Import page ↗</a> and upload the <code>.ics</code> file (creating a dedicated sub-calendar first keeps colors clean!).</div><div>📱 <strong>Android without file import:</strong> Tap <strong>📅</strong> on any individual stop row for a 1-second add, or paste the \"🤖 AI Prompt\" into Gemini with Google Calendar enabled!</div><div style=\"color:var(--muted);\">🌏 Events use <code>Asia/Tokyo (GMT+9)</code> and auto-adjust when your phone switches to Japan time.</div>",
+        planIcsGuideHtml: "<div><strong>📌 How to import into Apple / Google Calendar:</strong></div><div>🍎 <strong>iPhone / Safari:</strong> Tap <strong>📥 Day .ics</strong> or \"📅 Export Full Trip (.ics)\" → tap \"Add All\"; Google Calendar links now use iOS-safe UTC <code>/r/eventedit</code> format too.</div><div>🖥️ <strong>Desktop Google Calendar:</strong> Open the <a href=\"https://calendar.google.com/calendar/r/settings/export\" target=\"_blank\" rel=\"noopener noreferrer\">Google Calendar Import page ↗</a> and upload the <code>.ics</code> file.</div><div>📝 <strong>Apple Notes:</strong> Tap \"📝 Apple Notes\" to send or copy a checkable checklist straight into iPhone Notes.</div><div style=\"color:var(--muted);\">🌏 Events use <code>Asia/Tokyo (GMT+9)</code> and auto-adjust when your phone switches to Japan time.</div>",
         planStopGcalTitle: "Save this single stop's time slot to Google Calendar",
         planEditTimeTitle: "Click to customize start & end time",
         planTimeSaveBtn: "Apply",
@@ -4012,12 +4218,23 @@
         planDayUnit: "日",
         planPaceLabel: "1日の訪問数",
         planPace_1: "完全脱力・ゆる廃人 (1)",
+        planPace_2: "車椅子バリアフリー・迷わないゆっくり旅 (2)",
         planPace_4: "ゆったり (4)",
         planPace_6: "標準 (6)",
         planPace_8: "充実 (8)",
         planPace_10: "強行軍 (10)",
         planPace_15: "SASUKE＋時間管理マスター (15)",
         planPace_20: "⚡ IShowSpeed級(20)",
+        planPace_30: "🔥 影分身の術・瞬間移動(30)",
+        btnExportAppleNotes: "📝 Appleメモ",
+        appleNotesCopiedToast: "📝 Appleメモ用リストをコピーしました（メモアプリに貼付でチェックリスト化）",
+        btnDayIcs: "📥 1日.ics",
+        btnDayIcsTitle: "この日だけの .ics を保存（iPhone標準カレンダー／同期Googleカレンダーへ1タップ追加）",
+        planMoveDaySelectTitle: "このスポットを移動する日を選択",
+        planMovedDayToast: "📅 「{title}」を Day {d} へ移動しルートを再計算しました",
+        planDragHandleTitle: "ドラッグして順番変更・別の日へ移動",
+        bgmOnLabel: "🔊 BGM 50%",
+        bgmMutedLabel: "🔇 BGM ミュート",
         planModeLabel: "経路ルート",
         planMode_driving: "🚗 車・交通目安",
         planMode_foot: "🚶 徒歩ストリート",
@@ -4076,7 +4293,7 @@
         btnIcsHelpToggle: "❓ 登録ガイド",
         planIcsTransitLabel: "🚆 移動区間も独立イベントとして出力",
         btnResetPlanTimes: "↺ 時刻リセット",
-        planIcsGuideHtml: "<div><strong>📌 <code>.ics</code> をカレンダーに取り込む方法（スポット別の時間枠を作成）：</strong></div><div>🍎 <strong>iPhone / Mac：</strong>「📅 全行程を書き出す (.ics)」後にファイルを開く →「すべて追加」（Google アカウント連携カレンダーも選択可能）。</div><div>🖥️ <strong>PC版 Google カレンダー：</strong><a href=\"https://calendar.google.com/calendar/r/settings/export\" target=\"_blank\" rel=\"noopener noreferrer\">Google カレンダー「インポート」画面 ↗</a> を開き、ダウンロードした <code>.ics</code> をアップロード（旅行用サブカレンダーを先に作ると色分け管理が簡単です）。</div><div>📱 <strong>Android でファイル取り込みが面倒な場合：</strong>各スポット右の <strong>📅</strong> から1秒で個別登録するか、「🤖 AI用プロンプト」を Gemini（カレンダー拡張対応）へ貼り付けてください！</div><div style=\"color:var(--muted);\">🌏 タイムゾーンは <code>Asia/Tokyo (GMT+9)</code> 固定です。</div>",
+        planIcsGuideHtml: "<div><strong>📌 カレンダーへの取り込み方法：</strong></div><div>🍎 <strong>iPhone / Safari：</strong>各日の <strong>📥 1日.ics</strong> または「📅 全行程を書き出す (.ics)」から「すべて追加」。Googleカレンダーリンクも iOS Safari 対応の UTC <code>/r/eventedit</code> 形式に改修済みです。</div><div>🖥️ <strong>PC版 Google カレンダー：</strong><a href=\"https://calendar.google.com/calendar/r/settings/export\" target=\"_blank\" rel=\"noopener noreferrer\">Google カレンダー「インポート」画面 ↗</a> で <code>.ics</code> をアップロード。</div><div>📝 <strong>Appleメモ連携：</strong>「📝 Appleメモ」からチェックリスト形式で行程をメモアプリへ送れます。</div><div style=\"color:var(--muted);\">🌏 タイムゾーンは <code>Asia/Tokyo (GMT+9)</code> 固定です。</div>",
         planStopGcalTitle: "このスポットだけを Google カレンダーへ登録",
         planEditTimeTitle: "クリックして開始・終了時刻を調整",
         planTimeSaveBtn: "適用",
@@ -4744,6 +4961,7 @@
       planCustomTimes: {},
       editingStopTimeKey: null,
       icsGuideOpen: false,
+      bgmMuted: false,
       plan: null,               // { title, days: number[][], travelMode, passIds, resolvedPassIds, drivePreset } | null
       q: "",
       region: "",
@@ -7054,8 +7272,12 @@
               <button class="mini-btn" type="button" onclick="toggleStopTimeEditor(${dayIdx}, ${p.id})">✕</button>
             </div>
           ` : "";
+          const dayMoveSelectHtml = nDays > 1
+            ? `<select class="plan-day-move-sel" title="${escapeHtml(t("planMoveDaySelectTitle"))}" onclick="event.stopPropagation()" onchange="planMoveStopToDay(${dayIdx}, ${sIdx}, Number(this.value))">${Array.from({ length: nDays }, (_, dOpt) => `<option value="${dOpt}" ${dOpt === dayIdx ? "selected" : ""}>D${dOpt + 1}</option>`).join("")}</select>`
+            : "";
           return `
-            <div class="plan-stop-row" onclick="focusPlaceById(${p.id})">
+            <div class="plan-stop-row" data-day="${dayIdx}" data-idx="${sIdx}" draggable="true" onclick="focusPlaceById(${p.id})">
+              <span class="plan-drag-handle" onclick="event.stopPropagation()" title="${escapeHtml(t("planDragHandleTitle"))}">⠿</span>
               <div class="plan-stop-num" style="background:${color};">${sIdx + 1}</div>
               <div class="plan-stop-main">
                 <div class="plan-stop-name">${escapeHtml(displayPlaceTitle(p))}${spotBadgeHtml}</div>
@@ -7065,7 +7287,7 @@
                 ${stopGcalUrl ? `<a class="mini-btn" href="${escapeHtml(stopGcalUrl)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(t("planStopGcalTitle"))}">📅</a>` : ""}
                 ${sIdx > 0 ? `<button class="mini-btn" type="button" title="${escapeHtml(t("planMoveUpTitle"))}" onclick="planMoveStop(${dayIdx}, ${sIdx}, -1)">↑</button>` : ""}
                 ${sIdx < stops.length - 1 ? `<button class="mini-btn" type="button" title="${escapeHtml(t("planMoveDownTitle"))}" onclick="planMoveStop(${dayIdx}, ${sIdx}, 1)">↓</button>` : ""}
-                ${nDays > 1 ? `<button class="mini-btn" type="button" title="${escapeHtml(t("planShiftDayTitle"))}" onclick="planShiftStopDay(${dayIdx}, ${sIdx})">D${((dayIdx + 1) % nDays) + 1}</button>` : ""}
+                ${dayMoveSelectHtml}
                 <button class="mini-btn" type="button" title="${escapeHtml(t("planSwapSpotTitle"))}" onclick="planSwapStop(${dayIdx}, ${sIdx})">🔀</button>
                 <button class="mini-btn" type="button" title="${escapeHtml(t("planRainSwapTitle"))}" onclick="planRainSwapStop(${dayIdx}, ${sIdx})">🌧️</button>
                 <button class="mini-btn" type="button" title="${escapeHtml(t("planRemoveStopTitle"))}" onclick="planRemoveStop(${dayIdx}, ${sIdx})">✕</button>
@@ -7109,7 +7331,7 @@
         const cachedTransit = dayTransitCache.get(transitKey);
         const transitBoxHtml = `<div class="plan-day-transit-box" id="planDayTransit_${dayIdx}" style="${cachedTransit ? "" : "display:none;"}">${cachedTransit ? buildDayTransitHtml(dayIdx, cachedTransit.text, cachedTransit.badgeKind) : ""}</div>`;
         return `
-          <div class="plan-day-card">
+          <div class="plan-day-card" data-day-card="${dayIdx}">
             <div class="plan-day-head">
               <div>
                 <div class="plan-day-title"><span class="plan-day-dot" style="background:${color};"></span><span>Day ${dayIdx + 1} · ${escapeHtml(dayDateInfo.iso)}</span></div>
@@ -7117,6 +7339,7 @@
               </div>
               <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;">
                 ${gcalUrl ? `<a class="mini-btn" href="${escapeHtml(gcalUrl)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(t("btnDayGcalTitle"))}">${escapeHtml(t("btnDayGcal"))} ↗</a>` : ""}
+                <button class="mini-btn" type="button" onclick="exportDayToIcs(${dayIdx})" title="${escapeHtml(t("btnDayIcsTitle"))}">${escapeHtml(t("btnDayIcs"))}</button>
                 <button class="mini-btn" type="button" onclick="analyzeDayTransit(${dayIdx})">${escapeHtml(t("btnDayTransit"))}</button>
                 ${gmapsUrl ? `<a class="mini-btn" href="${escapeHtml(gmapsUrl)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(t("planStopNavTitle"))}">${escapeHtml(t("planDayGmaps"))} ↗</a>` : ""}
               </div>
@@ -7128,6 +7351,7 @@
           </div>
         `;
       }).join("");
+      bindPlanStopDragHandlers(daysEl);
     }
 
     window.togglePlanPassChip = function(passId) {
@@ -7903,13 +8127,217 @@
       }
     }
 
-    function syncPlanPaceStyle() {
+    // 50%-volume looping Phonk / GigaChad synth engine (plus optional MP3 override via SITE_CONFIG.speedBgmUrl)
+    const SpeedBgmEngine = (() => {
+      const TARGET_VOL = 0.5;
+      let ctx = null;
+      let masterGain = null;
+      let timerId = null;
+      let stepIdx = 0;
+      let activePace = 0;
+      let running = false;
+      let audioEl = null;
+      let unlockBound = false;
+
+      const BASS_PATTERN = [55.0, 0, 55.0, 65.41, 55.0, 0, 73.42, 65.41, 49.0, 0, 49.0, 55.0, 49.0, 61.74, 55.0, 0];
+      const COWBELL_PATTERN = [440, 523.25, 0, 523.25, 659.25, 0, 523.25, 587.33, 440, 0, 523.25, 587.33, 659.25, 587.33, 523.25, 0];
+
+      function ensureCtx() {
+        const AC = typeof window !== "undefined" ? (window.AudioContext || window.webkitAudioContext) : null;
+        if (!AC) return null;
+        if (!ctx) {
+          ctx = new AC();
+          masterGain = ctx.createGain();
+          masterGain.gain.value = TARGET_VOL;
+          masterGain.connect(ctx.destination);
+        }
+        return ctx;
+      }
+
+      function playKick(t) {
+        if (!ctx || !masterGain) return;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(128, t);
+        osc.frequency.exponentialRampToValueAtTime(38, t + 0.14);
+        g.gain.setValueAtTime(0.75, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+        osc.connect(g);
+        g.connect(masterGain);
+        osc.start(t);
+        osc.stop(t + 0.19);
+      }
+
+      function playCowbell(t, freq) {
+        if (!ctx || !masterGain || !freq) return;
+        const osc1 = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
+        const filter = ctx.createBiquadFilter();
+        const g = ctx.createGain();
+        osc1.type = "square";
+        osc2.type = "sawtooth";
+        osc1.frequency.setValueAtTime(freq, t);
+        osc2.frequency.setValueAtTime(freq * 1.48, t);
+        filter.type = "bandpass";
+        filter.frequency.setValueAtTime(1150, t);
+        filter.Q.value = 1.6;
+        g.gain.setValueAtTime(0.28, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.19);
+        osc1.connect(filter);
+        osc2.connect(filter);
+        filter.connect(g);
+        g.connect(masterGain);
+        osc1.start(t);
+        osc2.start(t);
+        osc1.stop(t + 0.2);
+        osc2.stop(t + 0.2);
+      }
+
+      function playBass(t, freq) {
+        if (!ctx || !masterGain || !freq) return;
+        const osc = ctx.createOscillator();
+        const filter = ctx.createBiquadFilter();
+        const g = ctx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(freq, t);
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(280, t);
+        g.gain.setValueAtTime(0.45, t);
+        g.gain.exponentialRampToValueAtTime(0.01, t + 0.21);
+        osc.connect(filter);
+        filter.connect(g);
+        g.connect(masterGain);
+        osc.start(t);
+        osc.stop(t + 0.22);
+      }
+
+      function tick() {
+        if (!running || !ctx) return;
+        if (ctx.state === "suspended") return;
+        const now = ctx.currentTime + 0.02;
+        const s = stepIdx % 16;
+        if (s % 4 === 0) playKick(now);
+        playBass(now, BASS_PATTERN[s]);
+        playCowbell(now, COWBELL_PATTERN[s]);
+        stepIdx++;
+      }
+
+      function bindUnlockOnce() {
+        if (unlockBound || typeof window === "undefined") return;
+        unlockBound = true;
+        const resume = () => {
+          unlockBound = false;
+          window.removeEventListener("pointerdown", resume);
+          window.removeEventListener("touchstart", resume);
+          window.removeEventListener("click", resume);
+          window.removeEventListener("keydown", resume);
+          if (!state.bgmMuted && activePace >= 20) {
+            start(activePace, true);
+          }
+        };
+        window.addEventListener("pointerdown", resume, { passive: true });
+        window.addEventListener("touchstart", resume, { passive: true });
+        window.addEventListener("click", resume, { passive: true });
+        window.addEventListener("keydown", resume, { passive: true });
+      }
+
+      function start(pace, fromUserGesture = false) {
+        activePace = pace;
+        if (state.bgmMuted || pace < 20) {
+          stop();
+          return;
+        }
+        const customUrl = String(SITE_CONFIG.speedBgmUrl || "").trim();
+        if (customUrl && typeof Audio === "function") {
+          try {
+            if (!audioEl || audioEl.src !== customUrl) {
+              audioEl = new Audio(customUrl);
+              audioEl.loop = true;
+            }
+            audioEl.volume = TARGET_VOL;
+            const p = audioEl.play();
+            if (p && typeof p.then === "function") {
+              running = true;
+              p.catch(() => {
+                startSynth(pace, fromUserGesture);
+              });
+              return;
+            }
+          } catch {}
+        }
+        startSynth(pace, fromUserGesture);
+      }
+
+      function startSynth(pace, fromUserGesture) {
+        const ac = ensureCtx();
+        if (!ac) return;
+        if (masterGain) masterGain.gain.value = TARGET_VOL;
+        if (ac.state === "suspended") {
+          if (fromUserGesture && typeof ac.resume === "function") {
+            ac.resume().catch(() => {});
+          } else {
+            bindUnlockOnce();
+          }
+        }
+        if (timerId) clearInterval(timerId);
+        running = true;
+        const bpm = pace >= 30 ? 156 : 132;
+        const stepMs = Math.round((60 / bpm / 4) * 1000);
+        tick();
+        timerId = setInterval(tick, stepMs);
+      }
+
+      function stop() {
+        running = false;
+        if (timerId) {
+          clearInterval(timerId);
+          timerId = null;
+        }
+        if (audioEl) {
+          try { audioEl.pause(); } catch {}
+        }
+      }
+
+      return {
+        volume: TARGET_VOL,
+        start,
+        stop,
+        isPlaying: () => running && !state.bgmMuted,
+      };
+    })();
+    window.SpeedBgmEngine = SpeedBgmEngine;
+
+    function syncPlanPaceStyle(fromUserGesture = false) {
       const pSel = document.getElementById("planPaceSelect");
       const val = Number((pSel && pSel.value) || state.planPace || 10);
-      const isSpeed = val >= 20;
-      if (pSel) pSel.classList.toggle("pace-speed-active", isSpeed);
+      const isMarch = val === 10;
+      const isSpeed = val === 20;
+      const isShadow = val >= 30;
+      if (pSel) {
+        pSel.classList.toggle("pace-march-active", isMarch);
+        pSel.classList.toggle("pace-speed-active", isSpeed);
+        pSel.classList.toggle("pace-shadow-active", isShadow);
+      }
       if (document?.documentElement?.setAttribute) {
-        document.documentElement.setAttribute("data-speed-mode", isSpeed ? "on" : "off");
+        const mode = isShadow ? "crimson" : (isSpeed ? "on" : "off");
+        document.documentElement.setAttribute("data-speed-mode", mode);
+      }
+      const bgmBtn = document.getElementById("btnSpeedBgmToggle");
+      if (val >= 20) {
+        if (bgmBtn) {
+          bgmBtn.style.display = "inline-flex";
+          bgmBtn.classList.toggle("is-muted", Boolean(state.bgmMuted));
+          bgmBtn.textContent = state.bgmMuted ? t("bgmMutedLabel") : t("bgmOnLabel");
+        }
+        if (!state.bgmMuted) {
+          SpeedBgmEngine.start(val, fromUserGesture);
+        } else {
+          SpeedBgmEngine.stop();
+        }
+      } else {
+        if (bgmBtn) bgmBtn.style.display = "none";
+        SpeedBgmEngine.stop();
       }
     }
 
@@ -8083,15 +8511,137 @@
     };
     window.planShiftStopDay = function(dayIdx, stopIdx) {
       if (!state.plan || state.plan.days.length < 2) return;
-      const [id] = state.plan.days[dayIdx].splice(stopIdx, 1);
       const nextDay = (dayIdx + 1) % state.plan.days.length;
-      state.plan.days[nextDay].push(id);
-      const stops = state.plan.days[nextDay].map(x => placeById.get(x)).filter(Boolean);
-      const { startAnchor, endAnchor } = getDayStartEndAnchors(state.plan, nextDay);
-      state.plan.days[nextDay] = optimizeDayOrder(stops, startAnchor, endAnchor).map(p => p.id);
+      window.planMoveStopToDay(dayIdx, stopIdx, nextDay);
+    };
+    window.planMoveStopToDay = function(fromDayIdx, stopIdx, toDayIdx) {
+      if (!state.plan || !Array.isArray(state.plan.days)) return;
+      if (fromDayIdx === toDayIdx || toDayIdx < 0 || toDayIdx >= state.plan.days.length) return;
+      if (!state.plan.days[fromDayIdx] || stopIdx < 0 || stopIdx >= state.plan.days[fromDayIdx].length) return;
+      const [id] = state.plan.days[fromDayIdx].splice(stopIdx, 1);
+      const movedPlace = placeById.get(id);
+      state.plan.days[toDayIdx].push(id);
+      const stops = state.plan.days[toDayIdx].map(x => placeById.get(x)).filter(Boolean);
+      const { startAnchor, endAnchor } = getDayStartEndAnchors(state.plan, toDayIdx);
+      state.plan.days[toDayIdx] = optimizeDayOrder(stops, startAnchor, endAnchor).map(p => p.id);
       renderPlanMapAndRoutes(false);
       renderTripConceptCard(false);
+      if (movedPlace) {
+        showToast(t("planMovedDayToast", { title: displayPlaceTitle(movedPlace), d: toDayIdx + 1 }));
+      }
     };
+    window.planReorderStop = function(fromDayIdx, fromStopIdx, toDayIdx, toStopIdx) {
+      if (!state.plan || !Array.isArray(state.plan.days)) return;
+      const fromArr = state.plan.days[fromDayIdx];
+      const toArr = state.plan.days[toDayIdx];
+      if (!fromArr || !toArr || fromStopIdx < 0 || fromStopIdx >= fromArr.length) return;
+      const [movedId] = fromArr.splice(fromStopIdx, 1);
+      let insertAt = Number.isFinite(toStopIdx) ? toStopIdx : toArr.length;
+      if (fromDayIdx === toDayIdx && fromStopIdx < insertAt) {
+        insertAt = Math.max(0, insertAt - 1);
+      }
+      insertAt = Math.max(0, Math.min(toArr.length, insertAt));
+      toArr.splice(insertAt, 0, movedId);
+      renderPlanMapAndRoutes(false);
+      renderTripConceptCard(false);
+      if (fromDayIdx !== toDayIdx) {
+        const movedPlace = placeById.get(movedId);
+        if (movedPlace) showToast(t("planMovedDayToast", { title: displayPlaceTitle(movedPlace), d: toDayIdx + 1 }));
+      }
+    };
+    let planDragPayload = null;
+    function bindPlanStopDragHandlers(container) {
+      if (!container || typeof container.querySelectorAll !== "function") return;
+      const clearMarkers = () => {
+        container.querySelectorAll(".plan-stop-row").forEach(r => {
+          r.classList.remove("is-dragging", "drag-over-top", "drag-over-bottom");
+        });
+      };
+      container.querySelectorAll(".plan-stop-row[data-day]").forEach(row => {
+        row.addEventListener("dragstart", e => {
+          const d = Number(row.dataset.day);
+          const i = Number(row.dataset.idx);
+          planDragPayload = { dayIdx: d, stopIdx: i };
+          row.classList.add("is-dragging");
+          if (e.dataTransfer) {
+            e.dataTransfer.effectAllowed = "move";
+            try { e.dataTransfer.setData("text/plain", `${d}:${i}`); } catch {}
+          }
+        });
+        row.addEventListener("dragover", e => {
+          if (!planDragPayload) return;
+          e.preventDefault();
+          const rect = row.getBoundingClientRect ? row.getBoundingClientRect() : { top: 0, height: 40 };
+          const after = (e.clientY - rect.top) > rect.height / 2;
+          row.classList.toggle("drag-over-top", !after);
+          row.classList.toggle("drag-over-bottom", after);
+        });
+        row.addEventListener("dragleave", () => {
+          row.classList.remove("drag-over-top", "drag-over-bottom");
+        });
+        row.addEventListener("drop", e => {
+          e.preventDefault();
+          if (!planDragPayload) return;
+          const targetDay = Number(row.dataset.day);
+          const targetIdx = Number(row.dataset.idx);
+          const rect = row.getBoundingClientRect ? row.getBoundingClientRect() : { top: 0, height: 40 };
+          const after = (e.clientY - rect.top) > rect.height / 2;
+          const payload = planDragPayload;
+          planDragPayload = null;
+          clearMarkers();
+          window.planReorderStop(payload.dayIdx, payload.stopIdx, targetDay, targetIdx + (after ? 1 : 0));
+        });
+        row.addEventListener("dragend", () => {
+          planDragPayload = null;
+          clearMarkers();
+        });
+        const handle = row.querySelector(".plan-drag-handle");
+        if (handle) {
+          let touchStart = null;
+          let lastHoverRow = null;
+          let lastAfter = false;
+          handle.addEventListener("touchstart", e => {
+            if (!e.touches || !e.touches[0]) return;
+            touchStart = { dayIdx: Number(row.dataset.day), stopIdx: Number(row.dataset.idx) };
+            row.classList.add("is-dragging");
+          }, { passive: true });
+          handle.addEventListener("touchmove", e => {
+            if (!touchStart || !e.touches || !e.touches[0]) return;
+            e.preventDefault();
+            const touch = e.touches[0];
+            const el = typeof document.elementFromPoint === "function"
+              ? document.elementFromPoint(touch.clientX, touch.clientY)
+              : null;
+            const hoverRow = el && el.closest ? el.closest(".plan-stop-row[data-day]") : null;
+            clearMarkers();
+            row.classList.add("is-dragging");
+            if (hoverRow) {
+              const rect = hoverRow.getBoundingClientRect();
+              lastAfter = (touch.clientY - rect.top) > rect.height / 2;
+              hoverRow.classList.toggle("drag-over-top", !lastAfter);
+              hoverRow.classList.toggle("drag-over-bottom", lastAfter);
+              lastHoverRow = hoverRow;
+            }
+          }, { passive: false });
+          handle.addEventListener("touchend", () => {
+            if (!touchStart) return;
+            const src = touchStart;
+            const dstRow = lastHoverRow;
+            const after = lastAfter;
+            touchStart = null;
+            lastHoverRow = null;
+            clearMarkers();
+            if (dstRow) {
+              const dstDay = Number(dstRow.dataset.day);
+              const dstIdx = Number(dstRow.dataset.idx);
+              if (dstDay !== src.dayIdx || dstIdx !== src.stopIdx) {
+                window.planReorderStop(src.dayIdx, src.stopIdx, dstDay, dstIdx + (after ? 1 : 0));
+              }
+            }
+          }, { passive: true });
+        }
+      });
+    }
     window.planSwapStop = function(dayIdx, stopIdx) {
       if (!state.plan || !state.plan.days[dayIdx]) return;
       const cur = placeById.get(state.plan.days[dayIdx][stopIdx]);
@@ -8168,6 +8718,20 @@
       return `${ymd}T${hh}${mm}00`;
     }
 
+    // Convert Asia/Tokyo (UTC+9, no DST) local date + minutes to strict UTC YYYYMMDDTHHMMSSZ for iOS Safari Google Calendar links
+    function formatGoogleCalUtcDateTime(isoDate, totalMinutes) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(isoDate || ""));
+      const now = new Date();
+      const y = m ? Number(m[1]) : now.getUTCFullYear();
+      const mo = m ? Number(m[2]) : (now.getUTCMonth() + 1);
+      const d = m ? Number(m[3]) : now.getUTCDate();
+      const clamped = Math.max(0, Math.min(23 * 60 + 55, Math.round(totalMinutes)));
+      const utcMs = Date.UTC(y, mo - 1, d, Math.floor(clamped / 60), clamped % 60, 0) - 9 * 3600 * 1000;
+      const dt = new Date(utcMs);
+      const p2 = v => String(v).padStart(2, "0");
+      return `${dt.getUTCFullYear()}${p2(dt.getUTCMonth() + 1)}${p2(dt.getUTCDate())}T${p2(dt.getUTCHours())}${p2(dt.getUTCMinutes())}00Z`;
+    }
+
     function buildCoordMapsUrl(lat, lng) {
       return `https://maps.google.com/?q=${Number(lat).toFixed(5)},${Number(lng).toFixed(5)}`;
     }
@@ -8217,12 +8781,17 @@
       let endEvent = null;
 
       const n = stops.length;
+      const shadowClone = n >= 24;
       const hyperSpeed = n >= 18;
       const earlyHeavy = n >= 12;
       if (startAnchor) {
         const isAp = startAnchor.kind === "airport";
-        const startMin = hyperSpeed ? (isAp ? 6 * 60 + 15 : 6 * 60 + 25) : (earlyHeavy ? (isAp ? 7 * 60 : 7 * 60 + 15) : (isAp ? 8 * 60 : 8 * 60 + 25));
-        const endMin = hyperSpeed ? (isAp ? 6 * 60 + 35 : 6 * 60 + 40) : (earlyHeavy ? (isAp ? 7 * 60 + 25 : 7 * 60 + 30) : (isAp ? 8 * 60 + 35 : 8 * 60 + 40));
+        const startMin = shadowClone
+          ? (isAp ? 5 * 60 + 30 : 5 * 60 + 35)
+          : (hyperSpeed ? (isAp ? 6 * 60 + 15 : 6 * 60 + 25) : (earlyHeavy ? (isAp ? 7 * 60 : 7 * 60 + 15) : (isAp ? 8 * 60 : 8 * 60 + 25)));
+        const endMin = shadowClone
+          ? (5 * 60 + 45)
+          : (hyperSpeed ? (isAp ? 6 * 60 + 35 : 6 * 60 + 40) : (earlyHeavy ? (isAp ? 7 * 60 + 25 : 7 * 60 + 30) : (isAp ? 8 * 60 + 35 : 8 * 60 + 40)));
         const url = buildCoordMapsUrl(startAnchor.lat, startAnchor.lng);
         const firstLeg = metrics.legs && metrics.legs[0];
         startEvent = {
@@ -8249,27 +8818,33 @@
         for (let i = 0; i < n - 1; i++) {
           const leg = metrics.legs && metrics.legs[startAnchor ? i + 1 : i];
           const rawMin = leg && Number.isFinite(leg.min) ? Math.round(leg.min) : 10;
-          interGaps.push(hyperSpeed
-            ? Math.max(5, Math.min(20, rawMin + 2))
-            : (earlyHeavy ? Math.max(8, Math.min(35, rawMin + 3)) : Math.max(10, Math.min(60, rawMin + 5))));
+          interGaps.push(shadowClone
+            ? Math.max(4, Math.min(12, rawMin + 1))
+            : (hyperSpeed
+              ? Math.max(5, Math.min(20, rawMin + 2))
+              : (earlyHeavy ? Math.max(8, Math.min(35, rawMin + 3)) : Math.max(10, Math.min(60, rawMin + 5)))));
         }
         const totalGap = interGaps.reduce((s, g) => s + g, 0);
         const totalBaseStay = baseStays.reduce((s, v) => s + v, 0);
-        const budgetStay = hyperSpeed
-          ? Math.max(200, 960 - totalGap)
-          : (earlyHeavy ? Math.max(150, 860 - totalGap) : Math.max(120, 750 - totalGap));
+        const budgetStay = shadowClone
+          ? Math.max(360, 990 - totalGap)
+          : (hyperSpeed
+            ? Math.max(200, 960 - totalGap)
+            : (earlyHeavy ? Math.max(150, 860 - totalGap) : Math.max(120, 750 - totalGap)));
         const scale = (n >= 2 && totalBaseStay > budgetStay) ? (budgetStay / totalBaseStay) : 1;
-        const floorStay = hyperSpeed ? 15 : (earlyHeavy ? 20 : 25);
+        const floorStay = shadowClone ? 12 : (hyperSpeed ? 15 : (earlyHeavy ? 20 : 25));
         const scaledStays = baseStays.map(v => Math.max(floorStay, Math.round(v * scale)));
 
-        let cursorMin = n === 1 ? 11 * 60 : (hyperSpeed ? 6 * 60 + 45 : (earlyHeavy ? 7 * 60 + 30 : 9 * 60));
+        let cursorMin = n === 1 ? 11 * 60 : (shadowClone ? 5 * 60 + 45 : (hyperSpeed ? 6 * 60 + 45 : (earlyHeavy ? 7 * 60 + 30 : 9 * 60)));
         if (startEvent) {
           const firstLeg = metrics.legs && metrics.legs[0];
-          const firstGap = hyperSpeed
-            ? Math.max(6, Math.min(25, (firstLeg && Number.isFinite(firstLeg.min) ? Math.round(firstLeg.min) : 6) + 2))
-            : (earlyHeavy
-              ? Math.max(8, Math.min(35, (firstLeg && Number.isFinite(firstLeg.min) ? Math.round(firstLeg.min) : 8) + 3))
-              : Math.max(10, Math.min(55, (firstLeg && Number.isFinite(firstLeg.min) ? Math.round(firstLeg.min) : 10) + 5)));
+          const firstGap = shadowClone
+            ? Math.max(4, Math.min(12, (firstLeg && Number.isFinite(firstLeg.min) ? Math.round(firstLeg.min) : 6) + 1))
+            : (hyperSpeed
+              ? Math.max(6, Math.min(25, (firstLeg && Number.isFinite(firstLeg.min) ? Math.round(firstLeg.min) : 6) + 2))
+              : (earlyHeavy
+                ? Math.max(8, Math.min(35, (firstLeg && Number.isFinite(firstLeg.min) ? Math.round(firstLeg.min) : 8) + 3))
+                : Math.max(10, Math.min(55, (firstLeg && Number.isFinite(firstLeg.min) ? Math.round(firstLeg.min) : 10) + 5))));
           cursorMin = Math.max(cursorMin, startEvent.endMin + firstGap);
         }
 
@@ -8281,12 +8856,12 @@
           if (custom && Number.isFinite(custom.startMin) && Number.isFinite(custom.endMin)) {
             const minAllowed = stopEvents.length
               ? (stopEvents[stopEvents.length - 1].endMin + 5)
-              : (startEvent ? startEvent.endMin + 5 : 6 * 60);
+              : (startEvent ? startEvent.endMin + 5 : 5 * 60 + 30);
             startMin = Math.max(minAllowed, custom.startMin);
-            dur = Math.max(15, custom.endMin - custom.startMin);
+            dur = Math.max(12, custom.endMin - custom.startMin);
           }
-          startMin = Math.min(22 * 60 + 45, startMin);
-          const endMin = Math.min(23 * 60 + 30, startMin + dur);
+          startMin = Math.min(23 * 60 + 15, startMin);
+          const endMin = Math.min(23 * 60 + 30, Math.max(startMin + 10, startMin + dur));
           cursorMin = endMin + (idx < n - 1 ? interGaps[idx] : 0);
 
           const slot = getStopSlotLabel(p, idx, n);
@@ -8322,9 +8897,11 @@
         const isAp = endAnchor.kind === "airport";
         const lastStopEnd = stopEvents.length ? stopEvents[stopEvents.length - 1].endMin : 18 * 60;
         const lastLeg = metrics.legs && metrics.legs[metrics.legs.length - 1];
-        const tailGap = Math.max(12, Math.min(55, (lastLeg && Number.isFinite(lastLeg.min) ? Math.round(lastLeg.min) : 12) + 5));
-        const startMin = Math.min(23 * 60 + 20, Math.max(lastStopEnd + tailGap, n === 1 ? (isAp ? 18 * 60 + 30 : 20 * 60) : 21 * 60));
-        const endMin = Math.min(23 * 60 + 50, startMin + (isAp ? 60 : 30));
+        const tailGap = shadowClone
+          ? Math.max(4, Math.min(12, (lastLeg && Number.isFinite(lastLeg.min) ? Math.round(lastLeg.min) : 6) + 1))
+          : Math.max(12, Math.min(55, (lastLeg && Number.isFinite(lastLeg.min) ? Math.round(lastLeg.min) : 12) + 5));
+        const startMin = Math.min(23 * 60 + 35, Math.max(lastStopEnd + tailGap, n === 1 ? (isAp ? 18 * 60 + 30 : 20 * 60) : 21 * 60));
+        const endMin = Math.min(23 * 60 + 55, startMin + (shadowClone ? 20 : (isAp ? 60 : 30)));
         const url = buildCoordMapsUrl(endAnchor.lat, endAnchor.lng);
         endEvent = {
           kind: "end",
@@ -8456,12 +9033,82 @@
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = out.filename;
+      document.body.appendChild(a);
       a.click();
-      setTimeout(() => { try { URL.revokeObjectURL(a.href); } catch {} }, 4000);
+      a.remove();
+      setTimeout(() => { try { URL.revokeObjectURL(a.href); } catch {} }, 30000);
       state.icsGuideOpen = true;
       const guideEl = document.getElementById("planIcsGuide");
       if (guideEl) guideEl.classList.add("show");
       showToast(t("planIcsExportedToast", { days: out.daysCount, events: out.eventCount }));
+    };
+
+    window.exportDayToIcs = function(dayIdx) {
+      if (!state.plan || !Array.isArray(state.plan.days) || !state.plan.days[dayIdx]) {
+        showToast(t("planNeedPlanErr"));
+        return;
+      }
+      const dateVal = document.getElementById("planStartDateInput")?.value || state.planStartDate || getDefaultPlanStartDate();
+      state.planStartDate = dateVal;
+      const savedStart = state.planStartDate;
+      try {
+        const sched = scheduleDayEvents(state.plan, dayIdx);
+        const now = new Date();
+        const dtstamp = `${now.getUTCFullYear()}${String(now.getUTCMonth() + 1).padStart(2, "0")}${String(now.getUTCDate()).padStart(2, "0")}T${String(now.getUTCHours()).padStart(2, "0")}${String(now.getUTCMinutes()).padStart(2, "0")}${String(now.getUTCSeconds()).padStart(2, "0")}Z`;
+        const tripTitle = (document.getElementById("tripTitleInput")?.value || "").trim() || state.plan.title || "JPGO Japan Trip";
+        const dayTitle = `${tripTitle} - Day ${dayIdx + 1}`;
+        const rawLines = [
+          "BEGIN:VCALENDAR",
+          "VERSION:2.0",
+          "PRODID:-//JPGO Japan Map//Trip Planner v25//EN",
+          "CALSCALE:GREGORIAN",
+          "METHOD:PUBLISH",
+          `X-WR-CALNAME:${escapeIcsText(dayTitle)}`,
+          "X-WR-TIMEZONE:Asia/Tokyo",
+          "BEGIN:VTIMEZONE",
+          "TZID:Asia/Tokyo",
+          "X-LIC-LOCATION:Asia/Tokyo",
+          "BEGIN:STANDARD",
+          "TZOFFSETFROM:+0900",
+          "TZOFFSETTO:+0900",
+          "TZNAME:JST",
+          "DTSTART:19700101T000000",
+          "END:STANDARD",
+          "END:VTIMEZONE",
+        ];
+        const dayItems = state.planIcsIncludeTransit
+          ? [...sched.events, ...(sched.transitEvents || [])].sort((a, b) => a.startMin - b.startMin)
+          : sched.events;
+        let eventCount = 0;
+        dayItems.forEach((ev, evIdx) => {
+          eventCount++;
+          rawLines.push(
+            "BEGIN:VEVENT",
+            `UID:jpgo-${sched.dateInfo.ymd}-d${dayIdx + 1}-e${evIdx + 1}-${eventCount}@jpgo-map`,
+            `DTSTAMP:${dtstamp}`,
+            `DTSTART;TZID=Asia/Tokyo:${formatIcsDateTime(sched.dateInfo.ymd, ev.startMin)}`,
+            `DTEND;TZID=Asia/Tokyo:${formatIcsDateTime(sched.dateInfo.ymd, ev.endMin)}`,
+            `SUMMARY:${escapeIcsText(ev.summary)}`,
+            `LOCATION:${escapeIcsText(ev.location)}`,
+            `DESCRIPTION:${escapeIcsText(ev.description)}`,
+            ev.url ? `URL:${ev.url}` : "",
+            "END:VEVENT"
+          );
+        });
+        rawLines.push("END:VCALENDAR");
+        const icsText = rawLines.filter(Boolean).map(foldIcsLine).join("\r\n") + "\r\n";
+        const blob = new Blob([icsText], { type: "text/calendar;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `jpgo_day${dayIdx + 1}_${sched.dateInfo.iso}.ics`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => { try { URL.revokeObjectURL(a.href); } catch {} }, 30000);
+        showToast(t("planIcsExportedToast", { days: 1, events: eventCount }));
+      } finally {
+        state.planStartDate = savedStart;
+      }
     };
 
     function buildStopGoogleCalendarUrl(plan, dayIdx, stopIdx, schedOverride = null) {
@@ -8470,16 +9117,22 @@
       if (!stopEv || !stopEv.place) return "";
       const p = stopEv.place;
       const titleDisp = displayPlaceTitle(p);
-      const datesParam = `${formatIcsDateTime(sched.dateInfo.ymd, stopEv.startMin)}/${formatIcsDateTime(sched.dateInfo.ymd, stopEv.endMin)}`;
-      const params = new URLSearchParams({
-        action: "TEMPLATE",
-        text: `[JPGO] ${titleDisp}`,
-        dates: datesParam,
-        ctz: "Asia/Tokyo",
-        location: `${titleDisp} (${displayPref(p.pref)})`,
-        details: stopEv.description,
-      });
-      return `https://calendar.google.com/calendar/render?${params.toString()}`;
+      const datesParam = `${formatGoogleCalUtcDateTime(sched.dateInfo.iso, stopEv.startMin)}/${formatGoogleCalUtcDateTime(sched.dateInfo.iso, stopEv.endMin)}`;
+      const makeUrl = detailsTxt => {
+        const params = new URLSearchParams({
+          text: `[JPGO] ${titleDisp}`,
+          dates: datesParam,
+          ctz: "Asia/Tokyo",
+          location: `${titleDisp} (${displayPref(p.pref)})`,
+          details: detailsTxt,
+        });
+        return `https://calendar.google.com/calendar/r/eventedit?${params.toString()}`;
+      };
+      let url = makeUrl(stopEv.description);
+      if (url.length > 1650) {
+        url = makeUrl(`${titleDisp} — ${p.url || buildCoordMapsUrl(p.lat, p.lng)}`);
+      }
+      return url;
     }
 
     window.toggleStopTimeEditor = function(dayIdx, placeId) {
@@ -8520,7 +9173,7 @@
       const tripTitle = (document.getElementById("tripTitleInput")?.value || "").trim() || plan.title || "JPGO Japan Trip";
       const firstStart = sched.events[0].startMin;
       const lastEnd = sched.events[sched.events.length - 1].endMin;
-      const datesParam = `${formatIcsDateTime(sched.dateInfo.ymd, firstStart)}/${formatIcsDateTime(sched.dateInfo.ymd, lastEnd)}`;
+      const datesParam = `${formatGoogleCalUtcDateTime(sched.dateInfo.iso, firstStart)}/${formatGoogleCalUtcDateTime(sched.dateInfo.iso, lastEnd)}`;
       const locationStr = sched.stops[0]
         ? `${displayPlaceTitle(sched.stops[0])} (${displayPref(sched.stops[0].pref)})`
         : (sched.startAnchor ? sched.startAnchor.name : "Japan");
@@ -8551,21 +9204,20 @@
 
       const makeUrl = detailsTxt => {
         const p = new URLSearchParams({
-          action: "TEMPLATE",
           text: `${tripTitle} - Day ${dayIdx + 1}`,
           dates: datesParam,
           ctz: "Asia/Tokyo",
           location: locationStr,
           details: detailsTxt,
         });
-        return `https://calendar.google.com/calendar/render?${p.toString()}`;
+        return `https://calendar.google.com/calendar/r/eventedit?${p.toString()}`;
       };
 
       let fullUrl = makeUrl(makeDetails(false));
-      if (fullUrl.length > 3500) {
+      if (fullUrl.length > 1650) {
         fullUrl = makeUrl(makeDetails(true));
       }
-      if (fullUrl.length > 3500) {
+      if (fullUrl.length > 1650) {
         const shortLines = [
           `Day ${dayIdx + 1} (${sched.dateInfo.iso})`,
           ...sched.stops.map((p, idx) => `${idx + 1}. ${displayPlaceTitle(p)}`),
@@ -8574,7 +9226,81 @@
         ].filter(Boolean);
         fullUrl = makeUrl(shortLines.join("\n"));
       }
+      if (fullUrl.length > 1650) {
+        const minimalLines = [
+          `Day ${dayIdx + 1} (${sched.dateInfo.iso}) · ${sched.stops.length} stops`,
+          ...sched.stops.slice(0, 12).map((p, idx) => `${idx + 1}. ${displayPlaceTitle(p)}`),
+          sched.stops.length > 12 ? `... (+${sched.stops.length - 12} more)` : "",
+          sched.endAnchor ? `Stay: ${sched.endAnchor.name}` : "",
+        ].filter(Boolean);
+        fullUrl = makeUrl(minimalLines.join("\n"));
+      }
+      if (fullUrl.length > 1650) {
+        fullUrl = makeUrl(`Day ${dayIdx + 1} (${sched.dateInfo.iso}) · ${sched.stops.length} stops`);
+      }
       return fullUrl;
+    }
+
+    function buildAppleNotesText(plan) {
+      if (!plan || !Array.isArray(plan.days) || !plan.days.length) return "";
+      const tripTitle = (document.getElementById("tripTitleInput")?.value || "").trim() || plan.title || "JPGO Japan Trip";
+      const lines = [
+        `🇯🇵 ${tripTitle}`,
+        `📅 ${state.planStartDate || getDefaultPlanStartDate()} (${plan.days.length}d · JPGO Japan Map)`,
+        "",
+      ];
+      plan.days.forEach((dayIds, dayIdx) => {
+        const sched = scheduleDayEvents(plan, dayIdx);
+        const dayStops = sched.stops || [];
+        lines.push(`=== Day ${dayIdx + 1} · ${sched.dateInfo.iso} (${dayStops.length} 站) ===`);
+        if (sched.startAnchor) {
+          lines.push(`☐ 起點：${sched.startAnchor.name}`);
+        }
+        dayStops.forEach((p, sIdx) => {
+          const ev = sched.stopEvents && sched.stopEvents[sIdx];
+          const timeStr = ev ? `${formatMinToHHMM(ev.startMin)}–${formatMinToHHMM(ev.endMin)} ` : "";
+          const mapUrl = p.url || buildCoordMapsUrl(p.lat, p.lng);
+          lines.push(`☐ ${sIdx + 1}. ${timeStr}${displayPlaceTitle(p)} (${displayPref(p.pref)})`);
+          lines.push(`   ${mapUrl}`);
+        });
+        if (sched.endAnchor) {
+          lines.push(`☐ 宿／終點：${sched.endAnchor.name}`);
+        }
+        if (sched.gmapsUrl) {
+          lines.push(`🧭 當日路線：${sched.gmapsUrl}`);
+        }
+        lines.push("");
+      });
+      return lines.join("\n").trim();
+    }
+
+    function buildStarredAppleNotesText() {
+      const items = PLACES.filter(p => userState.starred.has(p.id));
+      if (!items.length) return "";
+      const title = (document.getElementById("tripTitleInput")?.value || "").trim() || "JPGO 我的日本行程";
+      const lines = [`🇯🇵 ${title} (${items.length})`, ""];
+      items.forEach((p, idx) => {
+        const mapUrl = p.url || buildCoordMapsUrl(p.lat, p.lng);
+        lines.push(`☐ ${idx + 1}. ${displayPlaceTitle(p)} (${displayPref(p.pref)} · ${displayCat(p.cat)})`);
+        lines.push(`   ${mapUrl}`);
+      });
+      return lines.join("\n");
+    }
+
+    async function exportToAppleNotes(title, text) {
+      if (!text) {
+        showToast(t("planNeedPlanErr"));
+        return;
+      }
+      if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+        try {
+          await navigator.share({ title: title || "JPGO Notes", text });
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
+      copyToClipboard(text, t("appleNotesCopiedToast"));
     }
 
     function getAiBadgeInfo(badgeKind) {
@@ -8903,8 +9629,10 @@
       else if (/(一週|一周|7天|7日)/.test(txt)) days = 7;
 
       let pace = 10;
-      if (/(甲亢|ishowspeed|i\s*show\s*speed|20站|狂奔|閃電俠|光速)/i.test(txt)) pace = 20;
+      if (/(影分身|瞬間移動|瞬移|30站|分身|shadow\s*clone|teleport)/i.test(txt)) pace = 30;
+      else if (/(甲亢|ishowspeed|i\s*show\s*speed|20站|狂奔|閃電俠|光速)/i.test(txt)) pace = 20;
       else if (/(極限|體能王|時間管理|sasuke|ninja|15站|狂魔|爆肝)/i.test(txt)) pace = 15;
+      else if (/(輪椅|無障礙|空間認知|路痴|方向感|2站|一天2|wheelchair|accessible)/i.test(txt)) pace = 2;
       else if (/(廢人|陽痿|萎靡|躺平|耍廢|只去1|一天1|1站|couch|lazy|完全脱力)/i.test(txt)) pace = 1;
       else if (/(悠閒|輕鬆|慢活|帶長輩|親子|孝親|不趕|relaxed|slow|chill|kids|parents|ゆったり|のんびり)/i.test(txt)) pace = 4;
       else if (/(適中|普通|一般|正常|balanced|normal|標準)/i.test(txt)) pace = 6;
@@ -9060,7 +9788,7 @@
         state.planPace = parsed.pace;
         const pSel = document.getElementById("planPaceSelect");
         if (pSel) pSel.value = String(parsed.pace);
-        syncPlanPaceStyle();
+        syncPlanPaceStyle(true);
       }
       if (parsed.style) {
         state.planStyle = parsed.style;
@@ -10088,8 +10816,15 @@
     });
     document.getElementById("planPaceSelect").onchange = e => {
       state.planPace = Number(e.target.value || 10);
-      syncPlanPaceStyle();
+      syncPlanPaceStyle(true);
     };
+    const btnSpeedBgmToggle = document.getElementById("btnSpeedBgmToggle");
+    if (btnSpeedBgmToggle) {
+      btnSpeedBgmToggle.onclick = () => {
+        state.bgmMuted = !state.bgmMuted;
+        syncPlanPaceStyle(true);
+      };
+    }
     document.getElementById("planDaysSelect").onchange = e => {
       state.planDays = Number(e.target.value || 3);
       populatePlanStayTargetSelect();
@@ -10161,6 +10896,14 @@
       if (state.plan) renderPlanDaysOnly();
     };
     document.getElementById("btnExportPlanIcs").onclick = () => exportPlanToIcs();
+    const btnExportAppleNotes = document.getElementById("btnExportAppleNotes");
+    if (btnExportAppleNotes) {
+      btnExportAppleNotes.onclick = () => {
+        const txt = buildAppleNotesText(state.plan);
+        const title = (document.getElementById("tripTitleInput")?.value || "").trim() || (state.plan && state.plan.title) || "JPGO Japan Trip";
+        exportToAppleNotes(title, txt);
+      };
+    }
     document.getElementById("btnIcsHelpToggle").onclick = () => {
       state.icsGuideOpen = !state.icsGuideOpen;
       const guideEl = document.getElementById("planIcsGuide");
@@ -10249,6 +10992,16 @@
       const prefix = currentLang === "en" ? t("siteExportPrefix") : SITE_CONFIG.exportPrefix;
       exportPlacesCsv(items, `${prefix}_${label}`);
     };
+
+    const btnTripAppleNotes = document.getElementById("btnTripAppleNotes");
+    if (btnTripAppleNotes) {
+      btnTripAppleNotes.onclick = () => {
+        if (userState.starred.size === 0) return showToast(t("shareNeedOne"));
+        const txt = buildStarredAppleNotesText();
+        const title = (document.getElementById("tripTitleInput")?.value || "").trim() || "JPGO Japan Trip";
+        exportToAppleNotes(title, txt);
+      };
+    }
 
     document.getElementById("btnClearTrip").onclick = () => {
       if (userState.starred.size === 0) return showToast(t("tripAlreadyEmpty"));
@@ -10519,6 +11272,7 @@
           openAnimeDetail(state.activeDetail.work, state.activeDetail.pt, state.activeDetail.lookupKey, false);
         }
       }
+      syncPlanPaceStyle(false);
       updateSheetHandleLabel();
     }
 
@@ -10536,6 +11290,7 @@
     updateAnitabiPortalLink();
     initFilters();
     applyLanguage(currentLang, false);
+    syncPlanPaceStyle(false);
     applyFilters(false);
     checkInitialSharedTrip();
     updateSheetHandleLabel();
