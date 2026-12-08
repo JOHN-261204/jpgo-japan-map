@@ -993,6 +993,74 @@
       font-size: 11.5px;
       padding: 6px 9px;
     }
+    .plan-cal-subrow {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .plan-ics-guide {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: color-mix(in srgb, var(--accent) 7%, var(--surface-solid));
+      border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--border));
+      font-size: 11px;
+      line-height: 1.5;
+      color: var(--text);
+    }
+    .plan-ics-guide.show { display: flex; }
+    .plan-ics-guide a {
+      color: var(--accent);
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .plan-time-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--border));
+      background: color-mix(in srgb, var(--accent) 10%, var(--surface-2));
+      color: var(--accent);
+      cursor: pointer;
+      font-family: inherit;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+    .plan-time-pill:hover {
+      background: color-mix(in srgb, var(--accent) 18%, var(--surface-2));
+    }
+    .plan-time-pill.custom {
+      background: color-mix(in srgb, #10b981 14%, var(--surface-solid));
+      border-color: color-mix(in srgb, #10b981 45%, var(--border));
+      color: #047857;
+    }
+    [data-theme="dark"] .plan-time-pill.custom { color: #34d399; }
+    .plan-time-editor {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      padding: 6px 8px;
+      margin: 2px 0 4px 28px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 11px;
+    }
+    .plan-time-editor input[type="time"] {
+      width: auto;
+      font-size: 11px;
+      padding: 3px 5px;
+    }
     .plan-route-status {
       font-size: 11px;
       color: var(--muted);
@@ -2637,6 +2705,21 @@
               <label for="planStartDateInput" class="plan-cal-lbl" data-i18n="planStartDateLabel">📆 出發日</label>
               <input type="date" id="planStartDateInput" />
               <button class="btn" id="btnExportPlanIcs" type="button" data-i18n="btnExportPlanIcs">📅 匯出整趟行程 (.ics)</button>
+              <button class="btn" id="btnIcsHelpToggle" type="button" data-i18n="btnIcsHelpToggle">❓ 匯入教學</button>
+            </div>
+            <div class="plan-cal-subrow">
+              <label class="plan-stay-ret-lbl">
+                <input type="checkbox" id="planIcsTransitChk" />
+                <span data-i18n="planIcsTransitLabel">🚆 交通移動也建成獨立活動框</span>
+              </label>
+              <button class="mini-btn" id="btnResetPlanTimes" type="button" style="display:none;" data-i18n="btnResetPlanTimes">↺ 重設時間</button>
+            </div>
+            <div class="plan-ics-guide" id="planIcsGuide" data-i18n-html="planIcsGuideHtml">
+              <div><strong>📌 怎麼把整趟 <code>.ics</code> 匯入日曆（每一站獨立時段框）？</strong></div>
+              <div>🍎 <strong>iPhone / Mac：</strong>按「📅 匯出整趟行程 (.ics)」下載後點開檔名 → 按「全部加入」（若要同步 Google 日曆，選你的 Google 帳號日曆即可）。</div>
+              <div>🖥️ <strong>電腦版 Google 日曆：</strong>打開 <a href="https://calendar.google.com/calendar/r/settings/export" target="_blank" rel="noopener noreferrer">Google 日曆「匯入及匯出」頁面 ↗</a> → 上傳剛下載的 <code>.ics</code> 檔（建議先左欄「＋新增其他日曆」建專屬旅遊日曆再匯入，方便整批上色與管理）。</div>
+              <div>📱 <strong>Android 手機不想匯入檔案？</strong>可直接點每站右側 <strong>📅</strong> 1 秒單站存入 Google 日曆，或複製「🤖 AI 提示詞」貼給 Gemini（支援日曆擴充功能直接幫你建滿整趟）！</div>
+              <div style="color:var(--muted);">🌏 時區採日本標準時間 <code>Asia/Tokyo (GMT+9)</code>，在台灣先看到早 1 小時為正常現象，落地日本會自動對齊。</div>
             </div>
             <div class="plan-route-status" id="planRouteStatus"></div>
           </div>
@@ -2791,6 +2874,7 @@
     // 📝 版本更新日誌（精簡紀錄 v1 ~ 最新版，每次更新新增一行即可）
     // ============================================================
     const CHANGELOG_ITEMS = [
+      { v: "v21", zh: "升級日曆匯出體驗：加入 iPhone／Google 日曆圖文匯入教學與快捷連結、依景點類型與 OSRM 車程自動推算停留／轉場時間、點擊時間膠囊原地微調時段、支援把🚆交通移動也寫成獨立 .ics 活動框，以及每站獨立 📅 存入 Google 日曆按鈕", en: "Upgraded calendar export with .ics import guide + direct Google import link, category + OSRM transit time scheduling, clickable inline stop time editor, optional standalone transit blocks, and per-stop 📅 Google Calendar buttons", ja: "カレンダー連携を大幅強化：.ics 取り込みガイド＋直接リンク、施設カテゴリ＆実移動時間に応じた滞在時間配分、スポットごとの時間編集、移動枠の独立エクスポート、各スポット専用📅ボタンを追加" },
       { v: "v20", zh: "新增行事曆雙重匯出：出發日選單＋一鍵匯出整趟標準 .ics（Asia/Tokyo 時區、含地圖連結與營業時間），每日卡片右上新增「📅 存這天到 Google 日曆」一鍵開啟範本，並升級 AI 提示詞自動帶出出發日與日曆擴充引導", en: "Added dual Calendar export: Departure Date + full-trip .ics export (Asia/Tokyo timezone with Maps links & hours), per-day 1-click Google Calendar template button, and Calendar-aware AI prompt", ja: "カレンダー連携機能を追加：出発日選択＆全行程 .ics 書き出し（Asia/Tokyo／地図リンク・営業時間付）、各日カードに Googleカレンダー登録ボタンを追加し AI プロンプトも連携強化" },
       { v: "v19", zh: "「每日站數」新增「精神萎靡、陽痿、自由行廢人 (1)」與「行軍 (10)」選項，並預設「行軍 (10)」", en: "Added Low-Battery Couch Mode (1) & Ironman March (10) pace presets, with Ironman March (10) selected by default", ja: "1日の訪問数に「完全脱力・ゆる廃人 (1)」と「強行軍 (10)」を追加し、「強行軍 (10)」をデフォルトに設定" },
       { v: "v18", zh: "獨立強化「🏨 住宿點」三大設點按鈕（🗺️ 點地圖設住宿、🔍 關鍵字／挑收錄溫泉住宿、📋 貼座標／Google Maps 短網址自動解析），並支援地標詳情一鍵設為住宿起點", en: "Upgraded 3-way Stay Origin UI (Map Pick, Keyword & DB Hotel Picker, Clipboard Coords & Google Maps Short-URL Resolver) plus 1-tap Set as Stay on place cards", ja: "「🏨 宿泊拠点」3方式UIを大幅強化（地図クリック・検索＆収録宿リスト・座標/短縮URL自動解析）＆詳細カードからの1タップ設定に対応" },
@@ -3096,6 +3180,17 @@
         btnDayGcal: "📅 存這天到 Google 日曆",
         btnDayGcalTitle: "將這一天行程與地圖連結直接存到 Google 日曆",
         planStartDateAiPromptLine: "📆 出發日期（Day 1）：{date}（請依此日期往後順推每日星期與班次）",
+        btnIcsHelpToggle: "❓ 匯入教學",
+        planIcsTransitLabel: "🚆 交通移動也建成獨立活動框",
+        btnResetPlanTimes: "↺ 重設時間",
+        planIcsGuideHtml: "<div><strong>📌 怎麼把整趟 <code>.ics</code> 匯入日曆（每一站獨立時段框）？</strong></div><div>🍎 <strong>iPhone / Mac：</strong>按「📅 匯出整趟行程 (.ics)」下載後點開檔名 → 按「全部加入」（若要同步 Google 日曆，選你的 Google 帳號日曆即可）。</div><div>🖥️ <strong>電腦版 Google 日曆：</strong>打開 <a href=\"https://calendar.google.com/calendar/r/settings/export\" target=\"_blank\" rel=\"noopener noreferrer\">Google 日曆「匯入及匯出」頁面 ↗</a> → 上傳剛下載的 <code>.ics</code> 檔（建議先在左欄建專屬子日曆再匯入，方便上色與整批管理）。</div><div>📱 <strong>Android 手機不想匯入檔案？</strong>可直接點每站右側 <strong>📅</strong> 1 秒單站存入 Google 日曆，或複製「🤖 AI 提示詞」貼給 Gemini（支援日曆擴充直接幫你建滿整趟）！</div><div style=\"color:var(--muted);\">🌏 時區採日本標準時間 <code>Asia/Tokyo (GMT+9)</code>，在台灣先看到早 1 小時為正常現象，落地日本會自動對齊。</div>",
+        planStopGcalTitle: "把這一站獨立存成 Google 日曆時段框",
+        planEditTimeTitle: "點擊修改此站開始與結束時間",
+        planTimeSaveBtn: "套用",
+        planTimeResetBtn: "還原",
+        planTimeUpdatedToast: "🕒 已更新該站時段，後續順路時間與匯出將同步套用",
+        planTimeResetToast: "已還原全部自動排定時間",
+        planTransitEventPrefix: "🚆 移動",
         planTravelModeLabel: "🚄 出行方式",
         planTravelPass: "🎫 套票優先（大眾運輸）",
         planTravelDrive: "🚗 自駕推薦版本",
@@ -3493,6 +3588,17 @@
         btnDayGcal: "📅 Add to Google Cal",
         btnDayGcalTitle: "Save this day's stops, maps links & stay to Google Calendar",
         planStartDateAiPromptLine: "📆 Departure Date (Day 1): {date} (schedule day-of-week timetables from this date)",
+        btnIcsHelpToggle: "❓ Import Guide",
+        planIcsTransitLabel: "🚆 Include transit legs as separate events",
+        btnResetPlanTimes: "↺ Reset Times",
+        planIcsGuideHtml: "<div><strong>📌 How to import the full-trip <code>.ics</code> (individual time blocks per stop):</strong></div><div>🍎 <strong>iPhone / Mac:</strong> Tap \"📅 Export Full Trip (.ics)\", open the downloaded file → tap \"Add All\" (pick your synced Google account calendar if you want it in Google Calendar).</div><div>🖥️ <strong>Desktop Google Calendar:</strong> Open the <a href=\"https://calendar.google.com/calendar/r/settings/export\" target=\"_blank\" rel=\"noopener noreferrer\">Google Calendar Import page ↗</a> and upload the <code>.ics</code> file (creating a dedicated sub-calendar first keeps colors clean!).</div><div>📱 <strong>Android without file import:</strong> Tap <strong>📅</strong> on any individual stop row for a 1-second add, or paste the \"🤖 AI Prompt\" into Gemini with Google Calendar enabled!</div><div style=\"color:var(--muted);\">🌏 Events use <code>Asia/Tokyo (GMT+9)</code> and auto-adjust when your phone switches to Japan time.</div>",
+        planStopGcalTitle: "Save this single stop's time slot to Google Calendar",
+        planEditTimeTitle: "Click to customize start & end time",
+        planTimeSaveBtn: "Apply",
+        planTimeResetBtn: "Auto",
+        planTimeUpdatedToast: "🕒 Updated stop time — cascading downstream schedule & exports",
+        planTimeResetToast: "Reset all custom stop times to auto schedule",
+        planTransitEventPrefix: "🚆 Transit",
         planTravelModeLabel: "🚄 Travel Mode",
         planTravelPass: "🎫 Pass-First (Transit)",
         planTravelDrive: "🚗 Self-Drive Road Trip",
@@ -3890,6 +3996,17 @@
         btnDayGcal: "📅 Googleカレンダーへ",
         btnDayGcalTitle: "この日の巡回順・地図リンク・宿をGoogleカレンダーへ登録",
         planStartDateAiPromptLine: "📆 出発日（Day 1）：{date}（この日付から曜日別のダイヤで作成）",
+        btnIcsHelpToggle: "❓ 登録ガイド",
+        planIcsTransitLabel: "🚆 移動区間も独立イベントとして出力",
+        btnResetPlanTimes: "↺ 時刻リセット",
+        planIcsGuideHtml: "<div><strong>📌 <code>.ics</code> をカレンダーに取り込む方法（スポット別の時間枠を作成）：</strong></div><div>🍎 <strong>iPhone / Mac：</strong>「📅 全行程を書き出す (.ics)」後にファイルを開く →「すべて追加」（Google アカウント連携カレンダーも選択可能）。</div><div>🖥️ <strong>PC版 Google カレンダー：</strong><a href=\"https://calendar.google.com/calendar/r/settings/export\" target=\"_blank\" rel=\"noopener noreferrer\">Google カレンダー「インポート」画面 ↗</a> を開き、ダウンロードした <code>.ics</code> をアップロード（旅行用サブカレンダーを先に作ると色分け管理が簡単です）。</div><div>📱 <strong>Android でファイル取り込みが面倒な場合：</strong>各スポット右の <strong>📅</strong> から1秒で個別登録するか、「🤖 AI用プロンプト」を Gemini（カレンダー拡張対応）へ貼り付けてください！</div><div style=\"color:var(--muted);\">🌏 タイムゾーンは <code>Asia/Tokyo (GMT+9)</code> 固定です。</div>",
+        planStopGcalTitle: "このスポットだけを Google カレンダーへ登録",
+        planEditTimeTitle: "クリックして開始・終了時刻を調整",
+        planTimeSaveBtn: "適用",
+        planTimeResetBtn: "自動に戻す",
+        planTimeUpdatedToast: "🕒 時間帯を更新しました（以降の順路と書き出しにも反映）",
+        planTimeResetToast: "すべての時刻を自動計算へ戻しました",
+        planTransitEventPrefix: "🚆 移動",
         planTravelModeLabel: "🚄 移動スタイル",
         planTravelPass: "🎫 パス優先（公共交通）",
         planTravelDrive: "🚗 ドライブ・レンタカー推奨",
@@ -4546,6 +4663,10 @@
       planMapOnly: false,
       planActiveDay: -1,        // -1 = all days, 0..N-1 = specific day
       planStartDate: getDefaultPlanStartDate(),
+      planIcsIncludeTransit: false,
+      planCustomTimes: {},
+      editingStopTimeKey: null,
+      icsGuideOpen: false,
       plan: null,               // { title, days: number[][], travelMode, passIds, resolvedPassIds, drivePreset } | null
       q: "",
       region: "",
@@ -6763,6 +6884,9 @@
           ? `${t("planStopCountUnit", { n: stops.length })} · ${metrics.totalKm.toFixed(1)} km · ~${metrics.totalMin}m`
           : t("planStopCountUnit", { n: stops.length });
         const gmapsUrl = buildGoogleMapsDayUrl(stops, startAnchor, endAnchor);
+        const sched = scheduleDayEvents(state.plan, dayIdx);
+        const dayDateInfo = sched.dateInfo;
+        const gcalUrl = buildDayGoogleCalendarUrl(state.plan, dayIdx, sched);
 
         const startAnchorHtml = startAnchor ? (() => {
           const firstLeg = metrics.legs && metrics.legs[0];
@@ -6835,14 +6959,33 @@
           } else if (nearestAnyHubKm(p) >= 2.2 || p.cat === "自然風景・公園・展望" || p.cat === "溫泉・住宿飯店") {
             spotBadgeHtml = `<span class="plan-spot-badge drive">${escapeHtml(t("planStopDrivePill"))}</span>`;
           }
+          const stopEv = sched.stopEvents && sched.stopEvents[sIdx];
+          const timeKey = `${dayIdx}:${p.id}`;
+          const isCustomTime = Boolean(state.planCustomTimes && state.planCustomTimes[timeKey]);
+          const timePillHtml = stopEv
+            ? `<button class="plan-time-pill ${isCustomTime ? "custom" : ""}" type="button" title="${escapeHtml(t("planEditTimeTitle"))}" onclick="event.stopPropagation(); toggleStopTimeEditor(${dayIdx}, ${p.id})">🕒 ${formatMinToHHMM(stopEv.startMin)}–${formatMinToHHMM(stopEv.endMin)}</button>`
+            : "";
+          const stopGcalUrl = buildStopGoogleCalendarUrl(state.plan, dayIdx, sIdx, sched);
+          const isEditingTime = state.editingStopTimeKey === timeKey;
+          const editorHtml = (isEditingTime && stopEv) ? `
+            <div class="plan-time-editor" onclick="event.stopPropagation()">
+              <input type="time" id="stopStartTimeInp" value="${formatMinToHHMM(stopEv.startMin)}" />
+              <span>–</span>
+              <input type="time" id="stopEndTimeInp" value="${formatMinToHHMM(stopEv.endMin)}" />
+              <button class="mini-btn" type="button" onclick="saveStopCustomTime(${dayIdx}, ${p.id})">${escapeHtml(t("planTimeSaveBtn"))}</button>
+              ${isCustomTime ? `<button class="mini-btn" type="button" onclick="resetStopCustomTime(${dayIdx}, ${p.id})">${escapeHtml(t("planTimeResetBtn"))}</button>` : ""}
+              <button class="mini-btn" type="button" onclick="toggleStopTimeEditor(${dayIdx}, ${p.id})">✕</button>
+            </div>
+          ` : "";
           return `
             <div class="plan-stop-row" onclick="focusPlaceById(${p.id})">
               <div class="plan-stop-num" style="background:${color};">${sIdx + 1}</div>
               <div class="plan-stop-main">
                 <div class="plan-stop-name">${escapeHtml(displayPlaceTitle(p))}${spotBadgeHtml}</div>
-                <div class="plan-stop-sub">${escapeHtml(slot)} · ${escapeHtml(displayPref(p.pref))} · ${CAT_ICONS[p.cat] || "📍"} ${escapeHtml(displayCat(p.cat))}${p.oh ? ` · 🕒` : ""}</div>
+                <div class="plan-stop-sub">${timePillHtml}${escapeHtml(slot)} · ${escapeHtml(displayPref(p.pref))} · ${CAT_ICONS[p.cat] || "📍"} ${escapeHtml(displayCat(p.cat))}${p.oh ? ` · 🕒` : ""}</div>
               </div>
               <div class="plan-stop-tools" onclick="event.stopPropagation()">
+                ${stopGcalUrl ? `<a class="mini-btn" href="${escapeHtml(stopGcalUrl)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(t("planStopGcalTitle"))}">📅</a>` : ""}
                 ${sIdx > 0 ? `<button class="mini-btn" type="button" title="${escapeHtml(t("planMoveUpTitle"))}" onclick="planMoveStop(${dayIdx}, ${sIdx}, -1)">↑</button>` : ""}
                 ${sIdx < stops.length - 1 ? `<button class="mini-btn" type="button" title="${escapeHtml(t("planMoveDownTitle"))}" onclick="planMoveStop(${dayIdx}, ${sIdx}, 1)">↓</button>` : ""}
                 ${nDays > 1 ? `<button class="mini-btn" type="button" title="${escapeHtml(t("planShiftDayTitle"))}" onclick="planShiftStopDay(${dayIdx}, ${sIdx})">D${((dayIdx + 1) % nDays) + 1}</button>` : ""}
@@ -6851,6 +6994,7 @@
                 <button class="mini-btn" type="button" title="${escapeHtml(t("planRemoveStopTitle"))}" onclick="planRemoveStop(${dayIdx}, ${sIdx})">✕</button>
               </div>
             </div>
+            ${editorHtml}
             ${legHtml}
           `;
         }).join("");
@@ -6887,8 +7031,6 @@
         const transitKey = getDayTransitCacheKey(state.plan, dayIdx, stops, startAnchor, endAnchor);
         const cachedTransit = dayTransitCache.get(transitKey);
         const transitBoxHtml = `<div class="plan-day-transit-box" id="planDayTransit_${dayIdx}" style="${cachedTransit ? "" : "display:none;"}">${cachedTransit ? buildDayTransitHtml(dayIdx, cachedTransit.text, cachedTransit.badgeKind) : ""}</div>`;
-        const dayDateInfo = addDaysToIsoDate(state.planStartDate, dayIdx);
-        const gcalUrl = buildDayGoogleCalendarUrl(state.plan, dayIdx);
         return `
           <div class="plan-day-card">
             <div class="plan-day-head">
@@ -7665,6 +7807,14 @@
         }
         startDateInp.value = state.planStartDate;
       }
+      const transitChk = document.getElementById("planIcsTransitChk");
+      if (transitChk) transitChk.checked = Boolean(state.planIcsIncludeTransit);
+      const resetTimesBtn = document.getElementById("btnResetPlanTimes");
+      if (resetTimesBtn) {
+        resetTimesBtn.style.display = Object.keys(state.planCustomTimes || {}).length > 0 ? "inline-flex" : "none";
+      }
+      const icsGuideEl = document.getElementById("planIcsGuide");
+      if (icsGuideEl) icsGuideEl.classList.toggle("show", Boolean(state.icsGuideOpen));
       renderStayUI();
       if (hasPlan) {
         renderPlanPassBanner();
@@ -7739,6 +7889,8 @@
       };
       recomputePlanContinuity(state.plan);
       state.planActiveDay = -1;
+      state.planCustomTimes = {};
+      state.editingStopTimeKey = null;
       renderPlanUI();
       renderPlanMapAndRoutes(true);
       renderTripConceptCard(true);
@@ -7932,6 +8084,37 @@
       return `https://maps.google.com/?q=${Number(lat).toFixed(5)},${Number(lng).toFixed(5)}`;
     }
 
+    function buildDirMapsUrl(lat1, lng1, lat2, lng2) {
+      return `https://www.google.com/maps/dir/?api=1&origin=${Number(lat1).toFixed(5)},${Number(lng1).toFixed(5)}&destination=${Number(lat2).toFixed(5)},${Number(lng2).toFixed(5)}`;
+    }
+
+    function formatMinToHHMM(totalMinutes) {
+      const clamped = Math.max(0, Math.min(23 * 60 + 55, Math.round(totalMinutes)));
+      const hh = String(Math.floor(clamped / 60)).padStart(2, "0");
+      const mm = String(clamped % 60).padStart(2, "0");
+      return `${hh}:${mm}`;
+    }
+
+    function parseHHMMToMin(str) {
+      const m = /^(\d{1,2}):(\d{2})$/.exec(String(str || "").trim());
+      if (!m) return null;
+      const h = Number(m[1]);
+      const mi = Number(m[2]);
+      if (h < 0 || h > 23 || mi < 0 || mi > 59) return null;
+      return h * 60 + mi;
+    }
+
+    function getSuggestedStayMinutes(p) {
+      const cat = p?.cat || "";
+      if (cat === "咖啡・甜點・烘焙") return 45;
+      if (cat === "拉麵・麵類") return 55;
+      if (cat === "壽司・海鮮・和食・餐酒" || cat === "燒肉・肉料理・炸物") return 75;
+      if (cat === "購物・古著・選物・商圈") return 85;
+      if (cat === "神社・寺廟・城堡・文化" || cat === "自然風景・公園・展望") return 95;
+      if (cat === "溫泉・住宿飯店") return 110;
+      return 60;
+    }
+
     function scheduleDayEvents(plan, dayIdx) {
       const stops = (plan?.days?.[dayIdx] || []).map(id => placeById.get(id)).filter(Boolean);
       const dateInfo = addDaysToIsoDate(state.planStartDate, dayIdx);
@@ -7940,14 +8123,18 @@
       const metrics = planDayMetrics.get(dayIdx) || estimateStraightMetrics(routePts);
       const gmapsUrl = buildGoogleMapsDayUrl(stops, startAnchor, endAnchor);
       const events = [];
+      const stopEvents = [];
+      const transitEvents = [];
+      let startEvent = null;
+      let endEvent = null;
 
       if (startAnchor) {
         const isAp = startAnchor.kind === "airport";
-        const startMin = isAp ? 8 * 60 : 8 * 60 + 30;
-        const endMin = isAp ? 8 * 60 + 35 : 8 * 60 + 45;
+        const startMin = isAp ? 8 * 60 : 8 * 60 + 25;
+        const endMin = isAp ? 8 * 60 + 35 : 8 * 60 + 40;
         const url = buildCoordMapsUrl(startAnchor.lat, startAnchor.lng);
         const firstLeg = metrics.legs && metrics.legs[0];
-        events.push({
+        startEvent = {
           kind: "start",
           icon: isAp ? "🛬" : "🏨",
           summary: `${isAp ? "🛬" : "🏨"} Day ${dayIdx + 1} ${startAnchor.name}`,
@@ -7961,50 +8148,86 @@
             `Google Maps：${url}`,
             gmapsUrl ? `當日整天路線：${gmapsUrl}` : "",
           ].filter(Boolean).join("\n"),
-        });
+        };
+        events.push(startEvent);
       }
 
       const n = stops.length;
-      const stepMin = n > 0 ? Math.floor(735 / n) : 60;
-      let lastEndMin = 9 * 60;
+      if (n > 0) {
+        const baseStays = stops.map(p => n === 1 ? Math.max(90, getSuggestedStayMinutes(p)) : getSuggestedStayMinutes(p));
+        const interGaps = [];
+        for (let i = 0; i < n - 1; i++) {
+          const leg = metrics.legs && metrics.legs[startAnchor ? i + 1 : i];
+          const rawMin = leg && Number.isFinite(leg.min) ? Math.round(leg.min) : 10;
+          interGaps.push(Math.max(10, Math.min(60, rawMin + 5)));
+        }
+        const totalGap = interGaps.reduce((s, g) => s + g, 0);
+        const totalBaseStay = baseStays.reduce((s, v) => s + v, 0);
+        const budgetStay = Math.max(120, 750 - totalGap);
+        const scale = (n >= 2 && totalBaseStay > budgetStay) ? (budgetStay / totalBaseStay) : 1;
+        const scaledStays = baseStays.map(v => Math.max(25, Math.round(v * scale)));
 
-      stops.forEach((p, idx) => {
-        const slot = getStopSlotLabel(p, idx, n);
-        const startMin = n === 1 ? 11 * 60 : 9 * 60 + idx * stepMin;
-        const visitMin = n === 1 ? 120 : Math.max(30, stepMin - 12);
-        const endMin = Math.min(22 * 60 + 30, startMin + visitMin);
-        lastEndMin = endMin;
-        const legIdx = startAnchor ? idx + 1 : idx;
-        const nextLeg = metrics.legs && metrics.legs[legIdx];
-        const mapUrl = p.url || buildCoordMapsUrl(p.lat, p.lng);
-        const titleDisp = displayPlaceTitle(p);
-        const subDisp = displayPlaceSub(p);
-        events.push({
-          kind: "stop",
-          slot,
-          summary: `Day ${dayIdx + 1}-${idx + 1} [${slot}] ${titleDisp}`,
-          location: `${titleDisp} (${displayPref(p.pref)})`,
-          url: mapUrl,
-          startMin,
-          endMin,
-          place: p,
-          description: [
-            `${titleDisp}${subDisp ? ` (${subDisp})` : ""}`,
-            `地區分類：${displayPref(p.pref)}・${displayCat(p.cat)}`,
-            p.oh ? `營業時間：${p.oh}` : "",
-            p.note ? `備註：${p.note}` : "",
-            nextLeg ? `前往下一站：約 ${nextLeg.km.toFixed(1)} km（約 ${nextLeg.min} 分鐘）` : "",
-            `Google Maps：${mapUrl}`,
-          ].filter(Boolean).join("\n"),
+        let cursorMin = n === 1 ? 11 * 60 : 9 * 60;
+        if (startEvent) {
+          const firstLeg = metrics.legs && metrics.legs[0];
+          const firstGap = Math.max(10, Math.min(55, (firstLeg && Number.isFinite(firstLeg.min) ? Math.round(firstLeg.min) : 10) + 5));
+          cursorMin = Math.max(cursorMin, startEvent.endMin + firstGap);
+        }
+
+        stops.forEach((p, idx) => {
+          const customKey = `${dayIdx}:${p.id}`;
+          const custom = state.planCustomTimes && state.planCustomTimes[customKey];
+          let startMin = cursorMin;
+          let dur = scaledStays[idx];
+          if (custom && Number.isFinite(custom.startMin) && Number.isFinite(custom.endMin)) {
+            const minAllowed = stopEvents.length
+              ? (stopEvents[stopEvents.length - 1].endMin + 5)
+              : (startEvent ? startEvent.endMin + 5 : 6 * 60);
+            startMin = Math.max(minAllowed, custom.startMin);
+            dur = Math.max(15, custom.endMin - custom.startMin);
+          }
+          startMin = Math.min(22 * 60 + 45, startMin);
+          const endMin = Math.min(23 * 60 + 30, startMin + dur);
+          cursorMin = endMin + (idx < n - 1 ? interGaps[idx] : 0);
+
+          const slot = getStopSlotLabel(p, idx, n);
+          const legIdx = startAnchor ? idx + 1 : idx;
+          const nextLeg = metrics.legs && metrics.legs[legIdx];
+          const mapUrl = p.url || buildCoordMapsUrl(p.lat, p.lng);
+          const titleDisp = displayPlaceTitle(p);
+          const subDisp = displayPlaceSub(p);
+          const stopEv = {
+            kind: "stop",
+            slot,
+            summary: `Day ${dayIdx + 1}-${idx + 1} [${slot}] ${titleDisp}`,
+            location: `${titleDisp} (${displayPref(p.pref)})`,
+            url: mapUrl,
+            startMin,
+            endMin,
+            place: p,
+            description: [
+              `${titleDisp}${subDisp ? ` (${subDisp})` : ""}`,
+              `地區分類：${displayPref(p.pref)}・${displayCat(p.cat)}`,
+              p.oh ? `營業時間：${p.oh}` : "",
+              p.note ? `備註：${p.note}` : "",
+              nextLeg ? `前往下一站：約 ${nextLeg.km.toFixed(1)} km（約 ${nextLeg.min} 分鐘）` : "",
+              `Google Maps：${mapUrl}`,
+            ].filter(Boolean).join("\n"),
+          };
+          events.push(stopEv);
+          stopEvents.push(stopEv);
         });
-      });
+      }
 
       if (endAnchor) {
         const isAp = endAnchor.kind === "airport";
-        const startMin = Math.max(lastEndMin + 15, n === 1 ? (isAp ? 18 * 60 + 30 : 20 * 60) : 21 * 60 + 25);
+        const lastStopEnd = stopEvents.length ? stopEvents[stopEvents.length - 1].endMin : 18 * 60;
+        const lastLeg = metrics.legs && metrics.legs[metrics.legs.length - 1];
+        const tailGap = Math.max(12, Math.min(55, (lastLeg && Number.isFinite(lastLeg.min) ? Math.round(lastLeg.min) : 12) + 5));
+        const startMin = Math.min(23 * 60 + 20, Math.max(lastStopEnd + tailGap, n === 1 ? (isAp ? 18 * 60 + 30 : 20 * 60) : 21 * 60));
         const endMin = Math.min(23 * 60 + 50, startMin + (isAp ? 60 : 30));
         const url = buildCoordMapsUrl(endAnchor.lat, endAnchor.lng);
-        events.push({
+        endEvent = {
           kind: "end",
           icon: isAp ? "🛫" : "🏨",
           summary: `${isAp ? "🛫" : "🏨"} Day ${dayIdx + 1} ${endAnchor.name}`,
@@ -8016,13 +8239,46 @@
             isAp ? `離境機場搭機：${endAnchor.name}` : `當晚返回／入住住宿：${endAnchor.name}`,
             `Google Maps：${url}`,
           ].filter(Boolean).join("\n"),
-        });
+        };
+        events.push(endEvent);
       }
 
-      return { dateInfo, events, startAnchor, endAnchor, stops, metrics, gmapsUrl };
+      // Build standalone inter-stop transit blocks when user enables transit events in .ics
+      const pushTransit = (fromPt, toPt, fromName, toName, tStart, tEnd, leg) => {
+        if (tEnd - tStart < 5) return;
+        const dirUrl = buildDirMapsUrl(fromPt.lat, fromPt.lng, toPt.lat, toPt.lng);
+        const legInfo = leg ? `約 ${leg.km.toFixed(1)} km（預估 ~${leg.min} 分鐘）` : `預估 ${tEnd - tStart} 分鐘`;
+        transitEvents.push({
+          kind: "transit",
+          summary: `${t("planTransitEventPrefix")}：${fromName} → ${toName}`,
+          location: `${fromName} → ${toName}`,
+          url: dirUrl,
+          startMin: tStart,
+          endMin: tEnd,
+          description: [
+            `移動區間：${fromName} → ${toName}`,
+            `距離／預估時間：${legInfo}`,
+            `Google Maps 路線導航：${dirUrl}`,
+          ].join("\n"),
+        });
+      };
+
+      if (startEvent && stopEvents.length) {
+        pushTransit(startAnchor, stops[0], startAnchor.name, displayPlaceTitle(stops[0]), startEvent.endMin, stopEvents[0].startMin, metrics.legs && metrics.legs[0]);
+      }
+      for (let i = 0; i < stopEvents.length - 1; i++) {
+        const legIdx = startAnchor ? i + 1 : i;
+        pushTransit(stops[i], stops[i + 1], displayPlaceTitle(stops[i]), displayPlaceTitle(stops[i + 1]), stopEvents[i].endMin, stopEvents[i + 1].startMin, metrics.legs && metrics.legs[legIdx]);
+      }
+      if (stopEvents.length && endEvent) {
+        const lastIdx = stops.length - 1;
+        pushTransit(stops[lastIdx], endAnchor, displayPlaceTitle(stops[lastIdx]), endAnchor.name, stopEvents[lastIdx].endMin, endEvent.startMin, metrics.legs && metrics.legs[metrics.legs.length - 1]);
+      }
+
+      return { dateInfo, events, stopEvents, transitEvents, startAnchor, endAnchor, stops, metrics, gmapsUrl };
     }
 
-    function buildPlanIcsContent(plan, startDateIso) {
+    function buildPlanIcsContent(plan, startDateIso, includeTransit = state.planIcsIncludeTransit) {
       if (!plan || !Array.isArray(plan.days) || !plan.days.length) return null;
       const savedStartDate = state.planStartDate;
       if (startDateIso) state.planStartDate = startDateIso;
@@ -8033,7 +8289,7 @@
         const rawLines = [
           "BEGIN:VCALENDAR",
           "VERSION:2.0",
-          "PRODID:-//JPGO Japan Map//Trip Planner v20//EN",
+          "PRODID:-//JPGO Japan Map//Trip Planner v21//EN",
           "CALSCALE:GREGORIAN",
           "METHOD:PUBLISH",
           `X-WR-CALNAME:${escapeIcsText(tripTitle)}`,
@@ -8053,7 +8309,10 @@
         let eventCount = 0;
         plan.days.forEach((_, dayIdx) => {
           const sched = scheduleDayEvents(plan, dayIdx);
-          sched.events.forEach((ev, evIdx) => {
+          const dayItems = includeTransit
+            ? [...sched.events, ...(sched.transitEvents || [])].sort((a, b) => a.startMin - b.startMin)
+            : sched.events;
+          dayItems.forEach((ev, evIdx) => {
             eventCount++;
             rawLines.push(
               "BEGIN:VEVENT",
@@ -8092,7 +8351,7 @@
       }
       const dateVal = document.getElementById("planStartDateInput")?.value || state.planStartDate || getDefaultPlanStartDate();
       state.planStartDate = dateVal;
-      const out = buildPlanIcsContent(state.plan, dateVal);
+      const out = buildPlanIcsContent(state.plan, dateVal, state.planIcsIncludeTransit);
       if (!out) return;
       const blob = new Blob([out.icsText], { type: "text/calendar;charset=utf-8" });
       const a = document.createElement("a");
@@ -8100,12 +8359,64 @@
       a.download = out.filename;
       a.click();
       setTimeout(() => { try { URL.revokeObjectURL(a.href); } catch {} }, 4000);
+      state.icsGuideOpen = true;
+      const guideEl = document.getElementById("planIcsGuide");
+      if (guideEl) guideEl.classList.add("show");
       showToast(t("planIcsExportedToast", { days: out.daysCount, events: out.eventCount }));
     };
 
-    function buildDayGoogleCalendarUrl(plan, dayIdx) {
+    function buildStopGoogleCalendarUrl(plan, dayIdx, stopIdx, schedOverride = null) {
+      const sched = schedOverride || scheduleDayEvents(plan, dayIdx);
+      const stopEv = sched?.stopEvents?.[stopIdx];
+      if (!stopEv || !stopEv.place) return "";
+      const p = stopEv.place;
+      const titleDisp = displayPlaceTitle(p);
+      const datesParam = `${formatIcsDateTime(sched.dateInfo.ymd, stopEv.startMin)}/${formatIcsDateTime(sched.dateInfo.ymd, stopEv.endMin)}`;
+      const params = new URLSearchParams({
+        action: "TEMPLATE",
+        text: `[JPGO] ${titleDisp}`,
+        dates: datesParam,
+        ctz: "Asia/Tokyo",
+        location: `${titleDisp} (${displayPref(p.pref)})`,
+        details: stopEv.description,
+      });
+      return `https://calendar.google.com/calendar/render?${params.toString()}`;
+    }
+
+    window.toggleStopTimeEditor = function(dayIdx, placeId) {
+      const key = `${dayIdx}:${placeId}`;
+      state.editingStopTimeKey = state.editingStopTimeKey === key ? null : key;
+      renderPlanDaysOnly();
+    };
+
+    window.saveStopCustomTime = function(dayIdx, placeId) {
+      const startMin = parseHHMMToMin(document.getElementById("stopStartTimeInp")?.value);
+      const rawEndMin = parseHHMMToMin(document.getElementById("stopEndTimeInp")?.value);
+      if (startMin === null || rawEndMin === null) return;
+      const endMin = Math.min(23 * 60 + 50, Math.max(startMin + 15, rawEndMin));
+      if (!state.planCustomTimes || typeof state.planCustomTimes !== "object") state.planCustomTimes = {};
+      state.planCustomTimes[`${dayIdx}:${placeId}`] = { startMin, endMin };
+      state.editingStopTimeKey = null;
+      renderPlanUI();
+      showToast(t("planTimeUpdatedToast"));
+    };
+
+    window.resetStopCustomTime = function(dayIdx, placeId) {
+      if (state.planCustomTimes) delete state.planCustomTimes[`${dayIdx}:${placeId}`];
+      state.editingStopTimeKey = null;
+      renderPlanUI();
+    };
+
+    window.resetAllPlanCustomTimes = function() {
+      state.planCustomTimes = {};
+      state.editingStopTimeKey = null;
+      renderPlanUI();
+      showToast(t("planTimeResetToast"));
+    };
+
+    function buildDayGoogleCalendarUrl(plan, dayIdx, schedOverride = null) {
       if (!plan || !plan.days?.[dayIdx]?.length) return "";
-      const sched = scheduleDayEvents(plan, dayIdx);
+      const sched = schedOverride || scheduleDayEvents(plan, dayIdx);
       if (!sched.events.length) return "";
       const tripTitle = (document.getElementById("tripTitleInput")?.value || "").trim() || plan.title || "JPGO Japan Trip";
       const firstStart = sched.events[0].startMin;
@@ -9744,6 +10055,15 @@
       if (state.plan) renderPlanDaysOnly();
     };
     document.getElementById("btnExportPlanIcs").onclick = () => exportPlanToIcs();
+    document.getElementById("btnIcsHelpToggle").onclick = () => {
+      state.icsGuideOpen = !state.icsGuideOpen;
+      const guideEl = document.getElementById("planIcsGuide");
+      if (guideEl) guideEl.classList.toggle("show", state.icsGuideOpen);
+    };
+    document.getElementById("planIcsTransitChk").onchange = e => {
+      state.planIcsIncludeTransit = Boolean(e.target.checked);
+    };
+    document.getElementById("btnResetPlanTimes").onclick = () => resetAllPlanCustomTimes();
     document.getElementById("btnSharePlan").onclick = () => {
       if (!state.plan || !state.plan.days.length) return showToast(t("planNeedPlanErr"));
       const encoded = encodePlanDays(state.plan.days);
