@@ -2536,9 +2536,11 @@
             <div class="planner-field">
               <label for="planPaceSelect" data-i18n="planPaceLabel">每日站數</label>
               <select id="planPaceSelect">
+                <option value="1" data-i18n="planPace_1">精神萎靡、陽痿、自由行廢人 (1)</option>
                 <option value="4" data-i18n="planPace_4">悠閒 (4)</option>
-                <option value="6" selected data-i18n="planPace_6">適中 (6)</option>
+                <option value="6" data-i18n="planPace_6">適中 (6)</option>
                 <option value="8" data-i18n="planPace_8">充實 (8)</option>
+                <option value="10" selected data-i18n="planPace_10">行軍 (10)</option>
               </select>
             </div>
             <div class="planner-field">
@@ -2759,6 +2761,7 @@
     // 📝 版本更新日誌（精簡紀錄 v1 ~ 最新版，每次更新新增一行即可）
     // ============================================================
     const CHANGELOG_ITEMS = [
+      { v: "v19", zh: "「每日站數」新增「精神萎靡、陽痿、自由行廢人 (1)」與「行軍 (10)」選項，並預設「行軍 (10)」", en: "Added Low-Battery Couch Mode (1) & Ironman March (10) pace presets, with Ironman March (10) selected by default", ja: "1日の訪問数に「完全脱力・ゆる廃人 (1)」と「強行軍 (10)」を追加し、「強行軍 (10)」をデフォルトに設定" },
       { v: "v18", zh: "獨立強化「🏨 住宿點」三大設點按鈕（🗺️ 點地圖設住宿、🔍 關鍵字／挑收錄溫泉住宿、📋 貼座標／Google Maps 短網址自動解析），並支援地標詳情一鍵設為住宿起點", en: "Upgraded 3-way Stay Origin UI (Map Pick, Keyword & DB Hotel Picker, Clipboard Coords & Google Maps Short-URL Resolver) plus 1-tap Set as Stay on place cards", ja: "「🏨 宿泊拠点」3方式UIを大幅強化（地図クリック・検索＆収録宿リスト・座標/短縮URL自動解析）＆詳細カードからの1タップ設定に対応" },
       { v: "v17", zh: "新增神戶機場(UKB)與抵達／離開雙機場分開設定，並全面整合 5 大三層免費 AI（一句話許願、必吃攻略、今日交通回本分析、雨天室內備案、指給店員看日文卡）", en: "Added Kobe Airport (UKB), separate arrival/departure open-jaw airports & 5 free 3-tier AI tools (Wish Planner, Place Tips, Day Transit Value, Rainy Swap, Japanese Phrase Card)", ja: "神戸空港(UKB)追加・到着／出発空港の個別設定に対応、さらに5種の3段階無料AI機能（一言プラン作成・攻略チップ・交通お得分析・雨天代替・指差し日本語カード）を実装" },
       { v: "v16", zh: "補齊中部／九州／東北等 29 款套票、新增起訖機場＋逐晚住宿自訂與自動安插、每日結尾無縫銜接隔日出發", en: "Expanded to 29 passes (Chubu/Kyushu/Tohoku JR), added Airport start/end, per-night & auto-recommended hotel stays, and continuous day-to-day chaining", ja: "中部・九州・東北など全29種パス拡充、発着空港・日別ホテル指定＆自動提案、前日終点〜翌日起点のシームレス連結に対応" },
@@ -3002,9 +3005,11 @@
         planDaysLabel: "天數",
         planDayUnit: "天",
         planPaceLabel: "每日站數",
+        planPace_1: "精神萎靡、陽痿、自由行廢人 (1)",
         planPace_4: "悠閒 (4)",
         planPace_6: "適中 (6)",
         planPace_8: "充實 (8)",
+        planPace_10: "行軍 (10)",
         planModeLabel: "交通畫線",
         planMode_driving: "🚗 車行/大眾估算",
         planMode_foot: "🚶 步行街景路線",
@@ -3391,9 +3396,11 @@
         planDaysLabel: "Days",
         planDayUnit: "d",
         planPaceLabel: "Stops / Day",
+        planPace_1: "Low-Battery Couch Mode (1)",
         planPace_4: "Relaxed (4)",
         planPace_6: "Balanced (6)",
         planPace_8: "Packed (8)",
+        planPace_10: "Ironman March (10)",
         planModeLabel: "Routing",
         planMode_driving: "🚗 Drive / Transit Est.",
         planMode_foot: "🚶 Walking Streets",
@@ -3780,9 +3787,11 @@
         planDaysLabel: "日数",
         planDayUnit: "日",
         planPaceLabel: "1日の訪問数",
+        planPace_1: "完全脱力・ゆる廃人 (1)",
         planPace_4: "ゆったり (4)",
         planPace_6: "標準 (6)",
         planPace_8: "充実 (8)",
+        planPace_10: "強行軍 (10)",
         planModeLabel: "経路ルート",
         planMode_driving: "🚗 車・交通目安",
         planMode_foot: "🚶 徒歩ストリート",
@@ -4482,7 +4491,7 @@
       planArea: "pref:京都府",
       planStyle: "sights_food",
       planDays: 3,
-      planPace: 6,
+      planPace: 10,
       planRouteMode: "driving",
       planUseOsrm: true,
       planMapOnly: false,
@@ -7608,7 +7617,7 @@
 
     function generateTripPlan() {
       state.planDays = Number(document.getElementById("planDaysSelect")?.value || 3);
-      state.planPace = Number(document.getElementById("planPaceSelect")?.value || 6);
+      state.planPace = Number(document.getElementById("planPaceSelect")?.value || 10);
       state.planStyle = document.getElementById("planStyleSelect")?.value || "sights_food";
       state.planRouteMode = document.getElementById("planRouteModeSelect")?.value || "driving";
       state.planArea = document.getElementById("planAreaSelect")?.value || state.planArea;
@@ -8125,9 +8134,12 @@
       if (mDays) days = Math.max(1, Math.min(7, Number(mDays[1])));
       else if (/(一週|一周|7天|7日)/.test(txt)) days = 7;
 
-      let pace = 6;
-      if (/(悠閒|輕鬆|慢活|帶長輩|親子|孝親|不趕|relaxed|slow|chill|kids|parents|ゆったり|のんびり)/i.test(txt)) pace = 4;
-      else if (/(緊湊|充實|爆玩|特攻|衝刺|塞滿|packed|busy|intense|ぎっしり)/i.test(txt)) pace = 8;
+      let pace = 10;
+      if (/(廢人|陽痿|萎靡|躺平|耍廢|只去1|一天1|1站|couch|lazy|完全脱力)/i.test(txt)) pace = 1;
+      else if (/(悠閒|輕鬆|慢活|帶長輩|親子|孝親|不趕|relaxed|slow|chill|kids|parents|ゆったり|のんびり)/i.test(txt)) pace = 4;
+      else if (/(適中|普通|一般|正常|balanced|normal|標準)/i.test(txt)) pace = 6;
+      else if (/(緊湊|充實|packed|busy|充実)/i.test(txt)) pace = 8;
+      else if (/(行軍|爆玩|特攻|衝刺|塞滿|ironman|march|intense|強行軍)/i.test(txt)) pace = 10;
 
       let style = "sights_food";
       if (/(溫泉|泡湯|湯屋|onsen|hot\s*spring|温泉)/i.test(txt)) style = "onsen";
