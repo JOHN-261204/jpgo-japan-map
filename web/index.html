@@ -71,6 +71,51 @@
       --shadow-lg: 0 14px 36px rgba(0, 0, 0, 0.55);
     }
 
+    :root[data-speed-mode="on"] {
+      --bg: #fff5f5;
+      --surface: rgba(255, 245, 243, 0.95);
+      --surface-solid: #fff7f5;
+      --surface-2: #ffece7;
+      --border: #fecaca;
+      --border-strong: #fda4af;
+      --accent: #ea580c;
+      --accent-soft: rgba(234, 88, 12, 0.14);
+      --accent-2: #dc2626;
+      --purple: #dc2626;
+      --purple-soft: rgba(220, 38, 38, 0.14);
+      --chip-bg: #ffe4de;
+      --hover: #ffd4ca;
+    }
+
+    [data-theme="dark"][data-speed-mode="on"] {
+      --bg: #1a0b0e;
+      --surface: rgba(34, 12, 16, 0.94);
+      --surface-solid: #260d12;
+      --surface-2: #361318;
+      --border: #5c1e24;
+      --border-strong: #9f2d38;
+      --accent: #fb923c;
+      --accent-soft: rgba(251, 146, 60, 0.22);
+      --accent-2: #f87171;
+      --purple: #f87171;
+      --purple-soft: rgba(248, 113, 113, 0.24);
+      --chip-bg: #45181d;
+      --hover: #5c2026;
+    }
+
+    [data-speed-mode="on"] .app-sheet {
+      border-color: #f97316;
+      box-shadow: 0 12px 34px rgba(220, 38, 38, 0.22);
+    }
+    [data-speed-mode="on"] .planner-cta-btn,
+    [data-speed-mode="on"] .planner-cta-tab,
+    [data-speed-mode="on"] #desktopTabBar .seg-btn[data-tab="trip"] {
+      background: linear-gradient(135deg, #dc2626, #ea580c, #f59e0b) !important;
+      color: #ffffff !important;
+      border-color: #f97316 !important;
+      box-shadow: 0 4px 16px rgba(220, 38, 38, 0.36);
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
@@ -2897,6 +2942,7 @@
     // 📝 版本更新日誌（精簡紀錄 v1 ~ 最新版，每次更新新增一行即可）
     // ============================================================
     const CHANGELOG_ITEMS = [
+      { v: "v24", zh: "選用「⚡ 甲亢哥(20)」時整個介面即時切換成紅橙超頻全彩主題（純 CSS 變數零算力消耗，切回其他站數即恢復原色）", en: "Selecting ⚡ i show speed(20) dynamically switches the entire UI into a fiery red-orange overdrive palette via zero-cost CSS variables", ja: "「⚡ IShowSpeed級(20)」選択時にUI全体が赤〜オレンジのオーバードライブ配色へ瞬時に切り替わるテーマ連動を追加" },
       { v: "v23", zh: "「每日站數」於極限體能王 (15) 下方新增「⚡ 甲亢哥(20)」（英文版 i show speed(20)），附紅橘外框與醒目高亮，並調校 20 站排程與後端 AI 容量", en: "Added ⚡ i show speed(20) option below 15 with crimson-amber highlight styling and tuned 20-stop scheduling & Worker AI caps", ja: "「1日の訪問数」15の下に「⚡ IShowSpeed級(20)」（英語 i show speed(20)）を強調カラー枠付きで追加し、20スポット対応へ最適化" },
       { v: "v22", zh: "「每日站數」新增「極限體能王+時間管理大師 (15)」選項，並擴充日曆時段與後端 AI 支援至單日 15 站", en: "Added Ninja Warrior + Time Master (15) pace option and scaled scheduler + Worker AI limits to 15 stops/day", ja: "1日の訪問数に「SASUKE＋時間管理マスター (15)」を追加し、1日15スポットのスケジュール計算・AI連携に対応" },
       { v: "v21", zh: "升級日曆匯出體驗：加入 iPhone／Google 日曆圖文匯入教學與快捷連結、依景點類型與 OSRM 車程自動推算停留／轉場時間、點擊時間膠囊原地微調時段、支援把🚆交通移動也寫成獨立 .ics 活動框，以及每站獨立 📅 存入 Google 日曆按鈕", en: "Upgraded calendar export with .ics import guide + direct Google import link, category + OSRM transit time scheduling, clickable inline stop time editor, optional standalone transit blocks, and per-stop 📅 Google Calendar buttons", ja: "カレンダー連携を大幅強化：.ics 取り込みガイド＋直接リンク、施設カテゴリ＆実移動時間に応じた滞在時間配分、スポットごとの時間編集、移動枠の独立エクスポート、各スポット専用📅ボタンを追加" },
@@ -7859,8 +7905,12 @@
 
     function syncPlanPaceStyle() {
       const pSel = document.getElementById("planPaceSelect");
-      if (!pSel) return;
-      pSel.classList.toggle("pace-speed-active", Number(pSel.value || state.planPace || 10) >= 20);
+      const val = Number((pSel && pSel.value) || state.planPace || 10);
+      const isSpeed = val >= 20;
+      if (pSel) pSel.classList.toggle("pace-speed-active", isSpeed);
+      if (document?.documentElement?.setAttribute) {
+        document.documentElement.setAttribute("data-speed-mode", isSpeed ? "on" : "off");
+      }
     }
 
     function generateTripPlan() {
