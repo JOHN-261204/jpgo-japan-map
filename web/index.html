@@ -1174,6 +1174,41 @@
       font-size: 11px;
       padding: 3px 5px;
     }
+    .planner-pace-spotlight {
+      padding: 9px 10px;
+      border-radius: 12px;
+      background: color-mix(in srgb, var(--accent) 7%, var(--surface-2));
+      border: 1.5px solid color-mix(in srgb, var(--accent) 32%, var(--border));
+      gap: 6px;
+    }
+    .planner-pace-spotlight-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .planner-pace-spotlight label {
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .planner-pace-spotlight #btnSpeedBgmToggle {
+      padding: 3px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 999px;
+    }
+    .planner-pace-spotlight #planPaceSelect {
+      min-height: 48px;
+      padding: 10px 14px;
+      font-size: 15px;
+      font-weight: 800;
+      border-width: 2px;
+      border-radius: 12px;
+      border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+      box-shadow: 0 3px 12px color-mix(in srgb, var(--accent) 16%, transparent);
+    }
     #planPaceSelect option {
       color: #0f172a;
       background-color: #ffffff;
@@ -1192,7 +1227,8 @@
       color: #bef264;
       background-color: #1a2e05;
     }
-    #planPaceSelect.pace-march-active {
+    #planPaceSelect.pace-march-active,
+    .planner-pace-spotlight #planPaceSelect.pace-march-active {
       border-color: #4d7c0f;
       color: #f7fee7;
       font-weight: 800;
@@ -1214,14 +1250,16 @@
       color: #fb7185;
       background-color: #3f1219;
     }
-    #planPaceSelect.pace-speed-active {
+    #planPaceSelect.pace-speed-active,
+    .planner-pace-spotlight #planPaceSelect.pace-speed-active {
       border-color: #ef4444;
       color: #dc2626;
       font-weight: 800;
       background: linear-gradient(135deg, color-mix(in srgb, #ef4444 10%, var(--surface-solid)), color-mix(in srgb, #f59e0b 10%, var(--surface-solid)));
       box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.22);
     }
-    [data-theme="dark"] #planPaceSelect.pace-speed-active {
+    [data-theme="dark"] #planPaceSelect.pace-speed-active,
+    [data-theme="dark"] .planner-pace-spotlight #planPaceSelect.pace-speed-active {
       color: #fb7185;
       border-color: #f43f5e;
       box-shadow: 0 0 0 2px rgba(244, 63, 94, 0.28);
@@ -1235,7 +1273,8 @@
       color: #fda4af;
       background-color: #4c0519;
     }
-    #planPaceSelect.pace-shadow-active {
+    #planPaceSelect.pace-shadow-active,
+    .planner-pace-spotlight #planPaceSelect.pace-shadow-active {
       border-color: #ff002b;
       color: #ffffff;
       font-weight: 900;
@@ -2794,6 +2833,7 @@
     .pace-mode-btn:hover { transform: translateY(-1px); filter: brightness(1.06); }
     .pace-mode-btn:active { transform: scale(0.98); }
     .pace-mode-btn.mode-lazy { background: linear-gradient(135deg, #1e3a5f 0%, #334e73 52%, #47648a 100%); border-color: #6482ad; }
+    .pace-mode-btn.mode-worth { background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 54%, #06b6d4 100%); border-color: #818cf8; }
     .pace-mode-btn.mode-easy { background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 55%, #14b8a6 100%); }
     .pace-mode-btn.mode-march { background: linear-gradient(135deg, #2d3e1e 0%, #4b6431 52%, #365314 100%); border-color: #65a30d; }
     .pace-mode-btn.mode-gigachad { background: linear-gradient(135deg, #b91c1c 0%, #ea580c 55%, #f59e0b 100%); }
@@ -3114,7 +3154,25 @@
             </div>
           </div>
 
-          <div class="planner-grid" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
+          <div class="planner-field planner-pace-spotlight">
+            <div class="planner-pace-spotlight-head">
+              <label for="planPaceSelect" data-i18n="planPaceLabel">🎯 每日站數</label>
+              <button class="mini-btn" id="btnSpeedBgmToggle" type="button" style="display:none;white-space:nowrap;">🔊 BGM 50%</button>
+            </div>
+            <select id="planPaceSelect">
+              <option value="1" data-i18n="planPace_1">精神萎靡、陽痿、自由行廢人 (1)</option>
+              <option value="2" data-i18n="planPace_2">輪椅無障礙、空間認知障礙(2)</option>
+              <option value="4" data-i18n="planPace_4">ADHD專注渙散 (4)</option>
+              <option value="6" data-i18n="planPace_6">不負此行 (6)</option>
+              <option value="8" data-i18n="planPace_8">時間管理大師 (8)</option>
+              <option value="10" class="pace-opt-march" selected data-i18n="planPace_10">行軍 (10)</option>
+              <option value="15" class="pace-opt-march" data-i18n="planPace_15">特種兵 (15)</option>
+              <option value="20" class="pace-opt-speed" data-i18n="planPace_20">⚡ 甲亢哥(20)</option>
+              <option value="30" class="pace-opt-shadow" data-i18n="planPace_30">🔥 影分身之術、瞬間移動(30)</option>
+            </select>
+          </div>
+
+          <div class="planner-grid">
             <div class="planner-field">
               <label for="planDaysSelect" data-i18n="planDaysLabel">天數</label>
               <select id="planDaysSelect">
@@ -3133,23 +3191,6 @@
                 <option value="13">13</option>
                 <option value="14">14</option>
                 <option value="15">15</option>
-              </select>
-            </div>
-            <div class="planner-field">
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;">
-                <label for="planPaceSelect" data-i18n="planPaceLabel" style="white-space:nowrap;">每日站數</label>
-                <button class="mini-btn" id="btnSpeedBgmToggle" type="button" style="display:none;white-space:nowrap;padding:1px 5px;font-size:9.5px;">🔊 BGM 50%</button>
-              </div>
-              <select id="planPaceSelect">
-                <option value="1" data-i18n="planPace_1">精神萎靡、陽痿、自由行廢人 (1)</option>
-                <option value="2" data-i18n="planPace_2">輪椅無障礙、空間認知障礙(2)</option>
-                <option value="4" data-i18n="planPace_4">悠閒 (4)</option>
-                <option value="6" data-i18n="planPace_6">適中 (6)</option>
-                <option value="8" data-i18n="planPace_8">充實 (8)</option>
-                <option value="10" class="pace-opt-march" selected data-i18n="planPace_10">行軍 (10)</option>
-                <option value="15" data-i18n="planPace_15">極限體能王+時間管理大師 (15)</option>
-                <option value="20" class="pace-opt-speed" data-i18n="planPace_20">⚡ 甲亢哥(20)</option>
-                <option value="30" class="pace-opt-shadow" data-i18n="planPace_30">🔥 影分身之術、瞬間移動(30)</option>
               </select>
             </div>
             <div class="planner-field">
@@ -3374,7 +3415,8 @@
       speedBgmVolume: 50,
       bgmTracks: {
         chill: { paces: [1, 2], youtubeId: "_OeHAmaHYDY", startSec: 66, endSec: null, titleKey: "bgmDockTitleChill" },
-        march: { paces: [10], youtubeId: "IJ1zJIfyAXo", startSec: 0, endSec: null, titleKey: "bgmDockTitleMarch" },
+        mid: { paces: [4, 6, 8], youtubeId: "u9ZFXBZj1qo", startSec: 23, endSec: null, titleKey: "bgmDockTitleMid" },
+        march: { paces: [10, 15], youtubeId: "IJ1zJIfyAXo", startSec: 0, endSec: null, titleKey: "bgmDockTitleMarch" },
         gigachad: { paces: [20, 30], youtubeId: "EZEfN5z8Mlg", startSec: 40, endSec: 100, titleKey: "bgmDockTitle" },
       },
     };
@@ -3401,6 +3443,7 @@
     // 📝 版本更新日誌（精簡紀錄 v1 ~ 最新版，每次更新新增一行即可）
     // ============================================================
     const CHANGELOG_ITEMS = [
+      { v: "v33", zh: "每日站數升級為全寬 48px 醒目焦點按鈕並改名「ADHD專注渙散(4)／不負此行(6)／時間管理大師(8)／特種兵(15)」，替 4/6/8 加入 u9ZFXBZj1qo（00:23+）50% 循環 BGM、「特種兵(15)」共用行軍迷彩綠 UI＋自由之翼 BGM，並在起始模式選單新增「✨ 不負此行」", en: "Upgraded Stops/Day into a 48px spotlight selector, renamed paces 4/6/8/15 (ADHD Scattered Focus / Worth Every Moment / Time Management Master / Special Forces), added 00:23+ YouTube BGM (u9ZFXBZj1qo) for 4/6/8, shared camo UI & march BGM (IJ1zJIfyAXo) with 15, and added \"Worth Every Moment\" to the starter chooser", ja: "1日の訪問数を全幅48pxの注目UIへ強化し4/6/8/15の名称を更新、4/6/8向け00:23〜再生BGM（u9ZFXBZj1qo）を追加、特殊部隊(15)に迷彩UI＆自由の翼BGMを適用、開始モード選択に「✨ 悔いなし満喫旅」を追加" },
       { v: "v32", zh: "模式選單最上方新增憂鬱藍「🌧️ 我好懶一步都走不了」按鈕，點擊彈出系統提示「請回家躺好」，並將行軍圖示改為全系統相容 🥾", en: "Added melancholic-blue \"Too Lazy to Take a Single Step\" button at the top of the mode chooser with a system alert dialog", ja: "モード選択の最上部に憂鬱ブルーの「一歩も歩けない」ボタンを追加（クリックでシステムダイアログ表示）" },
       { v: "v31", zh: "將「✨ 一鍵生成分天順路行程」按鈕巨大化為 74px 醒目主 CTA（附流光特效與高對比字級），讓開始排程一目了然", en: "Enlarged the \"Generate Multi-Day Route\" CTA button into a 74px high-impact animated hero button", ja: "「日別最適ルートを自動生成」ボタンを74pxの特大インパクトCTAボタンへ強化" },
       { v: "v30", zh: "一打開預設進入「⭐ 客製化行程」頁面並打造超顯眼巨型開始規劃鈕，點擊可選「🦽 行動困難 (1)／🪖 行軍 (10)／⚡ gigachad (20)」三大模式，並替 1・2 站（_OeHAmaHYDY 從 01:06 播）與行軍 10 站（IJ1zJIfyAXo 從 00:00 播）補上專屬 50% 循環 YouTube BGM", en: "Set ⭐ Custom Trip as default landing tab with a large Hero Auto-Plan CTA opening 3 pace mode buttons (Mobility-Friendly 1, March 10, gigachad 20) + dedicated 50% looped YouTube BGMs for paces 1/2 (_OeHAmaHYDY 01:06+) and 10 (IJ1zJIfyAXo 00:00+)", ja: "初期画面を⭐カスタム旅に設定し特大ヒーローボタンから3つのペースモード（1/10/20）を選択可能に＋1・2件（_OeHAmaHYDY 01:06〜）＆強行軍10件（IJ1zJIfyAXo 00:00〜）向け50%ループBGMを追加" },
@@ -3657,14 +3700,14 @@
         planStyle_onsen: "♨️ 溫泉旅宿＋慢活景觀",
         planDaysLabel: "天數",
         planDayUnit: "天",
-        planPaceLabel: "每日站數",
+        planPaceLabel: "🎯 每日站數",
         planPace_1: "精神萎靡、陽痿、自由行廢人 (1)",
         planPace_2: "輪椅無障礙、空間認知障礙(2)",
-        planPace_4: "悠閒 (4)",
-        planPace_6: "適中 (6)",
-        planPace_8: "充實 (8)",
+        planPace_4: "ADHD專注渙散 (4)",
+        planPace_6: "不負此行 (6)",
+        planPace_8: "時間管理大師 (8)",
         planPace_10: "行軍 (10)",
-        planPace_15: "極限體能王+時間管理大師 (15)",
+        planPace_15: "特種兵 (15)",
         planPace_20: "⚡ 甲亢哥(20)",
         planPace_30: "🔥 影分身之術、瞬間移動(30)",
         btnExportAppleNotes: "📝 蘋果記事本",
@@ -3678,7 +3721,8 @@
         bgmMutedLabel: "🔇 BGM 靜音",
         bgmDockTitle: "🎵 GigaChad BGM · 00:40–01:40",
         bgmDockTitleChill: "🎵 廢人／無障礙 BGM · 01:06+",
-        bgmDockTitleMarch: "🥾 行軍 BGM · 自由之翼 00:00+",
+        bgmDockTitleMid: "🎵 漫遊／不負此行 BGM · 00:23+",
+        bgmDockTitleMarch: "🥾 行軍／特種兵 BGM · 自由之翼 00:00+",
         bgmBigPlayBtn: "▶ 點這裡播放 BGM（50% 循環）",
         heroPlannerCtaMain: "✨ 點我一鍵自動規劃日本行程 →",
         heroPlannerCtaSub: "👆 還沒挑點？立即選擇旅遊強度模式（套票／自駕皆支援）",
@@ -3686,6 +3730,8 @@
         paceModeLazyName: "🌧️ 我好懶一步都走不了",
         paceModeLazyDesc: "0 站／天 · 建議直接蓋棉被睡覺",
         paceModeLazyAlert: "請回家躺好",
+        paceModeWorthName: "✨ 不負此行",
+        paceModeWorthDesc: "不負此行 (6 站／天) · 剛剛好玩透透 ＋ 🎵 專屬 BGM",
         paceModeEasyName: "🦽 行動困難",
         paceModeEasyDesc: "精神萎靡、陽痿、自由行廢人 (1 站／天) · 🎵 專屬 BGM",
         paceModeMarchName: "🥾 行軍",
@@ -4097,14 +4143,14 @@
         planStyle_onsen: "♨️ Onsen, Stays & Scenic Relax",
         planDaysLabel: "Days",
         planDayUnit: "d",
-        planPaceLabel: "Stops / Day",
+        planPaceLabel: "🎯 Stops / Day",
         planPace_1: "Low-Battery Couch Mode (1)",
         planPace_2: "Wheelchair Accessible & Easy Navigation (2)",
-        planPace_4: "Relaxed (4)",
-        planPace_6: "Balanced (6)",
-        planPace_8: "Packed (8)",
+        planPace_4: "ADHD Scattered Focus (4)",
+        planPace_6: "Worth Every Moment (6)",
+        planPace_8: "Time Management Master (8)",
         planPace_10: "Ironman March (10)",
-        planPace_15: "Ninja Warrior + Time Master (15)",
+        planPace_15: "Special Forces (15)",
         planPace_20: "⚡ i show speed(20)",
         planPace_30: "🔥 Shadow Clone + Teleport(30)",
         btnExportAppleNotes: "📝 Apple Notes",
@@ -4118,7 +4164,8 @@
         bgmMutedLabel: "🔇 BGM Muted",
         bgmDockTitle: "🎵 GigaChad BGM · 00:40–01:40",
         bgmDockTitleChill: "🎵 Chill / Accessible BGM · 01:06+",
-        bgmDockTitleMarch: "🥾 March BGM · 00:00+",
+        bgmDockTitleMid: "🎵 Mid-Pace BGM · 00:23+",
+        bgmDockTitleMarch: "🥾 March / Special Forces BGM · 00:00+",
         bgmBigPlayBtn: "▶ Tap Here to Play BGM (50% Loop)",
         heroPlannerCtaMain: "✨ Tap to Auto-Plan Your Japan Trip →",
         heroPlannerCtaSub: "👆 Pick your travel pace mode first (Rail Pass / Self-Drive)",
@@ -4126,6 +4173,8 @@
         paceModeLazyName: "🌧️ Too Lazy to Take a Single Step",
         paceModeLazyDesc: "0 stops/day · Maximum horizontal lifestyle",
         paceModeLazyAlert: "Please go home and lie down.",
+        paceModeWorthName: "✨ Worth Every Moment",
+        paceModeWorthDesc: "Worth Every Moment (6 stops/day) · Sweet Spot + 🎵 Dedicated BGM",
         paceModeEasyName: "🦽 Mobility-Friendly",
         paceModeEasyDesc: "Low-Battery Couch Mode (1 stop/day) · 🎵 Chill BGM",
         paceModeMarchName: "🥾 Ironman March",
@@ -4537,14 +4586,14 @@
         planStyle_onsen: "♨️ 温泉宿＆絶景リラックス",
         planDaysLabel: "日数",
         planDayUnit: "日",
-        planPaceLabel: "1日の訪問数",
+        planPaceLabel: "🎯 1日の訪問数",
         planPace_1: "完全脱力・ゆる廃人 (1)",
         planPace_2: "車椅子バリアフリー・迷わないゆっくり旅 (2)",
-        planPace_4: "ゆったり (4)",
-        planPace_6: "標準 (6)",
-        planPace_8: "充実 (8)",
+        planPace_4: "ADHD集中力迷子 (4)",
+        planPace_6: "悔いなし満喫旅 (6)",
+        planPace_8: "時間管理マスター (8)",
         planPace_10: "強行軍 (10)",
-        planPace_15: "SASUKE＋時間管理マスター (15)",
+        planPace_15: "特殊部隊 (15)",
         planPace_20: "⚡ IShowSpeed級(20)",
         planPace_30: "🔥 影分身の術・瞬間移動(30)",
         btnExportAppleNotes: "📝 Appleメモ",
@@ -4558,7 +4607,8 @@
         bgmMutedLabel: "🔇 BGM ミュート",
         bgmDockTitle: "🎵 GigaChad BGM · 00:40–01:40",
         bgmDockTitleChill: "🎵 ゆる廃人／バリアフリー BGM · 01:06+",
-        bgmDockTitleMarch: "🥾 強行軍 BGM · 自由の翼 00:00+",
+        bgmDockTitleMid: "🎵 満喫ペース BGM · 00:23+",
+        bgmDockTitleMarch: "🥾 強行軍／特殊部隊 BGM · 自由の翼 00:00+",
         bgmBigPlayBtn: "▶ ここをタップして BGM 再生（50%ループ）",
         heroPlannerCtaMain: "✨ タップして日本旅行を自動計画 →",
         heroPlannerCtaSub: "👆 まずは旅のペースを選択（周遊パス・ドライブ対応）",
@@ -4566,6 +4616,8 @@
         paceModeLazyName: "🌧️ だるすぎて一歩も歩けない",
         paceModeLazyDesc: "0件/日 · 布団の中で完結する旅",
         paceModeLazyAlert: "お家で横になって休んでください",
+        paceModeWorthName: "✨ 悔いなし満喫旅",
+        paceModeWorthDesc: "悔いなし満喫旅 (6件/日) · ちょうどいい充実度 ＋ 🎵 専用BGM",
         paceModeEasyName: "🦽 行動ゆったり・省エネ",
         paceModeEasyDesc: "完全脱力・ゆる廃人 (1件/日) · 🎵 専用BGM",
         paceModeMarchName: "🥾 強行軍",
@@ -8475,7 +8527,8 @@
       const YT_VOL = Math.round(TARGET_VOL * 100);
       const TRACKS = SITE_CONFIG.bgmTracks || {
         chill: { paces: [1, 2], youtubeId: "_OeHAmaHYDY", startSec: 66, endSec: null, titleKey: "bgmDockTitleChill" },
-        march: { paces: [10], youtubeId: "IJ1zJIfyAXo", startSec: 0, endSec: null, titleKey: "bgmDockTitleMarch" },
+        mid: { paces: [4, 6, 8], youtubeId: "u9ZFXBZj1qo", startSec: 23, endSec: null, titleKey: "bgmDockTitleMid" },
+        march: { paces: [10, 15], youtubeId: "IJ1zJIfyAXo", startSec: 0, endSec: null, titleKey: "bgmDockTitleMarch" },
         gigachad: {
           paces: [20, 30],
           youtubeId: String(SITE_CONFIG.speedBgmYoutubeId || "EZEfN5z8Mlg").trim(),
@@ -8511,7 +8564,8 @@
       function getTrackForPace(paceVal) {
         const p = Number(paceVal || 0);
         if (p === 1 || p === 2) return TRACKS.chill || null;
-        if (p === 10) return TRACKS.march || null;
+        if (p === 4 || p === 6 || p === 8) return TRACKS.mid || null;
+        if (p === 10 || p === 15) return TRACKS.march || null;
         if (p >= 20) return TRACKS.gigachad || null;
         return null;
       }
@@ -8873,7 +8927,7 @@
         }
         stopSynthOnly();
         running = true;
-        const bpm = pace <= 2 ? 84 : (pace === 10 ? 116 : (pace >= 30 ? 156 : 132));
+        const bpm = pace <= 2 ? 84 : (pace <= 8 ? 104 : (pace <= 15 ? 122 : (pace >= 30 ? 156 : 132)));
         const stepMs = Math.round((60 / bpm / 4) * 1000);
         tick();
         timerId = setInterval(tick, stepMs);
@@ -8950,7 +9004,7 @@
     function syncPlanPaceStyle(fromUserGesture = false) {
       const pSel = document.getElementById("planPaceSelect");
       const val = Number((pSel && pSel.value) || state.planPace || 10);
-      const isMarch = val === 10;
+      const isMarch = val === 10 || val === 15;
       const isSpeed = val === 20;
       const isShadow = val >= 30;
       if (pSel) {
@@ -10277,12 +10331,12 @@
       let pace = 10;
       if (/(影分身|瞬間移動|瞬移|30站|分身|shadow\s*clone|teleport)/i.test(txt)) pace = 30;
       else if (/(甲亢|ishowspeed|i\s*show\s*speed|20站|狂奔|閃電俠|光速)/i.test(txt)) pace = 20;
-      else if (/(極限|體能王|時間管理|sasuke|ninja|15站|狂魔|爆肝)/i.test(txt)) pace = 15;
+      else if (/(特種兵|極限|體能王|special\s*forces|sasuke|ninja|15站|狂魔|爆肝|特殊部隊)/i.test(txt)) pace = 15;
       else if (/(輪椅|無障礙|空間認知|路痴|方向感|2站|一天2|wheelchair|accessible)/i.test(txt)) pace = 2;
       else if (/(廢人|陽痿|萎靡|躺平|耍廢|只去1|一天1|1站|couch|lazy|完全脱力)/i.test(txt)) pace = 1;
-      else if (/(悠閒|輕鬆|慢活|帶長輩|親子|孝親|不趕|relaxed|slow|chill|kids|parents|ゆったり|のんびり)/i.test(txt)) pace = 4;
-      else if (/(適中|普通|一般|正常|balanced|normal|標準)/i.test(txt)) pace = 6;
-      else if (/(緊湊|充實|packed|busy|充実)/i.test(txt)) pace = 8;
+      else if (/(adhd|專注渙散|渙散|悠閒|輕鬆|慢活|帶長輩|親子|孝親|不趕|relaxed|slow|chill|kids|parents|ゆったり|のんびり)/i.test(txt)) pace = 4;
+      else if (/(不負此行|適中|普通|一般|正常|worth\s*every|balanced|normal|標準|悔いなし)/i.test(txt)) pace = 6;
+      else if (/(時間管理|緊湊|充實|time\s*manage|packed|busy|充実)/i.test(txt)) pace = 8;
       else if (/(行軍|爆玩|特攻|衝刺|塞滿|ironman|march|intense|強行軍)/i.test(txt)) pace = 10;
 
       let style = "sights_food";
@@ -10544,6 +10598,10 @@
             <button class="pace-mode-btn mode-lazy" type="button" onclick="triggerLazyStayHome()">
               <span class="pace-mode-name">${escapeHtml(t("paceModeLazyName"))}</span>
               <span class="pace-mode-desc">${escapeHtml(t("paceModeLazyDesc"))}</span>
+            </button>
+            <button class="pace-mode-btn mode-worth" type="button" onclick="selectStarterPaceMode(6)">
+              <span class="pace-mode-name">${escapeHtml(t("paceModeWorthName"))}</span>
+              <span class="pace-mode-desc">${escapeHtml(t("paceModeWorthDesc"))}</span>
             </button>
             <button class="pace-mode-btn mode-easy" type="button" onclick="selectStarterPaceMode(1)">
               <span class="pace-mode-name">${escapeHtml(t("paceModeEasyName"))}</span>
