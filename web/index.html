@@ -3443,6 +3443,7 @@
     // 📝 版本更新日誌（精簡紀錄 v1 ~ 最新版，每次更新新增一行即可）
     // ============================================================
     const CHANGELOG_ITEMS = [
+      { v: "v34", zh: "將起始模式選單中的「✨ 不負此行」往下移一格至「🦽 行動困難」下方，排序依站數遞增（0 → 1 → 6 → 10 → 20）", en: "Moved \"Worth Every Moment\" one slot down below \"Mobility-Friendly\" so starter pace modes progress strictly upward (0 → 1 → 6 → 10 → 20)", ja: "開始モード選択の「✨ 悔いなし満喫旅」を1段下の「行動ゆったり」の下へ移動（0 → 1 → 6 → 10 → 20 順）" },
       { v: "v33", zh: "每日站數升級為全寬 48px 醒目焦點按鈕並改名「ADHD專注渙散(4)／不負此行(6)／時間管理大師(8)／特種兵(15)」，替 4/6/8 加入 u9ZFXBZj1qo（00:23+）50% 循環 BGM、「特種兵(15)」共用行軍迷彩綠 UI＋自由之翼 BGM，並在起始模式選單新增「✨ 不負此行」", en: "Upgraded Stops/Day into a 48px spotlight selector, renamed paces 4/6/8/15 (ADHD Scattered Focus / Worth Every Moment / Time Management Master / Special Forces), added 00:23+ YouTube BGM (u9ZFXBZj1qo) for 4/6/8, shared camo UI & march BGM (IJ1zJIfyAXo) with 15, and added \"Worth Every Moment\" to the starter chooser", ja: "1日の訪問数を全幅48pxの注目UIへ強化し4/6/8/15の名称を更新、4/6/8向け00:23〜再生BGM（u9ZFXBZj1qo）を追加、特殊部隊(15)に迷彩UI＆自由の翼BGMを適用、開始モード選択に「✨ 悔いなし満喫旅」を追加" },
       { v: "v32", zh: "模式選單最上方新增憂鬱藍「🌧️ 我好懶一步都走不了」按鈕，點擊彈出系統提示「請回家躺好」，並將行軍圖示改為全系統相容 🥾", en: "Added melancholic-blue \"Too Lazy to Take a Single Step\" button at the top of the mode chooser with a system alert dialog", ja: "モード選択の最上部に憂鬱ブルーの「一歩も歩けない」ボタンを追加（クリックでシステムダイアログ表示）" },
       { v: "v31", zh: "將「✨ 一鍵生成分天順路行程」按鈕巨大化為 74px 醒目主 CTA（附流光特效與高對比字級），讓開始排程一目了然", en: "Enlarged the \"Generate Multi-Day Route\" CTA button into a 74px high-impact animated hero button", ja: "「日別最適ルートを自動生成」ボタンを74pxの特大インパクトCTAボタンへ強化" },
@@ -10599,13 +10600,13 @@
               <span class="pace-mode-name">${escapeHtml(t("paceModeLazyName"))}</span>
               <span class="pace-mode-desc">${escapeHtml(t("paceModeLazyDesc"))}</span>
             </button>
-            <button class="pace-mode-btn mode-worth" type="button" onclick="selectStarterPaceMode(6)">
-              <span class="pace-mode-name">${escapeHtml(t("paceModeWorthName"))}</span>
-              <span class="pace-mode-desc">${escapeHtml(t("paceModeWorthDesc"))}</span>
-            </button>
             <button class="pace-mode-btn mode-easy" type="button" onclick="selectStarterPaceMode(1)">
               <span class="pace-mode-name">${escapeHtml(t("paceModeEasyName"))}</span>
               <span class="pace-mode-desc">${escapeHtml(t("paceModeEasyDesc"))}</span>
+            </button>
+            <button class="pace-mode-btn mode-worth" type="button" onclick="selectStarterPaceMode(6)">
+              <span class="pace-mode-name">${escapeHtml(t("paceModeWorthName"))}</span>
+              <span class="pace-mode-desc">${escapeHtml(t("paceModeWorthDesc"))}</span>
             </button>
             <button class="pace-mode-btn mode-march" type="button" onclick="selectStarterPaceMode(10)">
               <span class="pace-mode-name">${escapeHtml(t("paceModeMarchName"))}</span>
