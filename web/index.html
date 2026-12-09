@@ -3502,6 +3502,7 @@
     // 📝 版本更新日誌（精簡紀錄 v1 ~ 最新版，每次更新新增一行即可）
     // ============================================================
     const CHANGELOG_ITEMS = [
+      { v: "v36", zh: "進站預設介面恢復原本藍色，僅在使用者正式點選「行軍 (10)」或「特種兵 (15)」後才瞬間切換為 M-65 軍綠／橄欖綠全彩主題", en: "Keep the default blue UI on initial load and switch to the M-65 olive green theme only after the user explicitly selects March (10) or Special Forces (15)", ja: "初期画面は従来の青系UIを維持し、「強行軍 (10)」または「特殊部隊 (15)」を選択した瞬間のみM-65オリーブグリーンへ切替" },
       { v: "v35", zh: "選擇「行軍 (10)」或「特種兵 (15)」時，全站介面即時切換為經典 M-65 野戰軍外套 OG-107 軍綠／橄欖綠全彩主題（支援亮暗雙色）", en: "Selecting Ironman March (10) or Special Forces (15) now switches the entire UI into a classic M-65 Field Jacket OG-107 military olive green theme across light & dark modes", ja: "「強行軍 (10)」または「特殊部隊 (15)」選択時、UI全体がM-65フィールドジャケット OG-107 ミリタリーオリーブグリーンテーマ（ライト／ダーク両対応）へ切り替わります" },
       { v: "v34", zh: "將起始模式選單中的「✨ 不負此行」往下移一格至「🦽 行動困難」下方，排序依站數遞增（0 → 1 → 6 → 10 → 20）", en: "Moved \"Worth Every Moment\" one slot down below \"Mobility-Friendly\" so starter pace modes progress strictly upward (0 → 1 → 6 → 10 → 20)", ja: "開始モード選択の「✨ 悔いなし満喫旅」を1段下の「行動ゆったり」の下へ移動（0 → 1 → 6 → 10 → 20 順）" },
       { v: "v33", zh: "每日站數升級為全寬 48px 醒目焦點按鈕並改名「ADHD專注渙散(4)／不負此行(6)／時間管理大師(8)／特種兵(15)」，替 4/6/8 加入 u9ZFXBZj1qo（00:23+）50% 循環 BGM、「特種兵(15)」共用行軍迷彩綠 UI＋自由之翼 BGM，並在起始模式選單新增「✨ 不負此行」", en: "Upgraded Stops/Day into a 48px spotlight selector, renamed paces 4/6/8/15 (ADHD Scattered Focus / Worth Every Moment / Time Management Master / Special Forces), added 00:23+ YouTube BGM (u9ZFXBZj1qo) for 4/6/8, shared camo UI & march BGM (IJ1zJIfyAXo) with 15, and added \"Worth Every Moment\" to the starter chooser", ja: "1日の訪問数を全幅48pxの注目UIへ強化し4/6/8/15の名称を更新、4/6/8向け00:23〜再生BGM（u9ZFXBZj1qo）を追加、特殊部隊(15)に迷彩UI＆自由の翼BGMを適用、開始モード選択に「✨ 悔いなし満喫旅」を追加" },
@@ -5417,6 +5418,7 @@
       icsGuideOpen: false,
       bgmMuted: false,
       bgmArmed: false,
+      oliveThemeArmed: false,
       plan: null,               // { title, days: number[][], travelMode, passIds, resolvedPassIds, drivePreset } | null
       q: "",
       region: "",
@@ -9074,7 +9076,7 @@
         pSel.classList.toggle("pace-shadow-active", isShadow);
       }
       if (document?.documentElement?.setAttribute) {
-        const mode = isShadow ? "crimson" : (isSpeed ? "on" : (isMarch ? "olive" : "off"));
+        const mode = isShadow ? "crimson" : (isSpeed ? "on" : (isMarch && state.oliveThemeArmed ? "olive" : "off"));
         document.documentElement.setAttribute("data-speed-mode", mode);
       }
       const bgmBtn = document.getElementById("btnSpeedBgmToggle");
@@ -10547,6 +10549,7 @@
       }
       if (parsed.pace) {
         state.planPace = parsed.pace;
+        if (state.planPace === 10 || state.planPace === 15) state.oliveThemeArmed = true;
         const pSel = document.getElementById("planPaceSelect");
         if (pSel) pSel.value = String(parsed.pace);
         syncPlanPaceStyle(true);
@@ -10727,6 +10730,7 @@
       state.paceModeOpen = false;
       state.tripSubTab = "planner";
       state.planPace = pace;
+      if (pace === 10 || pace === 15) state.oliveThemeArmed = true;
       state.bgmMuted = false;
       state.bgmArmed = true;
       const pSel = document.getElementById("planPaceSelect");
@@ -11652,6 +11656,7 @@
     });
     document.getElementById("planPaceSelect").onchange = e => {
       state.planPace = Number(e.target.value || 10);
+      if (state.planPace === 10 || state.planPace === 15) state.oliveThemeArmed = true;
       if (SpeedBgmEngine.getTrackForPace(state.planPace)) {
         state.bgmArmed = true;
         state.bgmMuted = false;
