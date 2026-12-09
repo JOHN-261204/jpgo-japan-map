@@ -2793,6 +2793,7 @@
     }
     .pace-mode-btn:hover { transform: translateY(-1px); filter: brightness(1.06); }
     .pace-mode-btn:active { transform: scale(0.98); }
+    .pace-mode-btn.mode-lazy { background: linear-gradient(135deg, #1e3a5f 0%, #334e73 52%, #47648a 100%); border-color: #6482ad; }
     .pace-mode-btn.mode-easy { background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 55%, #14b8a6 100%); }
     .pace-mode-btn.mode-march { background: linear-gradient(135deg, #2d3e1e 0%, #4b6431 52%, #365314 100%); border-color: #65a30d; }
     .pace-mode-btn.mode-gigachad { background: linear-gradient(135deg, #b91c1c 0%, #ea580c 55%, #f59e0b 100%); }
@@ -3400,6 +3401,7 @@
     // 📝 版本更新日誌（精簡紀錄 v1 ~ 最新版，每次更新新增一行即可）
     // ============================================================
     const CHANGELOG_ITEMS = [
+      { v: "v32", zh: "模式選單最上方新增憂鬱藍「🌧️ 我好懶一步都走不了」按鈕，點擊彈出系統提示「請回家躺好」，並將行軍圖示改為全系統相容 🥾", en: "Added melancholic-blue \"Too Lazy to Take a Single Step\" button at the top of the mode chooser with a system alert dialog", ja: "モード選択の最上部に憂鬱ブルーの「一歩も歩けない」ボタンを追加（クリックでシステムダイアログ表示）" },
       { v: "v31", zh: "將「✨ 一鍵生成分天順路行程」按鈕巨大化為 74px 醒目主 CTA（附流光特效與高對比字級），讓開始排程一目了然", en: "Enlarged the \"Generate Multi-Day Route\" CTA button into a 74px high-impact animated hero button", ja: "「日別最適ルートを自動生成」ボタンを74pxの特大インパクトCTAボタンへ強化" },
       { v: "v30", zh: "一打開預設進入「⭐ 客製化行程」頁面並打造超顯眼巨型開始規劃鈕，點擊可選「🦽 行動困難 (1)／🪖 行軍 (10)／⚡ gigachad (20)」三大模式，並替 1・2 站（_OeHAmaHYDY 從 01:06 播）與行軍 10 站（IJ1zJIfyAXo 從 00:00 播）補上專屬 50% 循環 YouTube BGM", en: "Set ⭐ Custom Trip as default landing tab with a large Hero Auto-Plan CTA opening 3 pace mode buttons (Mobility-Friendly 1, March 10, gigachad 20) + dedicated 50% looped YouTube BGMs for paces 1/2 (_OeHAmaHYDY 01:06+) and 10 (IJ1zJIfyAXo 00:00+)", ja: "初期画面を⭐カスタム旅に設定し特大ヒーローボタンから3つのペースモード（1/10/20）を選択可能に＋1・2件（_OeHAmaHYDY 01:06〜）＆強行軍10件（IJ1zJIfyAXo 00:00〜）向け50%ループBGMを追加" },
       { v: "v29", zh: "旅遊規劃「天數」上限從 7 天擴充至最高 15 天（下拉選單 1–15 天、15 天專屬路線配色、14 晚逐晚住宿設定、分享連結與 AI 一句話許願／交通分析全線打通）", en: "Expanded trip planner max duration from 7 to 15 days end-to-end (1–15d dropdown, 15-day route palette, 14-night stays, share URLs & AI wish/transit limits)", ja: "旅プランの日数上限を7日から最大15日へ拡大（1〜15日選択・15日専用配色・14泊宿泊設定・共有URL・AIおまかせ/交通分析までフル対応）" },
@@ -3676,14 +3678,17 @@
         bgmMutedLabel: "🔇 BGM 靜音",
         bgmDockTitle: "🎵 GigaChad BGM · 00:40–01:40",
         bgmDockTitleChill: "🎵 廢人／無障礙 BGM · 01:06+",
-        bgmDockTitleMarch: "🪖 行軍 BGM · 自由之翼 00:00+",
+        bgmDockTitleMarch: "🥾 行軍 BGM · 自由之翼 00:00+",
         bgmBigPlayBtn: "▶ 點這裡播放 BGM（50% 循環）",
         heroPlannerCtaMain: "✨ 點我一鍵自動規劃日本行程 →",
         heroPlannerCtaSub: "👆 還沒挑點？立即選擇旅遊強度模式（套票／自駕皆支援）",
         paceModeChooseHeading: "🎯 請選擇你的日本旅遊模式",
+        paceModeLazyName: "🌧️ 我好懶一步都走不了",
+        paceModeLazyDesc: "0 站／天 · 建議直接蓋棉被睡覺",
+        paceModeLazyAlert: "請回家躺好",
         paceModeEasyName: "🦽 行動困難",
         paceModeEasyDesc: "精神萎靡、陽痿、自由行廢人 (1 站／天) · 🎵 專屬 BGM",
-        paceModeMarchName: "🪖 行軍",
+        paceModeMarchName: "🥾 行軍",
         paceModeMarchDesc: "行軍 (10 站／天) · 迷彩模式 ＋ 🎵 自由之翼 BGM",
         paceModeGigaName: "⚡ gigachad",
         paceModeGigaDesc: "⚡ 甲亢哥 (20 站／天) · 紅橙超頻 ＋ 🎵 GigaChad BGM",
@@ -4113,14 +4118,17 @@
         bgmMutedLabel: "🔇 BGM Muted",
         bgmDockTitle: "🎵 GigaChad BGM · 00:40–01:40",
         bgmDockTitleChill: "🎵 Chill / Accessible BGM · 01:06+",
-        bgmDockTitleMarch: "🪖 March BGM · 00:00+",
+        bgmDockTitleMarch: "🥾 March BGM · 00:00+",
         bgmBigPlayBtn: "▶ Tap Here to Play BGM (50% Loop)",
         heroPlannerCtaMain: "✨ Tap to Auto-Plan Your Japan Trip →",
         heroPlannerCtaSub: "👆 Pick your travel pace mode first (Rail Pass / Self-Drive)",
         paceModeChooseHeading: "🎯 Choose Your Japan Travel Mode",
+        paceModeLazyName: "🌧️ Too Lazy to Take a Single Step",
+        paceModeLazyDesc: "0 stops/day · Maximum horizontal lifestyle",
+        paceModeLazyAlert: "Please go home and lie down.",
         paceModeEasyName: "🦽 Mobility-Friendly",
         paceModeEasyDesc: "Low-Battery Couch Mode (1 stop/day) · 🎵 Chill BGM",
-        paceModeMarchName: "🪖 Ironman March",
+        paceModeMarchName: "🥾 Ironman March",
         paceModeMarchDesc: "Ironman March (10 stops/day) · Camo Mode + 🎵 March BGM",
         paceModeGigaName: "⚡ gigachad",
         paceModeGigaDesc: "⚡ i show speed (20 stops/day) · Red-Orange + 🎵 GigaChad BGM",
@@ -4550,14 +4558,17 @@
         bgmMutedLabel: "🔇 BGM ミュート",
         bgmDockTitle: "🎵 GigaChad BGM · 00:40–01:40",
         bgmDockTitleChill: "🎵 ゆる廃人／バリアフリー BGM · 01:06+",
-        bgmDockTitleMarch: "🪖 強行軍 BGM · 自由の翼 00:00+",
+        bgmDockTitleMarch: "🥾 強行軍 BGM · 自由の翼 00:00+",
         bgmBigPlayBtn: "▶ ここをタップして BGM 再生（50%ループ）",
         heroPlannerCtaMain: "✨ タップして日本旅行を自動計画 →",
         heroPlannerCtaSub: "👆 まずは旅のペースを選択（周遊パス・ドライブ対応）",
         paceModeChooseHeading: "🎯 日本旅行のスタイルを選択",
+        paceModeLazyName: "🌧️ だるすぎて一歩も歩けない",
+        paceModeLazyDesc: "0件/日 · 布団の中で完結する旅",
+        paceModeLazyAlert: "お家で横になって休んでください",
         paceModeEasyName: "🦽 行動ゆったり・省エネ",
         paceModeEasyDesc: "完全脱力・ゆる廃人 (1件/日) · 🎵 専用BGM",
-        paceModeMarchName: "🪖 強行軍",
+        paceModeMarchName: "🥾 強行軍",
         paceModeMarchDesc: "強行軍 (10件/日) · 迷彩モード＋🎵 自由の翼BGM",
         paceModeGigaName: "⚡ gigachad",
         paceModeGigaDesc: "⚡ IShowSpeed級 (20件/日) · 紅橙モード＋🎵 GigaChad BGM",
@@ -10530,6 +10541,10 @@
         return `
           <div class="pace-mode-panel" id="paceModeChooser">
             <div class="pace-mode-title">${escapeHtml(t("paceModeChooseHeading"))}</div>
+            <button class="pace-mode-btn mode-lazy" type="button" onclick="triggerLazyStayHome()">
+              <span class="pace-mode-name">${escapeHtml(t("paceModeLazyName"))}</span>
+              <span class="pace-mode-desc">${escapeHtml(t("paceModeLazyDesc"))}</span>
+            </button>
             <button class="pace-mode-btn mode-easy" type="button" onclick="selectStarterPaceMode(1)">
               <span class="pace-mode-name">${escapeHtml(t("paceModeEasyName"))}</span>
               <span class="pace-mode-desc">${escapeHtml(t("paceModeEasyDesc"))}</span>
@@ -10600,6 +10615,14 @@
       renderTripList();
       syncPlanPaceStyle(true);
       showToast(t("starterModeSelectedToast", { mode: t(`planPace_${pace}`) }));
+    };
+
+    window.triggerLazyStayHome = function() {
+      const msg = t("paceModeLazyAlert");
+      if (typeof window !== "undefined" && typeof window.alert === "function") {
+        window.alert(msg);
+      }
+      showToast(msg);
     };
 
     function buildShareTripUrl() {
