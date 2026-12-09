@@ -71,6 +71,57 @@
       --shadow-lg: 0 14px 36px rgba(0, 0, 0, 0.55);
     }
 
+    :root[data-speed-mode="olive"] {
+      --bg: #eef0e4;
+      --surface: rgba(242, 244, 232, 0.95);
+      --surface-solid: #f4f6ea;
+      --surface-2: #e7ebd6;
+      --border: #b8c29a;
+      --border-strong: #879663;
+      --text: #1f2614;
+      --muted: #4f5c39;
+      --accent: #4b5320;
+      --accent-soft: rgba(75, 83, 32, 0.16);
+      --accent-2: #3b441b;
+      --purple: #4b5320;
+      --purple-soft: rgba(75, 83, 32, 0.16);
+      --chip-bg: #dfe5cb;
+      --hover: #cfd8b5;
+    }
+
+    [data-theme="dark"][data-speed-mode="olive"] {
+      --bg: #11150a;
+      --surface: rgba(24, 30, 15, 0.94);
+      --surface-solid: #1b2211;
+      --surface-2: #242d17;
+      --border: #3d4a26;
+      --border-strong: #5c6e38;
+      --text: #edf2dc;
+      --muted: #a6b489;
+      --accent: #8fa64b;
+      --accent-soft: rgba(143, 166, 75, 0.22);
+      --accent-2: #a3b85c;
+      --purple: #8fa64b;
+      --purple-soft: rgba(143, 166, 75, 0.24);
+      --chip-bg: #2c371c;
+      --hover: #3b4926;
+    }
+
+    [data-speed-mode="olive"] .app-sheet {
+      border-color: #4b5320;
+      box-shadow: 0 12px 34px rgba(59, 68, 27, 0.26);
+    }
+    [data-speed-mode="olive"] .planner-cta-btn,
+    [data-speed-mode="olive"] .planner-cta-tab,
+    [data-speed-mode="olive"] #desktopTabBar .seg-btn[data-tab="trip"],
+    [data-speed-mode="olive"] .mob-tab[data-tab="trip"],
+    [data-speed-mode="olive"] #btnGeneratePlan.planner-generate-mega {
+      background: linear-gradient(135deg, #2e351b, #4b5320, #626e38) !important;
+      color: #f7fae8 !important;
+      border-color: #7c8c48 !important;
+      box-shadow: 0 4px 16px rgba(59, 68, 27, 0.42);
+    }
+
     :root[data-speed-mode="on"] {
       --bg: #fff5f5;
       --surface: rgba(255, 245, 243, 0.95);
@@ -2673,6 +2724,10 @@
       background: linear-gradient(160deg, color-mix(in srgb, #ffffff 10%, var(--surface)) 0%, color-mix(in srgb, var(--surface) 88%, transparent) 100%);
       border-bottom-color: color-mix(in srgb, var(--accent) 52%, var(--border));
     }
+    [data-speed-mode="olive"] .speed-yt-dock {
+      border-bottom-color: #4b5320;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
     [data-speed-mode="crimson"] .speed-yt-dock {
       border-bottom-color: #ff1e42;
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
@@ -2740,6 +2795,10 @@
       cursor: pointer;
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 4px 14px rgba(220, 38, 38, 0.34);
       transition: transform 0.12s ease, filter 0.15s ease;
+    }
+    [data-speed-mode="olive"] .speed-yt-big-play {
+      background: linear-gradient(135deg, #2e351b, #4b5320, #626e38);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36), 0 4px 14px rgba(59, 68, 27, 0.38);
     }
     [data-speed-mode="crimson"] .speed-yt-big-play {
       background: linear-gradient(135deg, #b91c1c, #e60026, #ff1e42);
@@ -3443,6 +3502,7 @@
     // 📝 版本更新日誌（精簡紀錄 v1 ~ 最新版，每次更新新增一行即可）
     // ============================================================
     const CHANGELOG_ITEMS = [
+      { v: "v35", zh: "選擇「行軍 (10)」或「特種兵 (15)」時，全站介面即時切換為經典 M-65 野戰軍外套 OG-107 軍綠／橄欖綠全彩主題（支援亮暗雙色）", en: "Selecting Ironman March (10) or Special Forces (15) now switches the entire UI into a classic M-65 Field Jacket OG-107 military olive green theme across light & dark modes", ja: "「強行軍 (10)」または「特殊部隊 (15)」選択時、UI全体がM-65フィールドジャケット OG-107 ミリタリーオリーブグリーンテーマ（ライト／ダーク両対応）へ切り替わります" },
       { v: "v34", zh: "將起始模式選單中的「✨ 不負此行」往下移一格至「🦽 行動困難」下方，排序依站數遞增（0 → 1 → 6 → 10 → 20）", en: "Moved \"Worth Every Moment\" one slot down below \"Mobility-Friendly\" so starter pace modes progress strictly upward (0 → 1 → 6 → 10 → 20)", ja: "開始モード選択の「✨ 悔いなし満喫旅」を1段下の「行動ゆったり」の下へ移動（0 → 1 → 6 → 10 → 20 順）" },
       { v: "v33", zh: "每日站數升級為全寬 48px 醒目焦點按鈕並改名「ADHD專注渙散(4)／不負此行(6)／時間管理大師(8)／特種兵(15)」，替 4/6/8 加入 u9ZFXBZj1qo（00:23+）50% 循環 BGM、「特種兵(15)」共用行軍迷彩綠 UI＋自由之翼 BGM，並在起始模式選單新增「✨ 不負此行」", en: "Upgraded Stops/Day into a 48px spotlight selector, renamed paces 4/6/8/15 (ADHD Scattered Focus / Worth Every Moment / Time Management Master / Special Forces), added 00:23+ YouTube BGM (u9ZFXBZj1qo) for 4/6/8, shared camo UI & march BGM (IJ1zJIfyAXo) with 15, and added \"Worth Every Moment\" to the starter chooser", ja: "1日の訪問数を全幅48pxの注目UIへ強化し4/6/8/15の名称を更新、4/6/8向け00:23〜再生BGM（u9ZFXBZj1qo）を追加、特殊部隊(15)に迷彩UI＆自由の翼BGMを適用、開始モード選択に「✨ 悔いなし満喫旅」を追加" },
       { v: "v32", zh: "模式選單最上方新增憂鬱藍「🌧️ 我好懶一步都走不了」按鈕，點擊彈出系統提示「請回家躺好」，並將行軍圖示改為全系統相容 🥾", en: "Added melancholic-blue \"Too Lazy to Take a Single Step\" button at the top of the mode chooser with a system alert dialog", ja: "モード選択の最上部に憂鬱ブルーの「一歩も歩けない」ボタンを追加（クリックでシステムダイアログ表示）" },
@@ -9014,7 +9074,7 @@
         pSel.classList.toggle("pace-shadow-active", isShadow);
       }
       if (document?.documentElement?.setAttribute) {
-        const mode = isShadow ? "crimson" : (isSpeed ? "on" : "off");
+        const mode = isShadow ? "crimson" : (isSpeed ? "on" : (isMarch ? "olive" : "off"));
         document.documentElement.setAttribute("data-speed-mode", mode);
       }
       const bgmBtn = document.getElementById("btnSpeedBgmToggle");
