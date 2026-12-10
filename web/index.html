@@ -3215,7 +3215,7 @@
 
           <div class="planner-field planner-pace-spotlight">
             <div class="planner-pace-spotlight-head">
-              <label for="planPaceSelect" data-i18n="planPaceLabel">🎯 每日站數</label>
+              <label for="planPaceSelect" data-i18n="planPaceLabel">🎯 行程強度 (每日站數)</label>
               <button class="mini-btn" id="btnSpeedBgmToggle" type="button" style="display:none;white-space:nowrap;">🔊 BGM 50%</button>
             </div>
             <select id="planPaceSelect">
@@ -3224,8 +3224,8 @@
               <option value="4" data-i18n="planPace_4">ADHD專注渙散 (4)</option>
               <option value="6" data-i18n="planPace_6">不負此行 (6)</option>
               <option value="8" data-i18n="planPace_8">時間管理大師 (8)</option>
-              <option value="10" class="pace-opt-march" selected data-i18n="planPace_10">行軍 (10)</option>
-              <option value="15" class="pace-opt-march" data-i18n="planPace_15">特種兵 (15)</option>
+              <option value="10" class="pace-opt-march" selected data-i18n="planPace_10">特種兵行軍 (10)</option>
+              <option value="15" class="pace-opt-march" data-i18n="planPace_15">調查兵團 牆外大調查 (15)</option>
               <option value="20" class="pace-opt-speed" data-i18n="planPace_20">⚡ 甲亢哥(20)</option>
               <option value="30" class="pace-opt-shadow" data-i18n="planPace_30">🔥 影分身之術、瞬間移動(30)</option>
             </select>
@@ -3502,6 +3502,7 @@
     // 📝 版本更新日誌（精簡紀錄 v1 ~ 最新版，每次更新新增一行即可）
     // ============================================================
     const CHANGELOG_ITEMS = [
+      { v: "v37", zh: "將「每日站數」改名為「🎯 行程強度 (每日站數)」，並將 10 站更名為「特種兵行軍 (10)」、15 站更名為「調查兵團 牆外大調查 (15)」", en: "Renamed Stops/Day to \"Trip Intensity (Stops / Day)\" and updated paces 10/15 to \"Special Forces March (10)\" & \"Scout Regiment Expedition (15)\"", ja: "ラベルを「旅のハードさ (1日の訪問数)」へ変更し、10件を「特殊部隊強行軍 (10)」、15件を「調査兵団 壁外調査 (15)」へ改名" },
       { v: "v36", zh: "進站預設介面恢復原本藍色，僅在使用者正式點選「行軍 (10)」或「特種兵 (15)」後才瞬間切換為 M-65 軍綠／橄欖綠全彩主題", en: "Keep the default blue UI on initial load and switch to the M-65 olive green theme only after the user explicitly selects March (10) or Special Forces (15)", ja: "初期画面は従来の青系UIを維持し、「強行軍 (10)」または「特殊部隊 (15)」を選択した瞬間のみM-65オリーブグリーンへ切替" },
       { v: "v35", zh: "選擇「行軍 (10)」或「特種兵 (15)」時，全站介面即時切換為經典 M-65 野戰軍外套 OG-107 軍綠／橄欖綠全彩主題（支援亮暗雙色）", en: "Selecting Ironman March (10) or Special Forces (15) now switches the entire UI into a classic M-65 Field Jacket OG-107 military olive green theme across light & dark modes", ja: "「強行軍 (10)」または「特殊部隊 (15)」選択時、UI全体がM-65フィールドジャケット OG-107 ミリタリーオリーブグリーンテーマ（ライト／ダーク両対応）へ切り替わります" },
       { v: "v34", zh: "將起始模式選單中的「✨ 不負此行」往下移一格至「🦽 行動困難」下方，排序依站數遞增（0 → 1 → 6 → 10 → 20）", en: "Moved \"Worth Every Moment\" one slot down below \"Mobility-Friendly\" so starter pace modes progress strictly upward (0 → 1 → 6 → 10 → 20)", ja: "開始モード選択の「✨ 悔いなし満喫旅」を1段下の「行動ゆったり」の下へ移動（0 → 1 → 6 → 10 → 20 順）" },
@@ -3762,14 +3763,14 @@
         planStyle_onsen: "♨️ 溫泉旅宿＋慢活景觀",
         planDaysLabel: "天數",
         planDayUnit: "天",
-        planPaceLabel: "🎯 每日站數",
+        planPaceLabel: "🎯 行程強度 (每日站數)",
         planPace_1: "精神萎靡、陽痿、自由行廢人 (1)",
         planPace_2: "輪椅無障礙、空間認知障礙(2)",
         planPace_4: "ADHD專注渙散 (4)",
         planPace_6: "不負此行 (6)",
         planPace_8: "時間管理大師 (8)",
-        planPace_10: "行軍 (10)",
-        planPace_15: "特種兵 (15)",
+        planPace_10: "特種兵行軍 (10)",
+        planPace_15: "調查兵團 牆外大調查 (15)",
         planPace_20: "⚡ 甲亢哥(20)",
         planPace_30: "🔥 影分身之術、瞬間移動(30)",
         btnExportAppleNotes: "📝 蘋果記事本",
@@ -3784,7 +3785,7 @@
         bgmDockTitle: "🎵 GigaChad BGM · 00:40–01:40",
         bgmDockTitleChill: "🎵 廢人／無障礙 BGM · 01:06+",
         bgmDockTitleMid: "🎵 漫遊／不負此行 BGM · 00:23+",
-        bgmDockTitleMarch: "🥾 行軍／特種兵 BGM · 自由之翼 00:00+",
+        bgmDockTitleMarch: "🥾 特種兵行軍／調查兵團 BGM · 自由之翼 00:00+",
         bgmBigPlayBtn: "▶ 點這裡播放 BGM（50% 循環）",
         heroPlannerCtaMain: "✨ 點我一鍵自動規劃日本行程 →",
         heroPlannerCtaSub: "👆 還沒挑點？立即選擇旅遊強度模式（套票／自駕皆支援）",
@@ -3797,7 +3798,7 @@
         paceModeEasyName: "🦽 行動困難",
         paceModeEasyDesc: "精神萎靡、陽痿、自由行廢人 (1 站／天) · 🎵 專屬 BGM",
         paceModeMarchName: "🥾 行軍",
-        paceModeMarchDesc: "行軍 (10 站／天) · 迷彩模式 ＋ 🎵 自由之翼 BGM",
+        paceModeMarchDesc: "特種兵行軍 (10 站／天) · 迷彩模式 ＋ 🎵 自由之翼 BGM",
         paceModeGigaName: "⚡ gigachad",
         paceModeGigaDesc: "⚡ 甲亢哥 (20 站／天) · 紅橙超頻 ＋ 🎵 GigaChad BGM",
         starterModeSelectedToast: "🎯 已切換至「{mode}」模式！設定地區與天數後點一鍵生成",
@@ -4205,14 +4206,14 @@
         planStyle_onsen: "♨️ Onsen, Stays & Scenic Relax",
         planDaysLabel: "Days",
         planDayUnit: "d",
-        planPaceLabel: "🎯 Stops / Day",
+        planPaceLabel: "🎯 Trip Intensity (Stops / Day)",
         planPace_1: "Low-Battery Couch Mode (1)",
         planPace_2: "Wheelchair Accessible & Easy Navigation (2)",
         planPace_4: "ADHD Scattered Focus (4)",
         planPace_6: "Worth Every Moment (6)",
         planPace_8: "Time Management Master (8)",
-        planPace_10: "Ironman March (10)",
-        planPace_15: "Special Forces (15)",
+        planPace_10: "Special Forces March (10)",
+        planPace_15: "Scout Regiment Expedition (15)",
         planPace_20: "⚡ i show speed(20)",
         planPace_30: "🔥 Shadow Clone + Teleport(30)",
         btnExportAppleNotes: "📝 Apple Notes",
@@ -4227,7 +4228,7 @@
         bgmDockTitle: "🎵 GigaChad BGM · 00:40–01:40",
         bgmDockTitleChill: "🎵 Chill / Accessible BGM · 01:06+",
         bgmDockTitleMid: "🎵 Mid-Pace BGM · 00:23+",
-        bgmDockTitleMarch: "🥾 March / Special Forces BGM · 00:00+",
+        bgmDockTitleMarch: "🥾 Special Forces / Scout Regiment BGM · 00:00+",
         bgmBigPlayBtn: "▶ Tap Here to Play BGM (50% Loop)",
         heroPlannerCtaMain: "✨ Tap to Auto-Plan Your Japan Trip →",
         heroPlannerCtaSub: "👆 Pick your travel pace mode first (Rail Pass / Self-Drive)",
@@ -4240,7 +4241,7 @@
         paceModeEasyName: "🦽 Mobility-Friendly",
         paceModeEasyDesc: "Low-Battery Couch Mode (1 stop/day) · 🎵 Chill BGM",
         paceModeMarchName: "🥾 Ironman March",
-        paceModeMarchDesc: "Ironman March (10 stops/day) · Camo Mode + 🎵 March BGM",
+        paceModeMarchDesc: "Special Forces March (10 stops/day) · Camo Mode + 🎵 March BGM",
         paceModeGigaName: "⚡ gigachad",
         paceModeGigaDesc: "⚡ i show speed (20 stops/day) · Red-Orange + 🎵 GigaChad BGM",
         starterModeSelectedToast: "🎯 Selected \"{mode}\" mode! Pick area & days to generate",
@@ -4648,14 +4649,14 @@
         planStyle_onsen: "♨️ 温泉宿＆絶景リラックス",
         planDaysLabel: "日数",
         planDayUnit: "日",
-        planPaceLabel: "🎯 1日の訪問数",
+        planPaceLabel: "🎯 旅のハードさ (1日の訪問数)",
         planPace_1: "完全脱力・ゆる廃人 (1)",
         planPace_2: "車椅子バリアフリー・迷わないゆっくり旅 (2)",
         planPace_4: "ADHD集中力迷子 (4)",
         planPace_6: "悔いなし満喫旅 (6)",
         planPace_8: "時間管理マスター (8)",
-        planPace_10: "強行軍 (10)",
-        planPace_15: "特殊部隊 (15)",
+        planPace_10: "特殊部隊強行軍 (10)",
+        planPace_15: "調査兵団 壁外調査 (15)",
         planPace_20: "⚡ IShowSpeed級(20)",
         planPace_30: "🔥 影分身の術・瞬間移動(30)",
         btnExportAppleNotes: "📝 Appleメモ",
@@ -4670,7 +4671,7 @@
         bgmDockTitle: "🎵 GigaChad BGM · 00:40–01:40",
         bgmDockTitleChill: "🎵 ゆる廃人／バリアフリー BGM · 01:06+",
         bgmDockTitleMid: "🎵 満喫ペース BGM · 00:23+",
-        bgmDockTitleMarch: "🥾 強行軍／特殊部隊 BGM · 自由の翼 00:00+",
+        bgmDockTitleMarch: "🥾 強行軍／調査兵団 BGM · 自由の翼 00:00+",
         bgmBigPlayBtn: "▶ ここをタップして BGM 再生（50%ループ）",
         heroPlannerCtaMain: "✨ タップして日本旅行を自動計画 →",
         heroPlannerCtaSub: "👆 まずは旅のペースを選択（周遊パス・ドライブ対応）",
@@ -4683,7 +4684,7 @@
         paceModeEasyName: "🦽 行動ゆったり・省エネ",
         paceModeEasyDesc: "完全脱力・ゆる廃人 (1件/日) · 🎵 専用BGM",
         paceModeMarchName: "🥾 強行軍",
-        paceModeMarchDesc: "強行軍 (10件/日) · 迷彩モード＋🎵 自由の翼BGM",
+        paceModeMarchDesc: "特殊部隊強行軍 (10件/日) · 迷彩モード＋🎵 自由の翼BGM",
         paceModeGigaName: "⚡ gigachad",
         paceModeGigaDesc: "⚡ IShowSpeed級 (20件/日) · 紅橙モード＋🎵 GigaChad BGM",
         starterModeSelectedToast: "🎯 「{mode}」モードに設定しました！エリアと日数を選んで作成",
@@ -10394,13 +10395,14 @@
       let pace = 10;
       if (/(影分身|瞬間移動|瞬移|30站|分身|shadow\s*clone|teleport)/i.test(txt)) pace = 30;
       else if (/(甲亢|ishowspeed|i\s*show\s*speed|20站|狂奔|閃電俠|光速)/i.test(txt)) pace = 20;
-      else if (/(特種兵|極限|體能王|special\s*forces|sasuke|ninja|15站|狂魔|爆肝|特殊部隊)/i.test(txt)) pace = 15;
+      else if (/(特種兵行軍|special\s*forces\s*march|特殊部隊強行軍)/i.test(txt)) pace = 10;
+      else if (/(調查兵團|牆外|壁外調査|scout\s*regiment|極限|體能王|sasuke|ninja|15站|狂魔|爆肝)/i.test(txt)) pace = 15;
       else if (/(輪椅|無障礙|空間認知|路痴|方向感|2站|一天2|wheelchair|accessible)/i.test(txt)) pace = 2;
       else if (/(廢人|陽痿|萎靡|躺平|耍廢|只去1|一天1|1站|couch|lazy|完全脱力)/i.test(txt)) pace = 1;
       else if (/(adhd|專注渙散|渙散|悠閒|輕鬆|慢活|帶長輩|親子|孝親|不趕|relaxed|slow|chill|kids|parents|ゆったり|のんびり)/i.test(txt)) pace = 4;
       else if (/(不負此行|適中|普通|一般|正常|worth\s*every|balanced|normal|標準|悔いなし)/i.test(txt)) pace = 6;
       else if (/(時間管理|緊湊|充實|time\s*manage|packed|busy|充実)/i.test(txt)) pace = 8;
-      else if (/(行軍|爆玩|特攻|衝刺|塞滿|ironman|march|intense|強行軍)/i.test(txt)) pace = 10;
+      else if (/(特種兵|特殊部隊|行軍|爆玩|特攻|衝刺|塞滿|ironman|march|intense|強行軍)/i.test(txt)) pace = 10;
 
       let style = "sights_food";
       if (/(溫泉|泡湯|湯屋|onsen|hot\s*spring|温泉)/i.test(txt)) style = "onsen";

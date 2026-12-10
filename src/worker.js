@@ -1,4 +1,4 @@
-const CACHE_VERSION = "v36";
+const CACHE_VERSION = "v37";
 const MAX_BODY_BYTES = 20000;
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -368,7 +368,7 @@ async function handleParseWish(src, env, ctx) {
     '- travelMode: "pass" or "drive"',
     '- areaKey: one of "region:北海道","region:東北","region:關東","region:中部","region:關西","region:中國","region:四國","region:九州・沖繩", OR "pref:<PrefInTraditionalChinese>" (e.g. "pref:京都府","pref:福岡縣","pref:東京都","pref:沖繩縣","pref:愛知縣","pref:石川縣","pref:宮城縣"), OR "" if passIds already defines region',
     "- days: integer 1..15",
-    "- pace: 1 (ultra-lazy/couch mode), 2 (accessible/zero-rush), 4 (ADHD scattered focus / relaxed), 6 (worth every moment / balanced), 8 (time management master / packed), 10 (ironman march, default), 15 (special forces / extreme), 20 (IShowSpeed 20-stop hyper sprint), or 30 (shadow clone / teleport 30-stop max)",
+    "- pace: 1 (ultra-lazy/couch mode), 2 (accessible/zero-rush), 4 (ADHD scattered focus / relaxed), 6 (worth every moment / balanced), 8 (time management master / packed), 10 (special forces march, default), 15 (Scout Regiment expedition outside the walls), 20 (IShowSpeed 20-stop hyper sprint), or 30 (shadow clone / teleport 30-stop max)",
     '- style: one of "sights_food","balanced","food","culture","cafe_shop","onsen"',
     '- arriveAirport: "auto", "none", or 3-letter IATA code from [HND,NRT,KIX,ITM,UKB,NGO,KMQ,TOY,FSZ,FUK,KMJ,KOJ,OIT,NGS,OKA,CTS,HKD,AKJ,SDJ,AOJ,AXT,HIJ,TAK,MYJ]',
     '- departAirport: "same", "auto", "none", or IATA code above (use IATA code for open-jaw like KIX in & UKB out)',
