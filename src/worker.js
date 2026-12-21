@@ -1,4 +1,4 @@
-const CACHE_VERSION = "v37";
+const CACHE_VERSION = "v38";
 const MAX_BODY_BYTES = 20000;
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",

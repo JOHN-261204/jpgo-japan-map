@@ -1,4 +1,4 @@
-const CACHE_NAME = "jpgo-map-app-v37";
+const CACHE_NAME = "jpgo-map-app-v38";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -30,18 +30,50 @@ self.addEventListener("fetch", event => {
   const url = new URL(req.url);
   if (url.origin === self.location.origin && url.pathname.startsWith("/api/")) return;
 
-  // Network-first for same-origin core files so updates appear promptly while still working offline
+  // Same-origin caching: fast-timeout Network-First for HTML navigations, Stale-While-Revalidate for heavy data/assets
   if (url.origin === self.location.origin) {
-    event.respondWith(
-      fetch(req)
-        .then(res => {
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then(c => c.put(req, copy)).catch(() => {});
-          }
-          return res;
+    const isHtmlNav = req.mode === "navigate" || url.pathname === "/" || url.pathname.endsWith("/index.html");
+    if (isHtmlNav) {
+      event.respondWith(
+        caches.open(CACHE_NAME).then(cache => {
+          const networkPromise = fetch(req).then(res => {
+            if (res && res.ok) {
+              cache.put(req, res.clone()).catch(() => {});
+            }
+            return res;
+          });
+          const timeoutFallback = new Promise((resolve, reject) => {
+            setTimeout(() => {
+              cache.match(req).then(hit => (hit ? resolve(hit) : networkPromise.then(resolve, reject)));
+            }, 1800);
+          });
+          return Promise.race([networkPromise, timeoutFallback]).catch(() =>
+            cache.match(req).then(hit => hit || cache.match("./index.html"))
+          );
         })
-        .catch(() => caches.match(req).then(cached => cached || caches.match("./index.html")))
+      );
+      return;
+    }
+
+    // Stale-While-Revalidate for places_data.js, pilgrimage_data.js, icons, manifest
+    event.respondWith(
+      caches.open(CACHE_NAME).then(cache =>
+        cache.match(req).then(cached => {
+          const fetchAndUpdate = fetch(req)
+            .then(res => {
+              if (res && res.ok) {
+                cache.put(req, res.clone()).catch(() => {});
+              }
+              return res;
+            })
+            .catch(() => cached);
+          if (cached) {
+            event.waitUntil(fetchAndUpdate);
+            return cached;
+          }
+          return fetchAndUpdate;
+        })
+      )
     );
     return;
   }
