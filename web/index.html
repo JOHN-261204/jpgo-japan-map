@@ -51,6 +51,7 @@
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
       --tabbar-h: 62px;
+      --cta-glow-rgb: 124, 58, 237;
     }
 
     [data-theme="dark"] {
@@ -93,6 +94,7 @@
       --purple-soft: rgba(75, 83, 32, 0.16);
       --chip-bg: #dfe5cb;
       --hover: #cfd8b5;
+      --cta-glow-rgb: 75, 83, 32;
     }
 
     [data-theme="dark"][data-speed-mode="olive"] {
@@ -142,6 +144,7 @@
       --purple-soft: rgba(220, 38, 38, 0.14);
       --chip-bg: #ffe4de;
       --hover: #ffd4ca;
+      --cta-glow-rgb: 234, 88, 12;
     }
 
     [data-theme="dark"][data-speed-mode="on"] {
@@ -187,6 +190,7 @@
       --purple-soft: rgba(217, 4, 41, 0.18);
       --chip-bg: #ffd6dd;
       --hover: #ffc2cc;
+      --cta-glow-rgb: 230, 0, 38;
     }
 
     [data-theme="dark"][data-speed-mode="crimson"] {
@@ -665,7 +669,7 @@
       color: var(--muted);
       padding: 6px 4px;
       border-radius: 8px;
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
@@ -694,17 +698,17 @@
       content: "";
       position: absolute;
       inset: 0;
-      background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.42) 50%, transparent 80%);
+      background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.24) 50%, transparent 80%);
       transform: translateX(-120%);
       animation: plannerCtaSheen 3.4s ease-in-out infinite;
       pointer-events: none;
     }
     .seg-btn[data-tab="trip"]:hover {
-      filter: brightness(1.07);
       transform: translateY(-1px);
       background: linear-gradient(135deg, #2563eb 0%, #7c3aed 56%, #ec4899 100%);
       color: #ffffff;
       border-color: transparent;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 6px 18px rgba(var(--cta-glow-rgb, 124, 58, 237), 0.48);
     }
     .seg-btn[data-tab="trip"].active {
       animation: none;
@@ -985,7 +989,7 @@
     }
     .trip-subtabs .btn {
       padding: 6px 5px;
-      font-size: 11.5px;
+      font-size: 12px;
       text-align: center;
       white-space: nowrap;
       overflow: hidden;
@@ -1009,17 +1013,17 @@
       content: "";
       position: absolute;
       inset: 0;
-      background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.42) 50%, transparent 80%);
+      background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.24) 50%, transparent 80%);
       transform: translateX(-120%);
       animation: plannerCtaSheen 3.4s ease-in-out infinite;
       pointer-events: none;
     }
     .planner-cta-tab:hover {
-      filter: brightness(1.07);
       transform: translateY(-1px);
       border-color: transparent;
       color: #ffffff;
       background: linear-gradient(135deg, #2563eb 0%, #7c3aed 56%, #ec4899 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 6px 18px rgba(var(--cta-glow-rgb, 124, 58, 237), 0.48);
     }
     .planner-cta-tab.active {
       animation: none;
@@ -1052,7 +1056,6 @@
     }
     .planner-cta-btn:hover {
       transform: translateY(-1px);
-      filter: brightness(1.06);
       box-shadow: 0 6px 18px rgba(79, 70, 229, 0.42);
       background: linear-gradient(135deg, #0284c7 0%, #4f46e5 55%, #7c3aed 100%);
       color: #ffffff;
@@ -1060,8 +1063,12 @@
     }
     .planner-cta-btn:active { transform: translateY(0); }
     @keyframes plannerCtaGlow {
-      0%, 100% { transform: translateZ(0) scale(1); }
-      50% { transform: translateZ(0) scale(1.012); }
+      0%, 100% {
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 3px 12px rgba(var(--cta-glow-rgb, 124, 58, 237), 0.36);
+      }
+      50% {
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.50), 0 0 0 3px rgba(var(--cta-glow-rgb, 124, 58, 237), 0.24), 0 6px 20px rgba(var(--cta-glow-rgb, 124, 58, 237), 0.52);
+      }
     }
     @keyframes plannerCtaSheen {
       0%, 62% { transform: translateX(-120%); }
@@ -2430,7 +2437,7 @@
         content: "";
         position: absolute;
         inset: 0;
-        background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.42) 50%, transparent 80%);
+        background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.24) 50%, transparent 80%);
         transform: translateX(-120%);
         animation: plannerCtaSheen 3.4s ease-in-out infinite;
         pointer-events: none;
@@ -2555,11 +2562,11 @@
       background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 78%, #0ea5e9));
       color: #fff;
       box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 28%, transparent);
-      transition: transform .15s ease, filter .15s ease;
+      transition: transform .15s ease, box-shadow .15s ease;
     }
     .gmaps-primary-cta:hover {
       transform: translateY(-1px);
-      filter: brightness(1.06);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 6px 16px color-mix(in srgb, var(--accent) 36%, transparent);
     }
     .gmaps-primary-left {
       display: flex;
@@ -2726,7 +2733,13 @@
       font-family: ui-monospace, monospace;
     }
 
-    /* Final Liquid Glass Button Override (v28) */
+    /* Final Liquid Glass Button Override (v46 — blur reserved for map overlays only to prevent nested compositing softness) */
+    .icon-btn:not(.active),
+    .chip:not(.active),
+    .fab-btn:not(.active) {
+      backdrop-filter: blur(12px) saturate(155%);
+      -webkit-backdrop-filter: blur(12px) saturate(155%);
+    }
     .btn:not(.btn-primary):not(.active):not(.planner-cta-btn):not(.planner-cta-tab),
     .mini-btn:not(.active):not(.on-visited):not(.on-starred),
     .icon-btn:not(.active),
@@ -2736,8 +2749,6 @@
     .plan-day-move-sel,
     .fab-btn:not(.active) {
       background: linear-gradient(160deg, color-mix(in srgb, #ffffff 58%, var(--surface)) 0%, color-mix(in srgb, var(--surface) 78%, transparent) 100%);
-      backdrop-filter: blur(14px) saturate(165%);
-      -webkit-backdrop-filter: blur(14px) saturate(165%);
       border-color: color-mix(in srgb, #ffffff 48%, var(--border));
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.62), 0 3px 10px rgba(15, 23, 42, 0.08);
       transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease, background 0.14s ease;
@@ -2903,12 +2914,15 @@
       content: "";
       position: absolute;
       inset: 0;
-      background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.42) 50%, transparent 80%);
+      background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.24) 50%, transparent 80%);
       transform: translateX(-120%);
       animation: plannerCtaSheen 3.2s ease-in-out infinite;
       pointer-events: none;
     }
-    .planner-hero-cta:hover { transform: translateY(-2px); filter: brightness(1.06); }
+    .planner-hero-cta:hover {
+      transform: translateY(-2px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.56), 0 12px 30px rgba(var(--cta-glow-rgb, 124, 58, 237), 0.52);
+    }
     .planner-hero-cta:active { transform: scale(0.98); }
     .planner-hero-cta-main {
       font-size: 16.5px;
@@ -2956,7 +2970,10 @@
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 4px 12px rgba(15, 23, 42, 0.16);
       transition: transform 0.12s ease, filter 0.14s ease;
     }
-    .pace-mode-btn:hover { transform: translateY(-1px); filter: brightness(1.06); }
+    .pace-mode-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.46), 0 6px 16px rgba(15, 23, 42, 0.24);
+    }
     .pace-mode-btn:active { transform: scale(0.98); }
     .pace-mode-btn.mode-lazy { background: linear-gradient(135deg, #1e3a5f 0%, #334e73 52%, #47648a 100%); border-color: #6482ad; }
     .pace-mode-btn.mode-worth { background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 54%, #06b6d4 100%); border-color: #818cf8; }
@@ -2998,14 +3015,14 @@
       content: "";
       position: absolute;
       inset: 0;
-      background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.45) 50%, transparent 80%);
+      background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.24) 50%, transparent 80%);
       transform: translateX(-120%);
       animation: plannerCtaSheen 3.0s ease-in-out infinite;
       pointer-events: none;
     }
     #btnGeneratePlan.planner-generate-mega:hover {
-      transform: translateY(-2px) scale(1.01);
-      filter: brightness(1.07);
+      transform: translateY(-2px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.56), 0 12px 32px rgba(var(--cta-glow-rgb, 124, 58, 237), 0.54);
     }
     #btnGeneratePlan.planner-generate-mega:active {
       transform: scale(0.98);
@@ -3504,7 +3521,7 @@
     </div>
     <div class="float-banner quake" id="jpgoQuakeBanner" style="display:none;"></div>
     <div class="float-banner update-ready" id="jpgoUpdateBanner" style="display:none;">
-      <span id="jpgoUpdateBannerText" data-i18n="updateReadyBanner">✨ 已更新至最新版本 (v45)，重新載入立即套用</span>
+      <span id="jpgoUpdateBannerText" data-i18n="updateReadyBanner">✨ 已更新至最新版本 (v46)，重新載入立即套用</span>
       <button class="btn" type="button" onclick="location.reload()" data-i18n="btnReloadNow" style="background:#fff;color:#0369a1;font-weight:800;">🔄 立即更新</button>
     </div>
   </div>
@@ -4010,22 +4027,22 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
   <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
-  <script src="./places_data.js?v=45"></script>
-  <script src="./pilgrimage_data.js?v=45"></script>
-  <script src="./features/jp_pref_svg.js?v=45"></script>
-  <script src="./features/osm_hours_pass_roi.js?v=45"></script>
-  <script src="./features/poster_qr.js?v=45"></script>
-  <script src="./features/live_hud_and_extras.js?v=45"></script>
-  <script src="./features/quiz_wrapped.js?v=45"></script>
-  <script src="./features/season_astro_dice.js?v=45"></script>
-  <script src="./features/flight_hp_multiday.js?v=45"></script>
-  <script src="./features/import_templates.js?v=45"></script>
-  <script src="./features/weather_quake_safety.js?v=45"></script>
-  <script src="./features/packing_print_budget.js?v=45"></script>
-  <script src="./features/photo_replay_badges.js?v=45"></script>
-  <script src="./features/group_diet_access.js?v=45"></script>
-  <script src="./features/i18n_ko_zhcn.js?v=45"></script>
-  <script src="./features/embed_integrations.js?v=45"></script>
+  <script src="./places_data.js?v=46"></script>
+  <script src="./pilgrimage_data.js?v=46"></script>
+  <script src="./features/jp_pref_svg.js?v=46"></script>
+  <script src="./features/osm_hours_pass_roi.js?v=46"></script>
+  <script src="./features/poster_qr.js?v=46"></script>
+  <script src="./features/live_hud_and_extras.js?v=46"></script>
+  <script src="./features/quiz_wrapped.js?v=46"></script>
+  <script src="./features/season_astro_dice.js?v=46"></script>
+  <script src="./features/flight_hp_multiday.js?v=46"></script>
+  <script src="./features/import_templates.js?v=46"></script>
+  <script src="./features/weather_quake_safety.js?v=46"></script>
+  <script src="./features/packing_print_budget.js?v=46"></script>
+  <script src="./features/photo_replay_badges.js?v=46"></script>
+  <script src="./features/group_diet_access.js?v=46"></script>
+  <script src="./features/i18n_ko_zhcn.js?v=46"></script>
+  <script src="./features/embed_integrations.js?v=46"></script>
   <script>
     // ============================================================
     // ✨ 網站基本設定（在 GitHub 網頁版直接編輯這裡，存檔即自動更新網站）
@@ -4079,6 +4096,7 @@
     // 📝 版本更新日誌（精簡紀錄 v1 ~ 最新版，每次更新新增一行即可）
     // ============================================================
     const CHANGELOG_ITEMS = [
+      { v: "v46", zh: "🔍 全站按鈕清晰銳利度大修復（告別糊糊字體）：① 移除 `plannerCtaGlow` 呼吸動畫中的小數倍 GPU 縮放（`scale(1.012)` 與 `translateZ(0)`），改以隨主題變色的純 `box-shadow` 光暈脈動，讓「⭐ 客製化行程」與全部 CTA 按鈕邊緣和中文字徹底回到像素級銳利；② 拔除面板內按鈕巢狀 `backdrop-filter: blur(14px)`（僅保留地圖上真正的浮動按鈕毛玻璃），並移除 hover 時造成字體發虛的 `filter: brightness()` 與 `scale(1.01)`；③ 調降流光層亮度避免沖淡白字，並將頁籤按鈕字級從 `11.5px` 修正為整數 `12px`！", en: "🔍 v46 Razor-Sharp Button Rendering Fix: (1) Removed fractional GPU scaling (`scale(1.012)` & `translateZ(0)`) from the infinite `plannerCtaGlow` animation, replacing it with theme-aware `box-shadow` glow pulsing so all CTA buttons and labels stay crisp; (2) Removed nested `backdrop-filter: blur(14px)` from in-panel buttons (kept exclusively on floating map overlays) and dropped hover `filter: brightness()` & `scale(1.01)`; (3) Softened sheen overlay opacity and snapped tab button font sizes from `11.5px` to integer `12px`!", ja: "🔍 v46 ボタン文字のにじみ・ぼやけ完全修正：① `plannerCtaGlow` アニメーションの小数倍GPU拡大縮小（`scale(1.012)` / `translateZ(0)`）を廃止し、テーマ連動 `box-shadow` 発光へ変更して全CTAボタンと文字をくっきり化；② パネル内ボタンの二重 `backdrop-filter` を解除（地図上のフローティングボタンのみ維持）し、ホバー時の `filter: brightness()` と `scale(1.01)` を撤去；③ シーン光の白飛びを緩和し、タブボタン文字サイズを `11.5px` → 整数 `12px` に統一！", ko: "🔍 v46 버튼 흐림/번짐 완벽 수정: ① `plannerCtaGlow` 무한 애니메이션의 소수 배율 GPU 스케일링(`scale(1.012)`·`translateZ(0)`)을 제거하고 테마 연동 `box-shadow` 발광으로 교체하여 모든 CTA 버튼과 텍스트를 선명하게 복원; ② 패널 내부 버튼의 중첩 `backdrop-filter` 제거(지도 위 플로팅 버튼에만 유지) 및 hover `filter: brightness()`·`scale(1.01)` 제거; ③ 광택 오버레이 투명도 완화 및 탭 버튼 글자 크기를 `11.5px` → 정수 `12px`로 정렬!", "zh-CN": "🔍 全站按钮清晰锐利度大修复（告别模糊字体）：① 移除 `plannerCtaGlow` 呼吸动画中的小数倍 GPU 缩放（`scale(1.012)` 与 `translateZ(0)`），改以随主题变色的纯 `box-shadow` 光晕脉动，让所有 CTA 按钮边缘和文字回到像素级锐利；② 移除面板内按钮嵌套 `backdrop-filter: blur(14px)`（仅保留地图上的浮动按钮毛玻璃），并去掉 hover 时造成字体发虚的 `filter: brightness()` 与 `scale(1.01)`；③ 调降流光层亮度避免冲淡白字，并将页签按钮字号从 `11.5px` 修正为整数 `12px`！" },
       { v: "v45", zh: "🗺️ 真實地圖底圖＋零舊快取極速優化完全體：① 🖼️ IG 限動戰報海報（9:16）與 🎬 路線回放動畫影片全面升級 Web Mercator 真實地圖底圖（支援 CARTO 彩色／暗黑／日本國土地理院一鍵切換＋白邊發光路線＋離線自動無縫退回）；② 🌐 保留並強化 5 大語系（繁中／简中／EN／日本語／한국어）選單顯色與寬度，同時修復 PWA 舊快取卡在舊版語系的痛點——全部資源鎖定版本號 `?v=45`、`sw.js` 強制 `no-cache` 抓取新檔，並新增即時更新橫幅（發現新版一鍵重載）；③ ⚡ 全站系統效能大優化：首屏啟動去重並延後背景分頁 DOM 渲染（Idle Scheduling）、`applyFilters` 空篩選快速路徑、Leaflet 圖磚 `updateWhenZooming:false` + `keepBuffer:2` 與 `.place-card` `content-visibility:auto` 穩跑 60fps、Worker SEO 邊緣快取強化（`stale-while-revalidate`）！", en: "🗺️ v45 Real Map Tiles, Zero-Staleness PWA & Full System Perf: (1) 🖼️ Upgraded both 9:16 IG Story Poster & Route Replay Video with real CORS-verified Web Mercator map tiles (CARTO Voyager / Dark / GSI Japan Pale toggles + crisp haloed polylines + offline fallback); (2) 🌐 Kept & polished all 5 languages (TC/SC/EN/JA/KO) dropdown contrast while permanently fixing stale PWA cache with ?v=45 asset versioning, no-cache SW install/navigation fetches, updateViaCache:'none', visibilitychange update checks & an instant 'Reload Now' update banner; (3) ⚡ Full-stack perf tuning: boot deduplication + idle deferral of off-tab DOM, zero-filter fast path, Leaflet updateWhenZooming:false / keepBuffer:2, animateAddingMarkers:false, CSS content-visibility:auto, preconnect hints, and Worker stale-while-revalidate edge caching!", ja: "🗺️ v45 実地図タイル＆キャッシュ刷新＆高速化アップデート：① 🖼️ IG戦報ポスター＆ルート再生動画に Web Mercator 実地図タイル（CARTO カラー／ダーク／国土地理院＋白縁ルート＋オフライン代替）を搭載；② 🌐 5言語（繁中/简中/EN/日本語/한국어）メニューを見やすく最適化し、?v=45 バージョン固定・no-cache SW更新・即時リロード通知バナーで古いキャッシュ残りを根本解消；③ ⚡ 全体高速化：起動時の不要描画削減＆非表示タブ遅延描画、フィルター高速パス、Leaflet描画チューニング、CSS content-visibility:auto、Worker エッジキャッシュ強化！", ko: "🗺️ v45 실제 지도 타일 & 캐시 즉시 갱신 & 전체 최적화: ① 🖼️ IG 포스터 및 경로 리플레이 영상에 Web Mercator 실제 지도 타일(CARTO 컬러/다크/일본 국토지리원 + 오프라인 폴백) 적용; ② 🌐 5개 국어 드롭다운 시인성 강화 및 ?v=45 버전 고정·no-cache SW 갱신·즉시 새로고침 배너로 구버전 캐시 문제 영구 해결; ③ ⚡ 부팅 중복 제거·비활성 탭 지연 렌더링·필터 패스트패스·Leaflet 타일 튜닝·content-visibility:auto·Worker 에지 캐시 강화!", "zh-CN": "🗺️ 真实地图底图＋零旧缓存极速优化完全体：① 🖼️ IG 快拍战报海报（9:16）与 🎬 路线回放动画视频全面升级 Web Mercator 真实地图底图（支持 CARTO 彩色／暗黑／日本国土地理院一键切换＋白边发光路线＋离线自动退回）；② 🌐 保留并强化 5 大语系（繁中／简中／EN／日本語／한국어）菜单显色，同时修复 PWA 旧缓存停留在旧版语系的问题——全部资源锁定 `?v=45`、`sw.js` 强制 `no-cache` 抓取新文件，并新增即时更新横幅；③ ⚡ 全站系统性能优化：首屏启动去重并延后后台页签 DOM 渲染、空筛选快速路径、Leaflet 图砖调优、CSS `content-visibility:auto` 与 Worker 边缘缓存强化！" },
       { v: "v44", zh: "🌍 全球化、SEO 與開放生態終極完全體（Wave 5 全線貫通）：① 🌐 全站擴充至 5 大語系（繁中／简中／English／日本語／한국어，525 組鍵值 100% 五語對齊＋後端 AI 同步支援韓文與簡中）；② 🔎 Cloudflare Worker 動態 SSR SEO 攻略落地頁（47 都道府縣＋191 組主題組合共 238 個原生 HTML 專頁、JSON-LD 結構化資料、/guide 總索引、/sitemap.xml 與 /robots.txt）；③ 🧩 部落客／KOL 專屬 ?embed=1 嵌入地圖模式與 iframe 產生器；④ 🔔 預留 Cloudflare KV 動態日曆訂閱介面（/api/calendar-feed ＋ /cal/*.ics，未綁定 KV 時自動降級標準 .ics 下載不報錯）；⑤ 🚩 預留群眾歇業回報介面（/api/report-spot，支援 GITHUB_REPORT_TOKEN 自動建單，無金鑰自動降級 GitHub 預填單）；⑥ 🎟️ 誠實套票比價／聯盟行銷介面（預設關閉零追蹤，虧損套票永遠不推銷）！", en: "🌍 v44 Global, SEO & Open Ecosystem Release (Wave 5 Complete): (1) 🌐 Expanded UI & AI backend to 5 full languages (Traditional Chinese, Simplified Chinese, English, Japanese, Korean — 100% 5-way parity across 525 keys); (2) 🔎 Cloudflare Worker dynamic SSR SEO landing pages (238 real HTML pages across 47 prefectures & 191 category combos, JSON-LD, /guide, /sitemap.xml & /robots.txt); (3) 🧩 Blogger/KOL ?embed=1 iframe mode & embed code generator; (4) 🔔 Ready-to-bind KV webcal:// calendar feed (/api/calendar-feed & /cal/*.ics with graceful .ics download fallback); (5) 🚩 Ready-to-bind spot error report endpoint (/api/report-spot with prefilled GitHub Issue fallback); (6) 🎟️ Honest configurable affiliate helper (off by default, zero tracking, never promotes unprofitable passes)!", ja: "🌍 v44 多言語・SEO・拡張エコシステム完全版（Wave 5 完了）：① 🌐 UI＆無料AIバックエンドを5言語対応（繁中・简中・EN・日本語・한국어／525キー完全一致）；② 🔎 Cloudflare Worker 動的SSR SEOページ（47都道府県＋191テーマ計238ページ・JSON-LD・/guide・/sitemap.xml・/robots.txt）；③ 🧩 ブログ・SNS向け ?embed=1 iframe埋め込みモード＆コード生成器；④ 🔔 KV対応 webcal:// 購読API（未設定時は通常.ics保存へ自動切替）；⑤ 🚩 閉店・誤情報報告API（トークン未設定時はGitHub Issue自動入力へ誘導）；⑥ 🎟️ 誠実アフィリエイト設定（初期無効・赤字パスには一切リンク非表示）！", ko: "🌍 v44 글로벌·SEO·확장 에코시스템 완성판 (Wave 5): ① 🌐 UI 및 AI 백엔드 5개 국어 확장 (번체/간체/영어/일본어/한국어 525키 100% 일치); ② 🔎 Cloudflare Worker 동적 SSR SEO 랜딩 페이지 238종 (/guide, /sitemap.xml, /robots.txt); ③ 🧩 블로그/SNS ?embed=1 iframe 모드 및 코드 생성기; ④ 🔔 KV 연동 준비 완료 webcal:// 구독 API; ⑤ 🚩 폐업/오류 제보 API (GitHub 자동 입력 폴백); ⑥ 🎟️ 정직한 패스 비교/제휴 인터페이스(기본 비활성·적자 패스 비노출)!", "zh-CN": "🌍 全球化、SEO 与开放生态终极完全体（Wave 5 全线贯通）：① 🌐 全站扩充至 5 大语系（繁中／简中／English／日本語／한국어，525 组键值 100% 五语对齐＋后端 AI 同步支持韩文与简中）；② 🔎 Cloudflare Worker 动态 SSR SEO 攻略落地页（47 都道府县＋191 组主题组合共 238 个原生 HTML 专页、JSON-LD 结构化数据、/guide 总索引、/sitemap.xml 与 /robots.txt）；③ 🧩 博主／KOL 专属 ?embed=1 嵌入地图模式与 iframe 生成器；④ 🔔 预留 Cloudflare KV 动态日历订阅接口（未绑定时自动降级标准 .ics 下载）；⑤ 🚩 预留歇业报错接口（无密钥时自动降级 GitHub 预填单）；⑥ 🎟️ 诚实套票比价／联盟营销接口（默认关闭零追踪，亏损套票永不推销）！" },
       { v: "v43", zh: "🚀 史詩回憶與團旅神級進化（5 大差異化功能全面落地）：① 📷 純前端 JPEG EXIF 照片對回行程（免上傳！直接讀取手機原圖 GPS 與拍攝時間，一鍵標記去過或還原成多日回憶路線）；② 🎬 Relive 風格 Canvas 路線回放動畫影片（支援 9:16 限動／16:9 橫版、即時里程跳動、可錄製 .webm 短影音＋內建 QR 結尾卡，絕不觸碰外部音樂版權音軌）；③ 🏅 日本旅人成就徽章與稱號系統（16 枚分級徽章連動 47 縣制霸與分類踩點，解鎖即時賀報＋可下載 PNG 成就圖鑑卡）；④ 👥 多人口味分歧與「下午分頭＋傍晚會合」模式（2–4 位旅伴各自選偏好，計算公平指數 0–100，自動產出雙線路線連結與 LINE 訊息）；⑤ ♿🥗 無障礙／親子／蔬食／清真友善篩選＋可勾選過敏原／飲食／輪椅日文指認語音卡（同時升級 enrich_osm.py 支援 wheelchair / diet:* / changing_table 原生標籤）！", en: "🚀 v43 Memories & Group Travel Power Edition (5 Major Features): (1) 📷 100% client-side JPEG EXIF GPS/time photo matcher (zero upload, mark visited or rebuild trip timeline); (2) 🎬 Relive-style Canvas route replay animation (9:16 / 16:9, live km counter, MediaRecorder WebM export + QR outro); (3) 🏅 16-badge traveler achievement & rank system with unlock toasts & downloadable PNG gallery card; (4) 👥 Multi-traveler taste merger (Fairness Index 0–100) + afternoon split-up / evening meetup mode with dual Google Maps routes; (5) ♿🥗 Accessible / Family / Vegetarian / Halal filter & customizable Japanese allergy/dietary voice card (plus OSM tag extraction in enrich_osm.py)!", ja: "🚀 v43 旅の思い出＆グループ機能大型進化（5大新機能）：① 📷 完全ローカル JPEG EXIF 写真位置・時刻マッチング（アップロード不要で訪問済記録や思い出ルート自動生成）；② 🎬 Relive風 Canvas ルート再生アニメーション動画（9:16／16:9・WebM出力・QRエンドカード付）；③ 🏅 全16種の旅人実績バッジ＆称号システム（PNG図鑑カード保存対応）；④ 👥 複数人メンバー好み公平ミックス＆「午後別行動＋夕食合流」モード；⑤ ♿🥗 バリアフリー／子連れ／ベジタリアン／ハラール絞込＆アレルギー・食事制限音声指差しカード（OSMタグ取得も拡張）！" },
@@ -4455,7 +4473,7 @@
         reportModalTitle: "回報歇業／資訊有誤",
         statsSeoGuideLink: "🗺️ 全日本 47 縣攻略索引 (/guide)",
         statsEmbedBtn: "🧩 部落客嵌入碼",
-        updateReadyBanner: "✨ 已更新至最新版本 (v45)，重新載入立即套用",
+        updateReadyBanner: "✨ 已更新至最新版本 (v46)，重新載入立即套用",
         btnReloadNow: "🔄 立即更新",
         posterMapVoyager: "彩色地圖",
         posterMapDark: "暗黑地圖",
@@ -4987,7 +5005,7 @@
         reportModalTitle: "Report Closed / Wrong Info",
         statsSeoGuideLink: "🗺️ All 47 Prefectures Guide (/guide)",
         statsEmbedBtn: "🧩 Embed Widget",
-        updateReadyBanner: "✨ New version (v45) is ready — reload to apply",
+        updateReadyBanner: "✨ New version (v46) is ready — reload to apply",
         btnReloadNow: "🔄 Reload Now",
         posterMapVoyager: "Color Map",
         posterMapDark: "Dark Map",
@@ -5519,7 +5537,7 @@
         reportModalTitle: "閉店・誤情報の報告",
         statsSeoGuideLink: "🗺️ 47都道府県ガイド索引 (/guide)",
         statsEmbedBtn: "🧩 埋め込みコード",
-        updateReadyBanner: "✨ 最新版 (v45) に更新されました。再読み込みで反映",
+        updateReadyBanner: "✨ 最新版 (v46) に更新されました。再読み込みで反映",
         btnReloadNow: "🔄 今すぐ更新",
         posterMapVoyager: "カラー地図",
         posterMapDark: "ダーク地図",

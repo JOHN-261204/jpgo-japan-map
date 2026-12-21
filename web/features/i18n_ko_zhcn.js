@@ -365,7 +365,7 @@
     reportModalTitle: "폐업·정보 오류 신고",
     statsSeoGuideLink: "🗺️ 일본 47도도부현 가이드 (/guide)",
     statsEmbedBtn: "🧩 지도 퍼가기 코드",
-    updateReadyBanner: "✨ 새 버전 (v45) 업데이트 완료! 새로고침하여 적용하세요",
+    updateReadyBanner: "✨ 새 버전 (v46) 업데이트 완료! 새로고침하여 적용하세요",
     btnReloadNow: "🔄 지금 새로고침",
     posterMapVoyager: "컬러 지도",
     posterMapDark: "다크 지도",
