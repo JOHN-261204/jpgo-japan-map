@@ -3000,6 +3000,128 @@
     #btnGeneratePlan.planner-generate-mega:active {
       transform: scale(0.98);
     }
+
+    /* v39 Flagship Features CSS */
+    .jpgo-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 950;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(15, 23, 42, 0.62);
+      -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(6px);
+    }
+    .jpgo-modal-backdrop.open { display: flex; }
+    .jpgo-modal-backdrop.is-live-hud { align-items: stretch; padding: 10px; }
+    .jpgo-modal-box {
+      width: 100%;
+      max-width: 480px;
+      max-height: 90dvh;
+      display: flex;
+      flex-direction: column;
+      border-radius: 16px;
+      overflow: hidden;
+      background: var(--surface-solid);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.4);
+      color: var(--text);
+    }
+    .jpgo-modal-backdrop.is-live-hud .jpgo-modal-box { max-width: 560px; max-height: 94dvh; }
+    .jpgo-modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 800;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .jpgo-modal-body {
+      padding: 12px 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+    .roi-meter-box {
+      margin-top: 6px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .roi-meter-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .roi-meter-track {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--chip-bg);
+      overflow: hidden;
+    }
+    .roi-meter-fill { height: 100%; border-radius: 999px; background: var(--accent); transition: width 0.25s ease; }
+    .roi-meter-box.is-worth .roi-meter-fill { background: #16a34a; }
+    .roi-meter-box.is-close .roi-meter-fill { background: #d97706; }
+    .roi-meter-box.is-skip .roi-meter-fill { background: #e11d48; }
+    .roi-meter-verdict { font-size: 11.5px; font-weight: 700; line-height: 1.4; }
+    .roi-meter-box.is-worth .roi-meter-verdict { color: #15803d; }
+    .roi-meter-box.is-skip .roi-meter-verdict { color: #be123c; }
+    [data-theme="dark"] .roi-meter-box.is-worth .roi-meter-verdict { color: #4ade80; }
+    [data-theme="dark"] .roi-meter-box.is-skip .roi-meter-verdict { color: #fb7185; }
+    .stop-hours-warn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 3px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(225, 29, 72, 0.12);
+      border: 1px solid rgba(225, 29, 72, 0.35);
+      color: #be123c;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    [data-theme="dark"] .stop-hours-warn { color: #fda4af; }
+    .hours-open-dot { font-size: 10px; font-weight: 700; color: #16a34a; margin-left: 4px; }
+    .conquest-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .conquest-score { font-size: 22px; font-weight: 900; color: var(--accent); }
+    .conquest-score-sub { font-size: 11.5px; font-weight: 700; color: var(--muted); margin-left: 6px; }
+    .conquest-svg-wrap { width: 100%; max-width: 380px; margin: 4px auto 0; }
+    .conquest-svg-wrap svg { width: 100%; height: auto; display: block; }
+    .conquest-pref-path { stroke: var(--surface-solid); stroke-width: 0.9; cursor: pointer; transition: opacity 0.15s ease; }
+    .conquest-pref-path:hover { opacity: 0.78; stroke: var(--accent); stroke-width: 1.5; }
+    .conquest-legend { display: flex; justify-content: center; gap: 10px; font-size: 11px; color: var(--muted); flex-wrap: wrap; }
+    .conquest-legend i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; border: 1px solid var(--border); }
+    .conquest-hint { text-align: center; font-size: 11px; color: var(--muted); }
+    .hud-gps-pill { padding: 6px 10px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); font-size: 11.5px; font-weight: 700; text-align: center; color: var(--muted); }
+    .hud-tab-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .hud-card { padding: 12px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; }
+    .hud-card-kicker { font-size: 11px; font-weight: 800; color: var(--accent); }
+    .hud-next-title { font-size: 18px; font-weight: 900; line-height: 1.3; }
+    .hud-next-meta { font-size: 12.5px; color: var(--muted); }
+    .hud-btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
+    .hud-list { display: flex; flex-direction: column; gap: 7px; }
+    .hud-alt-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); }
+    .hud-alt-name { font-size: 13px; font-weight: 800; }
+    .hud-alt-sub { font-size: 11px; color: var(--muted); }
+    .hud-phrase-pills { display: flex; flex-wrap: wrap; gap: 5px; }
+    .phrase-giant-card { padding: 16px 14px; border-radius: 14px; background: var(--surface-2); border: 2px solid var(--accent); text-align: center; }
+    .phrase-giant-ja { font-size: 24px; font-weight: 900; line-height: 1.45; color: var(--text); margin-bottom: 6px; }
+    .phrase-giant-romaji { font-size: 13px; font-weight: 600; color: var(--accent); margin-bottom: 6px; }
+    .phrase-giant-zh { font-size: 14px; font-weight: 700; color: var(--muted); }
   </style>
 </head>
 <body>
@@ -3018,6 +3140,7 @@
         <option value="en">EN</option>
         <option value="ja">日本語</option>
       </select>
+      <button class="icon-btn" id="btnTopLiveHud" type="button" data-i18n-title="liveHudBtnTitle" title="我在日本現場救火 HUD">🚨</button>
       <button class="icon-btn" id="btnTheme" type="button" data-i18n-title="toggleTheme" title="切換亮色 / 深色主題">🌙</button>
       <button class="icon-btn" id="btnInstallApp" type="button" data-i18n-title="installAppTitle" title="安裝為桌面 / 手機 App" style="display:none;">📲</button>
       <a class="icon-btn" id="btnGithub" href="https://github.com/JOHN-261204/jpgo-japan-map" target="_blank" rel="noopener noreferrer" data-i18n-title="githubTitle" title="前往 GitHub 專案">
@@ -3131,6 +3254,7 @@
         </div>
         <div class="quick-toggles">
           <button class="btn" id="tgOsm" type="button"><span data-i18n="filterOsm">🕒 營業/官網</span> (<span id="osmCount">0</span>)</button>
+          <button class="btn" id="tgOpenNow" type="button" data-i18n="filterOpenNow">🟢 此刻營業中</button>
           <button class="btn" id="tgNotes" type="button" data-i18n="filterNotes">📝 有筆記</button>
           <button class="btn" id="tgDup" type="button" data-i18n="filterDup">⚠️ 重複</button>
           <button class="btn" id="tgBounds" type="button" data-i18n="filterBounds">🔍 視野內</button>
@@ -3170,6 +3294,7 @@
             </div>
           </div>
           <div class="anime-active-list" id="animeActiveList"></div>
+          <button class="btn btn-primary" id="btnAnimeAutoPlan" type="button" style="width:100%;min-height:42px;font-weight:800;" data-i18n="btnAnimeAutoPlan">⚡ 以聖地為主軸×穿插順路美食排行程</button>
         </div>
 
         <div style="display:flex; flex-direction:column; gap:7px;">
@@ -3368,6 +3493,9 @@
           <div class="planner-card" style="gap:7px;">
             <div class="plan-actions-bar">
               <button class="btn btn-primary" id="btnCopyAiPrompt" type="button" data-i18n="btnCopyAiPrompt">🤖 複製給 AI 補交通時刻</button>
+              <button class="btn" id="btnExportPoster" type="button" data-i18n="btnExportPoster">🃏 IG 戰報海報</button>
+              <button class="btn" id="btnAddCustomStop" type="button" data-i18n="btnAddCustomStop">➕ 插入自訂點</button>
+              <button class="btn" id="btnOpenLiveHud" type="button" data-i18n="btnOpenLiveHud">🚨 現場模式</button>
               <button class="btn" id="btnSharePlan" type="button" data-i18n="btnSharePlan">🔗 分享規劃</button>
               <button class="btn active" id="btnPlanOsrmToggle" type="button" data-i18n="btnPlanOsrmOn">🛣️ 街道線：開</button>
               <button class="btn" id="btnPlanMapOnly" type="button" data-i18n="btnPlanMapOnly">🗺️ 僅看路線點</button>
@@ -3418,6 +3546,11 @@
           </select>
         </div>
         <div class="kpi-grid" id="kpiGrid"></div>
+
+        <div class="stats-card" id="conquestMapCard">
+          <h3 data-i18n="conquestCardHeading">🗾 日本 47 都道府縣制霸點亮圖鑑</h3>
+          <div id="jpConquestMapWrap" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
 
         <div class="stats-card">
           <h3 data-i18n="statsTopPrefsHeading">🏆 前 15 名都道府縣（點擊直接篩選）</h3>
@@ -3508,11 +3641,20 @@
   <!-- Toast Notification -->
   <div class="toast" id="toast"></div>
 
+  <!-- v39 Universal Feature Modal (IG Poster / Custom Stop / Live HUD / Conquest PNG) -->
+  <div class="jpgo-modal-backdrop" id="jpgoFeatureModal" role="dialog" aria-modal="true" onclick="if(event.target===this) window.JPGO_APP?.closeFeatureModal?.()">
+    <div class="jpgo-modal-box" id="jpgoFeatureModalBody"></div>
+  </div>
+
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
   <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
   <script src="./places_data.js"></script>
   <script src="./pilgrimage_data.js"></script>
+  <script src="./features/jp_pref_svg.js"></script>
+  <script src="./features/osm_hours_pass_roi.js"></script>
+  <script src="./features/poster_qr.js"></script>
+  <script src="./features/live_hud_and_extras.js"></script>
   <script>
     // ============================================================
     // ✨ 網站基本設定（在 GitHub 網頁版直接編輯這裡，存檔即自動更新網站）
@@ -3559,6 +3701,7 @@
     // 📝 版本更新日誌（精簡紀錄 v1 ~ 最新版，每次更新新增一行即可）
     // ============================================================
     const CHANGELOG_ITEMS = [
+      { v: "v39", zh: "🚀 史詩級旗艦更新（一次解鎖 7 大競品幹不到的王牌功能）：① 🃏 9:16 IG 限動旅遊戰報海報卡（真實路線縮圖＋步數與膝蓋報廢指數＋純 JS 離線 QR Code 掃碼開同款）；② ➕ 貼上任意 Google Maps 短網址／座標直接插入自訂私房點並寫入排程與日曆；③ 🕒 OSM 營業時間引擎（探索頁「🟢 此刻營業中」濾鏡＋排程自動抓週一公休／打烊衝突並一鍵改天）；④ 🎫 29 款日本套票誠實回本計算機（回本進度條＋不划算直接勸退改刷 Suica）；⑤ 🗾 47 都道府縣互動制霸塗色圖鑑（17KB 精簡向量地圖＋PNG 分享圖鑑卡）；⑥ 🚨 我在日本現場戰術 HUD（下一站雷達／排隊平替／下雨室內備案／全螢幕日語語音救命卡）；⑦ 🎌 動漫聖地 × 順路美食一鍵混排！", en: "🚀 Epic v39 Launch (7 Signature Features): (1) 9:16 IG Story Battle Report Poster with route silhouette, knee-damage score & offline pure-JS QR Code; (2) Insert any custom stop via Google Maps URL or coordinates; (3) OSM opening_hours engine (Open Now in Japan filter + schedule conflict detector with 1-tap auto-swap); (4) Honest 29-Pass ROI calculator with break-even meter; (5) Interactive 47-Prefecture Japan Conquest SVG Map (17 KB) + PNG export; (6) Live Japan Tactical HUD (next stop radar, queue replacement, rainy indoor rescue & ja-JP voice phrase cards); (7) Anime Pilgrimage × Nearby Food auto-mix planner!", ja: "🚀 v39 大型アップデート（7大キラー機能一挙実装）：① 9:16 SNSシェア用ルート戦報ポスター（実ルート図＋歩数＆膝ダメージ指数＋純JS生成QRコード）；② GoogleマップURL／座標から自分だけのスポットを直接挿入；③ OSM営業時間エンジン（日本時間で「営業中」絞込＋定休日衝突警告＆ワンタップ別日移動）；④ 全29種パスの本音元取り計算機（赤字ならICカード推奨）；⑤ 47都道府県インタラクティブ制覇SVGマップ（17KB）＆PNG画像出力；⑥ 現地タクティカルHUD（次の目的地・行列回避・雨天屋内・音声付き指差し日本語カード）；⑦ アニメ聖地×周辺グルメ一括自動プラン！", },
       { v: "v38", zh: "⚡ 系統底層極速大進化（維護者爆肝特調）：① 3,714 筆地圖標記與分類圖示全面改為物件池常駐快取，篩選／搜尋速度大幅飛躍；② 精準重構手機端 Liquid Glass 與按鈕發光動畫至 GPU 合成層並加上卡片 layout containment，滑動 15 天長行程穩跑 60fps 不發燙；③ Service Worker 升級為資料檔 Stale-While-Revalidate 秒開＋HTML 1.8 秒弱網快取競速，搭日本地鐵／新幹線依然秒開；④ OSRM 真實街道線改為雙通道防限流佇列＋逐日漸進繪製＋7 天本機快取，告別 15 天同時請求被擋；⑤ 新增行程草稿自動存檔（重整不遺失）與 6 天以上長行程單日摺疊／一鍵全展開，並調校 Cloudflare 觀測採樣守住免費額度！", en: "⚡ Core Performance Overhaul (Maintainer Turbo Edition): (1) Pooled all 3,714 map markers & category divIcons for instant filtering; (2) Re-architected Liquid Glass & CTA animations onto GPU compositing layers with CSS layout containment for cool 60fps mobile scrolling; (3) Upgraded Service Worker to Stale-While-Revalidate data assets + 1.8s fast-fallback HTML caching for sub-second reloads even on weak Shinkansen networks; (4) Added concurrency-2 progressive OSRM routing with 7-day localStorage cache to prevent rate limits on 15-day trips; (5) Added automatic itinerary draft persistence (no more lost edits on reload) and collapsible day cards for long trips, plus Cloudflare log sampling optimization.", ja: "⚡ システム基盤ウルトラ高速化（開発者渾身のチューニング）：① 3,714件の地図ピン＆アイコンを完全プール化して検索・絞込を瞬速化；② モバイルGPU負荷を抑えたリキッドガラス＆アニメーション最適化で15日間の長大プランも60fpsで快適スクロール；③ Service Worker をデータ即時キャッシュ＋HTML 1.8秒高速フォールバックへ刷新し新幹線や地下鉄の弱電波でも爆速起動；④ OSRM実道路ルートを同時2本制御＋日別プログレッシブ描画＋7日間ローカルキャッシュ化；⑤ プラン下書きの自動保存と6日以上の日別折りたたみ機能を追加し、Cloudflareログサンプリング率も最適化！" },
       { v: "v37", zh: "將「每日站數」改名為「🎯 行程強度 (每日站數)」，並將 10 站更名為「特種兵行軍 (10)」、15 站更名為「調查兵團 牆外大調查 (15)」", en: "Renamed Stops/Day to \"Trip Intensity (Stops / Day)\" and updated paces 10/15 to \"Special Forces March (10)\" & \"Scout Regiment Expedition (15)\"", ja: "ラベルを「旅のハードさ (1日の訪問数)」へ変更し、10件を「特殊部隊強行軍 (10)」、15件を「調査兵団 壁外調査 (15)」へ改名" },
       { v: "v36", zh: "進站預設介面恢復原本藍色，僅在使用者正式點選「行軍 (10)」或「特種兵 (15)」後才瞬間切換為 M-65 軍綠／橄欖綠全彩主題", en: "Keep the default blue UI on initial load and switch to the M-65 olive green theme only after the user explicitly selects March (10) or Special Forces (15)", ja: "初期画面は従来の青系UIを維持し、「強行軍 (10)」または「特殊部隊 (15)」を選択した瞬間のみM-65オリーブグリーンへ切替" },
@@ -3881,6 +4024,37 @@
         planOsrmLive: "🛣️ 已載入 OpenStreetMap (OSRM) 真實街道距離與時間預估",
         planOsrmFallback: "📐 目前顯示直線估算（跨區距離過遠或 OSRM 暫時忙碌）",
         planOsrmOffStatus: "📐 目前使用快速直線距離預覽模式",
+        filterOpenNow: "🟢 此刻營業中",
+        liveHudBtnTitle: "我在日本現場救火 HUD",
+        liveHudTitle: "我在日本現場 · 戰術 HUD",
+        btnOpenLiveHud: "🚨 現場模式",
+        btnExportPoster: "🃏 IG 戰報海報",
+        btnAddCustomStop: "➕ 插入自訂點",
+        btnAnimeAutoPlan: "⚡ 以聖地為主軸×穿插順路美食排行程",
+        conquestCardHeading: "🗾 日本 47 都道府縣制霸點亮圖鑑",
+        conquestUnit: "都道府縣已制霸",
+        conquestShareBtn: "下載圖鑑卡",
+        conquestTapHint: "點擊任一縣市即可直接前往探索該地景點美食",
+        conquestPosterTitle: "我的日本 47 縣制霸圖鑑卡",
+        posterModalTitle: "IG 限動戰報海報（9:16）",
+        posterDownloadBtn: "下載 PNG 海報",
+        posterShareBtn: "分享圖片",
+        customStopModalTitle: "貼 Google Maps 連結插入自訂私房點",
+        customStopDesc: "支援直接貼上 maps.app.goo.gl 短網址、完整 Google Maps 連結、座標或日本地名。",
+        customStopUrlLbl: "Google Maps 連結／座標／店名",
+        customStopNameLbl: "自訂名稱（選填）",
+        customStopDayLbl: "插入哪一天",
+        customStopCatLbl: "分類（供停留時間與日曆計算）",
+        customStopSubmitBtn: "解析並插入行程",
+        customStopAddedToast: "➕ 已將「{title}」插入 Day {d}",
+        hoursClosedWarn: "⚠️ 恐公休（點此換天）",
+        hoursOutsideWarn: "⚠️ 恐已打烊",
+        hoursNoAltDayToast: "找不到其他有營業的日子，建議更換景點",
+        hoursSwappedToast: "🔄 已將「{title}」調至有營業的 Day {d}",
+        passRoiHead: "券價 ¥{cost}（{days}）vs 預估單買 ¥{est}",
+        passRoiWorth: "倒賺約 ¥{save}（回本率 {pct}%）！這張票超值必買",
+        passRoiClose: "接近打平（差約 ¥{diff} / {pct}%），視當天移動決定",
+        passRoiSkip: "誠實勸退：直接刷 Suica/ICOCA 反而省約 ¥{lose}（回本率僅 {pct}%），別浪費錢！",
         planOsrmProgress: "⏳ 正在漸進載入真實街道線（已完成 {done}/{total} 天）...",
         planCollapseAll: "📁 全部摺疊",
         planExpandAll: "📂 全部展開",
@@ -4330,6 +4504,37 @@
         planOsrmLive: "🛣️ Live OpenStreetMap (OSRM) street distances & travel times loaded",
         planOsrmFallback: "📐 Using straight-line estimate (long jump or OSRM busy)",
         planOsrmOffStatus: "📐 Fast straight-line preview mode active",
+        filterOpenNow: "🟢 Open Now (JP)",
+        liveHudBtnTitle: "Live Japan Tactical HUD",
+        liveHudTitle: "Live Japan · Tactical HUD",
+        btnOpenLiveHud: "🚨 Live HUD",
+        btnExportPoster: "🃏 IG Story Poster",
+        btnAddCustomStop: "➕ Add Custom Spot",
+        btnAnimeAutoPlan: "⚡ Auto-Plan Anime + Nearby Food",
+        conquestCardHeading: "🗾 47-Prefecture Japan Conquest Map",
+        conquestUnit: "prefectures conquered",
+        conquestShareBtn: "Download Card",
+        conquestTapHint: "Tap any prefecture to jump straight into exploring it",
+        conquestPosterTitle: "Japan 47-Prefecture Conquest Card",
+        posterModalTitle: "IG Story Battle Report (9:16)",
+        posterDownloadBtn: "Download PNG",
+        posterShareBtn: "Share Image",
+        customStopModalTitle: "Insert Custom Spot via Google Maps Link",
+        customStopDesc: "Paste any maps.app.goo.gl short link, full Google Maps URL, lat/lng, or Japan place name.",
+        customStopUrlLbl: "Google Maps URL / Coords / Place Name",
+        customStopNameLbl: "Custom Name (optional)",
+        customStopDayLbl: "Target Day",
+        customStopCatLbl: "Category (for scheduling & calendar)",
+        customStopSubmitBtn: "Resolve & Insert Stop",
+        customStopAddedToast: "➕ Inserted \"{title}\" into Day {d}",
+        hoursClosedWarn: "⚠️ Closed Day (tap to move)",
+        hoursOutsideWarn: "⚠️ Outside Hours",
+        hoursNoAltDayToast: "No other open day found in this plan",
+        hoursSwappedToast: "🔄 Moved \"{title}\" to open Day {d}",
+        passRoiHead: "Pass ¥{cost} ({days}) vs Est. Pay-As-You-Go ¥{est}",
+        passRoiWorth: "Save ~¥{save} ({pct}% ROI)! Definitely worth buying",
+        passRoiClose: "Near break-even (~¥{diff} diff / {pct}%), depends on detours",
+        passRoiSkip: "Honest skip: tapping Suica/ICOCA saves ~¥{lose} ({pct}% ROI)!",
         planOsrmProgress: "⏳ Loading real street routes ({done}/{total} days)...",
         planCollapseAll: "📁 Collapse All",
         planExpandAll: "📂 Expand All",
@@ -4779,6 +4984,37 @@
         planOsrmLive: "🛣️ OpenStreetMap (OSRM) の実道路距離・所要時間を取得しました",
         planOsrmFallback: "📐 直線距離ベースの目安を表示中（長距離移動またはOSRM混雑）",
         planOsrmOffStatus: "📐 高速直線プレビューモードで表示中",
+        filterOpenNow: "🟢 現在営業中",
+        liveHudBtnTitle: "日本現地レスキューHUD",
+        liveHudTitle: "日本現地 · タクティカルHUD",
+        btnOpenLiveHud: "🚨 現地モード",
+        btnExportPoster: "🃏 SNS戦報ポスター",
+        btnAddCustomStop: "➕ 独自スポット追加",
+        btnAnimeAutoPlan: "⚡ 聖地×周辺グルメ一括自動プラン",
+        conquestCardHeading: "🗾 日本 47 都道府県制覇マップ",
+        conquestUnit: "都道府県制覇",
+        conquestShareBtn: "画像カード保存",
+        conquestTapHint: "都道府県をタップするとそのまま探索へ移動",
+        conquestPosterTitle: "日本 47 都道府県制覇カード",
+        posterModalTitle: "SNS 戦報ポスター（9:16）",
+        posterDownloadBtn: "PNG保存",
+        posterShareBtn: "画像をシェア",
+        customStopModalTitle: "GoogleマップURLから独自スポットを追加",
+        customStopDesc: "maps.app.goo.gl 短縮URL・フルURL・座標・日本の地名に対応。",
+        customStopUrlLbl: "GoogleマップURL／座標／地名",
+        customStopNameLbl: "表示名（任意）",
+        customStopDayLbl: "追加先の日程",
+        customStopCatLbl: "カテゴリ（滞在時間計算用）",
+        customStopSubmitBtn: "座標解析して追加",
+        customStopAddedToast: "➕ 「{title}」を Day {d} へ追加しました",
+        hoursClosedWarn: "⚠️ 定休日（タップで移動）",
+        hoursOutsideWarn: "⚠️ 営業時間外の可能性",
+        hoursNoAltDayToast: "他の営業日が見つかりませんでした",
+        hoursSwappedToast: "🔄 「{title}」を営業日の Day {d} へ移動しました",
+        passRoiHead: "パス ¥{cost}（{days}）vs 個別乗車目安 ¥{est}",
+        passRoiWorth: "約 ¥{save} お得（回収率 {pct}%）！購入推奨",
+        passRoiClose: "ほぼトントン（差額約 ¥{diff} / {pct}%）",
+        passRoiSkip: "本音の助言：Suica/ICOCA払いが約 ¥{lose} お得（回収率 {pct}%）！",
         planOsrmProgress: "⏳ 実道路ルートを順次取得中（{done}/{total}日完了）...",
         planCollapseAll: "📁 すべて折りたたむ",
         planExpandAll: "📂 すべて展開",
@@ -5194,6 +5430,7 @@
       search: `${p.t} ${p.ja || ""} ${p.r} ${REGION_EN[p.r] || ""} ${REGION_JA[p.r] || ""} ${p.p} ${PREF_EN[p.p] || ""} ${PREF_JA[p.p] || ""} ${p.c} ${CAT_EN[p.c] || ""} ${CAT_JA[p.c] || ""} ${p.cu || ""} ${p.oh || ""} ${p.n || ""}`.toLowerCase(),
     }));
     const placeById = new Map(PLACES.map(p => [p.id, p]));
+    try { window.JpgoCustomStops?.hydrateCustomPlaces?.(); } catch {}
 
     // ============================================================
     // 🧰 Helpers
@@ -5507,6 +5744,7 @@
       pref: "",
       cats: new Set(),
       onlyOsm: false,
+      onlyOpenNow: false,
       onlyNotes: false,
       onlyDup: false,
       onlyBounds: false,
@@ -5999,6 +6237,7 @@
         if (state.pref && p.pref !== state.pref) return false;
         if (state.cats.size > 0 && !state.cats.has(p.cat)) return false;
         if (state.onlyOsm && !p.hasOsm) return false;
+        if (state.onlyOpenNow && (!p.oh || !window.JpgoHours?.isOpenNowJapan?.(p.oh)?.open)) return false;
         if (state.onlyNotes && !p.note) return false;
         if (state.onlyDup && !p.dup) return false;
         if (bounds && !bounds.contains([p.lat, p.lng])) return false;
@@ -8023,6 +8262,10 @@
           const dayMoveSelectHtml = nDays > 1
             ? `<select class="plan-day-move-sel" title="${escapeHtml(t("planMoveDaySelectTitle"))}" onclick="event.stopPropagation()" onchange="planMoveStopToDay(${dayIdx}, ${sIdx}, Number(this.value))">${Array.from({ length: nDays }, (_, dOpt) => `<option value="${dOpt}" ${dOpt === dayIdx ? "selected" : ""}>D${dOpt + 1}</option>`).join("")}</select>`
             : "";
+          const hoursConflict = p.oh && window.JpgoHours?.checkStopScheduleConflict?.(p.oh, dayDateInfo.iso, stopEv?.startMin, stopEv?.endMin);
+          const hoursWarnHtml = (hoursConflict && hoursConflict.conflict)
+            ? `<div><button class="stop-hours-warn" type="button" onclick="event.stopPropagation(); ${hoursConflict.reason === "closed_day" ? `window.JpgoHours.autoSwapConflictDay(${dayIdx}, ${p.id})` : `toggleStopTimeEditor(${dayIdx}, ${p.id})`}">${escapeHtml(hoursConflict.reason === "closed_day" ? t("hoursClosedWarn") : t("hoursOutsideWarn"))}${hoursConflict.openText ? ` · ${escapeHtml(hoursConflict.openText)}` : ""}</button></div>`
+            : "";
           return `
             <div class="plan-stop-row" data-day="${dayIdx}" data-idx="${sIdx}" draggable="true" onclick="focusPlaceById(${p.id})">
               <span class="plan-drag-handle" onclick="event.stopPropagation()" title="${escapeHtml(t("planDragHandleTitle"))}">⠿</span>
@@ -8030,6 +8273,7 @@
               <div class="plan-stop-main">
                 <div class="plan-stop-name">${escapeHtml(displayPlaceTitle(p))}${spotBadgeHtml}</div>
                 <div class="plan-stop-sub">${timePillHtml}${escapeHtml(slot)} · ${escapeHtml(displayPref(p.pref))} · ${CAT_ICONS[p.cat] || "📍"} ${escapeHtml(displayCat(p.cat))}${p.oh ? ` · 🕒` : ""}</div>
+                ${hoursWarnHtml}
               </div>
               <div class="plan-stop-tools" onclick="event.stopPropagation()">
                 ${stopGcalUrl ? `<a class="mini-btn" href="${escapeHtml(stopGcalUrl)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(t("planStopGcalTitle"))}">📅</a>` : ""}
@@ -8810,6 +9054,7 @@
           ${linksHtml}
         </div>
         <div class="plan-pass-note">${escapeHtml(noteCombined)} · <strong>${escapeHtml(t("planPassCoverage", { covered, total: stops.length }))}${escapeHtml(overlapPart)}</strong></div>
+        ${window.JpgoPassRoi?.renderBannerRoiHtml?.(activePasses, state.plan) || ""}
         ${pillsHtml}
       `;
     }
@@ -11240,6 +11485,10 @@
         };
         catWrap.appendChild(row);
       });
+      const conquestWrap = document.getElementById("jpConquestMapWrap");
+      if (conquestWrap && window.JpgoConquestMap?.render) {
+        window.JpgoConquestMap.render(conquestWrap);
+      }
     }
 
     // ============================================================
@@ -11775,6 +12024,7 @@
       };
     }
     bindToggle("tgOsm", "onlyOsm");
+    bindToggle("tgOpenNow", "onlyOpenNow");
     bindToggle("tgNotes", "onlyNotes");
     bindToggle("tgDup", "onlyDup");
     bindToggle("tgBounds", "onlyBounds");
@@ -11790,7 +12040,7 @@
       state.pref = "";
       state.cats.clear();
       state.tripMapOnly = false;
-      state.onlyOsm = state.onlyNotes = state.onlyDup = state.onlyBounds = false;
+      state.onlyOsm = state.onlyOpenNow = state.onlyNotes = state.onlyDup = state.onlyBounds = false;
       searchInput.value = "";
       searchClear.style.display = "none";
       document.getElementById("regionSelect").value = "";
@@ -12474,7 +12724,71 @@
     document.getElementById("langSelect").onchange = e => selectLanguage(e.target.value);
     document.getElementById("langSelectStats").onchange = e => selectLanguage(e.target.value);
 
-    // Boot Sequence
+    // Boot Sequence — expose JPGO_APP bridge first so feature modules work cleanly during boot & runtime
+    window.JPGO_APP = {
+      state,
+      userState,
+      PLACES,
+      placeById,
+      animeState,
+      planDayMetrics,
+      PLAN_DAY_COLORS,
+      INDOOR_CATS,
+      t,
+      escapeHtml,
+      displayPlaceTitle,
+      displayCat,
+      displayPref,
+      displayAnimeTitle,
+      isHttpUrl,
+      haversineKm,
+      buildStreetViewUrl,
+      addDaysToIsoDate,
+      getDayStartEndAnchors,
+      getDayRoutePoints,
+      isSpotCoveredByAnyPass,
+      optimizeDayOrder,
+      clusterSpotsIntoDays,
+      recomputePlanContinuity,
+      encodePlanDays,
+      savePlanDraft,
+      renderPlanUI,
+      renderPlanMapAndRoutes,
+      renderTripList,
+      populatePrefSelect,
+      switchTab,
+      applyFilters,
+      toggleVisit,
+      showToast,
+      openFeatureModal: (kind, isLiveHud = false) => {
+        const back = document.getElementById("jpgoFeatureModal");
+        const box = document.getElementById("jpgoFeatureModalBody");
+        if (!back || !box) return null;
+        back.dataset.kind = String(kind || "");
+        back.classList.toggle("is-live-hud", Boolean(isLiveHud));
+        back.classList.add("open");
+        return box;
+      },
+      closeFeatureModal: () => {
+        const back = document.getElementById("jpgoFeatureModal");
+        if (!back) return;
+        back.classList.remove("open", "is-live-hud");
+        back.dataset.kind = "";
+      },
+    };
+    try { window.JpgoCustomStops?.hydrateCustomPlaces?.(); } catch {}
+
+    const btnTopLiveHud = document.getElementById("btnTopLiveHud");
+    if (btnTopLiveHud) btnTopLiveHud.onclick = () => window.JpgoLiveHud?.open?.();
+    const btnOpenLiveHud = document.getElementById("btnOpenLiveHud");
+    if (btnOpenLiveHud) btnOpenLiveHud.onclick = () => window.JpgoLiveHud?.open?.();
+    const btnExportPoster = document.getElementById("btnExportPoster");
+    if (btnExportPoster) btnExportPoster.onclick = () => window.JpgoPoster?.openPlanPosterModal?.();
+    const btnAddCustomStop = document.getElementById("btnAddCustomStop");
+    if (btnAddCustomStop) btnAddCustomStop.onclick = () => window.JpgoCustomStops?.openModal?.(state.planActiveDay >= 0 ? state.planActiveDay : 0);
+    const btnAnimeAutoPlan = document.getElementById("btnAnimeAutoPlan");
+    if (btnAnimeAutoPlan) btnAnimeAutoPlan.onclick = () => window.JpgoAnimeMix?.generateFromActiveAnime?.();
+
     applyTheme(currentTheme, false);
     setMapTile(activeTileKey);
     updateAnitabiPortalLink();
