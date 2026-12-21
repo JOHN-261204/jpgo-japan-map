@@ -3293,6 +3293,55 @@
       background: var(--surface-2);
       border: 1px solid var(--border);
     }
+
+    /* v42 Weather / Quake / Toolkit / Packing / Budget / Split / Print CSS */
+    .float-banner.quake {
+      background: rgba(190, 18, 60, 0.96);
+      color: #fff;
+      border-color: #fda4af;
+      font-weight: 800;
+    }
+    .plan-toolkit-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      padding-top: 2px;
+    }
+    .plan-toolkit-bar .mini-btn { font-weight: 700; }
+    .plan-day-weather-slot { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin: 2px 0 4px; }
+    .day-weather-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(14, 165, 233, 0.12);
+      border: 1px solid rgba(14, 165, 233, 0.35);
+      font-size: 11px;
+      font-weight: 700;
+      color: #0369a1;
+    }
+    .day-weather-pill.is-rainy { background: rgba(217, 119, 6, 0.14); border-color: rgba(217, 119, 6, 0.45); color: #b45309; }
+    [data-theme="dark"] .day-weather-pill { color: #7dd3fc; }
+    [data-theme="dark"] .day-weather-pill.is-rainy { color: #fcd34d; }
+    .weather-rain-swap-btn { border-color: rgba(14, 165, 233, 0.5) !important; color: #0284c7 !important; font-weight: 800; }
+    .budget-stack-bar { display: flex; height: 14px; border-radius: 999px; overflow: hidden; gap: 1px; background: var(--chip-bg); }
+    .budget-stack-bar span { display: block; height: 100%; }
+    .split-settle-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 5px 8px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--border); font-size: 12px; }
+    .pack-item-row { display: flex; align-items: flex-start; gap: 8px; padding: 5px 0; font-size: 12.5px; cursor: pointer; border-bottom: 1px dashed var(--border); }
+    .pack-item-row:last-child { border-bottom: none; }
+    .pack-item-row.is-done span { text-decoration: line-through; opacity: 0.55; }
+    .jpgo-print-root { display: none; }
+    @media print {
+      #map, .top-float-bar, .map-fab-stack, .layer-popover, .expand-panel-btn,
+      .floating-banner-stack, .app-sheet, .mobile-tabbar, .detail-sheet,
+      .toast, .jpgo-modal-backdrop { display: none !important; }
+      body { background: #fff !important; color: #0f172a !important; overflow: visible !important; height: auto !important; }
+      .jpgo-print-root { display: block !important; padding: 14px; font-family: "Microsoft JhengHei", "PingFang TC", sans-serif; }
+      .jpgo-print-root .book-cover { display: flex; justify-content: space-between; align-items: center; border: 2px solid #0284c7; border-radius: 10px; padding: 14px; margin-bottom: 12px; }
+      .jpgo-print-root .book-day { border: 1px solid #94a3b8; border-radius: 8px; padding: 10px; margin-bottom: 10px; page-break-inside: avoid; }
+      .jpgo-print-root table { width: 100%; border-collapse: collapse; font-size: 11px; }
+      .jpgo-print-root th, .jpgo-print-root td { border: 1px solid #cbd5e1; padding: 4px 6px; text-align: left; vertical-align: top; }
+    }
   </style>
 </head>
 <body>
@@ -3369,6 +3418,7 @@
       <span id="stayPickBannerText" data-i18n="planStayPickBannerText">🏨 點地圖設住宿：請在地圖上點一下飯店／車站位置（或直接點現有地標）</span>
       <button class="btn" id="btnCancelStayPick" type="button" data-i18n="planStayPickBannerCancel">✕ 取消</button>
     </div>
+    <div class="float-banner quake" id="jpgoQuakeBanner" style="display:none;"></div>
   </div>
 
   <!-- Unified Responsive App Sheet -->
@@ -3694,6 +3744,13 @@
               <button class="btn" id="btnExportAppleNotes" type="button" data-i18n="btnExportAppleNotes">📝 蘋果記事本</button>
               <button class="btn" id="btnClearPlan" type="button" data-i18n="btnClearPlan">🗑️ 清除</button>
             </div>
+            <div class="plan-toolkit-bar" id="planToolkitBar">
+              <button class="mini-btn" id="btnOpenPacking" type="button" data-i18n="btnOpenPacking">🧳 行李清單</button>
+              <button class="mini-btn" id="btnOpenPrintOffline" type="button" data-i18n="btnOpenPrintOffline">📄 列印/離線檔</button>
+              <button class="mini-btn" id="btnOpenBudget" type="button" data-i18n="btnOpenBudget">💰 預算試算</button>
+              <button class="mini-btn" id="btnOpenSplit" type="button" data-i18n="btnOpenSplit">💸 旅伴分帳</button>
+              <button class="mini-btn" id="btnOpenTaxFx" type="button" data-i18n="btnOpenTaxFx">💴 退稅匯率</button>
+            </div>
             <div class="plan-cal-bar" id="planCalendarBar">
               <label for="planStartDateInput" class="plan-cal-lbl" data-i18n="planStartDateLabel">📆 出發日</label>
               <input type="date" id="planStartDateInput" />
@@ -3841,6 +3898,9 @@
     <div class="jpgo-modal-box" id="jpgoFeatureModalBody"></div>
   </div>
 
+  <!-- v42 Printable A4 Booklet Mount -->
+  <div id="jpgoPrintRoot" class="jpgo-print-root" aria-hidden="true"></div>
+
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
   <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
@@ -3854,6 +3914,8 @@
   <script src="./features/season_astro_dice.js"></script>
   <script src="./features/flight_hp_multiday.js"></script>
   <script src="./features/import_templates.js"></script>
+  <script src="./features/weather_quake_safety.js"></script>
+  <script src="./features/packing_print_budget.js"></script>
   <script>
     // ============================================================
     // ✨ 網站基本設定（在 GitHub 網頁版直接編輯這裡，存檔即自動更新網站）
@@ -3900,6 +3962,7 @@
     // 📝 版本更新日誌（精簡紀錄 v1 ~ 最新版，每次更新新增一行即可）
     // ============================================================
     const CHANGELOG_ITEMS = [
+      { v: "v42", zh: "🛡️ 旅途守護與收支完全體（8 大必備神器一次到位）：① 🌦️ Open-Meteo 每日天氣預報（免金鑰自動快取 3h）＋降雨機率 ≥55% 一鍵把戶外站換成附近室內避雨點；② 🚨 P2PQuake 日本即時地震／海嘯警報橫幅（僅在震度 3 以上或海嘯時顯示，不擾民）；③ 🆘 Live HUD 整合「緊急求助」頁籤（110／119／自動抓最近駐日辦事處電話＋最近醫院／交番搜尋＋緊急語音卡）；④ 💴 退稅門檻 ¥5,500 & 即時匯率小工具（JPY⇄TWD/HKD/USD/KRW）；⑤ 🧳 智慧行李與行前 Checklist（依天數×季節×自駕／溫泉／特種兵動態產生＋本機勾選紀錄）；⑥ 📄 A4 紙本小冊列印模式＋單檔離線 .html 匯出（含向量 QR Code，飛機上 0 網路可開）；⑦ 💰 整趟旅遊預算儀表板（省錢／標準／奢華三檔＋自動連動連假漲幅與匯率）；⑧ 💸 免登入旅伴分帳（多幣別最少筆數結算＋一鍵複製 LINE 明細）！", en: "🛡️ v42 Travel Safety & Trip Ops Complete Edition (8 Essential Tools): (1) 🌦️ Keyless Open-Meteo daily forecast (3h cache) + 1-tap rainy indoor swap; (2) 🚨 P2PQuake live earthquake/tsunami alert banner (only shown on scale 3+ / tsunami); (3) 🆘 Live HUD Emergency Tab (110/119, auto nearest Taiwan TECO office, nearest hospital/koban & voice flashcards); (4) 💴 ¥5,500 tax-free gap & live JPY/TWD/HKD/USD/KRW FX tool; (5) 🧳 Dynamic Smart Packing Checklist (season/mode/onsen/pace aware); (6) 📄 A4 printable booklet + single-file offline .html export with inline vector QR; (7) 💰 Trip Budget Dashboard (Budget/Mid/Luxury + holiday surge & FX); (8) 💸 No-login Companion Expense Split with min-transfer settlement & LINE copy!", ja: "🛡️ v42 安心旅＆予算管理フルコンプ版（8大実用ツール）：① 🌦️ Open-Meteo 天気予報＆雨天時ワンタップ屋内代替；② 🚨 P2P地震情報リアルタイム津波・震度3+速報バナー；③ 🆘 現地HUD「緊急SOS」タブ（110/119・最寄り窓口・救急病院/交番検索・音声カード）；④ 💴 免税¥5,500判定＆リアルタイム為替計算；⑤ 🧳 日数・季節・温泉・自走対応スマート持ち物リスト；⑥ 📄 A4印刷冊子＆完全オフライン単一HTML出力（QR内蔵）；⑦ 💰 旅費予算ダッシュボード（3ランク＋祝日割増連動）；⑧ 💸 ログイン不要ワリカン精算＆LINEコピー！" },
       { v: "v41", zh: "🔥 實戰排程與匯入大爆發（7 大深度實用功能）：① ✈️ 航班時間感知排程（填寫落地／起飛時間，Day 1 自動留 60m 通關、最終日強制留 2.5h 報到並重新分配中段天數）；② ❤️ 膝蓋 HP 體力條系統（走路里程＋站數扣 HP、溫泉 +28 / 咖啡 +8 回血，歸零時一鍵安插溫泉休養）；③ 🔀 每天不同強度切換（每張 Day 卡片可獨立選 1～30 站，切換單日分頁自動連動對應主題色與 BGM）；④ 📥 Google Takeout CSV 純前端匯入（免上傳自動比對 3,714 庫內點＋座標自訂點）；⑤ 📋 貼 IG／Threads 文字 AI 抽景點（新增 Worker /api/extract-spots 三層免費 AI＋本地比對，零爬蟲零風險）；⑥ 📲 Android PWA Web Share Target（從 Google Maps／Threads 系統分享直達 JPGO）；⑦ 📚 10 款達人精選行程模板庫一鍵套用！", en: "🔥 v41 Power Scheduling & Import Release (7 Major Features): (1) ✈️ Flight-time-aware scheduling (+60m immigration Day 1 & mandatory 2.5h pre-flight buffer on final day); (2) ❤️ Knee HP stamina bar (drains by km/stops, recovers +28 at onsen & +8 at cafe, 1-tap rescue when HP ≤ 15); (3) 🔀 Per-day pace intensity overrides (switch theme & BGM per day tab); (4) 📥 Client-side Google Takeout CSV import; (5) 📋 Paste IG/Threads text → 3-tier AI /api/extract-spots extractor (zero scraping); (6) 📲 Android PWA Web Share Target in manifest.json; (7) 📚 10 Curated Master Itinerary Templates!", ja: "🔥 v41 実用スケジュール＆インポート大型更新（7機能）：① ✈️ 航空便時刻連動（到着＋60分入国・出発2.5時間前空港着を自動計算）；② ❤️ 膝HP体力ゲージ（距離・件数で減少、温泉+28・カフェ+8回復、枯渇時はワンタップ温泉救済）；③ 🔀 日別ハードさ個別設定（単日タブ切替でテーマ＆BGM連動）；④ 📥 Google Takeout CSV ローカル取り込み；⑤ 📋 IG／Threads文章ペースト→無料AIスポット抽出（/api/extract-spots・スクレイピング不要）；⑥ 📲 Android PWA共有ターゲット対応；⑦ 📚 達人厳選10モデルコース一括適用！" },
       { v: "v40", zh: "🎉 史詩級續作更新（一次上線 6 大爆款玩法與天文黑科技）：① 🎁 JPGO 年度日本旅遊回顧（Wrapped 4 頁互動滑卡＋下載 9:16 限動戰報圖）；② 🧪 8 題迷因日本旅人人格測驗（飯店床鋪守護神／ADHD 貓派／碳水詩人／時間管理大師／特種兵／甲亢哥 6 大原型＋一鍵套用排程＋診斷卡 PNG）；③ 🚨 日本國定連假／黃金週／盂蘭盆節／年末年始漲價塞車預警橫幅；④ 🌸 季節節慶智慧加權（依出發月份×緯度自動加權櫻花／楓葉／北海道薰衣草／粉雪溫泉景點）；⑤ 🌅 純 JS NOAA 天文日落計算器（自動把展望台／夜景排進日落黃金 65 分鐘並標記 🌅）；⑥ 🎲 骰子盲盒模式（指定區域＋分類鎖定，一鍵搖出 3 站驚喜＋單站重抽＋直接排成今日路線）！", en: "🎉 Major v40 Release (6 New Viral & Smart Travel Features): (1) 🎁 JPGO Year-in-Review Wrapped (4-slide deck + downloadable 9:16 PNG card); (2) 🧪 8-Question Japan Traveler Meme Personality Quiz (6 archetypes + PNG card + 1-tap plan launcher); (3) 🚨 Japan Public Holiday / Golden Week / Obon / New Year crowd & hotel price surge alert; (4) 🌸 Season & Festival weighting (prefecture × month boost for sakura, autumn foliage, lavender, snow & onsen); (5) 🌅 Pure-JS NOAA astronomical sunset calculator (auto-places observatory/scenic stops inside golden hour with 🌅 badge); (6) 🎲 Dice Mystery Box (3-stop randomizer with category lock, per-slot reroll & 1-tap route build)!", ja: "🎉 v40 大型アップデート（6大新機能を同時実装）：① 🎁 JPGO 年間日本旅リキャップ（4枚スライド＋9:16戦報画像保存）；② 🧪 8問の日本旅人タイプ診断（6タイプ結果カード＋ワンタップ最適プラン生成）；③ 🚨 日本の祝日・GW・お盆・年末年始の混雑＆宿値上がり警告；④ 🌸 季節・祭り重み付け（出発月×エリアで桜・紅葉・ラベンダー・雪景色を優先配分）；⑤ 🌅 純JS天文計算による日没ゴールデンアワー自動配置（展望台・夜景を最適時刻へ配置＆🌅表示）；⑥ 🎲 サイコロおまかせ盲箱モード（エリア・ジャンル指定3スポット抽選＆個別引き直し）！" },
       { v: "v39", zh: "🚀 史詩級旗艦更新（一次解鎖 7 大競品幹不到的王牌功能）：① 🃏 9:16 IG 限動旅遊戰報海報卡（真實路線縮圖＋步數與膝蓋報廢指數＋純 JS 離線 QR Code 掃碼開同款）；② ➕ 貼上任意 Google Maps 短網址／座標直接插入自訂私房點並寫入排程與日曆；③ 🕒 OSM 營業時間引擎（探索頁「🟢 此刻營業中」濾鏡＋排程自動抓週一公休／打烊衝突並一鍵改天）；④ 🎫 29 款日本套票誠實回本計算機（回本進度條＋不划算直接勸退改刷 Suica）；⑤ 🗾 47 都道府縣互動制霸塗色圖鑑（17KB 精簡向量地圖＋PNG 分享圖鑑卡）；⑥ 🚨 我在日本現場戰術 HUD（下一站雷達／排隊平替／下雨室內備案／全螢幕日語語音救命卡）；⑦ 🎌 動漫聖地 × 順路美食一鍵混排！", en: "🚀 Epic v39 Launch (7 Signature Features): (1) 9:16 IG Story Battle Report Poster with route silhouette, knee-damage score & offline pure-JS QR Code; (2) Insert any custom stop via Google Maps URL or coordinates; (3) OSM opening_hours engine (Open Now in Japan filter + schedule conflict detector with 1-tap auto-swap); (4) Honest 29-Pass ROI calculator with break-even meter; (5) Interactive 47-Prefecture Japan Conquest SVG Map (17 KB) + PNG export; (6) Live Japan Tactical HUD (next stop radar, queue replacement, rainy indoor rescue & ja-JP voice phrase cards); (7) Anime Pilgrimage × Nearby Food auto-mix planner!", ja: "🚀 v39 大型アップデート（7大キラー機能一挙実装）：① 9:16 SNSシェア用ルート戦報ポスター（実ルート図＋歩数＆膝ダメージ指数＋純JS生成QRコード）；② GoogleマップURL／座標から自分だけのスポットを直接挿入；③ OSM営業時間エンジン（日本時間で「営業中」絞込＋定休日衝突警告＆ワンタップ別日移動）；④ 全29種パスの本音元取り計算機（赤字ならICカード推奨）；⑤ 47都道府県インタラクティブ制覇SVGマップ（17KB）＆PNG画像出力；⑥ 現地タクティカルHUD（次の目的地・行列回避・雨天屋内・音声付き指差し日本語カード）；⑦ アニメ聖地×周辺グルメ一括自動プラン！", },
@@ -4244,6 +4307,16 @@
         btnImportTools: "📥 匯入CSV/IG",
         templatesModalTitle: "達人精選行程模板庫（10 款）",
         importModalTitle: "匯入 Google CSV ／ 貼 IG・Threads 文字",
+        btnOpenPacking: "🧳 行李清單",
+        btnOpenPrintOffline: "📄 列印/離線檔",
+        btnOpenBudget: "💰 預算試算",
+        btnOpenSplit: "💸 旅伴分帳",
+        btnOpenTaxFx: "💴 退稅匯率",
+        packingModalTitle: "智慧行李與行前 Checklist",
+        printModalTitle: "A4 列印紙本小冊 & 離線單檔 HTML",
+        budgetModalTitle: "整趟旅遊預算儀表板",
+        splitModalTitle: "免登入旅伴分帳（自動換算匯率）",
+        taxFxModalTitle: "日本退稅門檻 & 即時匯率小幫手",
         btnExportPoster: "🃏 IG 戰報海報",
         btnAddCustomStop: "➕ 插入自訂點",
         btnAnimeAutoPlan: "⚡ 以聖地為主軸×穿插順路美食排行程",
@@ -4739,6 +4812,16 @@
         btnImportTools: "📥 Import CSV/IG",
         templatesModalTitle: "10 Curated Master Itinerary Templates",
         importModalTitle: "Import Google CSV / Paste IG・Threads Text",
+        btnOpenPacking: "🧳 Packing",
+        btnOpenPrintOffline: "📄 Print/Offline",
+        btnOpenBudget: "💰 Budget",
+        btnOpenSplit: "💸 Split Bill",
+        btnOpenTaxFx: "💴 Tax-Free/FX",
+        packingModalTitle: "Smart Packing & Pre-Trip Checklist",
+        printModalTitle: "A4 Printable Booklet & Offline HTML",
+        budgetModalTitle: "Trip Budget Dashboard",
+        splitModalTitle: "No-Login Companion Expense Split",
+        taxFxModalTitle: "¥5,500 Tax-Free & Live FX Calculator",
         btnExportPoster: "🃏 IG Story Poster",
         btnAddCustomStop: "➕ Add Custom Spot",
         btnAnimeAutoPlan: "⚡ Auto-Plan Anime + Nearby Food",
@@ -5234,6 +5317,16 @@
         btnImportTools: "📥 CSV/SNS取込",
         templatesModalTitle: "達人厳選モデルコース（全10種）",
         importModalTitle: "Google CSV取込 ／ IG・Threads文章抽出",
+        btnOpenPacking: "🧳 持ち物",
+        btnOpenPrintOffline: "📄 印刷/オフライン",
+        btnOpenBudget: "💰 予算試算",
+        btnOpenSplit: "💸 ワリカン",
+        btnOpenTaxFx: "💴 免税/為替",
+        packingModalTitle: "スマート持ち物＆出発前チェック",
+        printModalTitle: "A4印刷冊子 & 単一HTMLオフライン保存",
+        budgetModalTitle: "旅費予算ダッシュボード",
+        splitModalTitle: "ログイン不要ワリカン精算",
+        taxFxModalTitle: "¥5,500免税判定 & リアルタイム為替",
         btnExportPoster: "🃏 SNS戦報ポスター",
         btnAddCustomStop: "➕ 独自スポット追加",
         btnAnimeAutoPlan: "⚡ 聖地×周辺グルメ一括自動プラン",
@@ -8618,6 +8711,7 @@
               </div>
             </div>
             ${flightNoteHtml}
+            <div class="plan-day-weather-slot" id="planDayWeather_${dayIdx}"></div>
             ${hpHtml}
             ${transitBoxHtml}
             ${startAnchorHtml}
@@ -8627,6 +8721,12 @@
         `;
       }).join("");
       bindPlanStopDragHandlers(daysEl);
+      if (window.JpgoWeather?.renderDayWeatherIntoDom) {
+        visibleDayIndices.forEach(dIdx => {
+          const iso = addDaysToIsoDate(state.planStartDate, dIdx).iso;
+          window.JpgoWeather.renderDayWeatherIntoDom(dIdx, iso);
+        });
+      }
     }
 
     window.togglePlanPassChip = function(passId) {
@@ -9406,6 +9506,7 @@
         renderPlanPassBanner();
         renderPlanDaysOnly();
         renderTripConceptCard(false);
+        try { window.JpgoWeather?.fetchPlanWeather?.(state.plan, state.planStartDate); } catch {}
       } else {
         const shBanner = document.getElementById("planSeasonHolidayBanner");
         if (shBanner) shBanner.style.display = "none";
@@ -12668,6 +12769,7 @@
           shBanner.style.display = shBanner.innerHTML ? "flex" : "none";
         }
         renderPlanDaysOnly();
+        try { window.JpgoWeather?.fetchPlanWeather?.(state.plan, state.planStartDate); } catch {}
       }
     };
     document.getElementById("btnExportPlanIcs").onclick = () => exportPlanToIcs();
@@ -13072,6 +13174,7 @@
       planDayMetrics,
       PLAN_DAY_COLORS,
       INDOOR_CATS,
+      JAPAN_PASSES,
       t,
       escapeHtml,
       displayPlaceTitle,
@@ -13168,6 +13271,16 @@
         if (state.plan) renderPlanDaysOnly();
       };
     }
+    const btnOpenPacking = document.getElementById("btnOpenPacking");
+    if (btnOpenPacking) btnOpenPacking.onclick = () => window.JpgoPacking?.openModal?.();
+    const btnOpenPrintOffline = document.getElementById("btnOpenPrintOffline");
+    if (btnOpenPrintOffline) btnOpenPrintOffline.onclick = () => window.JpgoPrintOffline?.openModal?.();
+    const btnOpenBudget = document.getElementById("btnOpenBudget");
+    if (btnOpenBudget) btnOpenBudget.onclick = () => window.JpgoBudget?.openModal?.();
+    const btnOpenSplit = document.getElementById("btnOpenSplit");
+    if (btnOpenSplit) btnOpenSplit.onclick = () => window.JpgoSplit?.openModal?.();
+    const btnOpenTaxFx = document.getElementById("btnOpenTaxFx");
+    if (btnOpenTaxFx) btnOpenTaxFx.onclick = () => window.JpgoTaxFx?.openModal?.();
 
     applyTheme(currentTheme, false);
     setMapTile(activeTileKey);
@@ -13181,6 +13294,8 @@
     try { window.JpgoImport?.handleIncomingShareParams?.(); } catch {}
     if (restorePlanDraftIfAny()) renderTripList();
     updateSheetHandleLabel();
+    try { window.JpgoQuake?.initPoll?.(); } catch {}
+    try { window.JpgoTaxFx?.loadRates?.(); } catch {}
   </script>
 </body>
 </html>

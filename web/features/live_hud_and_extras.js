@@ -398,6 +398,8 @@
           <button class="btn btn-primary" type="button" style="width:100%;min-height:46px;font-size:15px;font-weight:900;margin-top:10px;" onclick="window.JpgoLiveHud.speak(${hudState.phraseIdx})">🔊 日語語音朗讀給店員聽</button>
         </div>
       `;
+    } else if (hudState.tab === "emergency") {
+      bodyHtml = window.JpgoEmergency?.renderHudTab?.(center) || `<div class="hud-card"><div class="hud-next-meta">警察 110 / 救護 119</div></div>`;
     }
 
     modal.innerHTML = `
@@ -415,6 +417,8 @@
           <button class="btn ${hudState.tab === "queue" ? "btn-primary" : ""}" type="button" onclick="window.JpgoLiveHud.setTab('queue')">😵 排隊平替</button>
           <button class="btn ${hudState.tab === "rain" ? "btn-primary" : ""}" type="button" onclick="window.JpgoLiveHud.setTab('rain')">☔ 下雨避雨</button>
           <button class="btn ${hudState.tab === "phrase" ? "btn-primary" : ""}" type="button" onclick="window.JpgoLiveHud.setTab('phrase')">🗣️ 日文救命卡</button>
+          <button class="btn ${hudState.tab === "emergency" ? "btn-primary" : ""}" type="button" onclick="window.JpgoLiveHud.setTab('emergency')">🆘 緊急求助</button>
+          <button class="btn" type="button" onclick="window.JpgoTaxFx?.openModal?.()">💴 退稅匯率</button>
         </div>
         ${bodyHtml}
       </div>
@@ -498,6 +502,7 @@
     setTab,
     pickPhrase,
     speak,
+    speakJa,
     markVisitedAndNext,
     swapCurrentStop,
     insertIntoToday,
