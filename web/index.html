@@ -3122,6 +3122,123 @@
     .phrase-giant-ja { font-size: 24px; font-weight: 900; line-height: 1.45; color: var(--text); margin-bottom: 6px; }
     .phrase-giant-romaji { font-size: 13px; font-weight: 600; color: var(--accent); margin-bottom: 6px; }
     .phrase-giant-zh { font-size: 14px; font-weight: 700; color: var(--muted); }
+
+    /* v40 Wrapped / Quiz / Season-Holiday-Astro / Dice CSS */
+    .quick-fun-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      width: 100%;
+    }
+    .quick-fun-row .btn {
+      padding: 7px 6px;
+      font-size: 11.5px;
+      font-weight: 800;
+      min-height: 36px;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .jpgo-season-banner {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .season-banner-block {
+      padding: 9px 11px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .season-banner-block.is-peak {
+      background: rgba(225, 29, 72, 0.12);
+      border-color: rgba(225, 29, 72, 0.42);
+    }
+    .season-banner-block.is-warn {
+      background: rgba(217, 119, 6, 0.13);
+      border-color: rgba(217, 119, 6, 0.42);
+    }
+    .season-banner-title { font-size: 12.5px; font-weight: 900; color: #be123c; }
+    .season-banner-block.is-warn .season-banner-title { color: #b45309; }
+    [data-theme="dark"] .season-banner-title { color: #fda4af; }
+    [data-theme="dark"] .season-banner-block.is-warn .season-banner-title { color: #fcd34d; }
+    .season-banner-desc { font-size: 11.5px; color: var(--muted); line-height: 1.45; margin-top: 2px; }
+    .season-banner-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+    .season-chip {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .season-chip.is-astro { border-color: rgba(245, 158, 11, 0.45); color: #b45309; }
+    [data-theme="dark"] .season-chip.is-astro { color: #fde68a; }
+    .season-chip.is-ok { border-color: rgba(22, 163, 74, 0.4); color: #15803d; }
+    [data-theme="dark"] .season-chip.is-ok { color: #4ade80; }
+    .stop-sunset-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      margin-left: 5px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+    }
+    .quiz-prog-track { height: 7px; border-radius: 999px; background: var(--chip-bg); overflow: hidden; }
+    .quiz-prog-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #0ea5e9, #8b5cf6); transition: width 0.2s ease; }
+    .quiz-opt-btn {
+      width: 100%;
+      text-align: left;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+    .quiz-opt-btn:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .wrapped-slide {
+      padding: 28px 18px;
+      border-radius: 16px;
+      text-align: center;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      min-height: 230px;
+      justify-content: center;
+    }
+    .wrapped-slide.slide-a { background: linear-gradient(145deg, #0f172a, #1d4ed8); }
+    .wrapped-slide.slide-b { background: linear-gradient(145deg, #312e81, #be185d); }
+    .wrapped-slide.slide-c { background: linear-gradient(145deg, #064e3b, #0284c7); }
+    .wrapped-slide.slide-d { background: linear-gradient(145deg, #1e1b4b, #4c1d95); }
+    .wrapped-kicker { font-size: 11px; font-weight: 900; letter-spacing: 1.5px; color: #fde047; }
+    .wrapped-big { font-size: 56px; font-weight: 900; line-height: 1.1; }
+    .wrapped-sub { font-size: 13px; opacity: 0.92; }
+    .wrapped-pill { margin-top: 4px; padding: 5px 12px; border-radius: 999px; background: rgba(255,255,255,0.18); font-size: 12px; font-weight: 800; }
+    .wrapped-mini-list { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; font-size: 11.5px; opacity: 0.9; margin-top: 4px; }
+    .wrapped-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .wrapped-dots { display: flex; gap: 6px; }
+    .wrapped-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--chip-bg); cursor: pointer; }
+    .wrapped-dot.active { width: 20px; background: var(--accent); }
+    .dice-slot-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 11px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
   </style>
 </head>
 <body>
@@ -3259,6 +3376,7 @@
           <button class="btn" id="tgDup" type="button" data-i18n="filterDup">⚠️ 重複</button>
           <button class="btn" id="tgBounds" type="button" data-i18n="filterBounds">🔍 視野內</button>
           <button class="btn" id="btnReset" type="button" data-i18n="btnReset">↺ 重設</button>
+          <button class="btn" id="btnExploreDice" type="button" data-i18n="btnDiceBox">🎲 盲盒抽點</button>
           <button class="btn" id="btnExport" type="button" data-i18n="btnExportCsv">📤 CSV</button>
         </div>
       </div>
@@ -3443,6 +3561,11 @@
             </div>
           </div>
 
+          <label class="plan-stay-ret-lbl" style="padding:2px 2px 0;">
+            <input type="checkbox" id="planSeasonBoostChk" checked />
+            <span data-i18n="planSeasonBoostLabel">🌸 依出發月份自動加權櫻花／楓葉／雪季與花火景點</span>
+          </label>
+
           <div class="planner-grid" id="planAirportRow">
             <div class="planner-field">
               <label for="planArriveAirportSelect" data-i18n="planArriveAirportLabel">🛬 抵達機場（Day 1 起點）</label>
@@ -3496,6 +3619,7 @@
               <button class="btn" id="btnExportPoster" type="button" data-i18n="btnExportPoster">🃏 IG 戰報海報</button>
               <button class="btn" id="btnAddCustomStop" type="button" data-i18n="btnAddCustomStop">➕ 插入自訂點</button>
               <button class="btn" id="btnOpenLiveHud" type="button" data-i18n="btnOpenLiveHud">🚨 現場模式</button>
+              <button class="btn" id="btnPlanDice" type="button" data-i18n="btnDiceBox">🎲 盲盒抽點</button>
               <button class="btn" id="btnSharePlan" type="button" data-i18n="btnSharePlan">🔗 分享規劃</button>
               <button class="btn active" id="btnPlanOsrmToggle" type="button" data-i18n="btnPlanOsrmOn">🛣️ 街道線：開</button>
               <button class="btn" id="btnPlanMapOnly" type="button" data-i18n="btnPlanMapOnly">🗺️ 僅看路線點</button>
@@ -3526,6 +3650,7 @@
             <div class="plan-route-status" id="planRouteStatus"></div>
           </div>
 
+          <div class="jpgo-season-banner" id="planSeasonHolidayBanner" style="display:none;"></div>
           <div class="plan-concept-card" id="planConceptCard" style="display:none;"></div>
           <div class="plan-pass-banner" id="planPassBanner" style="display:none;"></div>
           <div class="plan-day-tabs" id="planDayTabs"></div>
@@ -3548,7 +3673,10 @@
         <div class="kpi-grid" id="kpiGrid"></div>
 
         <div class="stats-card" id="conquestMapCard">
-          <h3 data-i18n="conquestCardHeading">🗾 日本 47 都道府縣制霸點亮圖鑑</h3>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <h3 data-i18n="conquestCardHeading" style="margin:0;">🗾 日本 47 都道府縣制霸點亮圖鑑</h3>
+            <button class="mini-btn" id="btnOpenWrapped" type="button" data-i18n="btnOpenWrapped">🎁 年度回顧</button>
+          </div>
           <div id="jpConquestMapWrap" style="display:flex;flex-direction:column;gap:8px;"></div>
         </div>
 
@@ -3655,6 +3783,8 @@
   <script src="./features/osm_hours_pass_roi.js"></script>
   <script src="./features/poster_qr.js"></script>
   <script src="./features/live_hud_and_extras.js"></script>
+  <script src="./features/quiz_wrapped.js"></script>
+  <script src="./features/season_astro_dice.js"></script>
   <script>
     // ============================================================
     // ✨ 網站基本設定（在 GitHub 網頁版直接編輯這裡，存檔即自動更新網站）
@@ -3701,6 +3831,7 @@
     // 📝 版本更新日誌（精簡紀錄 v1 ~ 最新版，每次更新新增一行即可）
     // ============================================================
     const CHANGELOG_ITEMS = [
+      { v: "v40", zh: "🎉 史詩級續作更新（一次上線 6 大爆款玩法與天文黑科技）：① 🎁 JPGO 年度日本旅遊回顧（Wrapped 4 頁互動滑卡＋下載 9:16 限動戰報圖）；② 🧪 8 題迷因日本旅人人格測驗（飯店床鋪守護神／ADHD 貓派／碳水詩人／時間管理大師／特種兵／甲亢哥 6 大原型＋一鍵套用排程＋診斷卡 PNG）；③ 🚨 日本國定連假／黃金週／盂蘭盆節／年末年始漲價塞車預警橫幅；④ 🌸 季節節慶智慧加權（依出發月份×緯度自動加權櫻花／楓葉／北海道薰衣草／粉雪溫泉景點）；⑤ 🌅 純 JS NOAA 天文日落計算器（自動把展望台／夜景排進日落黃金 65 分鐘並標記 🌅）；⑥ 🎲 骰子盲盒模式（指定區域＋分類鎖定，一鍵搖出 3 站驚喜＋單站重抽＋直接排成今日路線）！", en: "🎉 Major v40 Release (6 New Viral & Smart Travel Features): (1) 🎁 JPGO Year-in-Review Wrapped (4-slide deck + downloadable 9:16 PNG card); (2) 🧪 8-Question Japan Traveler Meme Personality Quiz (6 archetypes + PNG card + 1-tap plan launcher); (3) 🚨 Japan Public Holiday / Golden Week / Obon / New Year crowd & hotel price surge alert; (4) 🌸 Season & Festival weighting (prefecture × month boost for sakura, autumn foliage, lavender, snow & onsen); (5) 🌅 Pure-JS NOAA astronomical sunset calculator (auto-places observatory/scenic stops inside golden hour with 🌅 badge); (6) 🎲 Dice Mystery Box (3-stop randomizer with category lock, per-slot reroll & 1-tap route build)!", ja: "🎉 v40 大型アップデート（6大新機能を同時実装）：① 🎁 JPGO 年間日本旅リキャップ（4枚スライド＋9:16戦報画像保存）；② 🧪 8問の日本旅人タイプ診断（6タイプ結果カード＋ワンタップ最適プラン生成）；③ 🚨 日本の祝日・GW・お盆・年末年始の混雑＆宿値上がり警告；④ 🌸 季節・祭り重み付け（出発月×エリアで桜・紅葉・ラベンダー・雪景色を優先配分）；⑤ 🌅 純JS天文計算による日没ゴールデンアワー自動配置（展望台・夜景を最適時刻へ配置＆🌅表示）；⑥ 🎲 サイコロおまかせ盲箱モード（エリア・ジャンル指定3スポット抽選＆個別引き直し）！" },
       { v: "v39", zh: "🚀 史詩級旗艦更新（一次解鎖 7 大競品幹不到的王牌功能）：① 🃏 9:16 IG 限動旅遊戰報海報卡（真實路線縮圖＋步數與膝蓋報廢指數＋純 JS 離線 QR Code 掃碼開同款）；② ➕ 貼上任意 Google Maps 短網址／座標直接插入自訂私房點並寫入排程與日曆；③ 🕒 OSM 營業時間引擎（探索頁「🟢 此刻營業中」濾鏡＋排程自動抓週一公休／打烊衝突並一鍵改天）；④ 🎫 29 款日本套票誠實回本計算機（回本進度條＋不划算直接勸退改刷 Suica）；⑤ 🗾 47 都道府縣互動制霸塗色圖鑑（17KB 精簡向量地圖＋PNG 分享圖鑑卡）；⑥ 🚨 我在日本現場戰術 HUD（下一站雷達／排隊平替／下雨室內備案／全螢幕日語語音救命卡）；⑦ 🎌 動漫聖地 × 順路美食一鍵混排！", en: "🚀 Epic v39 Launch (7 Signature Features): (1) 9:16 IG Story Battle Report Poster with route silhouette, knee-damage score & offline pure-JS QR Code; (2) Insert any custom stop via Google Maps URL or coordinates; (3) OSM opening_hours engine (Open Now in Japan filter + schedule conflict detector with 1-tap auto-swap); (4) Honest 29-Pass ROI calculator with break-even meter; (5) Interactive 47-Prefecture Japan Conquest SVG Map (17 KB) + PNG export; (6) Live Japan Tactical HUD (next stop radar, queue replacement, rainy indoor rescue & ja-JP voice phrase cards); (7) Anime Pilgrimage × Nearby Food auto-mix planner!", ja: "🚀 v39 大型アップデート（7大キラー機能一挙実装）：① 9:16 SNSシェア用ルート戦報ポスター（実ルート図＋歩数＆膝ダメージ指数＋純JS生成QRコード）；② GoogleマップURL／座標から自分だけのスポットを直接挿入；③ OSM営業時間エンジン（日本時間で「営業中」絞込＋定休日衝突警告＆ワンタップ別日移動）；④ 全29種パスの本音元取り計算機（赤字ならICカード推奨）；⑤ 47都道府県インタラクティブ制覇SVGマップ（17KB）＆PNG画像出力；⑥ 現地タクティカルHUD（次の目的地・行列回避・雨天屋内・音声付き指差し日本語カード）；⑦ アニメ聖地×周辺グルメ一括自動プラン！", },
       { v: "v38", zh: "⚡ 系統底層極速大進化（維護者爆肝特調）：① 3,714 筆地圖標記與分類圖示全面改為物件池常駐快取，篩選／搜尋速度大幅飛躍；② 精準重構手機端 Liquid Glass 與按鈕發光動畫至 GPU 合成層並加上卡片 layout containment，滑動 15 天長行程穩跑 60fps 不發燙；③ Service Worker 升級為資料檔 Stale-While-Revalidate 秒開＋HTML 1.8 秒弱網快取競速，搭日本地鐵／新幹線依然秒開；④ OSRM 真實街道線改為雙通道防限流佇列＋逐日漸進繪製＋7 天本機快取，告別 15 天同時請求被擋；⑤ 新增行程草稿自動存檔（重整不遺失）與 6 天以上長行程單日摺疊／一鍵全展開，並調校 Cloudflare 觀測採樣守住免費額度！", en: "⚡ Core Performance Overhaul (Maintainer Turbo Edition): (1) Pooled all 3,714 map markers & category divIcons for instant filtering; (2) Re-architected Liquid Glass & CTA animations onto GPU compositing layers with CSS layout containment for cool 60fps mobile scrolling; (3) Upgraded Service Worker to Stale-While-Revalidate data assets + 1.8s fast-fallback HTML caching for sub-second reloads even on weak Shinkansen networks; (4) Added concurrency-2 progressive OSRM routing with 7-day localStorage cache to prevent rate limits on 15-day trips; (5) Added automatic itinerary draft persistence (no more lost edits on reload) and collapsible day cards for long trips, plus Cloudflare log sampling optimization.", ja: "⚡ システム基盤ウルトラ高速化（開発者渾身のチューニング）：① 3,714件の地図ピン＆アイコンを完全プール化して検索・絞込を瞬速化；② モバイルGPU負荷を抑えたリキッドガラス＆アニメーション最適化で15日間の長大プランも60fpsで快適スクロール；③ Service Worker をデータ即時キャッシュ＋HTML 1.8秒高速フォールバックへ刷新し新幹線や地下鉄の弱電波でも爆速起動；④ OSRM実道路ルートを同時2本制御＋日別プログレッシブ描画＋7日間ローカルキャッシュ化；⑤ プラン下書きの自動保存と6日以上の日別折りたたみ機能を追加し、Cloudflareログサンプリング率も最適化！" },
       { v: "v37", zh: "將「每日站數」改名為「🎯 行程強度 (每日站數)」，並將 10 站更名為「特種兵行軍 (10)」、15 站更名為「調查兵團 牆外大調查 (15)」", en: "Renamed Stops/Day to \"Trip Intensity (Stops / Day)\" and updated paces 10/15 to \"Special Forces March (10)\" & \"Scout Regiment Expedition (15)\"", ja: "ラベルを「旅のハードさ (1日の訪問数)」へ変更し、10件を「特殊部隊強行軍 (10)」、15件を「調査兵団 壁外調査 (15)」へ改名" },
@@ -4028,6 +4159,15 @@
         liveHudBtnTitle: "我在日本現場救火 HUD",
         liveHudTitle: "我在日本現場 · 戰術 HUD",
         btnOpenLiveHud: "🚨 現場模式",
+        btnDiceBox: "🎲 盲盒抽點",
+        btnOpenWrapped: "🎁 年度回顧",
+        btnOpenQuiz: "🧪 人格測驗",
+        wrappedModalTitle: "JPGO 年度日本旅遊回顧",
+        quizModalTitle: "你是哪種日本旅人？8 題測驗",
+        diceModalTitle: "骰子盲盒 · 隨機抽 3 站",
+        planSeasonBoostLabel: "🌸 依出發月份自動加權櫻花／楓葉／雪季與花火景點",
+        planGoldenHourBadge: "🌅 黃金時段",
+        planSunsetLabel: "日落",
         btnExportPoster: "🃏 IG 戰報海報",
         btnAddCustomStop: "➕ 插入自訂點",
         btnAnimeAutoPlan: "⚡ 以聖地為主軸×穿插順路美食排行程",
@@ -4508,6 +4648,15 @@
         liveHudBtnTitle: "Live Japan Tactical HUD",
         liveHudTitle: "Live Japan · Tactical HUD",
         btnOpenLiveHud: "🚨 Live HUD",
+        btnDiceBox: "🎲 Mystery Box",
+        btnOpenWrapped: "🎁 Year Review",
+        btnOpenQuiz: "🧪 Persona Quiz",
+        wrappedModalTitle: "JPGO Japan Year-in-Review",
+        quizModalTitle: "8-Question Japan Traveler Quiz",
+        diceModalTitle: "Dice Mystery Box · 3 Random Stops",
+        planSeasonBoostLabel: "🌸 Auto-boost sakura, autumn foliage, snow & festival spots by trip month",
+        planGoldenHourBadge: "🌅 Golden Hour",
+        planSunsetLabel: "Sunset",
         btnExportPoster: "🃏 IG Story Poster",
         btnAddCustomStop: "➕ Add Custom Spot",
         btnAnimeAutoPlan: "⚡ Auto-Plan Anime + Nearby Food",
@@ -4988,6 +5137,15 @@
         liveHudBtnTitle: "日本現地レスキューHUD",
         liveHudTitle: "日本現地 · タクティカルHUD",
         btnOpenLiveHud: "🚨 現地モード",
+        btnDiceBox: "🎲 盲箱ガチャ",
+        btnOpenWrapped: "🎁 年間ふり返り",
+        btnOpenQuiz: "🧪 旅人診断",
+        wrappedModalTitle: "JPGO 年間日本旅リキャップ",
+        quizModalTitle: "あなたはどの日本旅人？8問診断",
+        diceModalTitle: "サイコロ盲箱・3スポット抽選",
+        planSeasonBoostLabel: "🌸 出発月に合わせて桜・紅葉・雪景色・花火スポットを自動加点",
+        planGoldenHourBadge: "🌅 夕景タイム",
+        planSunsetLabel: "日没",
         btnExportPoster: "🃏 SNS戦報ポスター",
         btnAddCustomStop: "➕ 独自スポット追加",
         btnAnimeAutoPlan: "⚡ 聖地×周辺グルメ一括自動プラン",
@@ -5729,6 +5887,7 @@
       planMapOnly: false,
       planActiveDay: -1,        // -1 = all days, 0..N-1 = specific day
       planStartDate: getDefaultPlanStartDate(),
+      planSeasonBoost: true,
       planIcsIncludeTransit: false,
       planCustomTimes: {},
       editingStopTimeKey: null,
@@ -7371,6 +7530,7 @@
         const w = (weights[p.cat] || 1.0)
           + modeScore
           + stayBonus
+          + (state.planSeasonBoost !== false && window.JpgoSeasonAstro ? window.JpgoSeasonAstro.computeSeasonalSpotBonus(p, state.planStartDate) : 0)
           + (p.hasOsm ? 1.5 : 0)
           + (p.note ? 1.2 : 0)
           - (p.dup ? 2.5 : 0)
@@ -8147,6 +8307,10 @@
         const sched = scheduleDayEvents(state.plan, dayIdx);
         const dayDateInfo = sched.dateInfo;
         const gcalUrl = buildDayGoogleCalendarUrl(state.plan, dayIdx, sched);
+        const daySunsetMin = (stops.length > 0 && window.JpgoSeasonAstro?.computeSunsetMinutesJst)
+          ? window.JpgoSeasonAstro.computeSunsetMinutesJst(stops[0].lat, stops[0].lng, dayDateInfo.iso)
+          : null;
+        const daySunsetMeta = daySunsetMin != null ? ` · 🌅 ${t("planSunsetLabel")} ${window.JpgoSeasonAstro.formatMinHHMM(daySunsetMin)}` : "";
 
         if (isCollapsed) {
           return `
@@ -8158,7 +8322,7 @@
                     <span class="plan-day-dot" style="background:${color};"></span>
                     <span>Day ${dayIdx + 1} · ${escapeHtml(dayDateInfo.iso)}</span>
                   </div>
-                  <div class="plan-day-meta" data-day-meta="${dayIdx}">${escapeHtml(metaText)}</div>
+                  <div class="plan-day-meta" data-day-meta="${dayIdx}">${escapeHtml(metaText)}${escapeHtml(daySunsetMeta)}</div>
                 </div>
                 <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;">
                   ${gcalUrl ? `<a class="mini-btn" href="${escapeHtml(gcalUrl)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(t("btnDayGcalTitle"))}">${escapeHtml(t("btnDayGcal"))} ↗</a>` : ""}
@@ -8266,12 +8430,17 @@
           const hoursWarnHtml = (hoursConflict && hoursConflict.conflict)
             ? `<div><button class="stop-hours-warn" type="button" onclick="event.stopPropagation(); ${hoursConflict.reason === "closed_day" ? `window.JpgoHours.autoSwapConflictDay(${dayIdx}, ${p.id})` : `toggleStopTimeEditor(${dayIdx}, ${p.id})`}">${escapeHtml(hoursConflict.reason === "closed_day" ? t("hoursClosedWarn") : t("hoursOutsideWarn"))}${hoursConflict.openText ? ` · ${escapeHtml(hoursConflict.openText)}` : ""}</button></div>`
             : "";
+          const isGoldenHit = Boolean(
+            daySunsetMin != null && stopEv && window.JpgoSeasonAstro?.isSunsetCandidate?.(p) >= 2 &&
+            stopEv.startMin <= daySunsetMin + 30 && stopEv.endMin >= daySunsetMin - 95
+          );
+          const goldenBadgeHtml = isGoldenHit ? `<span class="stop-sunset-pill">${escapeHtml(t("planGoldenHourBadge"))}</span>` : "";
           return `
             <div class="plan-stop-row" data-day="${dayIdx}" data-idx="${sIdx}" draggable="true" onclick="focusPlaceById(${p.id})">
               <span class="plan-drag-handle" onclick="event.stopPropagation()" title="${escapeHtml(t("planDragHandleTitle"))}">⠿</span>
               <div class="plan-stop-num" style="background:${color};">${sIdx + 1}</div>
               <div class="plan-stop-main">
-                <div class="plan-stop-name">${escapeHtml(displayPlaceTitle(p))}${spotBadgeHtml}</div>
+                <div class="plan-stop-name">${escapeHtml(displayPlaceTitle(p))}${spotBadgeHtml}${goldenBadgeHtml}</div>
                 <div class="plan-stop-sub">${timePillHtml}${escapeHtml(slot)} · ${escapeHtml(displayPref(p.pref))} · ${CAT_ICONS[p.cat] || "📍"} ${escapeHtml(displayCat(p.cat))}${p.oh ? ` · 🕒` : ""}</div>
                 ${hoursWarnHtml}
               </div>
@@ -8327,7 +8496,7 @@
             <div class="plan-day-head">
               <div>
                 <div class="plan-day-title"><button class="plan-day-collapse-btn" type="button" onclick="togglePlanDayCollapse(${dayIdx})" aria-label="Collapse Day ${dayIdx + 1}">▾</button><span class="plan-day-dot" style="background:${color};"></span><span>Day ${dayIdx + 1} · ${escapeHtml(dayDateInfo.iso)}</span></div>
-                <div class="plan-day-meta" data-day-meta="${dayIdx}">${escapeHtml(metaText)}</div>
+                <div class="plan-day-meta" data-day-meta="${dayIdx}">${escapeHtml(metaText)}${escapeHtml(daySunsetMeta)}</div>
               </div>
               <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;">
                 ${gcalUrl ? `<a class="mini-btn" href="${escapeHtml(gcalUrl)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(t("btnDayGcalTitle"))}">${escapeHtml(t("btnDayGcal"))} ↗</a>` : ""}
@@ -9115,10 +9284,17 @@
       syncPlanPaceStyle();
       renderStayUI();
       if (hasPlan) {
+        const shBanner = document.getElementById("planSeasonHolidayBanner");
+        if (shBanner && window.JpgoSeasonAstro?.renderBannerHtml) {
+          shBanner.innerHTML = window.JpgoSeasonAstro.renderBannerHtml(state.plan, state.planStartDate);
+          shBanner.style.display = shBanner.innerHTML ? "flex" : "none";
+        }
         renderPlanPassBanner();
         renderPlanDaysOnly();
         renderTripConceptCard(false);
       } else {
+        const shBanner = document.getElementById("planSeasonHolidayBanner");
+        if (shBanner) shBanner.style.display = "none";
         renderTripConceptCard(false);
       }
     }
@@ -9697,7 +9873,14 @@
 
       state.plan = {
         title: defaultTitle,
-        days: loopBuckets.map(bucket => bucket.map(p => p.id)),
+        days: loopBuckets.map((bucket, idx) => {
+          const ids = bucket.map(p => p.id);
+          if (window.JpgoSeasonAstro?.reorderStopsForGoldenHour) {
+            const iso = addDaysToIsoDate(state.planStartDate, idx).iso;
+            return window.JpgoSeasonAstro.reorderStopsForGoldenHour(ids, iso).daysOrder;
+          }
+          return ids;
+        }),
         travelMode: state.planTravelMode,
         passIds: passObjs.map(p => p.id),
         resolvedPassIds: passObjs.map(p => p.id),
@@ -11243,6 +11426,11 @@
                 <span class="planner-hero-cta-main">${escapeHtml(t("heroPlannerCtaMain"))}</span>
                 <span class="planner-hero-cta-sub">${escapeHtml(t("heroPlannerCtaSub"))}</span>
               </button>
+              <div class="quick-fun-row">
+                <button class="btn" type="button" onclick="window.JpgoQuiz?.openModal?.()">${escapeHtml(t("btnOpenQuiz"))}</button>
+                <button class="btn" type="button" onclick="window.JpgoDice?.openModal?.()">${escapeHtml(t("btnDiceBox"))}</button>
+                <button class="btn" type="button" onclick="window.JpgoWrapped?.openModal?.()">${escapeHtml(t("btnOpenWrapped"))}</button>
+              </div>
               ${(state.plan && Array.isArray(state.plan.days) && state.plan.days.length > 0) ? `
                 <button class="plan-resume-draft-btn" id="btnResumePlanDraft" type="button" onclick="resumeSavedPlanDraft()">
                   ${escapeHtml(t("planResumeDraftBtn", { title: state.plan.title || t("subTabPlanner"), days: state.plan.days.length }))}
@@ -11263,6 +11451,11 @@
             <span class="planner-hero-cta-main">${escapeHtml(t("heroPlannerCtaMain"))}</span>
             <span class="planner-hero-cta-sub">${escapeHtml(t("heroPlannerCtaSub"))}</span>
           </button>
+          <div class="quick-fun-row">
+            <button class="btn" type="button" onclick="window.JpgoQuiz?.openModal?.()">${escapeHtml(t("btnOpenQuiz"))}</button>
+            <button class="btn" type="button" onclick="window.JpgoDice?.openModal?.()">${escapeHtml(t("btnDiceBox"))}</button>
+            <button class="btn" type="button" onclick="window.JpgoWrapped?.openModal?.()">${escapeHtml(t("btnOpenWrapped"))}</button>
+          </div>
           ${(state.plan && Array.isArray(state.plan.days) && state.plan.days.length > 0) ? `
             <button class="plan-resume-draft-btn" id="btnResumePlanDraft" type="button" onclick="resumeSavedPlanDraft()">
               ${escapeHtml(t("planResumeDraftBtn", { title: state.plan.title || t("subTabPlanner"), days: state.plan.days.length }))}
@@ -12330,7 +12523,14 @@
       const val = e.target.value;
       state.planStartDate = /^\d{4}-\d{2}-\d{2}$/.test(val) ? val : getDefaultPlanStartDate();
       savePlanDraft();
-      if (state.plan) renderPlanDaysOnly();
+      if (state.plan) {
+        const shBanner = document.getElementById("planSeasonHolidayBanner");
+        if (shBanner && window.JpgoSeasonAstro?.renderBannerHtml) {
+          shBanner.innerHTML = window.JpgoSeasonAstro.renderBannerHtml(state.plan, state.planStartDate);
+          shBanner.style.display = shBanner.innerHTML ? "flex" : "none";
+        }
+        renderPlanDaysOnly();
+      }
     };
     document.getElementById("btnExportPlanIcs").onclick = () => exportPlanToIcs();
     const btnExportAppleNotes = document.getElementById("btnExportAppleNotes");
@@ -12739,7 +12939,11 @@
       displayPlaceTitle,
       displayCat,
       displayPref,
+      displayRegion,
       displayAnimeTitle,
+      CAT_ICONS,
+      CAT_COLORS,
+      map,
       isHttpUrl,
       haversineKm,
       buildStreetViewUrl,
@@ -12751,6 +12955,10 @@
       clusterSpotsIntoDays,
       recomputePlanContinuity,
       encodePlanDays,
+      buildShareTripUrl,
+      syncPlanPaceStyle,
+      generateTripPlan,
+      focusPlaceById,
       savePlanDraft,
       renderPlanUI,
       renderPlanMapAndRoutes,
@@ -12788,6 +12996,19 @@
     if (btnAddCustomStop) btnAddCustomStop.onclick = () => window.JpgoCustomStops?.openModal?.(state.planActiveDay >= 0 ? state.planActiveDay : 0);
     const btnAnimeAutoPlan = document.getElementById("btnAnimeAutoPlan");
     if (btnAnimeAutoPlan) btnAnimeAutoPlan.onclick = () => window.JpgoAnimeMix?.generateFromActiveAnime?.();
+    const btnExploreDice = document.getElementById("btnExploreDice");
+    if (btnExploreDice) btnExploreDice.onclick = () => window.JpgoDice?.openModal?.();
+    const btnPlanDice = document.getElementById("btnPlanDice");
+    if (btnPlanDice) btnPlanDice.onclick = () => window.JpgoDice?.openModal?.();
+    const btnOpenWrapped = document.getElementById("btnOpenWrapped");
+    if (btnOpenWrapped) btnOpenWrapped.onclick = () => window.JpgoWrapped?.openModal?.();
+    const planSeasonBoostChk = document.getElementById("planSeasonBoostChk");
+    if (planSeasonBoostChk) {
+      planSeasonBoostChk.checked = state.planSeasonBoost !== false;
+      planSeasonBoostChk.onchange = e => {
+        state.planSeasonBoost = Boolean(e.target.checked);
+      };
+    }
 
     applyTheme(currentTheme, false);
     setMapTile(activeTileKey);

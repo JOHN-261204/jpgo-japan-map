@@ -720,6 +720,7 @@
 
   window.JpgoPoster = {
     generateQrMatrix,
+    drawQrOnCanvas,
     buildPosterCanvas,
     openPlanPosterModal,
     openConquestPosterModal,
