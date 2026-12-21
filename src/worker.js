@@ -1,4 +1,4 @@
-const CACHE_VERSION = "v40";
+const CACHE_VERSION = "v41";
 const MAX_BODY_BYTES = 20000;
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -640,6 +640,39 @@ async function handleResolveStayUrl(src) {
   return { ok: false, error: "Could not resolve coordinates" };
 }
 
+async function handleExtractSpots(src, env, ctx) {
+  const lang = normLang(src.lang);
+  const rawText = String(src?.text || "").replace(/\r\n/g, "\n").trim().slice(0, 3500);
+  if (rawText.length < 4) return { ok: false, provider: "local", fallback: true };
+
+  const sysPrompt = [
+    "Extract up to 15 specific Japanese travel spots, restaurants, shrines, cafes, or attractions mentioned in the user's pasted social post.",
+    'Output ONLY strict JSON: {"spots":[{"name":"<exact concise spot name>","area":"<prefecture or city if known>","cat":"<food|cafe|sight|shop|onsen|other>"}]}.',
+    "Do not invent places not implied by the text. Keep original Traditional Chinese or Japanese place names when present.",
+  ].join("\n");
+
+  return runThreeTierAi({
+    cachePrefix: "extract-spots",
+    payloadObj: { lang, text: rawText },
+    ttlSeconds: 86400,
+    sysPrompt,
+    userPrompt: rawText,
+    env,
+    ctx,
+    maxTokens: 320,
+    parser: raw => {
+      const obj = extractJsonObject(raw);
+      if (!obj || !Array.isArray(obj.spots)) return null;
+      const spots = obj.spots.slice(0, 15).map(s => ({
+        name: sanitizeText(s?.name, 50),
+        area: sanitizeText(s?.area, 24),
+        cat: sanitizeText(s?.cat, 20),
+      })).filter(s => s.name.length >= 2);
+      return spots.length > 0 ? { spots } : null;
+    },
+  });
+}
+
 const POST_ROUTES = {
   "/api/trip-summary": handleTripSummary,
   "/api/place-tip": handlePlaceTip,
@@ -648,6 +681,7 @@ const POST_ROUTES = {
   "/api/rain-swap": handleRainSwap,
   "/api/phrase-card": handlePhraseCard,
   "/api/resolve-stay-url": handleResolveStayUrl,
+  "/api/extract-spots": handleExtractSpots,
 };
 
 export default {

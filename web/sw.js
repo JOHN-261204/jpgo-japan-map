@@ -1,4 +1,4 @@
-const CACHE_NAME = "jpgo-map-app-v40";
+const CACHE_NAME = "jpgo-map-app-v41";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -10,6 +10,8 @@ const CORE_ASSETS = [
   "./features/live_hud_and_extras.js",
   "./features/quiz_wrapped.js",
   "./features/season_astro_dice.js",
+  "./features/flight_hp_multiday.js",
+  "./features/import_templates.js",
   "./manifest.json",
   "./icon.svg?v=10",
   "./icon-192.png?v=10",

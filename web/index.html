@@ -3239,6 +3239,60 @@
       background: var(--surface-2);
       border: 1px solid var(--border);
     }
+
+    /* v41 Flight / Knee HP / Per-Day Pace / Import / Templates CSS */
+    .flight-time-grid input[type="time"] {
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-solid);
+      color: var(--text);
+      font-size: 12.5px;
+    }
+    .knee-hp-wrap { display: flex; flex-direction: column; gap: 3px; margin: 2px 0 6px; }
+    .knee-hp-meta { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; color: var(--muted); }
+    .knee-hp-bar { height: 7px; border-radius: 999px; background: var(--chip-bg); overflow: hidden; }
+    .knee-hp-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+    .knee-rec-pill { padding: 1px 6px; border-radius: 999px; background: rgba(16, 185, 129, 0.14); color: #059669; font-size: 10px; font-weight: 800; }
+    [data-theme="dark"] .knee-rec-pill { color: #34d399; }
+    .knee-rescue-btn { background: rgba(225, 29, 72, 0.12) !important; border-color: rgba(225, 29, 72, 0.45) !important; color: #be123c !important; font-weight: 800; }
+    [data-theme="dark"] .knee-rescue-btn { color: #fda4af !important; }
+    .plan-day-pace-sel {
+      padding: 3px 6px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-solid);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 700;
+      max-width: 110px;
+    }
+    .plan-day-pace-sel.is-custom { border-color: var(--accent); color: var(--accent); }
+    .flight-note-banner {
+      padding: 5px 8px;
+      border-radius: 8px;
+      background: rgba(14, 165, 233, 0.11);
+      border: 1px solid rgba(14, 165, 233, 0.35);
+      font-size: 11px;
+      font-weight: 700;
+      color: #0369a1;
+      margin-bottom: 6px;
+    }
+    [data-theme="dark"] .flight-note-banner { color: #7dd3fc; }
+    .import-tab-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .import-results-box { padding: 10px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 7px; }
+    .import-res-item { display: flex; justify-content: space-between; font-size: 12px; padding: 3px 0; border-bottom: 1px dashed var(--border); }
+    .template-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
   </style>
 </head>
 <body>
@@ -3577,6 +3631,17 @@
             </div>
           </div>
 
+          <div class="planner-grid flight-time-grid" id="planFlightTimeRow">
+            <div class="planner-field">
+              <label for="planArriveTimeInput" data-i18n="planArriveTimeLabel">✈️ 落地時間（選填，留60m通關）</label>
+              <input type="time" id="planArriveTimeInput" />
+            </div>
+            <div class="planner-field">
+              <label for="planDepartTimeInput" data-i18n="planDepartTimeLabel">🛫 起飛時間（選填，留2.5h報到）</label>
+              <input type="time" id="planDepartTimeInput" />
+            </div>
+          </div>
+
           <div class="planner-field plan-stay-box" id="planStayField">
             <div class="plan-stay-top-bar">
               <label for="planStayInput" data-i18n="planStayLabel">🏨 住宿出發點（選填，留空則自動選起點）</label>
@@ -3620,6 +3685,8 @@
               <button class="btn" id="btnAddCustomStop" type="button" data-i18n="btnAddCustomStop">➕ 插入自訂點</button>
               <button class="btn" id="btnOpenLiveHud" type="button" data-i18n="btnOpenLiveHud">🚨 現場模式</button>
               <button class="btn" id="btnPlanDice" type="button" data-i18n="btnDiceBox">🎲 盲盒抽點</button>
+              <button class="btn" id="btnPlanTemplates" type="button" data-i18n="btnTemplates">📚 達人模板</button>
+              <button class="btn" id="btnPlanImport" type="button" data-i18n="btnImportTools">📥 匯入CSV/IG</button>
               <button class="btn" id="btnSharePlan" type="button" data-i18n="btnSharePlan">🔗 分享規劃</button>
               <button class="btn active" id="btnPlanOsrmToggle" type="button" data-i18n="btnPlanOsrmOn">🛣️ 街道線：開</button>
               <button class="btn" id="btnPlanMapOnly" type="button" data-i18n="btnPlanMapOnly">🗺️ 僅看路線點</button>
@@ -3785,6 +3852,8 @@
   <script src="./features/live_hud_and_extras.js"></script>
   <script src="./features/quiz_wrapped.js"></script>
   <script src="./features/season_astro_dice.js"></script>
+  <script src="./features/flight_hp_multiday.js"></script>
+  <script src="./features/import_templates.js"></script>
   <script>
     // ============================================================
     // ✨ 網站基本設定（在 GitHub 網頁版直接編輯這裡，存檔即自動更新網站）
@@ -3831,6 +3900,7 @@
     // 📝 版本更新日誌（精簡紀錄 v1 ~ 最新版，每次更新新增一行即可）
     // ============================================================
     const CHANGELOG_ITEMS = [
+      { v: "v41", zh: "🔥 實戰排程與匯入大爆發（7 大深度實用功能）：① ✈️ 航班時間感知排程（填寫落地／起飛時間，Day 1 自動留 60m 通關、最終日強制留 2.5h 報到並重新分配中段天數）；② ❤️ 膝蓋 HP 體力條系統（走路里程＋站數扣 HP、溫泉 +28 / 咖啡 +8 回血，歸零時一鍵安插溫泉休養）；③ 🔀 每天不同強度切換（每張 Day 卡片可獨立選 1～30 站，切換單日分頁自動連動對應主題色與 BGM）；④ 📥 Google Takeout CSV 純前端匯入（免上傳自動比對 3,714 庫內點＋座標自訂點）；⑤ 📋 貼 IG／Threads 文字 AI 抽景點（新增 Worker /api/extract-spots 三層免費 AI＋本地比對，零爬蟲零風險）；⑥ 📲 Android PWA Web Share Target（從 Google Maps／Threads 系統分享直達 JPGO）；⑦ 📚 10 款達人精選行程模板庫一鍵套用！", en: "🔥 v41 Power Scheduling & Import Release (7 Major Features): (1) ✈️ Flight-time-aware scheduling (+60m immigration Day 1 & mandatory 2.5h pre-flight buffer on final day); (2) ❤️ Knee HP stamina bar (drains by km/stops, recovers +28 at onsen & +8 at cafe, 1-tap rescue when HP ≤ 15); (3) 🔀 Per-day pace intensity overrides (switch theme & BGM per day tab); (4) 📥 Client-side Google Takeout CSV import; (5) 📋 Paste IG/Threads text → 3-tier AI /api/extract-spots extractor (zero scraping); (6) 📲 Android PWA Web Share Target in manifest.json; (7) 📚 10 Curated Master Itinerary Templates!", ja: "🔥 v41 実用スケジュール＆インポート大型更新（7機能）：① ✈️ 航空便時刻連動（到着＋60分入国・出発2.5時間前空港着を自動計算）；② ❤️ 膝HP体力ゲージ（距離・件数で減少、温泉+28・カフェ+8回復、枯渇時はワンタップ温泉救済）；③ 🔀 日別ハードさ個別設定（単日タブ切替でテーマ＆BGM連動）；④ 📥 Google Takeout CSV ローカル取り込み；⑤ 📋 IG／Threads文章ペースト→無料AIスポット抽出（/api/extract-spots・スクレイピング不要）；⑥ 📲 Android PWA共有ターゲット対応；⑦ 📚 達人厳選10モデルコース一括適用！" },
       { v: "v40", zh: "🎉 史詩級續作更新（一次上線 6 大爆款玩法與天文黑科技）：① 🎁 JPGO 年度日本旅遊回顧（Wrapped 4 頁互動滑卡＋下載 9:16 限動戰報圖）；② 🧪 8 題迷因日本旅人人格測驗（飯店床鋪守護神／ADHD 貓派／碳水詩人／時間管理大師／特種兵／甲亢哥 6 大原型＋一鍵套用排程＋診斷卡 PNG）；③ 🚨 日本國定連假／黃金週／盂蘭盆節／年末年始漲價塞車預警橫幅；④ 🌸 季節節慶智慧加權（依出發月份×緯度自動加權櫻花／楓葉／北海道薰衣草／粉雪溫泉景點）；⑤ 🌅 純 JS NOAA 天文日落計算器（自動把展望台／夜景排進日落黃金 65 分鐘並標記 🌅）；⑥ 🎲 骰子盲盒模式（指定區域＋分類鎖定，一鍵搖出 3 站驚喜＋單站重抽＋直接排成今日路線）！", en: "🎉 Major v40 Release (6 New Viral & Smart Travel Features): (1) 🎁 JPGO Year-in-Review Wrapped (4-slide deck + downloadable 9:16 PNG card); (2) 🧪 8-Question Japan Traveler Meme Personality Quiz (6 archetypes + PNG card + 1-tap plan launcher); (3) 🚨 Japan Public Holiday / Golden Week / Obon / New Year crowd & hotel price surge alert; (4) 🌸 Season & Festival weighting (prefecture × month boost for sakura, autumn foliage, lavender, snow & onsen); (5) 🌅 Pure-JS NOAA astronomical sunset calculator (auto-places observatory/scenic stops inside golden hour with 🌅 badge); (6) 🎲 Dice Mystery Box (3-stop randomizer with category lock, per-slot reroll & 1-tap route build)!", ja: "🎉 v40 大型アップデート（6大新機能を同時実装）：① 🎁 JPGO 年間日本旅リキャップ（4枚スライド＋9:16戦報画像保存）；② 🧪 8問の日本旅人タイプ診断（6タイプ結果カード＋ワンタップ最適プラン生成）；③ 🚨 日本の祝日・GW・お盆・年末年始の混雑＆宿値上がり警告；④ 🌸 季節・祭り重み付け（出発月×エリアで桜・紅葉・ラベンダー・雪景色を優先配分）；⑤ 🌅 純JS天文計算による日没ゴールデンアワー自動配置（展望台・夜景を最適時刻へ配置＆🌅表示）；⑥ 🎲 サイコロおまかせ盲箱モード（エリア・ジャンル指定3スポット抽選＆個別引き直し）！" },
       { v: "v39", zh: "🚀 史詩級旗艦更新（一次解鎖 7 大競品幹不到的王牌功能）：① 🃏 9:16 IG 限動旅遊戰報海報卡（真實路線縮圖＋步數與膝蓋報廢指數＋純 JS 離線 QR Code 掃碼開同款）；② ➕ 貼上任意 Google Maps 短網址／座標直接插入自訂私房點並寫入排程與日曆；③ 🕒 OSM 營業時間引擎（探索頁「🟢 此刻營業中」濾鏡＋排程自動抓週一公休／打烊衝突並一鍵改天）；④ 🎫 29 款日本套票誠實回本計算機（回本進度條＋不划算直接勸退改刷 Suica）；⑤ 🗾 47 都道府縣互動制霸塗色圖鑑（17KB 精簡向量地圖＋PNG 分享圖鑑卡）；⑥ 🚨 我在日本現場戰術 HUD（下一站雷達／排隊平替／下雨室內備案／全螢幕日語語音救命卡）；⑦ 🎌 動漫聖地 × 順路美食一鍵混排！", en: "🚀 Epic v39 Launch (7 Signature Features): (1) 9:16 IG Story Battle Report Poster with route silhouette, knee-damage score & offline pure-JS QR Code; (2) Insert any custom stop via Google Maps URL or coordinates; (3) OSM opening_hours engine (Open Now in Japan filter + schedule conflict detector with 1-tap auto-swap); (4) Honest 29-Pass ROI calculator with break-even meter; (5) Interactive 47-Prefecture Japan Conquest SVG Map (17 KB) + PNG export; (6) Live Japan Tactical HUD (next stop radar, queue replacement, rainy indoor rescue & ja-JP voice phrase cards); (7) Anime Pilgrimage × Nearby Food auto-mix planner!", ja: "🚀 v39 大型アップデート（7大キラー機能一挙実装）：① 9:16 SNSシェア用ルート戦報ポスター（実ルート図＋歩数＆膝ダメージ指数＋純JS生成QRコード）；② GoogleマップURL／座標から自分だけのスポットを直接挿入；③ OSM営業時間エンジン（日本時間で「営業中」絞込＋定休日衝突警告＆ワンタップ別日移動）；④ 全29種パスの本音元取り計算機（赤字ならICカード推奨）；⑤ 47都道府県インタラクティブ制覇SVGマップ（17KB）＆PNG画像出力；⑥ 現地タクティカルHUD（次の目的地・行列回避・雨天屋内・音声付き指差し日本語カード）；⑦ アニメ聖地×周辺グルメ一括自動プラン！", },
       { v: "v38", zh: "⚡ 系統底層極速大進化（維護者爆肝特調）：① 3,714 筆地圖標記與分類圖示全面改為物件池常駐快取，篩選／搜尋速度大幅飛躍；② 精準重構手機端 Liquid Glass 與按鈕發光動畫至 GPU 合成層並加上卡片 layout containment，滑動 15 天長行程穩跑 60fps 不發燙；③ Service Worker 升級為資料檔 Stale-While-Revalidate 秒開＋HTML 1.8 秒弱網快取競速，搭日本地鐵／新幹線依然秒開；④ OSRM 真實街道線改為雙通道防限流佇列＋逐日漸進繪製＋7 天本機快取，告別 15 天同時請求被擋；⑤ 新增行程草稿自動存檔（重整不遺失）與 6 天以上長行程單日摺疊／一鍵全展開，並調校 Cloudflare 觀測採樣守住免費額度！", en: "⚡ Core Performance Overhaul (Maintainer Turbo Edition): (1) Pooled all 3,714 map markers & category divIcons for instant filtering; (2) Re-architected Liquid Glass & CTA animations onto GPU compositing layers with CSS layout containment for cool 60fps mobile scrolling; (3) Upgraded Service Worker to Stale-While-Revalidate data assets + 1.8s fast-fallback HTML caching for sub-second reloads even on weak Shinkansen networks; (4) Added concurrency-2 progressive OSRM routing with 7-day localStorage cache to prevent rate limits on 15-day trips; (5) Added automatic itinerary draft persistence (no more lost edits on reload) and collapsible day cards for long trips, plus Cloudflare log sampling optimization.", ja: "⚡ システム基盤ウルトラ高速化（開発者渾身のチューニング）：① 3,714件の地図ピン＆アイコンを完全プール化して検索・絞込を瞬速化；② モバイルGPU負荷を抑えたリキッドガラス＆アニメーション最適化で15日間の長大プランも60fpsで快適スクロール；③ Service Worker をデータ即時キャッシュ＋HTML 1.8秒高速フォールバックへ刷新し新幹線や地下鉄の弱電波でも爆速起動；④ OSRM実道路ルートを同時2本制御＋日別プログレッシブ描画＋7日間ローカルキャッシュ化；⑤ プラン下書きの自動保存と6日以上の日別折りたたみ機能を追加し、Cloudflareログサンプリング率も最適化！" },
@@ -4168,6 +4238,12 @@
         planSeasonBoostLabel: "🌸 依出發月份自動加權櫻花／楓葉／雪季與花火景點",
         planGoldenHourBadge: "🌅 黃金時段",
         planSunsetLabel: "日落",
+        planArriveTimeLabel: "✈️ 落地時間（選填，留60m通關）",
+        planDepartTimeLabel: "🛫 起飛時間（選填，留2.5h報到）",
+        btnTemplates: "📚 達人模板",
+        btnImportTools: "📥 匯入CSV/IG",
+        templatesModalTitle: "達人精選行程模板庫（10 款）",
+        importModalTitle: "匯入 Google CSV ／ 貼 IG・Threads 文字",
         btnExportPoster: "🃏 IG 戰報海報",
         btnAddCustomStop: "➕ 插入自訂點",
         btnAnimeAutoPlan: "⚡ 以聖地為主軸×穿插順路美食排行程",
@@ -4657,6 +4733,12 @@
         planSeasonBoostLabel: "🌸 Auto-boost sakura, autumn foliage, snow & festival spots by trip month",
         planGoldenHourBadge: "🌅 Golden Hour",
         planSunsetLabel: "Sunset",
+        planArriveTimeLabel: "✈️ Arrival Time (opt., +60m buffer)",
+        planDepartTimeLabel: "🛫 Departure Time (opt., 2.5h buffer)",
+        btnTemplates: "📚 Templates",
+        btnImportTools: "📥 Import CSV/IG",
+        templatesModalTitle: "10 Curated Master Itinerary Templates",
+        importModalTitle: "Import Google CSV / Paste IG・Threads Text",
         btnExportPoster: "🃏 IG Story Poster",
         btnAddCustomStop: "➕ Add Custom Spot",
         btnAnimeAutoPlan: "⚡ Auto-Plan Anime + Nearby Food",
@@ -5146,6 +5228,12 @@
         planSeasonBoostLabel: "🌸 出発月に合わせて桜・紅葉・雪景色・花火スポットを自動加点",
         planGoldenHourBadge: "🌅 夕景タイム",
         planSunsetLabel: "日没",
+        planArriveTimeLabel: "✈️ 到着時刻（任意・入国60分確保）",
+        planDepartTimeLabel: "🛫 出発時刻（任意・2.5h前空港着）",
+        btnTemplates: "📚 モデルコース",
+        btnImportTools: "📥 CSV/SNS取込",
+        templatesModalTitle: "達人厳選モデルコース（全10種）",
+        importModalTitle: "Google CSV取込 ／ IG・Threads文章抽出",
         btnExportPoster: "🃏 SNS戦報ポスター",
         btnAddCustomStop: "➕ 独自スポット追加",
         btnAnimeAutoPlan: "⚡ 聖地×周辺グルメ一括自動プラン",
@@ -5871,6 +5959,9 @@
       planDrivePreset: "",      // "" = use planArea
       planArriveAirportCode: "auto", // "auto" | "none" | airport code (e.g. "KIX")
       planDepartAirportCode: "same", // "same" | "auto" | "none" | airport code (e.g. "UKB")
+      planArriveTime: "",
+      planDepartTime: "",
+      planDayPaces: {},
       planStay: null,           // latest single stay reference
       planNightStays: {},       // { [nightIdx: number]: { name, lat, lng, pref?, source?, isAuto? } }
       planAutoStays: true,      // auto-recommend convenient night stays if not set manually
@@ -6590,6 +6681,9 @@
           planPassIds: state.planPassIds,
           planArea: state.planArea,
           planStartDate: state.planStartDate,
+          planArriveTime: state.planArriveTime || "",
+          planDepartTime: state.planDepartTime || "",
+          planDayPaces: state.planDayPaces || {},
           planCustomTimes: state.planCustomTimes || {},
         }));
       } catch {}
@@ -6616,6 +6710,9 @@
         if (Array.isArray(raw.planPassIds)) state.planPassIds = raw.planPassIds.slice(0, 2);
         if (raw.planArea) state.planArea = raw.planArea;
         if (/^\d{4}-\d{2}-\d{2}$/.test(String(raw.planStartDate || ""))) state.planStartDate = raw.planStartDate;
+        if (typeof raw.planArriveTime === "string") state.planArriveTime = raw.planArriveTime;
+        if (typeof raw.planDepartTime === "string") state.planDepartTime = raw.planDepartTime;
+        if (raw.planDayPaces && typeof raw.planDayPaces === "object") state.planDayPaces = raw.planDayPaces;
         if (raw.planCustomTimes && typeof raw.planCustomTimes === "object") state.planCustomTimes = raw.planCustomTimes;
         state.planActiveDay = -1;
         state.planRoutesRendered = false;
@@ -6631,6 +6728,10 @@
         if (rSel) rSel.value = state.planRouteMode;
         const dtInp = document.getElementById("planStartDateInput");
         if (dtInp) dtInp.value = state.planStartDate;
+        const arrInp = document.getElementById("planArriveTimeInput");
+        if (arrInp) arrInp.value = state.planArriveTime || "";
+        const depInp = document.getElementById("planDepartTimeInput");
+        if (depInp) depInp.value = state.planDepartTime || "";
         return true;
       } catch {
         return false;
@@ -8261,6 +8362,7 @@
       allBtn.onclick = () => {
         state.planActiveDay = -1;
         if (state.planMapOnly) applyFilters(false);
+        syncPlanPaceStyle(false);
         renderPlanMapAndRoutes(true);
       };
       tabsEl.appendChild(allBtn);
@@ -8273,6 +8375,11 @@
         if (state.planActiveDay === idx) btn.style.background = PLAN_DAY_COLORS[idx % PLAN_DAY_COLORS.length];
         btn.onclick = () => {
           state.planActiveDay = idx;
+          const dayOverride = Number(state.planDayPaces?.[idx]);
+          if (dayOverride > 0) {
+            if (dayOverride === 10 || dayOverride === 15) state.oliveThemeArmed = true;
+            syncPlanPaceStyle(true);
+          }
           if (state.planMapOnly) applyFilters(false);
           renderPlanMapAndRoutes(true);
         };
@@ -8293,6 +8400,7 @@
         ? [state.planActiveDay]
         : state.plan.days.map((_, idx) => idx);
 
+      const kneeReport = window.JpgoFlightHp?.computeTripKneeHp?.(state.plan) || { days: [] };
       daysEl.innerHTML = visibleDayIndices.map(dayIdx => {
         const isCollapsed = state.planActiveDay === -1 && state.collapsedPlanDays && state.collapsedPlanDays.has(dayIdx);
         const color = PLAN_DAY_COLORS[dayIdx % PLAN_DAY_COLORS.length];
@@ -8307,6 +8415,9 @@
         const sched = scheduleDayEvents(state.plan, dayIdx);
         const dayDateInfo = sched.dateInfo;
         const gcalUrl = buildDayGoogleCalendarUrl(state.plan, dayIdx, sched);
+        const hpHtml = window.JpgoFlightHp?.renderDayHpHtml?.(dayIdx, kneeReport.days[dayIdx]) || "";
+        const dayPaceHtml = window.JpgoFlightHp?.renderDayPaceSelectHtml?.(dayIdx) || "";
+        const flightNoteHtml = sched.flightNote ? `<div class="flight-note-banner">${escapeHtml(sched.flightNote)}</div>` : "";
         const daySunsetMin = (stops.length > 0 && window.JpgoSeasonAstro?.computeSunsetMinutesJst)
           ? window.JpgoSeasonAstro.computeSunsetMinutesJst(stops[0].lat, stops[0].lng, dayDateInfo.iso)
           : null;
@@ -8498,13 +8609,16 @@
                 <div class="plan-day-title"><button class="plan-day-collapse-btn" type="button" onclick="togglePlanDayCollapse(${dayIdx})" aria-label="Collapse Day ${dayIdx + 1}">▾</button><span class="plan-day-dot" style="background:${color};"></span><span>Day ${dayIdx + 1} · ${escapeHtml(dayDateInfo.iso)}</span></div>
                 <div class="plan-day-meta" data-day-meta="${dayIdx}">${escapeHtml(metaText)}${escapeHtml(daySunsetMeta)}</div>
               </div>
-              <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;">
+              <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;align-items:center;">
+                ${dayPaceHtml}
                 ${gcalUrl ? `<a class="mini-btn" href="${escapeHtml(gcalUrl)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(t("btnDayGcalTitle"))}">${escapeHtml(t("btnDayGcal"))} ↗</a>` : ""}
                 <button class="mini-btn" type="button" onclick="exportDayToIcs(${dayIdx})" title="${escapeHtml(t("btnDayIcsTitle"))}">${escapeHtml(t("btnDayIcs"))}</button>
                 <button class="mini-btn" type="button" onclick="analyzeDayTransit(${dayIdx})">${escapeHtml(t("btnDayTransit"))}</button>
                 ${gmapsUrl ? `<a class="mini-btn" href="${escapeHtml(gmapsUrl)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(t("planStopNavTitle"))}">${escapeHtml(t("planDayGmaps"))} ↗</a>` : ""}
               </div>
             </div>
+            ${flightNoteHtml}
+            ${hpHtml}
             ${transitBoxHtml}
             ${startAnchorHtml}
             ${rowsHtml}
@@ -9781,7 +9895,10 @@
 
     function syncPlanPaceStyle(fromUserGesture = false) {
       const pSel = document.getElementById("planPaceSelect");
-      const val = Number((pSel && pSel.value) || state.planPace || 10);
+      const dayOverride = (state.plan && state.planActiveDay >= 0 && state.planDayPaces)
+        ? Number(state.planDayPaces[state.planActiveDay])
+        : 0;
+      const val = dayOverride > 0 ? dayOverride : Number((pSel && pSel.value) || state.planPace || 10);
       const isMarch = val === 10 || val === 15;
       const isSpeed = val === 20;
       const isShadow = val >= 30;
@@ -9869,7 +9986,11 @@
         : (resolveAirportSelection(departCode, pool, arriveSeed).airport || stayPoints[0] || null);
 
       const rawBuckets = clusterSpotsIntoDays(pool, state.planDays);
-      const loopBuckets = orderDayClustersLoop(rawBuckets, arriveSeed, departSeed, state.planNightStays || {});
+      const rawLoopBuckets = orderDayClustersLoop(rawBuckets, arriveSeed, departSeed, state.planNightStays || {});
+      const loopBuckets = window.JpgoFlightHp?.applyFlightCapsToBuckets
+        ? window.JpgoFlightHp.applyFlightCapsToBuckets(rawLoopBuckets, state.planArriveTime, state.planDepartTime)
+        : rawLoopBuckets;
+      state.planDayPaces = {};
 
       state.plan = {
         title: defaultTitle,
@@ -10272,14 +10393,19 @@
       const shadowClone = n >= 24;
       const hyperSpeed = n >= 18;
       const earlyHeavy = n >= 12;
+      const flightAdj = window.JpgoFlightHp?.adjustScheduleForFlights
+        ? window.JpgoFlightHp.adjustScheduleForFlights(dayIdx, (plan?.days?.length || 1), startAnchor, endAnchor, state.planArriveTime, state.planDepartTime)
+        : { arriveStartMin: null, arriveEndMin: null, departAirportByMin: null, departFlightMin: null, flightNote: "" };
       if (startAnchor) {
         const isAp = startAnchor.kind === "airport";
-        const startMin = shadowClone
+        let startMin = shadowClone
           ? (isAp ? 5 * 60 + 30 : 5 * 60 + 35)
           : (hyperSpeed ? (isAp ? 6 * 60 + 15 : 6 * 60 + 25) : (earlyHeavy ? (isAp ? 7 * 60 : 7 * 60 + 15) : (isAp ? 8 * 60 : 8 * 60 + 25)));
-        const endMin = shadowClone
+        let endMin = shadowClone
           ? (5 * 60 + 45)
           : (hyperSpeed ? (isAp ? 6 * 60 + 35 : 6 * 60 + 40) : (earlyHeavy ? (isAp ? 7 * 60 + 25 : 7 * 60 + 30) : (isAp ? 8 * 60 + 35 : 8 * 60 + 40)));
+        if (flightAdj.arriveStartMin != null) startMin = flightAdj.arriveStartMin;
+        if (flightAdj.arriveEndMin != null) endMin = flightAdj.arriveEndMin;
         const url = buildCoordMapsUrl(startAnchor.lat, startAnchor.lng);
         const firstLeg = metrics.legs && metrics.legs[0];
         startEvent = {
@@ -10388,8 +10514,12 @@
         const tailGap = shadowClone
           ? Math.max(4, Math.min(12, (lastLeg && Number.isFinite(lastLeg.min) ? Math.round(lastLeg.min) : 6) + 1))
           : Math.max(12, Math.min(55, (lastLeg && Number.isFinite(lastLeg.min) ? Math.round(lastLeg.min) : 12) + 5));
-        const startMin = Math.min(23 * 60 + 35, Math.max(lastStopEnd + tailGap, n === 1 ? (isAp ? 18 * 60 + 30 : 20 * 60) : 21 * 60));
-        const endMin = Math.min(23 * 60 + 55, startMin + (shadowClone ? 20 : (isAp ? 60 : 30)));
+        let startMin = Math.min(23 * 60 + 35, Math.max(lastStopEnd + tailGap, n === 1 ? (isAp ? 18 * 60 + 30 : 20 * 60) : 21 * 60));
+        let endMin = Math.min(23 * 60 + 55, startMin + (shadowClone ? 20 : (isAp ? 60 : 30)));
+        if (flightAdj.departAirportByMin != null) {
+          startMin = flightAdj.departAirportByMin;
+          endMin = Math.min(23 * 60 + 55, flightAdj.departFlightMin || (startMin + 150));
+        }
         const url = buildCoordMapsUrl(endAnchor.lat, endAnchor.lng);
         endEvent = {
           kind: "end",
@@ -10439,7 +10569,7 @@
         pushTransit(stops[lastIdx], endAnchor, displayPlaceTitle(stops[lastIdx]), endAnchor.name, stopEvents[lastIdx].endMin, endEvent.startMin, metrics.legs && metrics.legs[metrics.legs.length - 1]);
       }
 
-      return { dateInfo, events, stopEvents, transitEvents, startAnchor, endAnchor, stops, metrics, gmapsUrl };
+      return { dateInfo, events, stopEvents, transitEvents, startAnchor, endAnchor, stops, metrics, gmapsUrl, flightNote: flightAdj.flightNote || "" };
     }
 
     function buildPlanIcsContent(plan, startDateIso, includeTransit = state.planIcsIncludeTransit) {
@@ -11431,6 +11561,10 @@
                 <button class="btn" type="button" onclick="window.JpgoDice?.openModal?.()">${escapeHtml(t("btnDiceBox"))}</button>
                 <button class="btn" type="button" onclick="window.JpgoWrapped?.openModal?.()">${escapeHtml(t("btnOpenWrapped"))}</button>
               </div>
+              <div class="quick-fun-row" style="grid-template-columns:1fr 1fr;">
+                <button class="btn" type="button" onclick="window.JpgoTemplates?.openModal?.()">${escapeHtml(t("btnTemplates"))}</button>
+                <button class="btn" type="button" onclick="window.JpgoImport?.openModal?.()">${escapeHtml(t("btnImportTools"))}</button>
+              </div>
               ${(state.plan && Array.isArray(state.plan.days) && state.plan.days.length > 0) ? `
                 <button class="plan-resume-draft-btn" id="btnResumePlanDraft" type="button" onclick="resumeSavedPlanDraft()">
                   ${escapeHtml(t("planResumeDraftBtn", { title: state.plan.title || t("subTabPlanner"), days: state.plan.days.length }))}
@@ -11455,6 +11589,10 @@
             <button class="btn" type="button" onclick="window.JpgoQuiz?.openModal?.()">${escapeHtml(t("btnOpenQuiz"))}</button>
             <button class="btn" type="button" onclick="window.JpgoDice?.openModal?.()">${escapeHtml(t("btnDiceBox"))}</button>
             <button class="btn" type="button" onclick="window.JpgoWrapped?.openModal?.()">${escapeHtml(t("btnOpenWrapped"))}</button>
+          </div>
+          <div class="quick-fun-row" style="grid-template-columns:1fr 1fr;">
+            <button class="btn" type="button" onclick="window.JpgoTemplates?.openModal?.()">${escapeHtml(t("btnTemplates"))}</button>
+            <button class="btn" type="button" onclick="window.JpgoImport?.openModal?.()">${escapeHtml(t("btnImportTools"))}</button>
           </div>
           ${(state.plan && Array.isArray(state.plan.days) && state.plan.days.length > 0) ? `
             <button class="plan-resume-draft-btn" id="btnResumePlanDraft" type="button" onclick="resumeSavedPlanDraft()">
@@ -12967,6 +13105,7 @@
       switchTab,
       applyFilters,
       toggleVisit,
+      saveUserState,
       showToast,
       openFeatureModal: (kind, isLiveHud = false) => {
         const back = document.getElementById("jpgoFeatureModal");
@@ -13009,6 +13148,26 @@
         state.planSeasonBoost = Boolean(e.target.checked);
       };
     }
+    const btnPlanTemplates = document.getElementById("btnPlanTemplates");
+    if (btnPlanTemplates) btnPlanTemplates.onclick = () => window.JpgoTemplates?.openModal?.();
+    const btnPlanImport = document.getElementById("btnPlanImport");
+    if (btnPlanImport) btnPlanImport.onclick = () => window.JpgoImport?.openModal?.();
+    const planArriveTimeInp = document.getElementById("planArriveTimeInput");
+    if (planArriveTimeInp) {
+      planArriveTimeInp.onchange = e => {
+        state.planArriveTime = String(e.target.value || "").trim();
+        savePlanDraft();
+        if (state.plan) renderPlanDaysOnly();
+      };
+    }
+    const planDepartTimeInp = document.getElementById("planDepartTimeInput");
+    if (planDepartTimeInp) {
+      planDepartTimeInp.onchange = e => {
+        state.planDepartTime = String(e.target.value || "").trim();
+        savePlanDraft();
+        if (state.plan) renderPlanDaysOnly();
+      };
+    }
 
     applyTheme(currentTheme, false);
     setMapTile(activeTileKey);
@@ -13019,6 +13178,7 @@
     applyFilters(false);
     switchTab(state.activeTab || "trip");
     checkInitialSharedTrip();
+    try { window.JpgoImport?.handleIncomingShareParams?.(); } catch {}
     if (restorePlanDraftIfAny()) renderTripList();
     updateSheetHandleLabel();
   </script>
