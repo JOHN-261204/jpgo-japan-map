@@ -396,6 +396,7 @@
           <div class="phrase-giant-romaji">${esc(ph.romaji)}</div>
           <div class="phrase-giant-zh">${esc(ph.zh)}</div>
           <button class="btn btn-primary" type="button" style="width:100%;min-height:46px;font-size:15px;font-weight:900;margin-top:10px;" onclick="window.JpgoLiveHud.speak(${hudState.phraseIdx})">🔊 日語語音朗讀給店員聽</button>
+          <button class="btn" type="button" style="width:100%;margin-top:6px;" onclick="window.JpgoAccessDiet?.openModal?.('card')">🥗 切換過敏／飲食／無障礙日文卡 →</button>
         </div>
       `;
     } else if (hudState.tab === "emergency") {

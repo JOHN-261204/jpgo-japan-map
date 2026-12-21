@@ -553,7 +553,7 @@ def main():
             "u": rec["url"],
             "d": (1 if rec["dup_title"] else 0) | (2 if rec["near_dup"] else 0),
         }
-        for k in ("ja", "cu", "oh", "ph", "ws", "im"):
+        for k in ("ja", "cu", "oh", "ph", "ws", "im", "wc", "vg", "hl", "ch"):
             if rec.get(k):
                 item[k] = rec[k]
         web_records.append(item)

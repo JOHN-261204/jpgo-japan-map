@@ -3342,6 +3342,40 @@
       .jpgo-print-root table { width: 100%; border-collapse: collapse; font-size: 11px; }
       .jpgo-print-root th, .jpgo-print-root td { border: 1px solid #cbd5e1; padding: 4px 6px; text-align: left; vertical-align: top; }
     }
+
+    /* v43 Photo EXIF / Route Replay / Badges / Group Mode / Access & Diet CSS */
+    .jpgo-badge-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 4px; }
+    .jpgo-badge-grid.is-modal { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .jpgo-badge-item { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; padding: 7px 5px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); font-size: 11px; }
+    .jpgo-badge-item.is-lock { opacity: 0.45; filter: grayscale(0.75); }
+    .jpgo-badge-item.is-on.tier-gold { border-color: #f59e0b; background: rgba(245, 158, 11, 0.12); }
+    .jpgo-badge-item.is-on.tier-legend { border-color: #a855f7; background: rgba(168, 85, 247, 0.14); }
+    .jpgo-badge-item.is-on.tier-silver { border-color: #0ea5e9; background: rgba(14, 165, 233, 0.12); }
+    .jpgo-badge-item.is-on.tier-bronze { border-color: #22c55e; background: rgba(34, 197, 94, 0.12); }
+    .jpgo-badge-ico { font-size: 20px; line-height: 1.1; }
+    .jpgo-badge-name { font-weight: 800; line-height: 1.2; }
+    .jpgo-badge-desc { font-size: 10px; color: var(--muted); line-height: 1.25; }
+    .jpgo-badge-prog { font-size: 10px; font-weight: 700; color: var(--accent); }
+    .jpgo-badge-pill { display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 700; border: 1px solid transparent; }
+    .jpgo-badge-pill.ok { background: rgba(34, 197, 94, 0.14); border-color: rgba(34, 197, 94, 0.35); color: #15803d; }
+    .jpgo-badge-pill.info { background: rgba(14, 165, 233, 0.14); border-color: rgba(14, 165, 233, 0.35); color: #0369a1; }
+    .jpgo-badge-pill.warn { background: rgba(245, 158, 11, 0.15); border-color: rgba(245, 158, 11, 0.4); color: #b45309; }
+    .jpgo-badge-pill.muted { background: var(--chip-bg); color: var(--muted); }
+    [data-theme="dark"] .jpgo-badge-pill.ok { color: #86efac; }
+    [data-theme="dark"] .jpgo-badge-pill.info { color: #7dd3fc; }
+    [data-theme="dark"] .jpgo-badge-pill.warn { color: #fcd34d; }
+    .exif-drop-zone { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 14px; border: 2px dashed var(--border-strong); border-radius: 12px; cursor: pointer; text-align: center; background: var(--surface-2); }
+    .exif-drop-zone.is-drag { border-color: var(--accent); background: rgba(14, 165, 233, 0.1); }
+    .exif-thumb-grid { display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; }
+    .exif-row { display: flex; gap: 8px; align-items: center; padding: 5px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface-2); }
+    .exif-thumb { width: 46px; height: 46px; border-radius: 7px; object-fit: cover; flex-shrink: 0; }
+    .exif-thumb-empty { display: flex; align-items: center; justify-content: center; background: var(--chip-bg); font-size: 18px; }
+    .replay-canvas-wrap { display: flex; justify-content: center; align-items: center; background: #020617; border-radius: 12px; padding: 8px; }
+    .replay-canvas-wrap canvas { max-width: 100%; height: auto; border-radius: 8px; }
+    .group-split-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .allergy-chip { padding: 5px 9px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 11.5px; font-weight: 700; cursor: pointer; }
+    .allergy-chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .detail-access-badges { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
   </style>
 </head>
 <body>
@@ -3479,6 +3513,7 @@
           <button class="btn" id="tgNotes" type="button" data-i18n="filterNotes">📝 有筆記</button>
           <button class="btn" id="tgDup" type="button" data-i18n="filterDup">⚠️ 重複</button>
           <button class="btn" id="tgBounds" type="button" data-i18n="filterBounds">🔍 視野內</button>
+          <button class="btn" id="btnAccessDietFilter" type="button" data-i18n="btnAccessDietFilter">♿🥗 友善篩選</button>
           <button class="btn" id="btnReset" type="button" data-i18n="btnReset">↺ 重設</button>
           <button class="btn" id="btnExploreDice" type="button" data-i18n="btnDiceBox">🎲 盲盒抽點</button>
           <button class="btn" id="btnExport" type="button" data-i18n="btnExportCsv">📤 CSV</button>
@@ -3750,6 +3785,10 @@
               <button class="mini-btn" id="btnOpenBudget" type="button" data-i18n="btnOpenBudget">💰 預算試算</button>
               <button class="mini-btn" id="btnOpenSplit" type="button" data-i18n="btnOpenSplit">💸 旅伴分帳</button>
               <button class="mini-btn" id="btnOpenTaxFx" type="button" data-i18n="btnOpenTaxFx">💴 退稅匯率</button>
+              <button class="mini-btn" id="btnOpenPhotoExif" type="button" data-i18n="btnOpenPhotoExif">📷 照片對行程</button>
+              <button class="mini-btn" id="btnOpenRouteReplay" type="button" data-i18n="btnOpenRouteReplay">🎬 路線回放</button>
+              <button class="mini-btn" id="btnOpenGroupMode" type="button" data-i18n="btnOpenGroupMode">👥 多人分頭</button>
+              <button class="mini-btn" id="btnOpenAccessDiet" type="button" data-i18n="btnOpenAccessDiet">♿🥗 友善/過敏卡</button>
             </div>
             <div class="plan-cal-bar" id="planCalendarBar">
               <label for="planStartDateInput" class="plan-cal-lbl" data-i18n="planStartDateLabel">📆 出發日</label>
@@ -3799,10 +3838,15 @@
         <div class="stats-card" id="conquestMapCard">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
             <h3 data-i18n="conquestCardHeading" style="margin:0;">🗾 日本 47 都道府縣制霸點亮圖鑑</h3>
-            <button class="mini-btn" id="btnOpenWrapped" type="button" data-i18n="btnOpenWrapped">🎁 年度回顧</button>
+            <div style="display:flex;gap:5px;flex-wrap:wrap;">
+              <button class="mini-btn" id="btnOpenPhotoExifStats" type="button" data-i18n="btnOpenPhotoExifStats">📷 照片足跡</button>
+              <button class="mini-btn" id="btnOpenWrapped" type="button" data-i18n="btnOpenWrapped">🎁 年度回顧</button>
+            </div>
           </div>
           <div id="jpConquestMapWrap" style="display:flex;flex-direction:column;gap:8px;"></div>
         </div>
+
+        <div class="stats-card" id="jpgoBadgesCard"></div>
 
         <div class="stats-card">
           <h3 data-i18n="statsTopPrefsHeading">🏆 前 15 名都道府縣（點擊直接篩選）</h3>
@@ -3916,6 +3960,8 @@
   <script src="./features/import_templates.js"></script>
   <script src="./features/weather_quake_safety.js"></script>
   <script src="./features/packing_print_budget.js"></script>
+  <script src="./features/photo_replay_badges.js"></script>
+  <script src="./features/group_diet_access.js"></script>
   <script>
     // ============================================================
     // ✨ 網站基本設定（在 GitHub 網頁版直接編輯這裡，存檔即自動更新網站）
@@ -3962,6 +4008,7 @@
     // 📝 版本更新日誌（精簡紀錄 v1 ~ 最新版，每次更新新增一行即可）
     // ============================================================
     const CHANGELOG_ITEMS = [
+      { v: "v43", zh: "🚀 史詩回憶與團旅神級進化（5 大差異化功能全面落地）：① 📷 純前端 JPEG EXIF 照片對回行程（免上傳！直接讀取手機原圖 GPS 與拍攝時間，一鍵標記去過或還原成多日回憶路線）；② 🎬 Relive 風格 Canvas 路線回放動畫影片（支援 9:16 限動／16:9 橫版、即時里程跳動、可錄製 .webm 短影音＋內建 QR 結尾卡，絕不觸碰外部音樂版權音軌）；③ 🏅 日本旅人成就徽章與稱號系統（16 枚分級徽章連動 47 縣制霸與分類踩點，解鎖即時賀報＋可下載 PNG 成就圖鑑卡）；④ 👥 多人口味分歧與「下午分頭＋傍晚會合」模式（2–4 位旅伴各自選偏好，計算公平指數 0–100，自動產出雙線路線連結與 LINE 訊息）；⑤ ♿🥗 無障礙／親子／蔬食／清真友善篩選＋可勾選過敏原／飲食／輪椅日文指認語音卡（同時升級 enrich_osm.py 支援 wheelchair / diet:* / changing_table 原生標籤）！", en: "🚀 v43 Memories & Group Travel Power Edition (5 Major Features): (1) 📷 100% client-side JPEG EXIF GPS/time photo matcher (zero upload, mark visited or rebuild trip timeline); (2) 🎬 Relive-style Canvas route replay animation (9:16 / 16:9, live km counter, MediaRecorder WebM export + QR outro); (3) 🏅 16-badge traveler achievement & rank system with unlock toasts & downloadable PNG gallery card; (4) 👥 Multi-traveler taste merger (Fairness Index 0–100) + afternoon split-up / evening meetup mode with dual Google Maps routes; (5) ♿🥗 Accessible / Family / Vegetarian / Halal filter & customizable Japanese allergy/dietary voice card (plus OSM tag extraction in enrich_osm.py)!", ja: "🚀 v43 旅の思い出＆グループ機能大型進化（5大新機能）：① 📷 完全ローカル JPEG EXIF 写真位置・時刻マッチング（アップロード不要で訪問済記録や思い出ルート自動生成）；② 🎬 Relive風 Canvas ルート再生アニメーション動画（9:16／16:9・WebM出力・QRエンドカード付）；③ 🏅 全16種の旅人実績バッジ＆称号システム（PNG図鑑カード保存対応）；④ 👥 複数人メンバー好み公平ミックス＆「午後別行動＋夕食合流」モード；⑤ ♿🥗 バリアフリー／子連れ／ベジタリアン／ハラール絞込＆アレルギー・食事制限音声指差しカード（OSMタグ取得も拡張）！" },
       { v: "v42", zh: "🛡️ 旅途守護與收支完全體（8 大必備神器一次到位）：① 🌦️ Open-Meteo 每日天氣預報（免金鑰自動快取 3h）＋降雨機率 ≥55% 一鍵把戶外站換成附近室內避雨點；② 🚨 P2PQuake 日本即時地震／海嘯警報橫幅（僅在震度 3 以上或海嘯時顯示，不擾民）；③ 🆘 Live HUD 整合「緊急求助」頁籤（110／119／自動抓最近駐日辦事處電話＋最近醫院／交番搜尋＋緊急語音卡）；④ 💴 退稅門檻 ¥5,500 & 即時匯率小工具（JPY⇄TWD/HKD/USD/KRW）；⑤ 🧳 智慧行李與行前 Checklist（依天數×季節×自駕／溫泉／特種兵動態產生＋本機勾選紀錄）；⑥ 📄 A4 紙本小冊列印模式＋單檔離線 .html 匯出（含向量 QR Code，飛機上 0 網路可開）；⑦ 💰 整趟旅遊預算儀表板（省錢／標準／奢華三檔＋自動連動連假漲幅與匯率）；⑧ 💸 免登入旅伴分帳（多幣別最少筆數結算＋一鍵複製 LINE 明細）！", en: "🛡️ v42 Travel Safety & Trip Ops Complete Edition (8 Essential Tools): (1) 🌦️ Keyless Open-Meteo daily forecast (3h cache) + 1-tap rainy indoor swap; (2) 🚨 P2PQuake live earthquake/tsunami alert banner (only shown on scale 3+ / tsunami); (3) 🆘 Live HUD Emergency Tab (110/119, auto nearest Taiwan TECO office, nearest hospital/koban & voice flashcards); (4) 💴 ¥5,500 tax-free gap & live JPY/TWD/HKD/USD/KRW FX tool; (5) 🧳 Dynamic Smart Packing Checklist (season/mode/onsen/pace aware); (6) 📄 A4 printable booklet + single-file offline .html export with inline vector QR; (7) 💰 Trip Budget Dashboard (Budget/Mid/Luxury + holiday surge & FX); (8) 💸 No-login Companion Expense Split with min-transfer settlement & LINE copy!", ja: "🛡️ v42 安心旅＆予算管理フルコンプ版（8大実用ツール）：① 🌦️ Open-Meteo 天気予報＆雨天時ワンタップ屋内代替；② 🚨 P2P地震情報リアルタイム津波・震度3+速報バナー；③ 🆘 現地HUD「緊急SOS」タブ（110/119・最寄り窓口・救急病院/交番検索・音声カード）；④ 💴 免税¥5,500判定＆リアルタイム為替計算；⑤ 🧳 日数・季節・温泉・自走対応スマート持ち物リスト；⑥ 📄 A4印刷冊子＆完全オフライン単一HTML出力（QR内蔵）；⑦ 💰 旅費予算ダッシュボード（3ランク＋祝日割増連動）；⑧ 💸 ログイン不要ワリカン精算＆LINEコピー！" },
       { v: "v41", zh: "🔥 實戰排程與匯入大爆發（7 大深度實用功能）：① ✈️ 航班時間感知排程（填寫落地／起飛時間，Day 1 自動留 60m 通關、最終日強制留 2.5h 報到並重新分配中段天數）；② ❤️ 膝蓋 HP 體力條系統（走路里程＋站數扣 HP、溫泉 +28 / 咖啡 +8 回血，歸零時一鍵安插溫泉休養）；③ 🔀 每天不同強度切換（每張 Day 卡片可獨立選 1～30 站，切換單日分頁自動連動對應主題色與 BGM）；④ 📥 Google Takeout CSV 純前端匯入（免上傳自動比對 3,714 庫內點＋座標自訂點）；⑤ 📋 貼 IG／Threads 文字 AI 抽景點（新增 Worker /api/extract-spots 三層免費 AI＋本地比對，零爬蟲零風險）；⑥ 📲 Android PWA Web Share Target（從 Google Maps／Threads 系統分享直達 JPGO）；⑦ 📚 10 款達人精選行程模板庫一鍵套用！", en: "🔥 v41 Power Scheduling & Import Release (7 Major Features): (1) ✈️ Flight-time-aware scheduling (+60m immigration Day 1 & mandatory 2.5h pre-flight buffer on final day); (2) ❤️ Knee HP stamina bar (drains by km/stops, recovers +28 at onsen & +8 at cafe, 1-tap rescue when HP ≤ 15); (3) 🔀 Per-day pace intensity overrides (switch theme & BGM per day tab); (4) 📥 Client-side Google Takeout CSV import; (5) 📋 Paste IG/Threads text → 3-tier AI /api/extract-spots extractor (zero scraping); (6) 📲 Android PWA Web Share Target in manifest.json; (7) 📚 10 Curated Master Itinerary Templates!", ja: "🔥 v41 実用スケジュール＆インポート大型更新（7機能）：① ✈️ 航空便時刻連動（到着＋60分入国・出発2.5時間前空港着を自動計算）；② ❤️ 膝HP体力ゲージ（距離・件数で減少、温泉+28・カフェ+8回復、枯渇時はワンタップ温泉救済）；③ 🔀 日別ハードさ個別設定（単日タブ切替でテーマ＆BGM連動）；④ 📥 Google Takeout CSV ローカル取り込み；⑤ 📋 IG／Threads文章ペースト→無料AIスポット抽出（/api/extract-spots・スクレイピング不要）；⑥ 📲 Android PWA共有ターゲット対応；⑦ 📚 達人厳選10モデルコース一括適用！" },
       { v: "v40", zh: "🎉 史詩級續作更新（一次上線 6 大爆款玩法與天文黑科技）：① 🎁 JPGO 年度日本旅遊回顧（Wrapped 4 頁互動滑卡＋下載 9:16 限動戰報圖）；② 🧪 8 題迷因日本旅人人格測驗（飯店床鋪守護神／ADHD 貓派／碳水詩人／時間管理大師／特種兵／甲亢哥 6 大原型＋一鍵套用排程＋診斷卡 PNG）；③ 🚨 日本國定連假／黃金週／盂蘭盆節／年末年始漲價塞車預警橫幅；④ 🌸 季節節慶智慧加權（依出發月份×緯度自動加權櫻花／楓葉／北海道薰衣草／粉雪溫泉景點）；⑤ 🌅 純 JS NOAA 天文日落計算器（自動把展望台／夜景排進日落黃金 65 分鐘並標記 🌅）；⑥ 🎲 骰子盲盒模式（指定區域＋分類鎖定，一鍵搖出 3 站驚喜＋單站重抽＋直接排成今日路線）！", en: "🎉 Major v40 Release (6 New Viral & Smart Travel Features): (1) 🎁 JPGO Year-in-Review Wrapped (4-slide deck + downloadable 9:16 PNG card); (2) 🧪 8-Question Japan Traveler Meme Personality Quiz (6 archetypes + PNG card + 1-tap plan launcher); (3) 🚨 Japan Public Holiday / Golden Week / Obon / New Year crowd & hotel price surge alert; (4) 🌸 Season & Festival weighting (prefecture × month boost for sakura, autumn foliage, lavender, snow & onsen); (5) 🌅 Pure-JS NOAA astronomical sunset calculator (auto-places observatory/scenic stops inside golden hour with 🌅 badge); (6) 🎲 Dice Mystery Box (3-stop randomizer with category lock, per-slot reroll & 1-tap route build)!", ja: "🎉 v40 大型アップデート（6大新機能を同時実装）：① 🎁 JPGO 年間日本旅リキャップ（4枚スライド＋9:16戦報画像保存）；② 🧪 8問の日本旅人タイプ診断（6タイプ結果カード＋ワンタップ最適プラン生成）；③ 🚨 日本の祝日・GW・お盆・年末年始の混雑＆宿値上がり警告；④ 🌸 季節・祭り重み付け（出発月×エリアで桜・紅葉・ラベンダー・雪景色を優先配分）；⑤ 🌅 純JS天文計算による日没ゴールデンアワー自動配置（展望台・夜景を最適時刻へ配置＆🌅表示）；⑥ 🎲 サイコロおまかせ盲箱モード（エリア・ジャンル指定3スポット抽選＆個別引き直し）！" },
@@ -4312,6 +4359,20 @@
         btnOpenBudget: "💰 預算試算",
         btnOpenSplit: "💸 旅伴分帳",
         btnOpenTaxFx: "💴 退稅匯率",
+        btnAccessDietFilter: "♿🥗 友善篩選",
+        btnOpenPhotoExif: "📷 照片對行程",
+        btnOpenPhotoExifStats: "📷 照片足跡",
+        btnOpenRouteReplay: "🎬 路線回放",
+        btnOpenGroupMode: "👥 多人分頭",
+        btnOpenAccessDiet: "♿🥗 友善/過敏卡",
+        photoExifModalTitle: "本機照片 EXIF 對回行程",
+        replayModalTitle: "路線回放動畫影片 (Relive 風格)",
+        badgesCardHeading: "日本旅人成就徽章與稱號",
+        badgesOpenAllBtn: "全部徽章 / 圖卡",
+        badgesModalTitle: "日本旅人成就徽章館",
+        groupModalTitle: "多人口味分歧與分頭行動模式",
+        accessDietModalTitle: "友善篩選 & 過敏／飲食日文指認卡",
+        btnDetailAllergyCard: "🥗 過敏／飲食日文卡",
         packingModalTitle: "智慧行李與行前 Checklist",
         printModalTitle: "A4 列印紙本小冊 & 離線單檔 HTML",
         budgetModalTitle: "整趟旅遊預算儀表板",
@@ -4817,6 +4878,20 @@
         btnOpenBudget: "💰 Budget",
         btnOpenSplit: "💸 Split Bill",
         btnOpenTaxFx: "💴 Tax-Free/FX",
+        btnAccessDietFilter: "♿🥗 Friendly",
+        btnOpenPhotoExif: "📷 Photos→Trip",
+        btnOpenPhotoExifStats: "📷 Photo Trail",
+        btnOpenRouteReplay: "🎬 Route Video",
+        btnOpenGroupMode: "👥 Group Split",
+        btnOpenAccessDiet: "♿🥗 Access/Diet",
+        photoExifModalTitle: "Local Photo EXIF Trip Matcher",
+        replayModalTitle: "Relive-Style Route Replay Video",
+        badgesCardHeading: "Traveler Badges & Ranks",
+        badgesOpenAllBtn: "All Badges / PNG",
+        badgesModalTitle: "Japan Traveler Badge Gallery",
+        groupModalTitle: "Group Taste Merger & Split/Meetup",
+        accessDietModalTitle: "Friendly Filter & Allergy Voice Card",
+        btnDetailAllergyCard: "🥗 Allergy / Diet Card",
         packingModalTitle: "Smart Packing & Pre-Trip Checklist",
         printModalTitle: "A4 Printable Booklet & Offline HTML",
         budgetModalTitle: "Trip Budget Dashboard",
@@ -5322,6 +5397,20 @@
         btnOpenBudget: "💰 予算試算",
         btnOpenSplit: "💸 ワリカン",
         btnOpenTaxFx: "💴 免税/為替",
+        btnAccessDietFilter: "♿🥗 親切絞込",
+        btnOpenPhotoExif: "📷 写真→旅程",
+        btnOpenPhotoExifStats: "📷 写真の足跡",
+        btnOpenRouteReplay: "🎬 ルート動画",
+        btnOpenGroupMode: "👥 グループ分担",
+        btnOpenAccessDiet: "♿🥗 配慮/食事カード",
+        photoExifModalTitle: "ローカル写真EXIF 旅程マッチング",
+        replayModalTitle: "Relive風 ルート再生アニメーション",
+        badgesCardHeading: "旅人実績バッジ＆称号",
+        badgesOpenAllBtn: "全バッジ / 画像",
+        badgesModalTitle: "日本旅人バッジギャラリー",
+        groupModalTitle: "複数人好みミックス＆別行動合流",
+        accessDietModalTitle: "親切絞込＆アレルギー音声カード",
+        btnDetailAllergyCard: "🥗 アレルギー/食事カード",
         packingModalTitle: "スマート持ち物＆出発前チェック",
         printModalTitle: "A4印刷冊子 & 単一HTMLオフライン保存",
         budgetModalTitle: "旅費予算ダッシュボード",
@@ -5760,6 +5849,10 @@
       ph: p.ph || "",
       ws: p.ws || "",
       im: p.im || "",
+      wc: p.wc || "",
+      vg: p.vg || "",
+      hl: p.hl || "",
+      ch: p.ch || "",
       hasOsm: Boolean(p.oh || p.ph || p.ws || p.cu || p.im),
       lat: p.la,
       lng: p.ln,
@@ -6091,6 +6184,7 @@
       onlyNotes: false,
       onlyDup: false,
       onlyBounds: false,
+      dietAccessMode: "",
       heat: false,
       radarPickMode: false,
       radarCenter: null,
@@ -6304,6 +6398,7 @@
       if (p.ws) osmRows.push(`<div>🌐 <strong>${escapeHtml(t("osmWebsite"))}</strong><a href="${escapeHtml(p.ws)}" target="_blank" rel="noopener noreferrer">${escapeHtml(p.ws.replace(/^https?:\/\/(www\.)?/, "").slice(0, 40))} ↗</a></div>`);
 
       const detSub = displayPlaceSub(p);
+      const accessBadges = window.JpgoAccessDiet?.getBadgesHtml?.(p) || "";
       body.innerHTML = `
         <div class="detail-title">${escapeHtml(displayPlaceTitle(p))}</div>
         ${detSub ? `<div class="detail-sub">${escapeHtml(detSub)}</div>` : ""}
@@ -6313,6 +6408,7 @@
           ${p.cu ? `<span class="pill cuisine">🍴 ${escapeHtml(p.cu)}</span>` : ""}
           ${dupText ? `<span class="pill dup">⚠️ ${escapeHtml(dupText)}</span>` : ""}
         </div>
+        ${accessBadges ? `<div class="detail-access-badges">${accessBadges}</div>` : ""}
         ${!imgUrl ? `<button class="btn" id="photoBtn_${p.id}" type="button" onclick="loadNearbyPhoto(${p.id})">${escapeHtml(t("searchNearbyPhoto"))}</button>` : ""}
         ${osmRows.length > 0 ? `<div class="detail-osm-box">${osmRows.join("")}<div style="font-size:10px;color:var(--muted);">${escapeHtml(t("osmSource"))}</div></div>` : ""}
         ${p.note ? `<div class="place-note">📝 ${escapeHtml(p.note)}</div>` : ""}
@@ -6334,6 +6430,7 @@
           <button class="btn" id="btnDetailAiTip_${p.id}" type="button" onclick="loadDetailAiTip(${p.id})">${escapeHtml(t("btnDetailAiTip"))}</button>
           <button class="btn" id="btnDetailPhrase_${p.id}" type="button" onclick="loadDetailPhraseCard(${p.id})">${escapeHtml(t("btnDetailPhrase"))}</button>
         </div>
+        <button class="mini-btn" type="button" style="width:fit-content;" onclick="window.JpgoAccessDiet?.openModal?.('card')">${escapeHtml(t("btnDetailAllergyCard"))}</button>
         <div class="detail-ai-card" id="detailAiTipBox_${p.id}" style="display:none;"></div>
         <div class="detail-phrase-card" id="detailPhraseBox_${p.id}" style="display:none;"></div>
         <button class="btn" id="btnDetailSetStay_${p.id}" type="button" onclick="setPlaceAsPlanStay(${p.id})" style="width:100%;">${escapeHtml(t("btnDetailSetStay"))}</button>
@@ -6434,6 +6531,7 @@
       else userState.visited.delete(id);
       saveUserState();
       showToast(added ? t("toastVisitAdded") : t("toastVisitRemoved"));
+      if (added) { try { window.JpgoBadges?.checkNewUnlocksAndToast?.(); } catch {} }
       if (state.activeDetail && state.activeDetail.kind === "place" && state.activeDetail.id === id) {
         openPlaceDetail(placeById.get(id), false);
       }
@@ -6583,6 +6681,7 @@
         if (state.onlyOpenNow && (!p.oh || !window.JpgoHours?.isOpenNowJapan?.(p.oh)?.open)) return false;
         if (state.onlyNotes && !p.note) return false;
         if (state.onlyDup && !p.dup) return false;
+        if (state.dietAccessMode && window.JpgoAccessDiet && !window.JpgoAccessDiet.matchesMode(p, state.dietAccessMode)) return false;
         if (bounds && !bounds.contains([p.lat, p.lng])) return false;
         if (qTerms.length > 0 && !qTerms.every(t => p.search.includes(t))) return false;
         if (state.radarCenter) {
@@ -7725,6 +7824,7 @@
           + modeScore
           + stayBonus
           + (state.planSeasonBoost !== false && window.JpgoSeasonAstro ? window.JpgoSeasonAstro.computeSeasonalSpotBonus(p, state.planStartDate) : 0)
+          + (state.dietAccessMode && window.JpgoAccessDiet ? window.JpgoAccessDiet.plannerBonus(p, state.dietAccessMode) : 0)
           + (p.hasOsm ? 1.5 : 0)
           + (p.note ? 1.2 : 0)
           - (p.dup ? 2.5 : 0)
@@ -11921,6 +12021,10 @@
       if (conquestWrap && window.JpgoConquestMap?.render) {
         window.JpgoConquestMap.render(conquestWrap);
       }
+      const badgesWrap = document.getElementById("jpgoBadgesCard");
+      if (badgesWrap && window.JpgoBadges?.renderInlineCard) {
+        window.JpgoBadges.renderInlineCard(badgesWrap);
+      }
     }
 
     // ============================================================
@@ -12473,6 +12577,7 @@
       state.cats.clear();
       state.tripMapOnly = false;
       state.onlyOsm = state.onlyOpenNow = state.onlyNotes = state.onlyDup = state.onlyBounds = false;
+      state.dietAccessMode = "";
       searchInput.value = "";
       searchClear.style.display = "none";
       document.getElementById("regionSelect").value = "";
@@ -13175,6 +13280,13 @@
       PLAN_DAY_COLORS,
       INDOOR_CATS,
       JAPAN_PASSES,
+      STYLE_CAT_WEIGHTS,
+      FOOD_CATS,
+      SIGHT_CATS,
+      SITE_CONFIG,
+      getCurrentLang: () => currentLang,
+      pickSpotsForAreaPlan,
+      renderStatsPane,
       t,
       escapeHtml,
       displayPlaceTitle,
@@ -13281,6 +13393,18 @@
     if (btnOpenSplit) btnOpenSplit.onclick = () => window.JpgoSplit?.openModal?.();
     const btnOpenTaxFx = document.getElementById("btnOpenTaxFx");
     if (btnOpenTaxFx) btnOpenTaxFx.onclick = () => window.JpgoTaxFx?.openModal?.();
+    const btnAccessDietFilter = document.getElementById("btnAccessDietFilter");
+    if (btnAccessDietFilter) btnAccessDietFilter.onclick = () => window.JpgoAccessDiet?.openModal?.("filter");
+    const btnOpenPhotoExif = document.getElementById("btnOpenPhotoExif");
+    if (btnOpenPhotoExif) btnOpenPhotoExif.onclick = () => window.JpgoPhotoExif?.openModal?.();
+    const btnOpenPhotoExifStats = document.getElementById("btnOpenPhotoExifStats");
+    if (btnOpenPhotoExifStats) btnOpenPhotoExifStats.onclick = () => window.JpgoPhotoExif?.openModal?.();
+    const btnOpenRouteReplay = document.getElementById("btnOpenRouteReplay");
+    if (btnOpenRouteReplay) btnOpenRouteReplay.onclick = () => window.JpgoRouteReplay?.openModal?.();
+    const btnOpenGroupMode = document.getElementById("btnOpenGroupMode");
+    if (btnOpenGroupMode) btnOpenGroupMode.onclick = () => window.JpgoGroupMode?.openModal?.();
+    const btnOpenAccessDiet = document.getElementById("btnOpenAccessDiet");
+    if (btnOpenAccessDiet) btnOpenAccessDiet.onclick = () => window.JpgoAccessDiet?.openModal?.("filter");
 
     applyTheme(currentTheme, false);
     setMapTile(activeTileKey);

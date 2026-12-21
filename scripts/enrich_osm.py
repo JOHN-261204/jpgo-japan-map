@@ -398,6 +398,21 @@ def main():
                 cu = translate_cuisine(chosen_tags.get("cuisine") or "")
                 if cu:
                     rec_out["cu"] = cu
+                wc = (chosen_tags.get("wheelchair") or "").strip().lower()
+                if wc in ("yes", "limited", "no", "designated"):
+                    rec_out["wc"] = wc
+                dvg = (chosen_tags.get("diet:vegan") or "").strip().lower()
+                dvt = (chosen_tags.get("diet:vegetarian") or "").strip().lower()
+                if dvg in ("yes", "only"):
+                    rec_out["vg"] = "vegan"
+                elif dvt in ("yes", "only"):
+                    rec_out["vg"] = dvt
+                hl = (chosen_tags.get("diet:halal") or "").strip().lower()
+                if hl in ("yes", "only"):
+                    rec_out["hl"] = hl
+                ch = (chosen_tags.get("changing_table") or chosen_tags.get("diaper") or "").strip().lower()
+                if ch in ("yes", "limited"):
+                    rec_out["ch"] = "yes"
                 if allow_contact:
                     oh = (chosen_tags.get("opening_hours") or "").strip()
                     ph = (chosen_tags.get("phone") or chosen_tags.get("contact:phone") or "").strip()
