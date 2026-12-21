@@ -2933,6 +2933,9 @@
       font-size: 12px;
       font-weight: 700;
       opacity: 0.94;
+      white-space: pre-line;
+      line-height: 1.45;
+      text-align: center;
     }
     .pace-mode-panel {
       width: 100%;
@@ -3636,7 +3639,7 @@
     </div>
     <div class="float-banner quake" id="jpgoQuakeBanner" style="display:none;"></div>
     <div class="float-banner update-ready" id="jpgoUpdateBanner" style="display:none;">
-      <span id="jpgoUpdateBannerText" data-i18n="updateReadyBanner">✨ 已更新至最新版本 (v47)，重新載入立即套用</span>
+      <span id="jpgoUpdateBannerText" data-i18n="updateReadyBanner">✨ 已更新至最新版本 (v48)，重新載入立即套用</span>
       <button class="btn" type="button" onclick="location.reload()" data-i18n="btnReloadNow" style="background:#fff;color:#0369a1;font-weight:800;">🔄 立即更新</button>
     </div>
   </div>
@@ -3702,6 +3705,7 @@
           <button class="btn" id="btnAccessDietFilter" type="button" data-i18n="btnAccessDietFilter">♿🥗 友善篩選</button>
           <button class="btn" id="btnReset" type="button" data-i18n="btnReset">↺ 重設</button>
           <button class="btn" id="btnExploreDice" type="button" data-i18n="btnDiceBox">🎲 盲盒抽點</button>
+          <button class="btn" id="btnExploreSubmitSpot" type="button" data-i18n="btnSubmitSpot">📍 投稿景點</button>
           <button class="btn" id="btnExport" type="button" data-i18n="btnExportCsv">📤 CSV</button>
         </div>
       </div>
@@ -3976,6 +3980,7 @@
               <button class="mini-btn" id="btnOpenGroupMode" type="button" data-i18n="btnOpenGroupMode">👥 多人分頭</button>
               <button class="mini-btn" id="btnOpenAccessDiet" type="button" data-i18n="btnOpenAccessDiet">♿🥗 友善/過敏卡</button>
               <button class="mini-btn" id="btnOpenEmbedGen" type="button" data-i18n="btnOpenEmbedGen">🧩 嵌入碼</button>
+              <button class="mini-btn" id="btnOpenPlaza" type="button" data-i18n="btnOpenPlaza">🌍 行程廣場</button>
             </div>
             <div class="plan-cal-bar" id="planCalendarBar">
               <label for="planStartDateInput" class="plan-cal-lbl" data-i18n="planStartDateLabel">📆 出發日</label>
@@ -4142,22 +4147,23 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
   <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
-  <script src="./places_data.js?v=47"></script>
-  <script src="./pilgrimage_data.js?v=47"></script>
-  <script src="./features/jp_pref_svg.js?v=47"></script>
-  <script src="./features/osm_hours_pass_roi.js?v=47"></script>
-  <script src="./features/poster_qr.js?v=47"></script>
-  <script src="./features/live_hud_and_extras.js?v=47"></script>
-  <script src="./features/quiz_wrapped.js?v=47"></script>
-  <script src="./features/season_astro_dice.js?v=47"></script>
-  <script src="./features/flight_hp_multiday.js?v=47"></script>
-  <script src="./features/import_templates.js?v=47"></script>
-  <script src="./features/weather_quake_safety.js?v=47"></script>
-  <script src="./features/packing_print_budget.js?v=47"></script>
-  <script src="./features/photo_replay_badges.js?v=47"></script>
-  <script src="./features/group_diet_access.js?v=47"></script>
-  <script src="./features/i18n_ko_zhcn.js?v=47"></script>
-  <script src="./features/embed_integrations.js?v=47"></script>
+  <script src="./places_data.js?v=48"></script>
+  <script src="./pilgrimage_data.js?v=48"></script>
+  <script src="./features/jp_pref_svg.js?v=48"></script>
+  <script src="./features/osm_hours_pass_roi.js?v=48"></script>
+  <script src="./features/poster_qr.js?v=48"></script>
+  <script src="./features/live_hud_and_extras.js?v=48"></script>
+  <script src="./features/quiz_wrapped.js?v=48"></script>
+  <script src="./features/season_astro_dice.js?v=48"></script>
+  <script src="./features/flight_hp_multiday.js?v=48"></script>
+  <script src="./features/import_templates.js?v=48"></script>
+  <script src="./features/weather_quake_safety.js?v=48"></script>
+  <script src="./features/packing_print_budget.js?v=48"></script>
+  <script src="./features/photo_replay_badges.js?v=48"></script>
+  <script src="./features/group_diet_access.js?v=48"></script>
+  <script src="./features/i18n_ko_zhcn.js?v=48"></script>
+  <script src="./features/embed_integrations.js?v=48"></script>
+  <script src="./features/community_submit.js?v=48"></script>
   <script>
     // ============================================================
     // ✨ 網站基本設定（在 GitHub 網頁版直接編輯這裡，存檔即自動更新網站）
@@ -4215,6 +4221,7 @@
     // 📝 版本更新日誌（精簡紀錄 v1 ~ 最新版，每次更新新增一行即可）
     // ============================================================
     const CHANGELOG_ITEMS = [
+      { v: "v48", zh: "調整首頁「✨ 點我一鍵自動規劃日本行程」副標換行（「（套票／自駕皆支援）」置中獨立一行，五語系同步）；並一次上線免登入社群共創架構：① 📍 第一階段「審核制私房景點投稿」（探索頁 `📍 投稿景點` ＋每個自訂點一鍵 `🌍 推薦給全站`），內建日本座標檢核、50 公尺重複點偵測、後端 IP 限流與共用 `GITHUB_REPORT_TOKEN`（未設金鑰自動降級 GitHub 預填單），同步新增第 17 枚成就徽章「🗺️ 秘境開拓者」與一鍵合併腳本 `scripts/merge_submissions.mjs`；② 🌍 第二階段「旅人公開行程廣場」前後端介面（`GET/POST /api/plaza`、`POST /api/plaza-vote`，支援選配 Turnstile 與 3 次檢舉自動下架，未綁 KV 時自動提供分享連結／投稿／達人模板三合一降級引導）！", en: "Cleanly wrapped the hero auto-plan CTA subtitle onto 2 centered lines across 5 languages, and shipped the zero-key-ready Community Submission & Plaza suite: (1) Phase 1 Spot Submission (`📍 Submit Spot` + 1-tap `🌍` on custom stops) with Japan bounds check, 50m duplicate guard, IP rate limiting, shared `GITHUB_REPORT_TOKEN` (prefill fallback), 17th badge `🗺️ Hidden Gem Pioneer`, and `scripts/merge_submissions.mjs`; (2) Phase 2 KV-ready Public Itinerary Plaza (`GET/POST /api/plaza` & `/api/plaza-vote` with optional Turnstile & auto-hide at 3 reports, graceful fallback without KV)!", ja: "トップ自動プランボタン副文を2行中央揃えに調整（5言語対応）し、コミュニティ投稿＆広場を実装：① 📍 第1弾「審査制スポット投稿」（`📍 投稿`＋独自スポットからワンタップ推薦、日本国内座標検証・50m重複検知・IP制限・`GITHUB_REPORT_TOKEN`共有＋事前入力フォールバック、第17バッジ「🗺️ 秘境開拓者」＆`scripts/merge_submissions.mjs`）；② 🌍 第2弾「公開プラン広場」API＆UI（KV未設定時は共有リンク／投稿／テンプレート誘導へ自動切替）！", ko: "홈 자동 일정 버튼 부제 줄바꿈 정리(5개 국어) 및 커뮤니티 제보·광장 구축: ① 📍 1단계 심사제 숨은 명소 제보(일본 좌표 검증·50m 중복 감지·IP 제한·`GITHUB_REPORT_TOKEN` 공유 및 사전입력 폴백·17번째 배지 `🗺️ 숨은 명소 개척자`·병합 스크립트); ② 🌍 2단계 KV 대응 공개 일정 광장 UI/API(KV 미연동 시 공유링크/제보/템플릿 안내로 자동 전환)!", "zh-CN": "调整首页「✨ 点我一键自动规划日本行程」副标换行（「（套票／自驾皆支持）」居中独立一行，五语系同步）；并上线免登录社群共创架构：① 📍 第一阶段「审核制私房景点投稿」（探索页投稿＋自订点一键推荐），内置日本坐标校验、50 米重复点检测、IP 限流与共用 `GITHUB_REPORT_TOKEN`（无密钥自动降级 GitHub 预填单），新增第 17 枚徽章「🗺️ 秘境开拓者」与合并脚本；② 🌍 第二阶段 KV 就绪「旅人公开行程广场」前后端接口！" },
       { v: "v47", zh: "🏨 新增 6 大訂房平台「帶日期智慧比價」收納抽屜（方案 A，預設純比價零追蹤）：① 支援 Google Hotels、Booking.com、Agoda、樂天旅遊（Rakuten Travel，UTF-8 免亂碼）、じゃらん Jalan（47 都道府縣對應）與 Trip.com 一鍵跳轉，自動帶入住宿名稱、入住／退房日期與人數；② 內嵌於三大位置：每天行程「住宿點」下方、溫泉／飯店詳情頁、以及規劃面板「已設定住宿」區，並可直接在抽屜內微調日期與人數即時重組連結（含一鍵複製名稱方便 Jalan 搜尋）；③ 同步擴充 47 縣完整 OTA 對應表與五語系（繁／簡／英／日／韓）對齊，未來填入聯盟 ID 即可無縫啟用誠實分潤！", en: "🏨 v47 6-OTA Date-Aware Hotel Price Comparison Drawers (Zero-Tracking Default): (1) Instant deep-links to Google Hotels, Booking.com, Agoda, Rakuten Travel (UTF-8), Jalan (all 47 prefectures mapped), and Trip.com prefilled with stay name, check-in/out dates & guest count; (2) Embedded cleanly as collapsed drawers on each day's nightly stay row, hotel/onsen place details, and the planner's active stay panel, with live in-drawer date/guest editing & 1-tap name copy for Jalan; (3) Full 5-language parity (TC/SC/EN/JA/KO) and ready-to-enable honest affiliate config (`bookingAid`, `agodaCid`, `tripAllianceId`, `rakutenAffId`)!", ja: "🏨 v47 6大予約サイト「日付自動入力」ホテル価格比較ドロワー追加（初期設定は追跡ゼロ）：① Google ホテル・Booking.com・Agoda・楽天トラベル（UTF-8文字化け対策済）・じゃらん（47都道府県対応）・Trip.com へ宿泊先名・チェックイン/アウト日・人数を自動入力してワンタップ移動；② 日別プランの宿泊行・温泉/ホテル詳細シート・宿泊設定パネルの3か所にスッキリ格納式で実装（その場で日付・人数変更＆宿名コピー対応）；③ 5言語完全一致＆将来用アフィリエイト設定枠も整備！", ko: "🏨 v47 6대 숙소 예약 플랫폼 '날짜 자동입력' 가격 비교 드로어 추가 (기본 추적 없음): ① Google 호텔·Booking.com·Agoda·라쿠텐 트래블(UTF-8)·자란 Jalan(47도도부현 매핑)·Trip.com에 숙소명·체크인/아웃·인원을 자동 전달; ② 일정표 숙소 행·온천/호텔 상세·플래너 숙소 패널 3곳에 접이식 드로어로 배치(내부 날짜/인원 즉시 수정 및 이름 복사 지원); ③ 5개 국어 100% 일치 및 향후 제휴 ID 설정 필드 확장!", "zh-CN": "🏨 新增 6 大订房平台「带日期智能比价」收纳抽屉（方案 A，默认纯比价零追踪）：① 支持 Google Hotels、Booking.com、Agoda、乐天旅游（Rakuten Travel，UTF-8 免乱码）、じゃらん Jalan（47 都道府县对应）与 Trip.com 一键跳转，自动带入住宿名称、入住／退房日期与人数；② 内嵌于三大位置：每天行程「住宿点」下方、温泉／酒店详情页以及规划面板「已设置住宿」区，并可直接在抽屉内微调日期与人数即时重组链接（含一键复制名称方便 Jalan 搜索）；③ 同步扩充 47 县完整 OTA 对应表与五语系对齐！" },
       { v: "v46", zh: "🔍 全站按鈕清晰銳利度大修復（告別糊糊字體）：① 移除 `plannerCtaGlow` 呼吸動畫中的小數倍 GPU 縮放（`scale(1.012)` 與 `translateZ(0)`），改以隨主題變色的純 `box-shadow` 光暈脈動，讓「⭐ 客製化行程」與全部 CTA 按鈕邊緣和中文字徹底回到像素級銳利；② 拔除面板內按鈕巢狀 `backdrop-filter: blur(14px)`（僅保留地圖上真正的浮動按鈕毛玻璃），並移除 hover 時造成字體發虛的 `filter: brightness()` 與 `scale(1.01)`；③ 調降流光層亮度避免沖淡白字，並將頁籤按鈕字級從 `11.5px` 修正為整數 `12px`！", en: "🔍 v46 Razor-Sharp Button Rendering Fix: (1) Removed fractional GPU scaling (`scale(1.012)` & `translateZ(0)`) from the infinite `plannerCtaGlow` animation, replacing it with theme-aware `box-shadow` glow pulsing so all CTA buttons and labels stay crisp; (2) Removed nested `backdrop-filter: blur(14px)` from in-panel buttons (kept exclusively on floating map overlays) and dropped hover `filter: brightness()` & `scale(1.01)`; (3) Softened sheen overlay opacity and snapped tab button font sizes from `11.5px` to integer `12px`!", ja: "🔍 v46 ボタン文字のにじみ・ぼやけ完全修正：① `plannerCtaGlow` アニメーションの小数倍GPU拡大縮小（`scale(1.012)` / `translateZ(0)`）を廃止し、テーマ連動 `box-shadow` 発光へ変更して全CTAボタンと文字をくっきり化；② パネル内ボタンの二重 `backdrop-filter` を解除（地図上のフローティングボタンのみ維持）し、ホバー時の `filter: brightness()` と `scale(1.01)` を撤去；③ シーン光の白飛びを緩和し、タブボタン文字サイズを `11.5px` → 整数 `12px` に統一！", ko: "🔍 v46 버튼 흐림/번짐 완벽 수정: ① `plannerCtaGlow` 무한 애니메이션의 소수 배율 GPU 스케일링(`scale(1.012)`·`translateZ(0)`)을 제거하고 테마 연동 `box-shadow` 발광으로 교체하여 모든 CTA 버튼과 텍스트를 선명하게 복원; ② 패널 내부 버튼의 중첩 `backdrop-filter` 제거(지도 위 플로팅 버튼에만 유지) 및 hover `filter: brightness()`·`scale(1.01)` 제거; ③ 광택 오버레이 투명도 완화 및 탭 버튼 글자 크기를 `11.5px` → 정수 `12px`로 정렬!", "zh-CN": "🔍 全站按钮清晰锐利度大修复（告别模糊字体）：① 移除 `plannerCtaGlow` 呼吸动画中的小数倍 GPU 缩放（`scale(1.012)` 与 `translateZ(0)`），改以随主题变色的纯 `box-shadow` 光晕脉动，让所有 CTA 按钮边缘和文字回到像素级锐利；② 移除面板内按钮嵌套 `backdrop-filter: blur(14px)`（仅保留地图上的浮动按钮毛玻璃），并去掉 hover 时造成字体发虚的 `filter: brightness()` 与 `scale(1.01)`；③ 调降流光层亮度避免冲淡白字，并将页签按钮字号从 `11.5px` 修正为整数 `12px`！" },
       { v: "v45", zh: "🗺️ 真實地圖底圖＋零舊快取極速優化完全體：① 🖼️ IG 限動戰報海報（9:16）與 🎬 路線回放動畫影片全面升級 Web Mercator 真實地圖底圖（支援 CARTO 彩色／暗黑／日本國土地理院一鍵切換＋白邊發光路線＋離線自動無縫退回）；② 🌐 保留並強化 5 大語系（繁中／简中／EN／日本語／한국어）選單顯色與寬度，同時修復 PWA 舊快取卡在舊版語系的痛點——全部資源鎖定版本號 `?v=45`、`sw.js` 強制 `no-cache` 抓取新檔，並新增即時更新橫幅（發現新版一鍵重載）；③ ⚡ 全站系統效能大優化：首屏啟動去重並延後背景分頁 DOM 渲染（Idle Scheduling）、`applyFilters` 空篩選快速路徑、Leaflet 圖磚 `updateWhenZooming:false` + `keepBuffer:2` 與 `.place-card` `content-visibility:auto` 穩跑 60fps、Worker SEO 邊緣快取強化（`stale-while-revalidate`）！", en: "🗺️ v45 Real Map Tiles, Zero-Staleness PWA & Full System Perf: (1) 🖼️ Upgraded both 9:16 IG Story Poster & Route Replay Video with real CORS-verified Web Mercator map tiles (CARTO Voyager / Dark / GSI Japan Pale toggles + crisp haloed polylines + offline fallback); (2) 🌐 Kept & polished all 5 languages (TC/SC/EN/JA/KO) dropdown contrast while permanently fixing stale PWA cache with ?v=45 asset versioning, no-cache SW install/navigation fetches, updateViaCache:'none', visibilitychange update checks & an instant 'Reload Now' update banner; (3) ⚡ Full-stack perf tuning: boot deduplication + idle deferral of off-tab DOM, zero-filter fast path, Leaflet updateWhenZooming:false / keepBuffer:2, animateAddingMarkers:false, CSS content-visibility:auto, preconnect hints, and Worker stale-while-revalidate edge caching!", ja: "🗺️ v45 実地図タイル＆キャッシュ刷新＆高速化アップデート：① 🖼️ IG戦報ポスター＆ルート再生動画に Web Mercator 実地図タイル（CARTO カラー／ダーク／国土地理院＋白縁ルート＋オフライン代替）を搭載；② 🌐 5言語（繁中/简中/EN/日本語/한국어）メニューを見やすく最適化し、?v=45 バージョン固定・no-cache SW更新・即時リロード通知バナーで古いキャッシュ残りを根本解消；③ ⚡ 全体高速化：起動時の不要描画削減＆非表示タブ遅延描画、フィルター高速パス、Leaflet描画チューニング、CSS content-visibility:auto、Worker エッジキャッシュ強化！", ko: "🗺️ v45 실제 지도 타일 & 캐시 즉시 갱신 & 전체 최적화: ① 🖼️ IG 포스터 및 경로 리플레이 영상에 Web Mercator 실제 지도 타일(CARTO 컬러/다크/일본 국토지리원 + 오프라인 폴백) 적용; ② 🌐 5개 국어 드롭다운 시인성 강화 및 ?v=45 버전 고정·no-cache SW 갱신·즉시 새로고침 배너로 구버전 캐시 문제 영구 해결; ③ ⚡ 부팅 중복 제거·비활성 탭 지연 렌더링·필터 패스트패스·Leaflet 타일 튜닝·content-visibility:auto·Worker 에지 캐시 강화!", "zh-CN": "🗺️ 真实地图底图＋零旧缓存极速优化完全体：① 🖼️ IG 快拍战报海报（9:16）与 🎬 路线回放动画视频全面升级 Web Mercator 真实地图底图（支持 CARTO 彩色／暗黑／日本国土地理院一键切换＋白边发光路线＋离线自动退回）；② 🌐 保留并强化 5 大语系（繁中／简中／EN／日本語／한국어）菜单显色，同时修复 PWA 旧缓存停留在旧版语系的问题——全部资源锁定 `?v=45`、`sw.js` 强制 `no-cache` 抓取新文件，并新增即时更新横幅；③ ⚡ 全站系统性能优化：首屏启动去重并延后后台页签 DOM 渲染、空筛选快速路径、Leaflet 图砖调优、CSS `content-visibility:auto` 与 Worker 边缘缓存强化！" },
@@ -4512,7 +4519,7 @@
         bgmDockTitleMarch: "🥾 特種兵行軍／調查兵團 BGM · 自由之翼 00:00+",
         bgmBigPlayBtn: "▶ 點這裡播放 BGM（50% 循環）",
         heroPlannerCtaMain: "✨ 點我一鍵自動規劃日本行程 →",
-        heroPlannerCtaSub: "👆 還沒挑點？立即選擇旅遊強度模式（套票／自駕皆支援）",
+        heroPlannerCtaSub: "👆 還沒挑點？立即選擇旅遊強度模式\n（套票／自駕皆支援）",
         paceModeChooseHeading: "🎯 請選擇你的日本旅遊模式",
         paceModeLazyName: "🌧️ 我好懶一步都走不了",
         paceModeLazyDesc: "0 站／天 · 建議直接蓋棉被睡覺",
@@ -4586,6 +4593,12 @@
         accessDietModalTitle: "友善篩選 & 過敏／飲食日文指認卡",
         btnDetailAllergyCard: "🥗 過敏／飲食日文卡",
         btnOpenEmbedGen: "🧩 嵌入碼",
+        btnSubmitSpot: "📍 投稿景點",
+        btnRecommendCustomStop: "🌍 推薦此私房點給全站",
+        btnOpenPlaza: "🌍 行程廣場",
+        spotSubmitModalTitle: "投稿私房景點（審核制公開收錄）",
+        plazaModalTitle: "旅人公開行程廣場",
+        spotContributorBadge: "旅人 {by} 推薦",
         embedModalTitle: "部落客／KOL 嵌入地圖產生器",
         btnOpenWebcal: "🔔 訂閱日曆",
         webcalModalTitle: "日曆訂閱 (webcal://) 與離線匯入",
@@ -4593,7 +4606,7 @@
         reportModalTitle: "回報歇業／資訊有誤",
         statsSeoGuideLink: "🗺️ 全日本 47 縣攻略索引 (/guide)",
         statsEmbedBtn: "🧩 部落客嵌入碼",
-        updateReadyBanner: "✨ 已更新至最新版本 (v47)，重新載入立即套用",
+        updateReadyBanner: "✨ 已更新至最新版本 (v48)，重新載入立即套用",
         hotelCompareToggle: "🏨 查這晚房價 ({dates}) ▾",
         hotelComparePlaceToggle: "🏨 查此住宿房價 ({dates}) ▾",
         hotelCompareCheckin: "入住",
@@ -5053,7 +5066,7 @@
         bgmDockTitleMarch: "🥾 Special Forces / Scout Regiment BGM · 00:00+",
         bgmBigPlayBtn: "▶ Tap Here to Play BGM (50% Loop)",
         heroPlannerCtaMain: "✨ Tap to Auto-Plan Your Japan Trip →",
-        heroPlannerCtaSub: "👆 Pick your travel pace mode first (Rail Pass / Self-Drive)",
+        heroPlannerCtaSub: "👆 Pick your travel pace mode first\n(Rail Pass / Self-Drive)",
         paceModeChooseHeading: "🎯 Choose Your Japan Travel Mode",
         paceModeLazyName: "🌧️ Too Lazy to Take a Single Step",
         paceModeLazyDesc: "0 stops/day · Maximum horizontal lifestyle",
@@ -5127,6 +5140,12 @@
         accessDietModalTitle: "Friendly Filter & Allergy Voice Card",
         btnDetailAllergyCard: "🥗 Allergy / Diet Card",
         btnOpenEmbedGen: "🧩 Embed",
+        btnSubmitSpot: "📍 Submit Spot",
+        btnRecommendCustomStop: "🌍 Recommend to All",
+        btnOpenPlaza: "🌍 Trip Plaza",
+        spotSubmitModalTitle: "Submit a Hidden Gem Spot (Reviewed)",
+        plazaModalTitle: "Public Traveler Itinerary Plaza",
+        spotContributorBadge: "Recommended by {by}",
         embedModalTitle: "Blogger / KOL Map Embed Generator",
         btnOpenWebcal: "🔔 Subscribe",
         webcalModalTitle: "Live Calendar Feed (webcal://) & .ics",
@@ -5134,7 +5153,7 @@
         reportModalTitle: "Report Closed / Wrong Info",
         statsSeoGuideLink: "🗺️ All 47 Prefectures Guide (/guide)",
         statsEmbedBtn: "🧩 Embed Widget",
-        updateReadyBanner: "✨ New version (v47) is ready — reload to apply",
+        updateReadyBanner: "✨ New version (v48) is ready — reload to apply",
         hotelCompareToggle: "🏨 Compare this night ({dates}) ▾",
         hotelComparePlaceToggle: "🏨 Check stay prices ({dates}) ▾",
         hotelCompareCheckin: "Check-in",
@@ -5594,7 +5613,7 @@
         bgmDockTitleMarch: "🥾 強行軍／調査兵団 BGM · 自由の翼 00:00+",
         bgmBigPlayBtn: "▶ ここをタップして BGM 再生（50%ループ）",
         heroPlannerCtaMain: "✨ タップして日本旅行を自動計画 →",
-        heroPlannerCtaSub: "👆 まずは旅のペースを選択（周遊パス・ドライブ対応）",
+        heroPlannerCtaSub: "👆 まずは旅のペースを選択\n（周遊パス・ドライブ対応）",
         paceModeChooseHeading: "🎯 日本旅行のスタイルを選択",
         paceModeLazyName: "🌧️ だるすぎて一歩も歩けない",
         paceModeLazyDesc: "0件/日 · 布団の中で完結する旅",
@@ -5668,6 +5687,12 @@
         accessDietModalTitle: "親切絞込＆アレルギー音声カード",
         btnDetailAllergyCard: "🥗 アレルギー/食事カード",
         btnOpenEmbedGen: "🧩 埋込コード",
+        btnSubmitSpot: "📍 スポット投稿",
+        btnRecommendCustomStop: "🌍 みんなに推薦する",
+        btnOpenPlaza: "🌍 プラン広場",
+        spotSubmitModalTitle: "穴場スポットを投稿（審査制）",
+        plazaModalTitle: "公開プラン広場",
+        spotContributorBadge: "旅人 {by} おすすめ",
         embedModalTitle: "ブログ・SNS向け iframe 埋込生成器",
         btnOpenWebcal: "🔔 カレンダー購読",
         webcalModalTitle: "動的カレンダー購読 (webcal://) & .ics",
@@ -5675,7 +5700,7 @@
         reportModalTitle: "閉店・誤情報の報告",
         statsSeoGuideLink: "🗺️ 47都道府県ガイド索引 (/guide)",
         statsEmbedBtn: "🧩 埋め込みコード",
-        updateReadyBanner: "✨ 最新版 (v47) に更新されました。再読み込みで反映",
+        updateReadyBanner: "✨ 最新版 (v48) に更新されました。再読み込みで反映",
         hotelCompareToggle: "🏨 この夜の料金を比較 ({dates}) ▾",
         hotelComparePlaceToggle: "🏨 この宿の料金を比較 ({dates}) ▾",
         hotelCompareCheckin: "チェックイン",
@@ -6153,6 +6178,7 @@
       lat: p.la,
       lng: p.ln,
       note: p.n || "",
+      by: p.by || "",
       url: p.u,
       dup: p.d || 0,
       search: `${p.t} ${p.ja || ""} ${p.r} ${REGION_EN[p.r] || ""} ${REGION_JA[p.r] || ""} ${window.JPGO_I18N_EXTRA?.REGION_KO?.[p.r] || ""} ${p.p} ${PREF_EN[p.p] || ""} ${PREF_JA[p.p] || ""} ${window.JPGO_I18N_EXTRA?.PREF_KO?.[p.p] || ""} ${p.c} ${CAT_EN[p.c] || ""} ${CAT_JA[p.c] || ""} ${window.JPGO_I18N_EXTRA?.CAT_KO?.[p.c] || ""} ${p.cu || ""} ${p.oh || ""} ${p.n || ""}`.toLowerCase(),
@@ -6735,6 +6761,7 @@
           <span class="pill pref">${escapeHtml(displayRegion(p.region))}・${escapeHtml(displayPref(p.pref))}</span>
           <span class="pill">${CAT_ICONS[p.cat] || "📍"} ${escapeHtml(displayCat(p.cat))}</span>
           ${p.cu ? `<span class="pill cuisine">🍴 ${escapeHtml(p.cu)}</span>` : ""}
+          ${p.by ? `<span class="pill" style="background:var(--purple-soft);color:var(--purple);">✨ ${escapeHtml(t("spotContributorBadge", { by: p.by }))}</span>` : ""}
           ${dupText ? `<span class="pill dup">⚠️ ${escapeHtml(dupText)}</span>` : ""}
         </div>
         ${accessBadges ? `<div class="detail-access-badges">${accessBadges}</div>` : ""}
@@ -6768,6 +6795,7 @@
           return window.JpgoAffiliates.buildHotelCompareDrawerHtml({ name: p.title, jaName: p.ja, pref: p.pref, lat: p.lat, lng: p.lng, checkin: ci, checkout: co, mode: "place" });
         })() : ""}
         <button class="btn" id="btnDetailSetStay_${p.id}" type="button" onclick="setPlaceAsPlanStay(${p.id})" style="width:100%;">${escapeHtml(t("btnDetailSetStay"))}</button>
+        ${p.isCustom && !p.isAnimeStop ? `<button class="btn" type="button" style="width:100%;" onclick="window.JpgoSpotSubmit?.openForCustomStop?.(${p.id})">${escapeHtml(t("btnRecommendCustomStop"))}</button>` : ""}
         <button class="mini-btn" type="button" style="width:fit-content;" onclick="window.JpgoSpotReport?.openModal?.(${p.id})">${escapeHtml(t("btnDetailReport"))}</button>
         <div class="ui-nudge-row detail-nudge">
           <button class="ui-nudge" type="button" onclick="goToGmapsEmbed()">
@@ -9121,6 +9149,7 @@
                 ${dayMoveSelectHtml}
                 <button class="mini-btn" type="button" title="${escapeHtml(t("planSwapSpotTitle"))}" onclick="planSwapStop(${dayIdx}, ${sIdx})">🔀</button>
                 <button class="mini-btn" type="button" title="${escapeHtml(t("planRainSwapTitle"))}" onclick="planRainSwapStop(${dayIdx}, ${sIdx})">🌧️</button>
+                ${p.isCustom && !p.isAnimeStop ? `<button class="mini-btn" type="button" title="${escapeHtml(t("btnRecommendCustomStop"))}" onclick="window.JpgoSpotSubmit?.openForCustomStop?.(${p.id})">🌍</button>` : ""}
                 <button class="mini-btn" type="button" title="${escapeHtml(t("planRemoveStopTitle"))}" onclick="planRemoveStop(${dayIdx}, ${sIdx})">✕</button>
               </div>
             </div>
@@ -13858,6 +13887,10 @@
     if (btnOpenAccessDiet) btnOpenAccessDiet.onclick = () => window.JpgoAccessDiet?.openModal?.("filter");
     const btnOpenEmbedGen = document.getElementById("btnOpenEmbedGen");
     if (btnOpenEmbedGen) btnOpenEmbedGen.onclick = () => window.JpgoEmbed?.openModal?.();
+    const btnExploreSubmitSpot = document.getElementById("btnExploreSubmitSpot");
+    if (btnExploreSubmitSpot) btnExploreSubmitSpot.onclick = () => window.JpgoSpotSubmit?.openModal?.();
+    const btnOpenPlaza = document.getElementById("btnOpenPlaza");
+    if (btnOpenPlaza) btnOpenPlaza.onclick = () => window.JpgoPlaza?.openModal?.();
     const btnStatsEmbedGen = document.getElementById("btnStatsEmbedGen");
     if (btnStatsEmbedGen) btnStatsEmbedGen.onclick = () => window.JpgoEmbed?.openModal?.();
     const btnOpenWebcal = document.getElementById("btnOpenWebcal");

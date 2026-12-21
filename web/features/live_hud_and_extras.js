@@ -257,6 +257,7 @@
     hydrateCustomPlaces,
     registerCustomPlace,
     addCustomStopToPlan,
+    resolveInputToCoords,
     openModal,
   };
 

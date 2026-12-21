@@ -1064,6 +1064,7 @@
     { id: "onsen_sage", icon: "🧖", tier: "silver", title: "湯治仙人", desc: "體驗 3 處溫泉／旅宿飯店", eval: s => ({ unlocked: (s.byCat["溫泉・住宿飯店"] || 0) >= 3, current: s.byCat["溫泉・住宿飯店"] || 0, target: 3 }) },
     { id: "march_survivor", icon: "🥾", tier: "gold", title: "行軍鐵人", desc: "規劃單日 ≥10 站或累積已去過 30 處", eval: s => ({ unlocked: s.maxPlanDayStops >= 10 || s.totalVisited >= 30, current: Math.max(s.maxPlanDayStops, Math.min(30, s.totalVisited)), target: 10 }) },
     { id: "anime_otaku", icon: "🎬", tier: "bronze", title: "聖地巡禮者", desc: "開啟或造訪動漫聖地景點", eval: s => ({ unlocked: s.animeActiveCount >= 1 || s.animeVisited >= 1, current: s.animeActiveCount + s.animeVisited, target: 1 }) },
+    { id: "pioneer_submit", icon: "🗺️", tier: "gold", title: "秘境開拓者", desc: "投稿 1 處私房景點給全站旅人分享", eval: s => ({ unlocked: (s.submittedSpots || 0) >= 1, current: Math.min(s.submittedSpots || 0, 1), target: 1 }) },
   ];
 
   function loadUnlockedSet() {
@@ -1096,6 +1097,8 @@
       if (p.isAnimeStop) animeVisited++;
     });
     const maxPlanDayStops = (app.state?.plan?.days || []).reduce((m, d) => Math.max(m, (d || []).length), 0);
+    let submittedSpots = 0;
+    try { submittedSpots = Number(localStorage.getItem("jpgo_spot_submit_count_v1") || 0) || 0; } catch {}
     return {
       totalVisited,
       prefCount: Object.keys(byPref).length,
@@ -1105,6 +1108,7 @@
       animeVisited,
       animeActiveCount: app.animeState?.active?.size || 0,
       maxPlanDayStops,
+      submittedSpots,
     };
   }
 

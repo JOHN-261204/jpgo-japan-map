@@ -4,7 +4,7 @@ import { SEO_PREFS, SEO_CATS, SEO_COMBOS, SEO_TOTAL_PLACES } from "./seo_catalog
 // - KV namespace binding "JPGO_KV" (#23 webcal:// live calendar subscription feed)
 // - Worker secret "GITHUB_REPORT_TOKEN" (#39 automatic GitHub Issue creation for spot reports)
 // - Optional var "GITHUB_REPO" (default: "JOHN-261204/jpgo-japan-map")
-const CACHE_VERSION = "v47";
+const CACHE_VERSION = "v48";
 const MAX_BODY_BYTES = 20000;
 const MAX_CAL_BODY_BYTES = 65536;
 const DEFAULT_GITHUB_REPO = "JOHN-261204/jpgo-japan-map";
@@ -813,6 +813,251 @@ async function handleReportSpot(src, env) {
 }
 
 // ============================================================
+// 🛡️ Sliding-Window IP Rate Limiter & Optional Turnstile Guard (v48)
+// ============================================================
+const RATE_LIMIT_MAP = new Map();
+const RATE_LIMIT_MAX_KEYS = 2000;
+
+function getClientIp(request) {
+  return String(request?.headers?.get?.("CF-Connecting-IP") || request?.headers?.get?.("X-Forwarded-For") || "anon").split(",")[0].trim().slice(0, 64) || "anon";
+}
+
+async function checkRateLimit(request, env, bucket, limit10m, limit1h) {
+  const ip = getClientIp(request);
+  const now = Date.now();
+  const key = `${bucket}:${ip}`;
+  let arr = RATE_LIMIT_MAP.get(key) || [];
+  arr = arr.filter(ts => now - ts < 3600000);
+  const c10m = arr.filter(ts => now - ts < 600000).length;
+  if (c10m >= limit10m || arr.length >= limit1h) {
+    RATE_LIMIT_MAP.set(key, arr);
+    return { ok: false, ip };
+  }
+  arr.push(now);
+  if (RATE_LIMIT_MAP.size > RATE_LIMIT_MAX_KEYS && !RATE_LIMIT_MAP.has(key)) {
+    const firstKey = RATE_LIMIT_MAP.keys().next().value;
+    if (firstKey !== undefined) RATE_LIMIT_MAP.delete(firstKey);
+  }
+  RATE_LIMIT_MAP.set(key, arr);
+
+  if (env?.JPGO_KV && typeof env.JPGO_KV.get === "function" && typeof env.JPGO_KV.put === "function") {
+    try {
+      const hourBucket = Math.floor(now / 3600000);
+      const kvKey = `rl:${bucket}:${ip}:${hourBucket}`;
+      const cur = Number(await env.JPGO_KV.get(kvKey) || 0) || 0;
+      if (cur >= limit1h) return { ok: false, ip };
+      await env.JPGO_KV.put(kvKey, String(cur + 1), { expirationTtl: 3900 });
+    } catch {}
+  }
+  return { ok: true, ip };
+}
+
+async function verifyTurnstileIfConfigured(token, ip, env) {
+  const secret = String(env?.TURNSTILE_SECRET_KEY || "").trim();
+  if (!secret) return { ok: true, checked: false };
+  const tok = String(token || "").trim();
+  if (!tok) return { ok: false, checked: true, error: "Turnstile verification required" };
+  try {
+    const body = new URLSearchParams({ secret, response: tok, remoteip: ip || "" });
+    const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: body.toString(),
+    });
+    const data = await res.json();
+    return { ok: Boolean(data?.success), checked: true, error: data?.success ? "" : "Turnstile check failed" };
+  } catch {
+    return { ok: false, checked: true, error: "Turnstile verification error" };
+  }
+}
+
+// ============================================================
+// 📍 Phase 1: Community Spot Submission (Shared GITHUB_REPORT_TOKEN + Prefill Fallback)
+// ============================================================
+async function handleSubmitSpot(src, env, _ctx, request) {
+  if (src?.website_hp) return { ok: true, mode: "ignored", tokenConfigured: false }; // Honeypot
+  const rl = await checkRateLimit(request, env, "submit-spot", 5, 15);
+  if (!rl.ok) {
+    return { ok: false, rateLimited: true, error: "Too many submissions, please try again later.", _status: 429 };
+  }
+  const ts = await verifyTurnstileIfConfigured(src?.turnstileToken, rl.ip, env);
+  if (!ts.ok) {
+    return { ok: false, error: ts.error || "Verification failed", _status: 403 };
+  }
+
+  const title = sanitizeText(src?.title, 80);
+  const ja = sanitizeText(src?.ja, 80);
+  const pref = sanitizeText(src?.pref, 24);
+  const cat = sanitizeText(src?.cat, 40) || "自然風景・公園・展望";
+  const note = sanitizeText(src?.note, 260);
+  const lat = Number(src?.lat);
+  const lng = Number(src?.lng);
+  if (!title) return { ok: false, error: "Missing spot title", _status: 400 };
+  if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < 20 || lat > 46 || lng < 122 || lng > 154) {
+    return { ok: false, error: "Coordinates must be inside Japan (lat 20–46, lng 122–154).", _status: 400 };
+  }
+
+  const rawUrl = String(src?.url || "").trim();
+  const safeUrl = /^https?:\/\//i.test(rawUrl)
+    ? rawUrl.slice(0, 350)
+    : `https://www.google.com/maps/search/?api=1&query=${lat.toFixed(6)},${lng.toFixed(6)}`;
+  const rawContributor = sanitizeText(src?.contributor, 32);
+  const rawHandle = sanitizeText(src?.contributorHandle, 40).replace(/^@+/, "");
+  const contributorLabel = rawHandle ? `@${rawHandle}` : rawContributor;
+
+  const payload = {
+    title,
+    ja,
+    pref,
+    cat,
+    lat: Number(lat.toFixed(6)),
+    lng: Number(lng.toFixed(6)),
+    url: safeUrl,
+    note,
+    by: contributorLabel,
+  };
+
+  const repo = String(env?.GITHUB_REPO || DEFAULT_GITHUB_REPO).trim() || DEFAULT_GITHUB_REPO;
+  const issueTitle = `[Spot Submission] ${title}${pref ? ` (${pref})` : ""}`;
+  const issueBody = [
+    `- **名稱**: ${title}`,
+    ja ? `- **日文名稱**: ${ja}` : "",
+    `- **地區**: ${pref || "未指定"}`,
+    `- **分類**: ${cat}`,
+    `- **座標**: \`${payload.lat}, ${payload.lng}\``,
+    `- **Google Maps**: ${safeUrl}`,
+    note ? `- **推薦理由**: ${note}` : "",
+    contributorLabel ? `- **推薦旅人**: ${contributorLabel}` : "",
+    "",
+    "```json",
+    JSON.stringify(payload, null, 2),
+    "```",
+    "",
+    "<sub>Submitted via JPGO v48 Spot Submission (label `approved` to merge via `scripts/merge_submissions.mjs`)</sub>",
+  ].filter(Boolean).join("\n");
+
+  const prefillUrl = `https://github.com/${repo}/issues/new?title=${encodeURIComponent(issueTitle)}&body=${encodeURIComponent(issueBody)}&labels=spot-submission`;
+
+  if (env?.GITHUB_REPORT_TOKEN) {
+    try {
+      const res = await fetch(`https://api.github.com/repos/${repo}/issues`, {
+        method: "POST",
+        headers: {
+          "User-Agent": "JPGO-Japan-Map/v48",
+          Authorization: `Bearer ${env.GITHUB_REPORT_TOKEN}`,
+          Accept: "application/vnd.github+json",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ title: issueTitle, body: issueBody, labels: ["spot-submission"] }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        return {
+          ok: true,
+          mode: "github_api",
+          tokenConfigured: true,
+          issueUrl: data?.html_url || prefillUrl,
+          issueNumber: data?.number || null,
+        };
+      }
+      console.error(JSON.stringify({ event: "submit_spot_github_err", status: res.status }));
+    } catch (err) {
+      console.error(JSON.stringify({ event: "submit_spot_github_err", error: String(err?.message || err) }));
+    }
+  }
+
+  return {
+    ok: true,
+    mode: "github_prefill",
+    tokenConfigured: Boolean(env?.GITHUB_REPORT_TOKEN),
+    issueUrl: prefillUrl,
+    issueTitle,
+    issueBody,
+  };
+}
+
+// ============================================================
+// 🌍 Phase 2: KV-Ready Public Itinerary Plaza (Zero-Key Graceful Fallback)
+// ============================================================
+async function readPlazaIndex(env) {
+  if (!env?.JPGO_KV || typeof env.JPGO_KV.get !== "function") return null;
+  try {
+    const raw = await env.JPGO_KV.get("plaza:index");
+    const arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr : [];
+  } catch {
+    return [];
+  }
+}
+
+async function handlePlazaPublish(src, env, _ctx, request) {
+  if (src?.website_hp) return { ok: true, mode: "ignored", kvConfigured: Boolean(env?.JPGO_KV) };
+  const rl = await checkRateLimit(request, env, "plaza-publish", 3, 10);
+  if (!rl.ok) {
+    return { ok: false, rateLimited: true, error: "Too many plaza posts, please try again later.", _status: 429 };
+  }
+  const ts = await verifyTurnstileIfConfigured(src?.turnstileToken, rl.ip, env);
+  if (!ts.ok) return { ok: false, error: ts.error || "Verification failed", _status: 403 };
+
+  const title = sanitizeText(src?.title, 60);
+  const days = Array.isArray(src?.days) ? src.days : [];
+  const validDays = days.slice(0, 15).map(d => Array.isArray(d) ? d.map(Number).filter(Number.isFinite).slice(0, 40) : []).filter(d => d.length > 0);
+  const pref = sanitizeText(src?.pref, 24);
+  const pace = Math.max(1, Math.min(30, Number(src?.pace) || 6));
+  const author = sanitizeText(src?.author, 32) || "旅人";
+  const shareQuery = String(src?.shareQuery || "").trim().slice(0, 1800);
+  if (!title || validDays.length === 0) {
+    return { ok: false, error: "Missing title or itinerary days", _status: 400 };
+  }
+
+  if (!env?.JPGO_KV || typeof env.JPGO_KV.put !== "function") {
+    return {
+      ok: true,
+      mode: "share_url_fallback",
+      kvConfigured: false,
+      message: "JPGO_KV not bound yet; share via direct itinerary URL or submit as a template.",
+    };
+  }
+
+  const id = `plz_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+  const item = {
+    id,
+    title,
+    pref,
+    dayCount: validDays.length,
+    stopCount: validDays.reduce((s, d) => s + d.length, 0),
+    pace,
+    author,
+    shareQuery,
+    likes: 0,
+    reports: 0,
+    createdAt: new Date().toISOString(),
+  };
+  const list = (await readPlazaIndex(env)) || [];
+  const updated = [item, ...list].slice(0, 80);
+  await env.JPGO_KV.put("plaza:index", JSON.stringify(updated));
+  return { ok: true, mode: "kv", kvConfigured: true, item };
+}
+
+async function handlePlazaVote(src, env, _ctx, request) {
+  const rl = await checkRateLimit(request, env, "plaza-vote", 20, 60);
+  if (!rl.ok) return { ok: false, rateLimited: true, error: "Too many votes", _status: 429 };
+  const id = sanitizeText(src?.id, 40);
+  const action = src?.action === "report" ? "report" : src?.action === "like" ? "like" : "";
+  if (!id || !action) return { ok: false, error: "Invalid vote request", _status: 400 };
+  if (!env?.JPGO_KV || typeof env.JPGO_KV.put !== "function") {
+    return { ok: false, kvConfigured: false, error: "JPGO_KV not configured yet", _status: 503 };
+  }
+  const list = (await readPlazaIndex(env)) || [];
+  const hit = list.find(x => x && x.id === id);
+  if (!hit) return { ok: false, error: "Itinerary not found", _status: 404 };
+  if (action === "like") hit.likes = (Number(hit.likes) || 0) + 1;
+  else hit.reports = (Number(hit.reports) || 0) + 1;
+  await env.JPGO_KV.put("plaza:index", JSON.stringify(list));
+  return { ok: true, kvConfigured: true, id, likes: hit.likes, reports: hit.reports, hidden: hit.reports >= 3 };
+}
+
+// ============================================================
 // #36 Dynamic SSR SEO Landing Pages + sitemap.xml + robots.txt
 // ============================================================
 function renderSeoShell({ title, desc, canonical, jsonLd, bodyHtml }) {
@@ -990,12 +1235,30 @@ const POST_ROUTES = {
   "/api/extract-spots": handleExtractSpots,
   "/api/calendar-feed": handleCalendarFeed,
   "/api/report-spot": handleReportSpot,
+  "/api/submit-spot": handleSubmitSpot,
+  "/api/plaza": handlePlazaPublish,
+  "/api/plaza-vote": handlePlazaVote,
 };
 
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const handler = POST_ROUTES[url.pathname];
+
+    if (url.pathname === "/api/plaza" && request.method === "GET") {
+      if (!env?.JPGO_KV || typeof env.JPGO_KV.get !== "function") {
+        return jsonResponse({ ok: true, kvConfigured: false, items: [] }, 200, { "Cache-Control": "no-store" });
+      }
+      const prefFilter = sanitizeText(url.searchParams.get("pref"), 24);
+      const daysFilter = Number(url.searchParams.get("days")) || 0;
+      const list = (await readPlazaIndex(env)) || [];
+      const items = list
+        .filter(x => x && (Number(x.reports) || 0) < 3)
+        .filter(x => !prefFilter || x.pref === prefFilter)
+        .filter(x => !daysFilter || Number(x.dayCount) === daysFilter)
+        .slice(0, 60);
+      return jsonResponse({ ok: true, kvConfigured: true, items }, 200, { "Cache-Control": "public, max-age=60" });
+    }
 
     if (handler) {
       if (request.method === "OPTIONS") {
@@ -1008,7 +1271,13 @@ export default {
       const { json, errorStatus, error } = await readJsonBody(request, maxBytes);
       if (errorStatus) return jsonResponse({ ok: false, error }, errorStatus);
       const out = await handler(json, env, ctx, request);
-      return jsonResponse(out);
+      const status = out && Number.isInteger(out._status) ? out._status : 200;
+      if (out && "_status" in out) {
+        const clean = { ...out };
+        delete clean._status;
+        return jsonResponse(clean, status);
+      }
+      return jsonResponse(out, status);
     }
 
     if (url.pathname === "/api/health" && request.method === "GET") {
@@ -1019,6 +1288,8 @@ export default {
         workersAiBound: Boolean(env?.AI),
         kvBound: Boolean(env?.JPGO_KV),
         githubReportConfigured: Boolean(env?.GITHUB_REPORT_TOKEN),
+        turnstileConfigured: Boolean(env?.TURNSTILE_SECRET_KEY),
+        plazaReady: Boolean(env?.JPGO_KV),
         seoPageCount: Object.keys(SEO_PREFS).length + Object.keys(SEO_COMBOS).length,
         endpoints: Object.keys(POST_ROUTES),
       }, 200, { "Cache-Control": "no-store" });
