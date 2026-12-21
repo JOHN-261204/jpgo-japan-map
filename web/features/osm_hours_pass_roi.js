@@ -404,6 +404,10 @@
       days: roi.passDaysNote,
     }) || `券價 ¥${roi.passCostJpy.toLocaleString()}（${roi.passDaysNote}）vs 預估單買 ¥${roi.estSingleFareJpy.toLocaleString()}`;
 
+    const affHtml = (activePasses[0] && window.JpgoAffiliates?.buildPassActionHtml)
+      ? window.JpgoAffiliates.buildPassActionHtml(activePasses[0], roi.verdict)
+      : "";
+
     return `
       <div class="roi-meter-box ${verdictCls}">
         <div class="roi-meter-head">
@@ -412,6 +416,7 @@
         </div>
         <div class="roi-meter-track"><div class="roi-meter-fill" style="width:${barPct}%;"></div></div>
         <div class="roi-meter-verdict">${verdictIcon} ${esc(verdictMsg)}</div>
+        ${affHtml}
       </div>
     `;
   }

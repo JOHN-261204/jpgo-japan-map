@@ -1,0 +1,128 @@
+import fs from "node:fs";
+import path from "node:path";
+
+const PLACES_JS = path.resolve("D:/Projects/japan-map/web/places_data.js");
+const OUT_JS = path.resolve("D:/Projects/japan-map/src/seo_catalog.js");
+
+const raw = fs.readFileSync(PLACES_JS, "utf8");
+const jsonStr = raw.replace(/^window\.JAPAN_PLACES\s*=\s*/, "").replace(/;\s*$/, "");
+const places = JSON.parse(jsonStr);
+
+const PREF_META = [
+  ["tokyo", "東京都", "Tokyo", "東京都", "도쿄도", "东京都", "關東"],
+  ["kyoto", "京都府", "Kyoto", "京都府", "교토부", "京都府", "關西"],
+  ["osaka", "大阪府", "Osaka", "大阪府", "오사카부", "大阪府", "關西"],
+  ["hokkaido", "北海道", "Hokkaido", "北海道", "홋카이도", "北海道", "北海道"],
+  ["fukuoka", "福岡縣", "Fukuoka", "福岡県", "후쿠오카현", "福冈县", "九州・沖繩"],
+  ["okinawa", "沖繩縣", "Okinawa", "沖縄県", "오키나와현", "冲绳县", "九州・沖繩"],
+  ["aichi", "愛知縣", "Aichi", "愛知県", "아이치현", "爱知县", "中部"],
+  ["kanagawa", "神奈川縣", "Kanagawa", "神奈川県", "가나가와현", "神奈川县", "關東"],
+  ["ishikawa", "石川縣", "Ishikawa", "石川県", "이시카와현", "石川县", "中部"],
+  ["hiroshima", "廣島縣", "Hiroshima", "広島県", "히로시마현", "广岛县", "中國"],
+  ["miyagi", "宮城縣", "Miyagi", "宮城県", "미야기현", "宫城县", "東北"],
+  ["hyogo", "兵庫縣", "Hyogo", "兵庫県", "효고현", "兵库县", "關西"],
+  ["nara", "奈良縣", "Nara", "奈良県", "나라현", "奈良县", "關西"],
+  ["nagano", "長野縣", "Nagano", "長野県", "나가노현", "长野县", "中部"],
+  ["shizuoka", "靜岡縣", "Shizuoka", "静岡県", "시즈오카현", "静冈县", "中部"],
+  ["gifu", "岐阜縣", "Gifu", "岐阜県", "기후현", "岐阜县", "中部"],
+  ["chiba", "千葉縣", "Chiba", "千葉県", "지바현", "千叶县", "關東"],
+  ["saitama", "埼玉縣", "Saitama", "埼玉県", "사이타마현", "埼玉县", "關東"],
+  ["kumamoto", "熊本縣", "Kumamoto", "熊本県", "구마모토현", "熊本县", "九州・沖繩"],
+  ["oita", "大分縣", "Oita", "大分県", "오이타현", "大分县", "九州・沖繩"],
+  ["nagasaki", "長崎縣", "Nagasaki", "長崎県", "나가사키현", "长崎县", "九州・沖繩"],
+  ["kagoshima", "鹿兒島縣", "Kagoshima", "鹿児島県", "가고시마현", "鹿儿岛县", "九州・沖繩"],
+  ["toyama", "富山縣", "Toyama", "富山県", "도야마현", "富山县", "中部"],
+  ["fukui", "福井縣", "Fukui", "福井県", "후쿠이현", "福井县", "中部"],
+  ["yamanashi", "山梨縣", "Yamanashi", "山梨県", "야마나시현", "山梨县", "中部"],
+  ["mie", "三重縣", "Mie", "三重県", "미에현", "三重县", "關西"],
+  ["shiga", "滋賀縣", "Shiga", "滋賀県", "시가현", "滋贺县", "關西"],
+  ["wakayama", "和歌山縣", "Wakayama", "和歌山県", "와카야마현", "和歌山县", "關西"],
+  ["okayama", "岡山縣", "Okayama", "岡山県", "오카야마현", "冈山县", "中國"],
+  ["tottori", "鳥取縣", "Tottori", "鳥取県", "돗토리현", "鸟取县", "中國"],
+  ["shimane", "島根縣", "Shimane", "島根県", "시마네현", "岛根县", "中國"],
+  ["yamaguchi", "山口縣", "Yamaguchi", "山口県", "야마구치현", "山口县", "中國"],
+  ["kagawa", "香川縣", "Kagawa", "香川県", "가가와현", "香川县", "四國"],
+  ["ehime", "愛媛縣", "Ehime", "愛媛県", "에히메현", "爱媛县", "四國"],
+  ["kochi", "高知縣", "Kochi", "高知県", "고치현", "高知县", "四國"],
+  ["tokushima", "德島縣", "Tokushima", "徳島県", "도쿠시마현", "德岛县", "四國"],
+  ["aomori", "青森縣", "Aomori", "青森県", "아오모리현", "青森县", "東北"],
+  ["iwate", "岩手縣", "Iwate", "岩手県", "이와테현", "岩手县", "東北"],
+  ["akita", "秋田縣", "Akita", "秋田県", "아키타현", "秋田县", "東北"],
+  ["yamagata", "山形縣", "Yamagata", "山形県", "야마가타현", "山形县", "東北"],
+  ["fukushima", "福島縣", "Fukushima", "福島県", "후쿠시마현", "福岛县", "東北"],
+  ["ibaraki", "茨城縣", "Ibaraki", "茨城県", "이바라키현", "茨城县", "關東"],
+  ["tochigi", "栃木縣", "Tochigi", "栃木県", "도치기현", "栃木县", "關東"],
+  ["gunma", "群馬縣", "Gunma", "群馬県", "군마현", "群马县", "關東"],
+  ["niigata", "新潟縣", "Niigata", "新潟県", "니가타현", "新潟县", "中部"],
+  ["saga", "佐賀縣", "Saga", "佐賀県", "사가현", "佐贺县", "九州・沖繩"],
+  ["miyazaki", "宮崎縣", "Miyazaki", "宮崎県", "미야자키현", "宫崎县", "九州・沖繩"],
+];
+
+const CAT_META = [
+  ["ramen", "拉麵・麵類", "拉麵與麵類", "Ramen & Noodles", "ラーメン・麺類", "라멘·면류", "拉面与面类", "🍜"],
+  ["yakiniku", "燒肉・肉料理・炸物", "燒肉與肉料理", "Yakiniku & Meat", "焼肉・肉料理", "야키니쿠·고기", "烧肉与肉料理", "🍖"],
+  ["sushi", "壽司・海鮮・和食・餐酒", "壽司海鮮與和食", "Sushi, Seafood & Izakaya", "寿司・海鮮・和食", "스시·해산물·일식", "寿司海鲜与和食", "🍣"],
+  ["cafe", "咖啡・甜點・烘焙", "咖啡甜點與烘焙", "Cafe, Sweets & Bakery", "カフェ・スイーツ", "카페·디저트·베이커리", "咖啡甜点与烘焙", "☕"],
+  ["onsen", "溫泉・住宿飯店", "溫泉與住宿", "Onsen & Stays", "温泉・ホテル", "온천·숙소", "温泉与住宿", "♨️"],
+  ["temple", "神社・寺廟・城堡・文化", "神社寺廟與文化", "Shrines, Temples & Culture", "神社・寺社・城", "신사·사찰·문화", "神社寺庙与文化", "⛩️"],
+  ["nature", "自然風景・公園・展望", "自然風景與展望", "Nature, Parks & Views", "自然・公園・展望", "자연·공원·전망대", "自然风景与展望", "🏔️"],
+  ["shopping", "購物・古著・選物・商圈", "購物古著與商圈", "Shopping & Vintage", "ショッピング・古着", "쇼핑·빈티지·상권", "购物古着与商圈", "🛍️"],
+];
+
+function scoreSpot(p) {
+  let s = 0;
+  if (p.oh) s += 4;
+  if (p.im) s += 3;
+  if (p.ws) s += 2;
+  if (p.cu) s += 2;
+  if (p.n) s += 2;
+  if (p.ja) s += 1;
+  if (p.d) s -= 3;
+  return s;
+}
+
+function slimSpot(p) {
+  const o = { id: p.id, t: p.t, la: p.la, ln: p.ln };
+  if (p.ja) o.ja = p.ja;
+  if (p.cu) o.cu = p.cu;
+  if (p.oh) o.oh = p.oh;
+  if (p.u) o.u = p.u;
+  return o;
+}
+
+const SEO_PREFS = {};
+const SEO_CATS = {};
+const SEO_COMBOS = {};
+
+for (const [slug, rawCat, zh, en, ja, ko, zhCN, icon] of CAT_META) {
+  SEO_CATS[slug] = { slug, rawCat, zh, en, ja, ko, zhCN, icon };
+}
+
+for (const [slug, zh, en, ja, ko, zhCN, region] of PREF_META) {
+  const pSpots = places
+    .filter(p => p.p === zh)
+    .sort((a, b) => scoreSpot(b) - scoreSpot(a));
+  SEO_PREFS[slug] = {
+    slug, zh, en, ja, ko, zhCN, region,
+    count: pSpots.length,
+    topSpots: pSpots.slice(0, 12).map(slimSpot),
+  };
+  for (const [cSlug, rawCat] of CAT_META) {
+    const cSpots = pSpots.filter(p => p.c === rawCat);
+    if (cSpots.length >= 3) {
+      SEO_COMBOS[`${slug}/${cSlug}`] = {
+        count: cSpots.length,
+        spots: cSpots.slice(0, 10).map(slimSpot),
+      };
+    }
+  }
+}
+
+const out = `// Auto-generated by scripts/build_seo_catalog.mjs — DO NOT EDIT BY HAND
+export const SEO_TOTAL_PLACES = ${places.length};
+export const SEO_PREFS = ${JSON.stringify(SEO_PREFS)};
+export const SEO_CATS = ${JSON.stringify(SEO_CATS)};
+export const SEO_COMBOS = ${JSON.stringify(SEO_COMBOS)};
+`;
+fs.writeFileSync(OUT_JS, out, "utf8");
+console.log(`Generated seo_catalog.js: ${Object.keys(SEO_PREFS).length} prefs, ${Object.keys(SEO_CATS).length} cats, ${Object.keys(SEO_COMBOS).length} combos, ${Buffer.byteLength(out)} bytes`);

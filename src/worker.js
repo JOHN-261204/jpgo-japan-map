@@ -1,5 +1,13 @@
-const CACHE_VERSION = "v43";
+import { SEO_PREFS, SEO_CATS, SEO_COMBOS, SEO_TOTAL_PLACES } from "./seo_catalog.js";
+
+// Optional future bindings/secrets (safe zero-key fallbacks active by default):
+// - KV namespace binding "JPGO_KV" (#23 webcal:// live calendar subscription feed)
+// - Worker secret "GITHUB_REPORT_TOKEN" (#39 automatic GitHub Issue creation for spot reports)
+// - Optional var "GITHUB_REPO" (default: "JOHN-261204/jpgo-japan-map")
+const CACHE_VERSION = "v44";
 const MAX_BODY_BYTES = 20000;
+const MAX_CAL_BODY_BYTES = 65536;
+const DEFAULT_GITHUB_REPO = "JOHN-261204/jpgo-japan-map";
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
@@ -32,7 +40,21 @@ function sanitizeText(val, maxLen) {
 }
 
 function normLang(val) {
-  return val === "en" || val === "ja" ? val : "zh";
+  if (val === "en" || val === "ja" || val === "ko" || val === "zh-CN") return val;
+  return "zh";
+}
+
+function escHtml(s) {
+  return String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+}
+
+function randomShortToken(len = 10) {
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
+  const buf = new Uint8Array(len);
+  crypto.getRandomValues(buf);
+  let out = "";
+  for (let i = 0; i < len; i++) out += alphabet[buf[i] % alphabet.length];
+  return out;
 }
 
 function cleanPlainText(raw, minLen = 20, maxLen = 460) {
@@ -224,11 +246,11 @@ async function runThreeTierAi({ cachePrefix, payloadObj, ttlSeconds, sysPrompt, 
   return outBody;
 }
 
-async function readJsonBody(request) {
+async function readJsonBody(request, maxBytes = MAX_BODY_BYTES) {
   const clHeader = Number(request.headers.get("content-length") || 0);
-  if (clHeader > MAX_BODY_BYTES) return { errorStatus: 413, error: "Payload too large" };
+  if (clHeader > maxBytes) return { errorStatus: 413, error: "Payload too large" };
   const rawText = await request.text();
-  if (rawText.length > MAX_BODY_BYTES) return { errorStatus: 413, error: "Payload too large" };
+  if (rawText.length > maxBytes) return { errorStatus: 413, error: "Payload too large" };
   try {
     const json = JSON.parse(rawText);
     return { json: json && typeof json === "object" ? json : {} };
@@ -292,7 +314,11 @@ async function handleTripSummary(src, env, ctx) {
     ? "You are a concise Japanese travel magazine editor. Write ONLY 2–3 engaging sentences (45–80 words total) summarizing the trip's concept, airport/stay flow, pass/drive advantage, and 2–3 concrete highlight stops. No bullets, no heading, no disclaimers."
     : lang === "ja"
       ? "あなたは洗練された日本の旅行雑誌編集者です。発着空港・宿泊先・パス／ドライブや見どころ2〜3件に触れた魅力的な紹介文を、110〜175文字の2〜3文のみで出力してください。箇条書き・見出しは禁止です。"
-      : "你是精煉的日本旅遊雜誌編輯。請用繁體中文輸出 2 至 3 句（總長 110–175 字）有畫面感的遊玩概念簡介，自然帶出起訖機場、住宿流線、套票／自駕優勢與 2–3 個亮點景點美食。禁止條列符號或標題前綴。";
+      : lang === "ko"
+        ? "당신은 감각적인 일본 여행 매거진 에디터입니다. 공항/숙소 동선, 패스 또는 렌터카 장점, 대표 명소 2~3곳을 자연스럽게 담아 한국어 2~3문장(90~160자)으로만 작성하세요. 글머리 기호나 제목은 금지합니다."
+        : lang === "zh-CN"
+          ? "你是精炼的日本旅游杂志编辑。请用简体中文输出 2 至 3 句（总长 110–175 字）有画面感的游玩概念简介，自然带出起讫机场、住宿流线、套票／自驾优势与 2–3 个亮点景点美食。禁止条列符号或标题前缀。"
+          : "你是精煉的日本旅遊雜誌編輯。請用繁體中文輸出 2 至 3 句（總長 110–175 字）有畫面感的遊玩概念簡介，自然帶出起訖機場、住宿流線、套票／自駕優勢與 2–3 個亮點景點美食。禁止條列符號或標題前綴。";
 
   return runThreeTierAi({
     cachePrefix: "trip-summary",
@@ -339,7 +365,11 @@ async function handlePlaceTip(src, env, ctx) {
     ? "You are a savvy Japan travel insider. Output ONLY 1–2 crisp sentences (25–48 words) giving a signature dish or highlight + 1 timing/queue/pitfall tip for this spot. No bullets, no markdown."
     : lang === "ja"
       ? "あなたは通の日本旅行ガイドです。このスポットの名物・見どころと混雑回避・時間帯のコツを、60〜105文字の1〜2文だけで出力してください。箇条書きや記号は禁止。"
-      : "你是內行的日本旅人。請用繁體中文輸出 1 至 2 句（共 60–105 字）實用攻略：點出最值得點／看的一項招牌特色＋一個避開排隊或最佳造訪時段提醒。禁止條列與標題。";
+      : lang === "ko"
+        ? "당신은 일본 현지 여행 고수입니다. 대표 메뉴/볼거리와 웨이팅 회피 또는 추천 시간대 팁을 한국어 1~2문장(50~95자)으로만 작성하세요. 글머리 기호나 마크다운 금지."
+        : lang === "zh-CN"
+          ? "你是内行的日本旅人。请用简体中文输出 1 至 2 句（共 60–105 字）实用攻略：点出最值得点／看的一项招牌特色＋一个避开排队或最佳造访时段提醒。禁止条列与标题。"
+          : "你是內行的日本旅人。請用繁體中文輸出 1 至 2 句（共 60–105 字）實用攻略：點出最值得點／看的一項招牌特色＋一個避開排隊或最佳造訪時段提醒。禁止條列與標題。";
 
   return runThreeTierAi({
     cachePrefix: "place-tip",
@@ -449,7 +479,11 @@ async function handleDayTransit(src, env, ctx) {
     ? "You are a Japanese transit strategist. Write ONLY 2–3 crisp sentences (40–75 words) recommending the main train/subway/bus lines (or driving/parking tips if self-drive) for this day's route, plus whether the pass pays off today or if an extra fare leg is likely."
     : lang === "ja"
       ? "あなたは日本の交通プランナーです。この日の主要移動路線（JR・地下鉄・バス、またはドライブ駐車コツ）と、パスの元が取れるか・追加運賃区間があるかを100〜160文字の2〜3文で簡潔に答えてください。"
-      : "你是日本交通精算達人。請用繁體中文輸出 2 至 3 句（共 100–160 字），指出本日建議主力鐵道／地鐵／巴士接駁方向（若為自駕則給國道／停車重點），並評估今天用該套票是否划算或哪一段可能需補票。禁止條列或標題。";
+      : lang === "ko"
+        ? "당신은 일본 교통 전략가입니다. 오늘 이동의 핵심 철도/지하철/버스 노선(렌터카라면 도로/주차 팁)과 패스 본전 여부·추가 요금 구간을 한국어 2~3문장(80~140자)으로 간결히 답하세요."
+        : lang === "zh-CN"
+          ? "你是日本交通精算达人。请用简体中文输出 2 至 3 句（共 100–160 字），指出本日建议主力铁道／地铁／巴士接驳方向（若为自驾则给国道／停车重点），并评估今天用该套票是否划算或哪一段可能需补票。禁止条列或标题。"
+          : "你是日本交通精算達人。請用繁體中文輸出 2 至 3 句（共 100–160 字），指出本日建議主力鐵道／地鐵／巴士接駁方向（若為自駕則給國道／停車重點），並評估今天用該套票是否划算或哪一段可能需補票。禁止條列或標題。";
 
   return runThreeTierAi({
     cachePrefix: "day-transit",
@@ -494,7 +528,7 @@ async function handleRainSwap(src, env, ctx) {
     ...candidates.map(c => `- id=${c.id}: ${c.name} [${c.cat}, ${c.distKm} km]`),
   ].join("\n");
 
-  const reasonLang = lang === "en" ? "English (12–24 words)" : (lang === "ja" ? "日本語（20〜40文字）" : "繁體中文（18–38字）");
+  const reasonLang = lang === "en" ? "English (12–24 words)" : lang === "ja" ? "日本語（20〜40文字）" : lang === "ko" ? "한국어(18~36자)" : lang === "zh-CN" ? "简体中文（18–38字）" : "繁體中文（18–38字）";
   const sysPrompt = `Pick the single best indoor backup candidate for a rainy or tired moment based on slot and distance. Output ONLY strict JSON: {"chosenId": <exact id from list>, "reason": "<short practical reason in ${reasonLang}>"}.`;
 
   return runThreeTierAi({
@@ -523,7 +557,7 @@ async function handlePhraseCard(src, env, ctx) {
   const cuisine = sanitizeText(src.cuisine, 40);
   const payload = { lang, cat, cuisine };
 
-  const meaningLang = lang === "en" ? "English" : (lang === "ja" ? "簡単な日本語解説" : "繁體中文");
+  const meaningLang = lang === "en" ? "English" : lang === "ja" ? "簡単な日本語解説" : lang === "ko" ? "한국어" : lang === "zh-CN" ? "简体中文" : "繁體中文";
   const sysPrompt = `Create 3 practical point-and-show Japanese travel phrases for a visitor at this venue category: "${cat}"${cuisine ? ` (${cuisine})` : ""}. Output ONLY strict JSON: {"phrases":[{"ja":"<polite Japanese with kanji/kana>","romaji":"<simple romaji>","meaning":"<meaning in ${meaningLang}>"},...]} with exactly 3 items.`;
 
   return runThreeTierAi({
@@ -673,6 +707,278 @@ async function handleExtractSpots(src, env, ctx) {
   });
 }
 
+// ============================================================
+// #23 Webcal Live Calendar Feed (KV-ready + Stateless Fallback)
+// ============================================================
+async function handleCalendarFeed(src, env, _ctx, request) {
+  const title = sanitizeText(src?.title, 80) || "JPGO Japan Trip";
+  const icsText = String(src?.icsText || "").trim();
+  if (!icsText.startsWith("BEGIN:VCALENDAR") || !icsText.includes("END:VCALENDAR")) {
+    return { ok: false, error: "Invalid iCalendar payload" };
+  }
+  const hasKv = Boolean(env?.JPGO_KV && typeof env.JPGO_KV.put === "function");
+  if (!hasKv) {
+    return {
+      ok: true,
+      mode: "stateless",
+      kvConfigured: false,
+      fallbackAction: "download_ics",
+      message: "JPGO_KV is not bound yet; use direct .ics download or bind JPGO_KV in wrangler.jsonc to enable webcal:// live subscriptions.",
+    };
+  }
+  const id = randomShortToken(10);
+  await env.JPGO_KV.put(`cal:${id}`, `${icsText}\r\n`, {
+    expirationTtl: 15552000, // 180 days
+    metadata: { title, createdAt: new Date().toISOString() },
+  });
+  const origin = new URL(request.url).origin;
+  const feedUrl = `${origin}/cal/${id}.ics`;
+  const webcalUrl = feedUrl.replace(/^https?:\/\//i, "webcal://");
+  return { ok: true, mode: "kv", kvConfigured: true, id, feedUrl, webcalUrl };
+}
+
+// ============================================================
+// #39 Spot Error Report (GitHub Token-ready + Prefill Fallback)
+// ============================================================
+const VALID_REPORT_REASONS = {
+  closed: "已歇業／永久關閉",
+  hours: "營業時間有誤",
+  moved: "地址或座標搬遷",
+  wrong_cat: "分類錯誤",
+  other: "其他問題",
+};
+
+async function handleReportSpot(src, env) {
+  if (src?.website_hp) return { ok: true, mode: "ignored", tokenConfigured: false }; // Honeypot
+  const placeId = Number(src?.placeId) || 0;
+  const placeTitle = sanitizeText(src?.placeTitle, 80);
+  const pref = sanitizeText(src?.pref, 24);
+  const reasonKey = src?.reason in VALID_REPORT_REASONS ? src.reason : "other";
+  const reasonLabel = VALID_REPORT_REASONS[reasonKey];
+  const detail = sanitizeText(src?.detail, 400);
+  const mapsUrl = /^https:\/\//i.test(String(src?.mapsUrl || "")) ? String(src.mapsUrl).slice(0, 300) : "";
+  if (!placeTitle) return { ok: false, error: "Missing placeTitle" };
+
+  const repo = String(env?.GITHUB_REPO || DEFAULT_GITHUB_REPO).trim() || DEFAULT_GITHUB_REPO;
+  const issueTitle = `[景點回報] ${placeTitle} (${reasonLabel})`;
+  const issueBody = [
+    `- **ID**: \`${placeId || "N/A"}\``,
+    `- **名稱**: ${placeTitle}`,
+    `- **地區**: ${pref || "N/A"}`,
+    `- **問題類型**: ${reasonLabel}`,
+    detail ? `- **補充說明**: ${detail}` : "",
+    mapsUrl ? `- **Google Maps**: ${mapsUrl}` : "",
+    "",
+    "<sub>Submitted via JPGO v44 Spot Report</sub>",
+  ].filter(Boolean).join("\n");
+
+  const prefillUrl = `https://github.com/${repo}/issues/new?title=${encodeURIComponent(issueTitle)}&body=${encodeURIComponent(issueBody)}`;
+
+  if (env?.GITHUB_REPORT_TOKEN) {
+    try {
+      const res = await fetch(`https://api.github.com/repos/${repo}/issues`, {
+        method: "POST",
+        headers: {
+          "User-Agent": "JPGO-Japan-Map/v44",
+          Authorization: `Bearer ${env.GITHUB_REPORT_TOKEN}`,
+          Accept: "application/vnd.github+json",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ title: issueTitle, body: issueBody, labels: ["spot-report"] }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        return {
+          ok: true,
+          mode: "github_api",
+          tokenConfigured: true,
+          issueUrl: data?.html_url || prefillUrl,
+          issueNumber: data?.number || null,
+        };
+      }
+      console.error(JSON.stringify({ event: "report_spot_github_err", status: res.status }));
+    } catch (err) {
+      console.error(JSON.stringify({ event: "report_spot_github_err", error: String(err?.message || err) }));
+    }
+  }
+
+  return {
+    ok: true,
+    mode: "github_prefill",
+    tokenConfigured: Boolean(env?.GITHUB_REPORT_TOKEN),
+    issueUrl: prefillUrl,
+    issueTitle,
+    issueBody,
+  };
+}
+
+// ============================================================
+// #36 Dynamic SSR SEO Landing Pages + sitemap.xml + robots.txt
+// ============================================================
+function renderSeoShell({ title, desc, canonical, jsonLd, bodyHtml }) {
+  return `<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>${escHtml(title)}</title>
+  <meta name="description" content="${escHtml(desc)}" />
+  <link rel="canonical" href="${escHtml(canonical)}" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="${escHtml(title)}" />
+  <meta property="og:description" content="${escHtml(desc)}" />
+  <meta property="og:url" content="${escHtml(canonical)}" />
+  ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, "\\u003c")}</script>` : ""}
+  <style>
+    body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC",sans-serif;background:#f8fafc;color:#0f172a;line-height:1.55;}
+    header{background:linear-gradient(135deg,#0284c7,#2563eb);color:#fff;padding:24px 18px;}
+    header .wrap,main{max-width:920px;margin:0 auto;}
+    main{padding:18px;}
+    a{color:#0284c7;text-decoration:none;}
+    .cta{display:inline-block;margin-top:12px;background:#fff;color:#0369a1;font-weight:800;padding:10px 18px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.15);}
+    .crumb{font-size:13px;opacity:.9;margin-bottom:8px;}
+    .crumb a{color:#e0f2fe;}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin:14px 0;}
+    .card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:13px;box-shadow:0 1px 3px rgba(15,23,42,.04);}
+    .card h3{margin:0 0 4px;font-size:16px;}
+    .meta{font-size:12px;color:#475569;margin-bottom:6px;}
+    .pills{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;}
+    .pill{background:#fff;border:1px solid #cbd5e1;border-radius:999px;padding:4px 11px;font-size:13px;font-weight:600;}
+    footer{margin-top:28px;padding:16px 0;border-top:1px solid #e2e8f0;font-size:12px;color:#64748b;}
+  </style>
+</head>
+<body>
+  ${bodyHtml}
+</body>
+</html>`;
+}
+
+function renderSeoSpotCards(spots) {
+  return `<div class="grid">${spots.map(s => {
+    const mapUrl = s.u || `https://www.google.com/maps/search/?api=1&query=${s.la},${s.ln}`;
+    return `<article class="card">
+      <h3>${escHtml(s.t)}</h3>
+      ${s.ja && s.ja !== s.t ? `<div class="meta">${escHtml(s.ja)}</div>` : ""}
+      <div class="meta">${s.cu ? `🍴 ${escHtml(s.cu)} · ` : ""}${s.oh ? `🕒 ${escHtml(s.oh.slice(0, 48))}` : `${s.la.toFixed(4)}, ${s.ln.toFixed(4)}`}</div>
+      <div style="display:flex;gap:10px;font-size:12.5px;font-weight:700;">
+        <a href="/?spot=${encodeURIComponent(String(s.id))}">📍 在地圖查看</a>
+        <a href="${escHtml(mapUrl)}" target="_blank" rel="noopener noreferrer">🧭 Google Maps ↗</a>
+      </div>
+    </article>`;
+  }).join("")}</div>`;
+}
+
+function handleSeoRoute(pathname, origin) {
+  const clean = pathname.replace(/\/+$/, "") || "/";
+  if (clean === "/robots.txt") {
+    return new Response(`User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n`, {
+      status: 200,
+      headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=86400" },
+    });
+  }
+
+  if (clean === "/sitemap.xml") {
+    const urls = [`${origin}/`, `${origin}/guide`];
+    Object.keys(SEO_PREFS).forEach(slug => urls.push(`${origin}/${slug}`));
+    Object.keys(SEO_COMBOS).forEach(key => urls.push(`${origin}/${key}`));
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${escHtml(u)}</loc></url>`).join("\n")}\n</urlset>\n`;
+    return new Response(xml, {
+      status: 200,
+      headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600, s-maxage=86400" },
+    });
+  }
+
+  if (clean === "/guide") {
+    const prefLinks = Object.values(SEO_PREFS).map(pr => `<a class="pill" href="/${pr.slug}">${escHtml(pr.zh)} (${pr.count})</a>`).join("");
+    const popularCombos = ["tokyo/ramen", "kyoto/temple", "osaka/yakiniku", "hokkaido/sushi", "fukuoka/ramen", "kyoto/cafe", "okinawa/nature", "tokyo/shopping"]
+      .filter(k => SEO_COMBOS[k])
+      .map(k => {
+        const [ps, cs] = k.split("/");
+        return `<a class="pill" href="/${k}">${SEO_CATS[cs].icon} ${escHtml(SEO_PREFS[ps].zh)} ${escHtml(SEO_CATS[cs].zh)} (${SEO_COMBOS[k].count})</a>`;
+      }).join("");
+    const html = renderSeoShell({
+      title: `全日本 47 都道府縣景點美食攻略索引｜JPGO 日本玩爆地圖`,
+      desc: `收錄全日本 47 都道府縣共 ${SEO_TOTAL_PLACES} 個精選景點、拉麵、咖啡、神社與溫泉，一鍵開啟互動地圖與免費自動排程。`,
+      canonical: `${origin}/guide`,
+      jsonLd: { "@context": "https://schema.org", "@type": "CollectionPage", name: "JPGO Japan 47 Prefectures Guide", url: `${origin}/guide` },
+      bodyHtml: `<header><div class="wrap"><div class="crumb"><a href="/">JPGO 日本玩爆地圖</a> / 全日本攻略索引</div><h1>🇯🇵 全日本 47 都道府縣攻略索引</h1><p>收錄 ${SEO_TOTAL_PLACES.toLocaleString()} 個精選景點美食與 ${Object.keys(SEO_COMBOS).length} 個主題專頁，免登入一鍵排行程。</p><a class="cta" href="/">🗺️ 開啟互動地圖 →</a></div></header><main><h2>🔥 熱門主題直達</h2><div class="pills">${popularCombos}</div><h2>🗾 依都道府縣瀏覽</h2><div class="pills">${prefLinks}</div><footer>JPGO｜日本玩爆地圖 · 資料來源：© OpenStreetMap contributors / Wikimedia Commons</footer></main>`,
+    });
+    return new Response(html, {
+      status: 200,
+      headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=3600, s-maxage=86400" },
+    });
+  }
+
+  const parts = clean.slice(1).split("/");
+  if (parts.length === 1 && SEO_PREFS[parts[0]]) {
+    const pr = SEO_PREFS[parts[0]];
+    const catLinks = Object.values(SEO_CATS)
+      .filter(c => SEO_COMBOS[`${pr.slug}/${c.slug}`])
+      .map(c => `<a class="pill" href="/${pr.slug}/${c.slug}">${c.icon} ${escHtml(c.zh)} (${SEO_COMBOS[`${pr.slug}/${c.slug}`].count})</a>`).join("");
+    const canonical = `${origin}/${pr.slug}`;
+    const mapHref = `/?pref=${encodeURIComponent(pr.zh)}`;
+    const html = renderSeoShell({
+      title: `${pr.zh}精選景點美食地圖（${pr.count} 處）｜JPGO 日本玩爆地圖`,
+      desc: `精選日本${pr.zh}（${pr.en} / ${pr.ja}）共 ${pr.count} 個必去景點、美食、咖啡與溫泉，支援免費套票回本試算與一鍵路線規劃。`,
+      canonical,
+      jsonLd: {
+        "@context": "https://schema.org",
+        "@type": "ItemList",
+        name: `${pr.zh} 景點美食推薦`,
+        numberOfItems: pr.topSpots.length,
+        itemListElement: pr.topSpots.map((s, i) => ({ "@type": "ListItem", position: i + 1, name: s.t, url: `${origin}/?spot=${s.id}` })),
+      },
+      bodyHtml: `<header><div class="wrap"><div class="crumb"><a href="/">JPGO</a> / <a href="/guide">攻略索引</a> / ${escHtml(pr.zh)}</div><h1>${escHtml(pr.zh)}｜精選景點美食推薦 (${pr.count} 處)</h1><p>${escHtml(pr.en)} · ${escHtml(pr.ja)} · ${escHtml(pr.ko)} — 免登入一鍵開啟互動地圖、自動排行程與匯出 .ics 行事曆。</p><a class="cta" href="${escHtml(mapHref)}">🗺️ 在 JPGO 互動地圖開啟並自動排程 →</a></div></header><main>${catLinks ? `<h2>🏷️ ${escHtml(pr.zh)}主題分類</h2><div class="pills">${catLinks}</div>` : ""}<h2>⭐ 精選代表地標</h2>${renderSeoSpotCards(pr.topSpots)}<footer><a href="/guide">← 返回全部 47 都道府縣攻略索引</a></footer></main>`,
+    });
+    return new Response(html, {
+      status: 200,
+      headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=3600, s-maxage=86400" },
+    });
+  }
+
+  if (parts.length === 2 && SEO_PREFS[parts[0]] && SEO_CATS[parts[1]] && SEO_COMBOS[`${parts[0]}/${parts[1]}`]) {
+    const pr = SEO_PREFS[parts[0]];
+    const cat = SEO_CATS[parts[1]];
+    const combo = SEO_COMBOS[`${parts[0]}/${parts[1]}`];
+    const canonical = `${origin}/${pr.slug}/${cat.slug}`;
+    const mapHref = `/?pref=${encodeURIComponent(pr.zh)}&cat=${encodeURIComponent(cat.rawCat)}`;
+    const otherCats = Object.values(SEO_CATS)
+      .filter(c => c.slug !== cat.slug && SEO_COMBOS[`${pr.slug}/${c.slug}`])
+      .map(c => `<a class="pill" href="/${pr.slug}/${c.slug}">${c.icon} ${escHtml(c.zh)}</a>`).join("");
+    const html = renderSeoShell({
+      title: `${pr.zh}${cat.zh}推薦（精選 ${combo.count} 間）｜JPGO 日本玩爆地圖`,
+      desc: `收錄日本${pr.zh}${cat.zh}（${pr.en} ${cat.en}）共 ${combo.count} 處精選名單，附 Google Maps 座標、營業時間與一鍵自動順路排程。`,
+      canonical,
+      jsonLd: {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "JPGO", item: `${origin}/` },
+              { "@type": "ListItem", position: 2, name: pr.zh, item: `${origin}/${pr.slug}` },
+              { "@type": "ListItem", position: 3, name: cat.zh, item: canonical },
+            ],
+          },
+          {
+            "@type": "ItemList",
+            name: `${pr.zh} ${cat.zh}`,
+            numberOfItems: combo.spots.length,
+            itemListElement: combo.spots.map((s, i) => ({ "@type": "ListItem", position: i + 1, name: s.t, url: `${origin}/?spot=${s.id}` })),
+          },
+        ],
+      },
+      bodyHtml: `<header><div class="wrap"><div class="crumb"><a href="/">JPGO</a> / <a href="/guide">攻略索引</a> / <a href="/${pr.slug}">${escHtml(pr.zh)}</a> / ${escHtml(cat.zh)}</div><h1>${cat.icon} ${escHtml(pr.zh)}・${escHtml(cat.zh)}推薦 (${combo.count} 處)</h1><p>${escHtml(pr.en)} ${escHtml(cat.en)} · ${escHtml(pr.ja)} ${escHtml(cat.ja)} · ${escHtml(pr.ko)} ${escHtml(cat.ko)}</p><a class="cta" href="${escHtml(mapHref)}">🗺️ 在 JPGO 地圖篩選「${escHtml(pr.zh)} × ${escHtml(cat.zh)}」→</a></div></header><main><h2>⭐ 精選清單</h2>${renderSeoSpotCards(combo.spots)}${otherCats ? `<h2>🔎 瀏覽${escHtml(pr.zh)}其他分類</h2><div class="pills">${otherCats}</div>` : ""}<footer><a href="/${pr.slug}">← 返回${escHtml(pr.zh)}總覽</a> · <a href="/guide">全日本 47 縣索引</a></footer></main>`,
+    });
+    return new Response(html, {
+      status: 200,
+      headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=3600, s-maxage=86400" },
+    });
+  }
+
+  return null;
+}
+
 const POST_ROUTES = {
   "/api/trip-summary": handleTripSummary,
   "/api/place-tip": handlePlaceTip,
@@ -682,6 +988,8 @@ const POST_ROUTES = {
   "/api/phrase-card": handlePhraseCard,
   "/api/resolve-stay-url": handleResolveStayUrl,
   "/api/extract-spots": handleExtractSpots,
+  "/api/calendar-feed": handleCalendarFeed,
+  "/api/report-spot": handleReportSpot,
 };
 
 export default {
@@ -696,9 +1004,10 @@ export default {
       if (request.method !== "POST") {
         return jsonResponse({ ok: false, error: "Method not allowed" }, 405);
       }
-      const { json, errorStatus, error } = await readJsonBody(request);
+      const maxBytes = url.pathname === "/api/calendar-feed" ? MAX_CAL_BODY_BYTES : MAX_BODY_BYTES;
+      const { json, errorStatus, error } = await readJsonBody(request, maxBytes);
       if (errorStatus) return jsonResponse({ ok: false, error }, errorStatus);
-      const out = await handler(json, env, ctx);
+      const out = await handler(json, env, ctx, request);
       return jsonResponse(out);
     }
 
@@ -708,8 +1017,34 @@ export default {
         version: CACHE_VERSION,
         geminiConfigured: Boolean(env?.GEMINI_API_KEY),
         workersAiBound: Boolean(env?.AI),
+        kvBound: Boolean(env?.JPGO_KV),
+        githubReportConfigured: Boolean(env?.GITHUB_REPORT_TOKEN),
+        seoPageCount: Object.keys(SEO_PREFS).length + Object.keys(SEO_COMBOS).length,
         endpoints: Object.keys(POST_ROUTES),
       });
+    }
+
+    // #23 webcal:// live calendar GET endpoint
+    const calMatch = /^\/cal\/([A-Za-z0-9_-]{6,32})\.ics$/.exec(url.pathname);
+    if (calMatch && request.method === "GET") {
+      if (!env?.JPGO_KV || typeof env.JPGO_KV.get !== "function") {
+        return jsonResponse({ ok: false, kvConfigured: false, error: "Calendar subscription KV not configured yet" }, 503);
+      }
+      const ics = await env.JPGO_KV.get(`cal:${calMatch[1]}`);
+      if (!ics) return new Response("Calendar not found", { status: 404 });
+      return new Response(ics, {
+        status: 200,
+        headers: {
+          "Content-Type": "text/calendar; charset=utf-8",
+          "Cache-Control": "public, max-age=300",
+        },
+      });
+    }
+
+    // #36 Dynamic SSR SEO landing pages + sitemap.xml + robots.txt
+    if (request.method === "GET" || request.method === "HEAD") {
+      const seoRes = handleSeoRoute(url.pathname, url.origin);
+      if (seoRes) return seoRes;
     }
 
     if (env?.ASSETS && typeof env.ASSETS.fetch === "function") {

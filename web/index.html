@@ -3376,6 +3376,32 @@
     .allergy-chip { padding: 5px 9px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 11.5px; font-weight: 700; cursor: pointer; }
     .allergy-chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
     .detail-access-badges { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+
+    /* v44 Embed iframe mode + Affiliate ROI row */
+    .roi-aff-row { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 6px; padding-top: 5px; border-top: 1px dashed var(--border); }
+    .roi-aff-note { font-size: 10px; color: var(--muted); }
+    html.jpgo-embed-mode .top-float-bar .icon-btn#btnInstallApp,
+    html.jpgo-embed-mode .top-float-bar .icon-btn#btnGithub,
+    html.jpgo-embed-mode .changelog-card,
+    html.jpgo-embed-mode .mobile-tabbar { display: none !important; }
+    html.jpgo-embed-map-only .app-sheet,
+    html.jpgo-embed-map-only .expand-panel-btn,
+    html.jpgo-embed-map-only .mobile-tabbar { display: none !important; }
+    .jpgo-embed-badge {
+      position: fixed;
+      right: 10px;
+      bottom: 10px;
+      z-index: 1200;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.88);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      text-decoration: none;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
   </style>
 </head>
 <body>
@@ -3389,10 +3415,12 @@
         <input id="searchInput" type="text" data-i18n-placeholder="searchPlaceholder" placeholder="搜尋店名、都道府縣、料理、筆記（例：拉麵、京都）..." />
         <button class="search-clear" id="searchClear" type="button" data-i18n-title="clearSearch" title="清除搜尋">✕</button>
       </div>
-      <select class="lang-select" id="langSelect" data-i18n-title="langToggleTitle" title="切換語言 (繁中 / EN / 日本語)" aria-label="Language">
+      <select class="lang-select" id="langSelect" data-i18n-title="langToggleTitle" title="切換語言 (繁中 / 简中 / EN / 日本語 / 한국어)" aria-label="Language">
         <option value="zh">繁中</option>
+        <option value="zh-CN">简中</option>
         <option value="en">EN</option>
         <option value="ja">日本語</option>
+        <option value="ko">한국어</option>
       </select>
       <button class="icon-btn" id="btnTopLiveHud" type="button" data-i18n-title="liveHudBtnTitle" title="我在日本現場救火 HUD">🚨</button>
       <button class="icon-btn" id="btnTheme" type="button" data-i18n-title="toggleTheme" title="切換亮色 / 深色主題">🌙</button>
@@ -3789,6 +3817,7 @@
               <button class="mini-btn" id="btnOpenRouteReplay" type="button" data-i18n="btnOpenRouteReplay">🎬 路線回放</button>
               <button class="mini-btn" id="btnOpenGroupMode" type="button" data-i18n="btnOpenGroupMode">👥 多人分頭</button>
               <button class="mini-btn" id="btnOpenAccessDiet" type="button" data-i18n="btnOpenAccessDiet">♿🥗 友善/過敏卡</button>
+              <button class="mini-btn" id="btnOpenEmbedGen" type="button" data-i18n="btnOpenEmbedGen">🧩 嵌入碼</button>
             </div>
             <div class="plan-cal-bar" id="planCalendarBar">
               <label for="planStartDateInput" class="plan-cal-lbl" data-i18n="planStartDateLabel">📆 出發日</label>
@@ -3801,7 +3830,10 @@
                 <input type="checkbox" id="planIcsTransitChk" />
                 <span data-i18n="planIcsTransitLabel">🚆 交通移動也建成獨立活動框</span>
               </label>
-              <button class="mini-btn" id="btnResetPlanTimes" type="button" style="display:none;" data-i18n="btnResetPlanTimes">↺ 重設時間</button>
+              <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                <button class="mini-btn" id="btnOpenWebcal" type="button" data-i18n="btnOpenWebcal">🔔 訂閱日曆</button>
+                <button class="mini-btn" id="btnResetPlanTimes" type="button" style="display:none;" data-i18n="btnResetPlanTimes">↺ 重設時間</button>
+              </div>
             </div>
             <div class="plan-ics-guide" id="planIcsGuide" data-i18n-html="planIcsGuideHtml">
               <div><strong>📌 怎麼把整趟 <code>.ics</code> 匯入日曆（每一站獨立時段框）？</strong></div>
@@ -3829,8 +3861,10 @@
           <h2 id="statsModalTitle" style="font-size:15px; font-weight:800;">📊 JPGO｜日本玩爆地圖 — 制霸統計儀表板</h2>
           <select class="lang-select-stats" id="langSelectStats" aria-label="Language">
             <option value="zh">🌐 繁體中文</option>
+            <option value="zh-CN">🌐 简体中文</option>
             <option value="en">🌐 English</option>
             <option value="ja">🌐 日本語</option>
+            <option value="ko">🌐 한국어</option>
           </select>
         </div>
         <div class="kpi-grid" id="kpiGrid"></div>
@@ -3886,6 +3920,8 @@
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button class="btn" id="btnBackupJson" type="button" data-i18n="btnBackupJson">⬇️ 匯出紀錄 JSON</button>
             <button class="btn" id="btnRestoreJson" type="button" data-i18n="btnRestoreJson">⬆️ 匯入還原 JSON</button>
+            <button class="btn" id="btnStatsEmbedGen" type="button" data-i18n="statsEmbedBtn">🧩 部落客嵌入碼</button>
+            <a class="btn" href="/guide" target="_blank" rel="noopener noreferrer" data-i18n="statsSeoGuideLink">🗺️ 全日本 47 縣攻略索引 (/guide)</a>
             <input type="file" id="restoreFileInput" accept=".json,application/json" style="display:none;" />
           </div>
         </div>
@@ -3962,6 +3998,8 @@
   <script src="./features/packing_print_budget.js"></script>
   <script src="./features/photo_replay_badges.js"></script>
   <script src="./features/group_diet_access.js"></script>
+  <script src="./features/i18n_ko_zhcn.js"></script>
+  <script src="./features/embed_integrations.js"></script>
   <script>
     // ============================================================
     // ✨ 網站基本設定（在 GitHub 網頁版直接編輯這裡，存檔即自動更新網站）
@@ -3973,6 +4011,13 @@
       exportPrefix: "JPGO_日本玩爆地圖",
       githubUrl: "https://github.com/JOHN-261204/jpgo-japan-map",
       githubLabel: "GitHub",
+      affiliates: {
+        // Set enabled: true and insert your partner IDs when ready (#41 honest affiliate links)
+        enabled: false,
+        klookAid: "",
+        kkdayCid: "",
+        agodaCid: "",
+      },
       speedBgmUrl: "", // Optional licensed MP3 URL (takes priority over YouTube IFrame when set)
       speedBgmYoutubeId: "EZEfN5z8Mlg",
       speedBgmStartSec: 40,
@@ -4008,6 +4053,7 @@
     // 📝 版本更新日誌（精簡紀錄 v1 ~ 最新版，每次更新新增一行即可）
     // ============================================================
     const CHANGELOG_ITEMS = [
+      { v: "v44", zh: "🌍 全球化、SEO 與開放生態終極完全體（Wave 5 全線貫通）：① 🌐 全站擴充至 5 大語系（繁中／简中／English／日本語／한국어，525 組鍵值 100% 五語對齊＋後端 AI 同步支援韓文與簡中）；② 🔎 Cloudflare Worker 動態 SSR SEO 攻略落地頁（47 都道府縣＋191 組主題組合共 238 個原生 HTML 專頁、JSON-LD 結構化資料、/guide 總索引、/sitemap.xml 與 /robots.txt）；③ 🧩 部落客／KOL 專屬 ?embed=1 嵌入地圖模式與 iframe 產生器；④ 🔔 預留 Cloudflare KV 動態日曆訂閱介面（/api/calendar-feed ＋ /cal/*.ics，未綁定 KV 時自動降級標準 .ics 下載不報錯）；⑤ 🚩 預留群眾歇業回報介面（/api/report-spot，支援 GITHUB_REPORT_TOKEN 自動建單，無金鑰自動降級 GitHub 預填單）；⑥ 🎟️ 誠實套票比價／聯盟行銷介面（預設關閉零追蹤，虧損套票永遠不推銷）！", en: "🌍 v44 Global, SEO & Open Ecosystem Release (Wave 5 Complete): (1) 🌐 Expanded UI & AI backend to 5 full languages (Traditional Chinese, Simplified Chinese, English, Japanese, Korean — 100% 5-way parity across 525 keys); (2) 🔎 Cloudflare Worker dynamic SSR SEO landing pages (238 real HTML pages across 47 prefectures & 191 category combos, JSON-LD, /guide, /sitemap.xml & /robots.txt); (3) 🧩 Blogger/KOL ?embed=1 iframe mode & embed code generator; (4) 🔔 Ready-to-bind KV webcal:// calendar feed (/api/calendar-feed & /cal/*.ics with graceful .ics download fallback); (5) 🚩 Ready-to-bind spot error report endpoint (/api/report-spot with prefilled GitHub Issue fallback); (6) 🎟️ Honest configurable affiliate helper (off by default, zero tracking, never promotes unprofitable passes)!", ja: "🌍 v44 多言語・SEO・拡張エコシステム完全版（Wave 5 完了）：① 🌐 UI＆無料AIバックエンドを5言語対応（繁中・简中・EN・日本語・한국어／525キー完全一致）；② 🔎 Cloudflare Worker 動的SSR SEOページ（47都道府県＋191テーマ計238ページ・JSON-LD・/guide・/sitemap.xml・/robots.txt）；③ 🧩 ブログ・SNS向け ?embed=1 iframe埋め込みモード＆コード生成器；④ 🔔 KV対応 webcal:// 購読API（未設定時は通常.ics保存へ自動切替）；⑤ 🚩 閉店・誤情報報告API（トークン未設定時はGitHub Issue自動入力へ誘導）；⑥ 🎟️ 誠実アフィリエイト設定（初期無効・赤字パスには一切リンク非表示）！", ko: "🌍 v44 글로벌·SEO·확장 에코시스템 완성판 (Wave 5): ① 🌐 UI 및 AI 백엔드 5개 국어 확장 (번체/간체/영어/일본어/한국어 525키 100% 일치); ② 🔎 Cloudflare Worker 동적 SSR SEO 랜딩 페이지 238종 (/guide, /sitemap.xml, /robots.txt); ③ 🧩 블로그/SNS ?embed=1 iframe 모드 및 코드 생성기; ④ 🔔 KV 연동 준비 완료 webcal:// 구독 API; ⑤ 🚩 폐업/오류 제보 API (GitHub 자동 입력 폴백); ⑥ 🎟️ 정직한 패스 비교/제휴 인터페이스(기본 비활성·적자 패스 비노출)!", "zh-CN": "🌍 全球化、SEO 与开放生态终极完全体（Wave 5 全线贯通）：① 🌐 全站扩充至 5 大语系（繁中／简中／English／日本語／한국어，525 组键值 100% 五语对齐＋后端 AI 同步支持韩文与简中）；② 🔎 Cloudflare Worker 动态 SSR SEO 攻略落地页（47 都道府县＋191 组主题组合共 238 个原生 HTML 专页、JSON-LD 结构化数据、/guide 总索引、/sitemap.xml 与 /robots.txt）；③ 🧩 博主／KOL 专属 ?embed=1 嵌入地图模式与 iframe 生成器；④ 🔔 预留 Cloudflare KV 动态日历订阅接口（未绑定时自动降级标准 .ics 下载）；⑤ 🚩 预留歇业报错接口（无密钥时自动降级 GitHub 预填单）；⑥ 🎟️ 诚实套票比价／联盟营销接口（默认关闭零追踪，亏损套票永不推销）！" },
       { v: "v43", zh: "🚀 史詩回憶與團旅神級進化（5 大差異化功能全面落地）：① 📷 純前端 JPEG EXIF 照片對回行程（免上傳！直接讀取手機原圖 GPS 與拍攝時間，一鍵標記去過或還原成多日回憶路線）；② 🎬 Relive 風格 Canvas 路線回放動畫影片（支援 9:16 限動／16:9 橫版、即時里程跳動、可錄製 .webm 短影音＋內建 QR 結尾卡，絕不觸碰外部音樂版權音軌）；③ 🏅 日本旅人成就徽章與稱號系統（16 枚分級徽章連動 47 縣制霸與分類踩點，解鎖即時賀報＋可下載 PNG 成就圖鑑卡）；④ 👥 多人口味分歧與「下午分頭＋傍晚會合」模式（2–4 位旅伴各自選偏好，計算公平指數 0–100，自動產出雙線路線連結與 LINE 訊息）；⑤ ♿🥗 無障礙／親子／蔬食／清真友善篩選＋可勾選過敏原／飲食／輪椅日文指認語音卡（同時升級 enrich_osm.py 支援 wheelchair / diet:* / changing_table 原生標籤）！", en: "🚀 v43 Memories & Group Travel Power Edition (5 Major Features): (1) 📷 100% client-side JPEG EXIF GPS/time photo matcher (zero upload, mark visited or rebuild trip timeline); (2) 🎬 Relive-style Canvas route replay animation (9:16 / 16:9, live km counter, MediaRecorder WebM export + QR outro); (3) 🏅 16-badge traveler achievement & rank system with unlock toasts & downloadable PNG gallery card; (4) 👥 Multi-traveler taste merger (Fairness Index 0–100) + afternoon split-up / evening meetup mode with dual Google Maps routes; (5) ♿🥗 Accessible / Family / Vegetarian / Halal filter & customizable Japanese allergy/dietary voice card (plus OSM tag extraction in enrich_osm.py)!", ja: "🚀 v43 旅の思い出＆グループ機能大型進化（5大新機能）：① 📷 完全ローカル JPEG EXIF 写真位置・時刻マッチング（アップロード不要で訪問済記録や思い出ルート自動生成）；② 🎬 Relive風 Canvas ルート再生アニメーション動画（9:16／16:9・WebM出力・QRエンドカード付）；③ 🏅 全16種の旅人実績バッジ＆称号システム（PNG図鑑カード保存対応）；④ 👥 複数人メンバー好み公平ミックス＆「午後別行動＋夕食合流」モード；⑤ ♿🥗 バリアフリー／子連れ／ベジタリアン／ハラール絞込＆アレルギー・食事制限音声指差しカード（OSMタグ取得も拡張）！" },
       { v: "v42", zh: "🛡️ 旅途守護與收支完全體（8 大必備神器一次到位）：① 🌦️ Open-Meteo 每日天氣預報（免金鑰自動快取 3h）＋降雨機率 ≥55% 一鍵把戶外站換成附近室內避雨點；② 🚨 P2PQuake 日本即時地震／海嘯警報橫幅（僅在震度 3 以上或海嘯時顯示，不擾民）；③ 🆘 Live HUD 整合「緊急求助」頁籤（110／119／自動抓最近駐日辦事處電話＋最近醫院／交番搜尋＋緊急語音卡）；④ 💴 退稅門檻 ¥5,500 & 即時匯率小工具（JPY⇄TWD/HKD/USD/KRW）；⑤ 🧳 智慧行李與行前 Checklist（依天數×季節×自駕／溫泉／特種兵動態產生＋本機勾選紀錄）；⑥ 📄 A4 紙本小冊列印模式＋單檔離線 .html 匯出（含向量 QR Code，飛機上 0 網路可開）；⑦ 💰 整趟旅遊預算儀表板（省錢／標準／奢華三檔＋自動連動連假漲幅與匯率）；⑧ 💸 免登入旅伴分帳（多幣別最少筆數結算＋一鍵複製 LINE 明細）！", en: "🛡️ v42 Travel Safety & Trip Ops Complete Edition (8 Essential Tools): (1) 🌦️ Keyless Open-Meteo daily forecast (3h cache) + 1-tap rainy indoor swap; (2) 🚨 P2PQuake live earthquake/tsunami alert banner (only shown on scale 3+ / tsunami); (3) 🆘 Live HUD Emergency Tab (110/119, auto nearest Taiwan TECO office, nearest hospital/koban & voice flashcards); (4) 💴 ¥5,500 tax-free gap & live JPY/TWD/HKD/USD/KRW FX tool; (5) 🧳 Dynamic Smart Packing Checklist (season/mode/onsen/pace aware); (6) 📄 A4 printable booklet + single-file offline .html export with inline vector QR; (7) 💰 Trip Budget Dashboard (Budget/Mid/Luxury + holiday surge & FX); (8) 💸 No-login Companion Expense Split with min-transfer settlement & LINE copy!", ja: "🛡️ v42 安心旅＆予算管理フルコンプ版（8大実用ツール）：① 🌦️ Open-Meteo 天気予報＆雨天時ワンタップ屋内代替；② 🚨 P2P地震情報リアルタイム津波・震度3+速報バナー；③ 🆘 現地HUD「緊急SOS」タブ（110/119・最寄り窓口・救急病院/交番検索・音声カード）；④ 💴 免税¥5,500判定＆リアルタイム為替計算；⑤ 🧳 日数・季節・温泉・自走対応スマート持ち物リスト；⑥ 📄 A4印刷冊子＆完全オフライン単一HTML出力（QR内蔵）；⑦ 💰 旅費予算ダッシュボード（3ランク＋祝日割増連動）；⑧ 💸 ログイン不要ワリカン精算＆LINEコピー！" },
       { v: "v41", zh: "🔥 實戰排程與匯入大爆發（7 大深度實用功能）：① ✈️ 航班時間感知排程（填寫落地／起飛時間，Day 1 自動留 60m 通關、最終日強制留 2.5h 報到並重新分配中段天數）；② ❤️ 膝蓋 HP 體力條系統（走路里程＋站數扣 HP、溫泉 +28 / 咖啡 +8 回血，歸零時一鍵安插溫泉休養）；③ 🔀 每天不同強度切換（每張 Day 卡片可獨立選 1～30 站，切換單日分頁自動連動對應主題色與 BGM）；④ 📥 Google Takeout CSV 純前端匯入（免上傳自動比對 3,714 庫內點＋座標自訂點）；⑤ 📋 貼 IG／Threads 文字 AI 抽景點（新增 Worker /api/extract-spots 三層免費 AI＋本地比對，零爬蟲零風險）；⑥ 📲 Android PWA Web Share Target（從 Google Maps／Threads 系統分享直達 JPGO）；⑦ 📚 10 款達人精選行程模板庫一鍵套用！", en: "🔥 v41 Power Scheduling & Import Release (7 Major Features): (1) ✈️ Flight-time-aware scheduling (+60m immigration Day 1 & mandatory 2.5h pre-flight buffer on final day); (2) ❤️ Knee HP stamina bar (drains by km/stops, recovers +28 at onsen & +8 at cafe, 1-tap rescue when HP ≤ 15); (3) 🔀 Per-day pace intensity overrides (switch theme & BGM per day tab); (4) 📥 Client-side Google Takeout CSV import; (5) 📋 Paste IG/Threads text → 3-tier AI /api/extract-spots extractor (zero scraping); (6) 📲 Android PWA Web Share Target in manifest.json; (7) 📚 10 Curated Master Itinerary Templates!", ja: "🔥 v41 実用スケジュール＆インポート大型更新（7機能）：① ✈️ 航空便時刻連動（到着＋60分入国・出発2.5時間前空港着を自動計算）；② ❤️ 膝HP体力ゲージ（距離・件数で減少、温泉+28・カフェ+8回復、枯渇時はワンタップ温泉救済）；③ 🔀 日別ハードさ個別設定（単日タブ切替でテーマ＆BGM連動）；④ 📥 Google Takeout CSV ローカル取り込み；⑤ 📋 IG／Threads文章ペースト→無料AIスポット抽出（/api/extract-spots・スクレイピング不要）；⑥ 📲 Android PWA共有ターゲット対応；⑦ 📚 達人厳選10モデルコース一括適用！" },
@@ -4186,13 +4232,14 @@
     };
 
     const LANG_KEY = "jpgo_lang_v1";
+    const SUPPORTED_LANGS = new Set(["zh", "zh-CN", "en", "ja", "ko"]);
     let currentLang = (() => {
       try {
         const p = new URLSearchParams(location.search).get("lang");
-        if (p === "en" || p === "zh" || p === "ja") return p;
+        if (SUPPORTED_LANGS.has(p)) return p;
       } catch {}
       const saved = localStorage.getItem(LANG_KEY);
-      return (saved === "en" || saved === "ja") ? saved : "zh";
+      return SUPPORTED_LANGS.has(saved) ? saved : "zh";
     })();
 
     const I18N = {
@@ -4373,6 +4420,14 @@
         groupModalTitle: "多人口味分歧與分頭行動模式",
         accessDietModalTitle: "友善篩選 & 過敏／飲食日文指認卡",
         btnDetailAllergyCard: "🥗 過敏／飲食日文卡",
+        btnOpenEmbedGen: "🧩 嵌入碼",
+        embedModalTitle: "部落客／KOL 嵌入地圖產生器",
+        btnOpenWebcal: "🔔 訂閱日曆",
+        webcalModalTitle: "日曆訂閱 (webcal://) 與離線匯入",
+        btnDetailReport: "🚩 回報歇業／資訊有誤",
+        reportModalTitle: "回報歇業／資訊有誤",
+        statsSeoGuideLink: "🗺️ 全日本 47 縣攻略索引 (/guide)",
+        statsEmbedBtn: "🧩 部落客嵌入碼",
         packingModalTitle: "智慧行李與行前 Checklist",
         printModalTitle: "A4 列印紙本小冊 & 離線單檔 HTML",
         budgetModalTitle: "整趟旅遊預算儀表板",
@@ -4892,6 +4947,14 @@
         groupModalTitle: "Group Taste Merger & Split/Meetup",
         accessDietModalTitle: "Friendly Filter & Allergy Voice Card",
         btnDetailAllergyCard: "🥗 Allergy / Diet Card",
+        btnOpenEmbedGen: "🧩 Embed",
+        embedModalTitle: "Blogger / KOL Map Embed Generator",
+        btnOpenWebcal: "🔔 Subscribe",
+        webcalModalTitle: "Live Calendar Feed (webcal://) & .ics",
+        btnDetailReport: "🚩 Report Closed / Error",
+        reportModalTitle: "Report Closed / Wrong Info",
+        statsSeoGuideLink: "🗺️ All 47 Prefectures Guide (/guide)",
+        statsEmbedBtn: "🧩 Embed Widget",
         packingModalTitle: "Smart Packing & Pre-Trip Checklist",
         printModalTitle: "A4 Printable Booklet & Offline HTML",
         budgetModalTitle: "Trip Budget Dashboard",
@@ -5411,6 +5474,14 @@
         groupModalTitle: "複数人好みミックス＆別行動合流",
         accessDietModalTitle: "親切絞込＆アレルギー音声カード",
         btnDetailAllergyCard: "🥗 アレルギー/食事カード",
+        btnOpenEmbedGen: "🧩 埋込コード",
+        embedModalTitle: "ブログ・SNS向け iframe 埋込生成器",
+        btnOpenWebcal: "🔔 カレンダー購読",
+        webcalModalTitle: "動的カレンダー購読 (webcal://) & .ics",
+        btnDetailReport: "🚩 閉店・誤情報を報告",
+        reportModalTitle: "閉店・誤情報の報告",
+        statsSeoGuideLink: "🗺️ 47都道府県ガイド索引 (/guide)",
+        statsEmbedBtn: "🧩 埋め込みコード",
         packingModalTitle: "スマート持ち物＆出発前チェック",
         printModalTitle: "A4印刷冊子 & 単一HTMLオフライン保存",
         budgetModalTitle: "旅費予算ダッシュボード",
@@ -5754,6 +5825,12 @@
         langSwitchedToast: "🌐 日本語に切り替えました（UI・地図）",
       },
     };
+    if (window.JPGO_I18N_EXTRA) {
+      if (window.JPGO_I18N_EXTRA.ko) I18N.ko = window.JPGO_I18N_EXTRA.ko;
+      if (typeof window.JPGO_I18N_EXTRA.buildZhCnDict === "function") {
+        I18N["zh-CN"] = window.JPGO_I18N_EXTRA.buildZhCnDict(I18N.zh);
+      }
+    }
 
     function t(key, vars = {}) {
       const dict = I18N[currentLang] || I18N.zh;
@@ -5766,21 +5843,28 @@
     function displayRegion(r) {
       if (currentLang === "en") return REGION_EN[r] || r;
       if (currentLang === "ja") return REGION_JA[r] || r;
+      if (currentLang === "ko") return window.JPGO_I18N_EXTRA?.REGION_KO?.[r] || r;
+      if (currentLang === "zh-CN") return window.JPGO_I18N_EXTRA?.REGION_ZHCN?.[r] || r;
       return r;
     }
     function displayPref(p) {
       if (currentLang === "en") return PREF_EN[p] || p;
       if (currentLang === "ja") return PREF_JA[p] || p;
+      if (currentLang === "ko") return window.JPGO_I18N_EXTRA?.PREF_KO?.[p] || p;
+      if (currentLang === "zh-CN") return window.JPGO_I18N_EXTRA?.PREF_ZHCN?.[p] || p;
       return p;
     }
     function displayCat(c) {
       if (currentLang === "en") return CAT_EN[c] || c;
       if (currentLang === "ja") return CAT_JA[c] || c;
+      if (currentLang === "ko") return window.JPGO_I18N_EXTRA?.CAT_KO?.[c] || c;
+      if (currentLang === "zh-CN") return window.JPGO_I18N_EXTRA?.CAT_ZHCN?.[c] || c;
       return c;
     }
     function displayPlaceTitle(p) {
       if (!p) return "";
       if (currentLang === "ja" && p.ja) return p.ja;
+      if (currentLang === "zh-CN" && window.JPGO_I18N_EXTRA?.toZhCn) return window.JPGO_I18N_EXTRA.toZhCn(p.title);
       return p.title;
     }
     function displayPlaceSub(p) {
@@ -5793,6 +5877,8 @@
       const raw = (typeof workOrId === "object" && workOrId ? workOrId.title : "") || fallback;
       if (currentLang === "en" && ANIME_WORK_EN[id]) return ANIME_WORK_EN[id].title;
       if (currentLang === "ja" && ANIME_WORK_JA[id]) return ANIME_WORK_JA[id].title;
+      if (currentLang === "ko" && window.JPGO_I18N_EXTRA?.ANIME_WORK_KO?.[id]) return window.JPGO_I18N_EXTRA.ANIME_WORK_KO[id].title;
+      if (currentLang === "zh-CN" && window.JPGO_I18N_EXTRA?.ANIME_WORK_ZHCN?.[id]) return window.JPGO_I18N_EXTRA.ANIME_WORK_ZHCN[id].title;
       return raw || `#${id}`;
     }
     function displayAnimeArea(workOrId, fallback = "") {
@@ -5800,11 +5886,14 @@
       const raw = (typeof workOrId === "object" && workOrId ? (workOrId.area || workOrId.city) : "") || fallback;
       if (currentLang === "en" && ANIME_WORK_EN[id]) return ANIME_WORK_EN[id].area;
       if (currentLang === "ja" && ANIME_WORK_JA[id]) return ANIME_WORK_JA[id].area;
+      if (currentLang === "ko" && window.JPGO_I18N_EXTRA?.ANIME_WORK_KO?.[id]) return window.JPGO_I18N_EXTRA.ANIME_WORK_KO[id].area;
+      if (currentLang === "zh-CN" && window.JPGO_I18N_EXTRA?.ANIME_WORK_ZHCN?.[id]) return window.JPGO_I18N_EXTRA.ANIME_WORK_ZHCN[id].area;
       return raw || "";
     }
     function displayGmapsLabel(item) {
       if (currentLang === "en") return item.labelEn || item.label;
       if (currentLang === "ja") return item.labelJa || item.label;
+      if (currentLang === "zh-CN" && window.JPGO_I18N_EXTRA?.toZhCn) return window.JPGO_I18N_EXTRA.toZhCn(item.label);
       return item.label;
     }
 
@@ -5859,7 +5948,7 @@
       note: p.n || "",
       url: p.u,
       dup: p.d || 0,
-      search: `${p.t} ${p.ja || ""} ${p.r} ${REGION_EN[p.r] || ""} ${REGION_JA[p.r] || ""} ${p.p} ${PREF_EN[p.p] || ""} ${PREF_JA[p.p] || ""} ${p.c} ${CAT_EN[p.c] || ""} ${CAT_JA[p.c] || ""} ${p.cu || ""} ${p.oh || ""} ${p.n || ""}`.toLowerCase(),
+      search: `${p.t} ${p.ja || ""} ${p.r} ${REGION_EN[p.r] || ""} ${REGION_JA[p.r] || ""} ${window.JPGO_I18N_EXTRA?.REGION_KO?.[p.r] || ""} ${p.p} ${PREF_EN[p.p] || ""} ${PREF_JA[p.p] || ""} ${window.JPGO_I18N_EXTRA?.PREF_KO?.[p.p] || ""} ${p.c} ${CAT_EN[p.c] || ""} ${CAT_JA[p.c] || ""} ${window.JPGO_I18N_EXTRA?.CAT_KO?.[p.c] || ""} ${p.cu || ""} ${p.oh || ""} ${p.n || ""}`.toLowerCase(),
     }));
     const placeById = new Map(PLACES.map(p => [p.id, p]));
     try { window.JpgoCustomStops?.hydrateCustomPlaces?.(); } catch {}
@@ -6434,6 +6523,7 @@
         <div class="detail-ai-card" id="detailAiTipBox_${p.id}" style="display:none;"></div>
         <div class="detail-phrase-card" id="detailPhraseBox_${p.id}" style="display:none;"></div>
         <button class="btn" id="btnDetailSetStay_${p.id}" type="button" onclick="setPlaceAsPlanStay(${p.id})" style="width:100%;">${escapeHtml(t("btnDetailSetStay"))}</button>
+        <button class="mini-btn" type="button" style="width:fit-content;" onclick="window.JpgoSpotReport?.openModal?.(${p.id})">${escapeHtml(t("btnDetailReport"))}</button>
         <div class="ui-nudge-row detail-nudge">
           <button class="ui-nudge" type="button" onclick="goToGmapsEmbed()">
             <span>${escapeHtml(t("nudgeDetailLead"))}</span><span class="ui-nudge-cta">${escapeHtml(t("nudgeDetailCta"))}</span>
@@ -7460,23 +7550,40 @@
 
     function displayPassName(pass) {
       if (!pass) return "";
-      return currentLang === "en" ? pass.nameEn : (currentLang === "ja" ? pass.nameJa : pass.nameZh);
+      if (currentLang === "en") return pass.nameEn;
+      if (currentLang === "ja") return pass.nameJa;
+      if (currentLang === "ko") return window.JPGO_I18N_EXTRA?.PASS_NAME_KO?.[pass.id] || pass.nameEn || pass.nameZh;
+      if (currentLang === "zh-CN") return window.JPGO_I18N_EXTRA?.toZhCn?.(pass.nameZh) || pass.nameZh;
+      return pass.nameZh;
     }
     function displayPassNote(pass) {
       if (!pass) return "";
-      return currentLang === "en" ? pass.noteEn : (currentLang === "ja" ? pass.noteJa : pass.noteZh);
+      if (currentLang === "en" || currentLang === "ko") return pass.noteEn;
+      if (currentLang === "ja") return pass.noteJa;
+      if (currentLang === "zh-CN") return window.JPGO_I18N_EXTRA?.toZhCn?.(pass.noteZh) || pass.noteZh;
+      return pass.noteZh;
     }
     function displayDriveName(d) {
       if (!d) return "";
-      return currentLang === "en" ? d.nameEn : (currentLang === "ja" ? d.nameJa : d.nameZh);
+      if (currentLang === "en") return d.nameEn;
+      if (currentLang === "ja") return d.nameJa;
+      if (currentLang === "ko") return window.JPGO_I18N_EXTRA?.DRIVE_NAME_KO?.[d.id] || d.nameEn || d.nameZh;
+      if (currentLang === "zh-CN") return window.JPGO_I18N_EXTRA?.toZhCn?.(d.nameZh) || d.nameZh;
+      return d.nameZh;
     }
     function displayDriveEtc(d) {
       if (!d) return "";
-      return currentLang === "en" ? d.etcPassEn : (currentLang === "ja" ? d.etcPassJa : d.etcPassZh);
+      if (currentLang === "en" || currentLang === "ko") return d.etcPassEn;
+      if (currentLang === "ja") return d.etcPassJa;
+      if (currentLang === "zh-CN") return window.JPGO_I18N_EXTRA?.toZhCn?.(d.etcPassZh) || d.etcPassZh;
+      return d.etcPassZh;
     }
     function displayDriveTip(d) {
       if (!d) return "";
-      return currentLang === "en" ? d.tipEn : (currentLang === "ja" ? d.tipJa : d.tipZh);
+      if (currentLang === "en" || currentLang === "ko") return d.tipEn;
+      if (currentLang === "ja") return d.tipJa;
+      if (currentLang === "zh-CN") return window.JPGO_I18N_EXTRA?.toZhCn?.(d.tipZh) || d.tipZh;
+      return d.tipZh;
     }
 
     function nearestPassHubRatio(place, pass) {
@@ -11877,6 +11984,33 @@
 
     function checkInitialSharedTrip() {
       const params = new URLSearchParams(location.search);
+      // #36 Deep-link support from SSR SEO landing pages (?pref=...&cat=...&spot=...)
+      const qPref = (params.get("pref") || "").trim();
+      const qCat = (params.get("cat") || "").trim();
+      const qSpot = Number(params.get("spot") || 0);
+      if (qPref || qCat) {
+        if (qPref) {
+          state.region = "";
+          state.pref = qPref;
+          const rSel = document.getElementById("regionSelect");
+          if (rSel) rSel.value = "";
+          populatePrefSelect();
+          const pSel = document.getElementById("prefSelect");
+          if (pSel) pSel.value = qPref;
+        }
+        if (qCat) {
+          state.cats.clear();
+          state.cats.add(qCat);
+          syncCategoryChipStyles();
+        }
+        switchTab("explore");
+        applyFilters(true);
+      }
+      if (qSpot && placeById.has(qSpot)) {
+        const sp = placeById.get(qSpot);
+        switchTab("explore");
+        openPlaceDetail(sp, true);
+      }
       const rawPlan = params.get("plan");
       if (rawPlan) {
         const days = decodePlanParam(rawPlan);
@@ -13186,8 +13320,8 @@
     }
 
     function applyLanguage(lang, persist = true, syncMapTile = false) {
-      currentLang = (lang === "en" || lang === "ja") ? lang : "zh";
-      document.documentElement.lang = currentLang === "en" ? "en" : (currentLang === "ja" ? "ja" : "zh-Hant");
+      currentLang = SUPPORTED_LANGS.has(lang) ? lang : "zh";
+      document.documentElement.lang = currentLang === "en" ? "en" : (currentLang === "ja" ? "ja" : (currentLang === "ko" ? "ko" : (currentLang === "zh-CN" ? "zh-Hans" : "zh-Hant")));
       if (persist) {
         try { localStorage.setItem(LANG_KEY, currentLang); } catch {}
       }
@@ -13309,6 +13443,7 @@
       recomputePlanContinuity,
       encodePlanDays,
       buildShareTripUrl,
+      buildPlanIcsContent,
       syncPlanPaceStyle,
       generateTripPlan,
       focusPlaceById,
@@ -13405,6 +13540,12 @@
     if (btnOpenGroupMode) btnOpenGroupMode.onclick = () => window.JpgoGroupMode?.openModal?.();
     const btnOpenAccessDiet = document.getElementById("btnOpenAccessDiet");
     if (btnOpenAccessDiet) btnOpenAccessDiet.onclick = () => window.JpgoAccessDiet?.openModal?.("filter");
+    const btnOpenEmbedGen = document.getElementById("btnOpenEmbedGen");
+    if (btnOpenEmbedGen) btnOpenEmbedGen.onclick = () => window.JpgoEmbed?.openModal?.();
+    const btnStatsEmbedGen = document.getElementById("btnStatsEmbedGen");
+    if (btnStatsEmbedGen) btnStatsEmbedGen.onclick = () => window.JpgoEmbed?.openModal?.();
+    const btnOpenWebcal = document.getElementById("btnOpenWebcal");
+    if (btnOpenWebcal) btnOpenWebcal.onclick = () => window.JpgoWebcal?.openModal?.();
 
     applyTheme(currentTheme, false);
     setMapTile(activeTileKey);
@@ -13418,6 +13559,7 @@
     try { window.JpgoImport?.handleIncomingShareParams?.(); } catch {}
     if (restorePlanDraftIfAny()) renderTripList();
     updateSheetHandleLabel();
+    try { window.JpgoEmbed?.applyEmbedModeIfRequested?.(); } catch {}
     try { window.JpgoQuake?.initPoll?.(); } catch {}
     try { window.JpgoTaxFx?.loadRates?.(); } catch {}
   </script>

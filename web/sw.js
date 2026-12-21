@@ -1,4 +1,4 @@
-const CACHE_NAME = "jpgo-map-app-v43";
+const CACHE_NAME = "jpgo-map-app-v44";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -16,6 +16,8 @@ const CORE_ASSETS = [
   "./features/packing_print_budget.js",
   "./features/photo_replay_badges.js",
   "./features/group_diet_access.js",
+  "./features/i18n_ko_zhcn.js",
+  "./features/embed_integrations.js",
   "./manifest.json",
   "./icon.svg?v=10",
   "./icon-192.png?v=10",
@@ -40,7 +42,15 @@ self.addEventListener("fetch", event => {
   const req = event.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
-  if (url.origin === self.location.origin && url.pathname.startsWith("/api/")) return;
+  if (url.origin === self.location.origin && (
+    url.pathname.startsWith("/api/") ||
+    url.pathname.startsWith("/cal/") ||
+    url.pathname.startsWith("/s/") ||
+    url.pathname === "/sitemap.xml" ||
+    url.pathname === "/robots.txt" ||
+    url.pathname === "/guide" ||
+    url.pathname.startsWith("/guide/")
+  )) return;
 
   // Same-origin caching: fast-timeout Network-First for HTML navigations, Stale-While-Revalidate for heavy data/assets
   if (url.origin === self.location.origin) {
