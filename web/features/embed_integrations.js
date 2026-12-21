@@ -299,11 +299,186 @@
   window.JpgoSpotReport = { openModal: openReportModal };
 
   // ============================================================
-  // 🎟️ #41 Honest Affiliate Links (Off by default, Zero Tracking Unless Enabled)
+  // 🎟️ #41 Honest Affiliate Links & 6-OTA Date-Aware Hotel Compare (v47)
+  // (Off by default — zero tracking unless SITE_CONFIG.affiliates.enabled = true)
   // ============================================================
+  const PREF_OTA_MAP = {
+    "東京都": { slug: "tokyo", agoda: "tokyo", ja: "東京都" },
+    "京都府": { slug: "kyoto", agoda: "kyoto", ja: "京都府" },
+    "大阪府": { slug: "osaka", agoda: "osaka", ja: "大阪府" },
+    "北海道": { slug: "hokkaido", agoda: "sapporo", ja: "北海道" },
+    "福岡縣": { slug: "fukuoka", agoda: "fukuoka", ja: "福岡県" },
+    "沖繩縣": { slug: "okinawa", agoda: "okinawa-main-island", ja: "沖縄県" },
+    "愛知縣": { slug: "aichi", agoda: "nagoya", ja: "愛知県" },
+    "神奈川縣": { slug: "kanagawa", agoda: "yokohama", ja: "神奈川県" },
+    "石川縣": { slug: "ishikawa", agoda: "kanazawa", ja: "石川県" },
+    "廣島縣": { slug: "hiroshima", agoda: "hiroshima", ja: "広島県" },
+    "宮城縣": { slug: "miyagi", agoda: "sendai", ja: "宮城県" },
+    "兵庫縣": { slug: "hyogo", agoda: "kobe", ja: "兵庫県" },
+    "奈良縣": { slug: "nara", agoda: "nara", ja: "奈良県" },
+    "長野縣": { slug: "nagano", agoda: "nagano", ja: "長野県" },
+    "靜岡縣": { slug: "shizuoka", agoda: "shizuoka", ja: "静岡県" },
+    "岐阜縣": { slug: "gifu", agoda: "gifu", ja: "岐阜県" },
+    "千葉縣": { slug: "chiba", agoda: "chiba", ja: "千葉県" },
+    "埼玉縣": { slug: "saitama", agoda: "saitama", ja: "埼玉県" },
+    "熊本縣": { slug: "kumamoto", agoda: "kumamoto", ja: "熊本県" },
+    "大分縣": { slug: "oita", agoda: "oita", ja: "大分県" },
+    "長崎縣": { slug: "nagasaki", agoda: "nagasaki", ja: "長崎県" },
+    "鹿兒島縣": { slug: "kagoshima", agoda: "kagoshima", ja: "鹿児島県" },
+    "富山縣": { slug: "toyama", agoda: "toyama", ja: "富山県" },
+    "福井縣": { slug: "fukui", agoda: "fukui", ja: "福井県" },
+    "山梨縣": { slug: "yamanashi", agoda: "kofu", ja: "山梨県" },
+    "三重縣": { slug: "mie", agoda: "tsu", ja: "三重県" },
+    "滋賀縣": { slug: "shiga", agoda: "otsu", ja: "滋賀県" },
+    "和歌山縣": { slug: "wakayama", agoda: "wakayama", ja: "和歌山県" },
+    "岡山縣": { slug: "okayama", agoda: "okayama", ja: "岡山県" },
+    "鳥取縣": { slug: "tottori", agoda: "tottori", ja: "鳥取県" },
+    "島根縣": { slug: "shimane", agoda: "matsue", ja: "島根県" },
+    "山口縣": { slug: "yamaguchi", agoda: "yamaguchi", ja: "山口県" },
+    "香川縣": { slug: "kagawa", agoda: "takamatsu", ja: "香川県" },
+    "愛媛縣": { slug: "ehime", agoda: "matsuyama", ja: "愛媛県" },
+    "高知縣": { slug: "kochi", agoda: "kochi", ja: "高知県" },
+    "德島縣": { slug: "tokushima", agoda: "tokushima", ja: "徳島県" },
+    "青森縣": { slug: "aomori", agoda: "aomori", ja: "青森県" },
+    "岩手縣": { slug: "iwate", agoda: "morioka", ja: "岩手県" },
+    "秋田縣": { slug: "akita", agoda: "akita", ja: "秋田県" },
+    "山形縣": { slug: "yamagata", agoda: "yamagata", ja: "山形県" },
+    "福島縣": { slug: "fukushima", agoda: "fukushima", ja: "福島県" },
+    "茨城縣": { slug: "ibaraki", agoda: "mito", ja: "茨城県" },
+    "栃木縣": { slug: "tochigi", agoda: "utsunomiya", ja: "栃木県" },
+    "群馬縣": { slug: "gunma", agoda: "maebashi", ja: "群馬県" },
+    "新潟縣": { slug: "niigata", agoda: "niigata", ja: "新潟県" },
+    "佐賀縣": { slug: "saga", agoda: "saga", ja: "佐賀県" },
+    "宮崎縣": { slug: "miyazaki", agoda: "miyazaki", ja: "宮崎県" },
+  };
+
+  function tr(key, vars, fallback) {
+    const app = getApp();
+    if (typeof app.t === "function") {
+      const val = app.t(key, vars);
+      if (val && val !== key) return val;
+    }
+    let s = fallback || key;
+    if (vars) {
+      for (const [k, v] of Object.entries(vars)) s = s.replaceAll(`{${k}}`, String(v));
+    }
+    return s;
+  }
+
   function getAffConfig() {
     const cfg = getApp().SITE_CONFIG?.affiliates;
-    return cfg && typeof cfg === "object" ? cfg : { enabled: false, klookAid: "", kkdayCid: "", agodaCid: "" };
+    return cfg && typeof cfg === "object"
+      ? {
+          enabled: Boolean(cfg.enabled),
+          klookAid: cfg.klookAid || "",
+          kkdayCid: cfg.kkdayCid || "",
+          agodaCid: cfg.agodaCid || "",
+          bookingAid: cfg.bookingAid || "",
+          tripAllianceId: cfg.tripAllianceId || "",
+          tripSid: cfg.tripSid || "",
+          rakutenAffId: cfg.rakutenAffId || "",
+        }
+      : {
+          enabled: false,
+          klookAid: "",
+          kkdayCid: "",
+          agodaCid: "",
+          bookingAid: "",
+          tripAllianceId: "",
+          tripSid: "",
+          rakutenAffId: "",
+        };
+  }
+
+  function parseIsoUtc(iso) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || "").trim());
+    if (!m) return null;
+    const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+    const dt = new Date(Date.UTC(y, mo - 1, d));
+    if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return null;
+    return dt;
+  }
+
+  function formatUtcIso(dt) {
+    const y = dt.getUTCFullYear();
+    const m = String(dt.getUTCMonth() + 1).padStart(2, "0");
+    const d = String(dt.getUTCDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  }
+
+  function addDaysIso(iso, delta) {
+    const dt = parseIsoUtc(iso) || new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate()));
+    dt.setUTCDate(dt.getUTCDate() + Number(delta || 0));
+    return formatUtcIso(dt);
+  }
+
+  function computeNights(checkin, checkout) {
+    const d1 = parseIsoUtc(checkin);
+    const d2 = parseIsoUtc(checkout);
+    if (!d1 || !d2) return 1;
+    const diff = Math.round((d2.getTime() - d1.getTime()) / 86400000);
+    return Math.max(1, Math.min(30, diff));
+  }
+
+  function normalizeDatePair(checkin, checkout) {
+    const app = getApp();
+    const fallbackStart = parseIsoUtc(app.state?.planStartDate)
+      ? app.state.planStartDate
+      : addDaysIso(formatUtcIso(new Date()), 1);
+    const ci = parseIsoUtc(checkin) ? String(checkin).trim() : fallbackStart;
+    const d1 = parseIsoUtc(ci);
+    const d2 = parseIsoUtc(checkout);
+    let co = d2 && d2.getTime() > d1.getTime() ? String(checkout).trim() : addDaysIso(ci, 1);
+    const nights = computeNights(ci, co);
+    if (nights === 30 && Math.round((parseIsoUtc(co).getTime() - d1.getTime()) / 86400000) > 30) {
+      co = addDaysIso(ci, 30);
+    }
+    return { ci, co, nights };
+  }
+
+  function shortDateLabel(ci, co) {
+    const p1 = String(ci).split("-");
+    const p2 = String(co).split("-");
+    if (p1.length !== 3 || p2.length !== 3) return `${ci}–${co}`;
+    return `${Number(p1[1])}/${Number(p1[2])}–${Number(p2[1])}/${Number(p2[2])}`;
+  }
+
+  function findPrefMetaByKey(raw) {
+    if (!raw) return null;
+    const key = String(raw).trim();
+    if (PREF_OTA_MAP[key]) return PREF_OTA_MAP[key];
+    for (const meta of Object.values(PREF_OTA_MAP)) {
+      if (meta.ja === key || meta.slug === key.toLowerCase()) return meta;
+    }
+    return null;
+  }
+
+  function resolvePrefMeta(pref, lat, lng, fallbackPref) {
+    const direct = findPrefMetaByKey(pref);
+    if (direct) return direct;
+    const app = getApp();
+    const nLat = Number(lat), nLng = Number(lng);
+    if (Number.isFinite(nLat) && Number.isFinite(nLng) && Array.isArray(app.PLACES) && app.PLACES.length && typeof app.haversineKm === "function") {
+      let best = null;
+      let bestKm = Infinity;
+      for (let i = 0; i < app.PLACES.length; i++) {
+        const pl = app.PLACES[i];
+        if (!pl || !pl.pref) continue;
+        const km = app.haversineKm(nLat, nLng, pl.lat, pl.lng);
+        if (km < bestKm) { bestKm = km; best = pl; }
+      }
+      if (best) {
+        const nearestMeta = findPrefMetaByKey(best.pref);
+        if (nearestMeta) return nearestMeta;
+      }
+    }
+    return findPrefMetaByKey(fallbackPref) || PREF_OTA_MAP["東京都"];
+  }
+
+  function isHotelPlace(p) {
+    if (!p) return false;
+    if (p.cat === "溫泉・住宿飯店") return true;
+    return /ホテル|旅館|飯店|民宿|温泉宿|宿|hotel|ryokan|resort|inn|hostel|dormy|toyoko|apa\b|villa/i.test(`${p.title || ""} ${p.ja || ""}`);
   }
 
   function buildPassActionHtml(passObj, roiVerdict) {
@@ -329,18 +504,152 @@
     `;
   }
 
-  function buildStayActionHtml(stayName, pref) {
+  function buildHotelLinks(opts = {}) {
     const cfg = getAffConfig();
-    const q = encodeURIComponent(`${stayName || ""} ${pref || "Japan"}`.trim());
-    const agodaUrl = cfg.enabled && cfg.agodaCid
-      ? `https://www.agoda.com/search?textToSearch=${q}&cid=${encodeURIComponent(cfg.agodaCid)}`
-      : `https://www.google.com/travel/hotels?q=${q}`;
-    return `<a class="mini-btn" href="${esc(agodaUrl)}" target="_blank" rel="noopener noreferrer sponsored">🏨 查房價 ↗</a>`;
+    const app = getApp();
+    const lang = (typeof app.getCurrentLang === "function" ? app.getCurrentLang() : "zh") || "zh";
+    const googleHl = { zh: "zh-TW", "zh-CN": "zh-CN", en: "en", ja: "ja", ko: "ko" }[lang] || "zh-TW";
+    const bkLang = { zh: "zh-tw", "zh-CN": "zh-cn", en: "en-gb", ja: "ja", ko: "ko" }[lang] || "zh-tw";
+    const agLang = { zh: "zh-tw", "zh-CN": "zh-cn", en: "en-us", ja: "ja-jp", ko: "ko-kr" }[lang] || "zh-tw";
+    const tripSub = { zh: "tw", "zh-CN": "cn", en: "www", ja: "jp", ko: "kr" }[lang] || "tw";
+
+    const { ci, co, nights } = normalizeDatePair(opts.checkin, opts.checkout);
+    const adults = Math.max(1, Math.min(8, Number(opts.adults) || 2));
+    const prefMeta = resolvePrefMeta(opts.pref, opts.lat, opts.lng, opts.fallbackPref);
+
+    const displayName = String(opts.jaName || opts.name || "").trim();
+    const prefJa = prefMeta.ja;
+    const rawPref = String(opts.pref || "").trim();
+    const hasPref = Boolean(
+      displayName && (displayName.includes(prefJa) || (rawPref && displayName.includes(rawPref)))
+    );
+    const query = displayName ? (hasPref ? displayName : `${displayName} ${prefJa}`) : prefJa;
+    const qEnc = encodeURIComponent(query);
+
+    const [y1, m1, d1] = ci.split("-").map(n => Number(n));
+    const [y2, m2, d2] = co.split("-").map(n => Number(n));
+
+    const googleUrl = `https://www.google.com/travel/search?q=${qEnc}&hl=${googleHl}`;
+    const bookingUrl = `https://www.booking.com/searchresults.${bkLang}.html?ss=${qEnc}&checkin=${ci}&checkout=${co}&group_adults=${adults}&no_rooms=1${cfg.enabled && cfg.bookingAid ? `&aid=${encodeURIComponent(cfg.bookingAid)}` : ""}`;
+    const agodaUrl = `https://www.agoda.com/${agLang}/city/${prefMeta.agoda}-jp.html?checkIn=${ci}&los=${nights}&rooms=1&adults=${adults}&textToSearch=${qEnc}${cfg.enabled && cfg.agodaCid ? `&cid=${encodeURIComponent(cfg.agodaCid)}` : ""}`;
+    const rakutenRaw = `https://kw.travel.rakuten.co.jp/keyword/Search.do?charset=utf-8&f_query=${qEnc}&f_nen1=${y1}&f_tuki1=${m1}&f_hi1=${d1}&f_nen2=${y2}&f_tuki2=${m2}&f_hi2=${d2}&f_heya_su=1&f_otona_su=${adults}`;
+    const rakutenUrl = cfg.enabled && cfg.rakutenAffId
+      ? `https://hb.afl.rakuten.co.jp/hgc/${encodeURIComponent(cfg.rakutenAffId)}/?pc=${encodeURIComponent(rakutenRaw)}`
+      : rakutenRaw;
+    const jalanUrl = `https://www.jalan.net/ikisaki/map/${prefMeta.slug}/?stayYear=${y1}&stayMonth=${m1}&stayDay=${d1}&stayCount=${nights}&roomCount=1&adultNum=${adults}`;
+    const tripUrl = `https://${tripSub}.trip.com/hotels/list?searchWord=${qEnc}&checkin=${ci}&checkout=${co}&adult=${adults}&crn=1${cfg.enabled && cfg.tripAllianceId ? `&Allianceid=${encodeURIComponent(cfg.tripAllianceId)}${cfg.tripSid ? `&SID=${encodeURIComponent(cfg.tripSid)}` : ""}` : ""}`;
+
+    const isAff = Boolean(cfg.enabled && (cfg.agodaCid || cfg.bookingAid || cfg.tripAllianceId || cfg.rakutenAffId));
+
+    const links = [
+      { key: "google", label: lang === "en" ? "🔍 Google Hotels" : lang === "ja" ? "🔍 Google 比較" : lang === "ko" ? "🔍 Google 호텔" : "🔍 Google 比價", url: googleUrl },
+      { key: "booking", label: "📘 Booking.com", url: bookingUrl },
+      { key: "agoda", label: "🔴 Agoda", url: agodaUrl },
+      { key: "rakuten", label: lang === "en" ? "♨️ Rakuten Travel" : lang === "ja" ? "♨️ 楽天トラベル" : lang === "ko" ? "♨️ 라쿠텐 트래블" : lang === "zh-CN" ? "♨️ 乐天旅游" : "♨️ 樂天旅遊", url: rakutenUrl },
+      { key: "jalan", label: "🏮 じゃらん Jalan", url: jalanUrl },
+      { key: "trip", label: "✈️ Trip.com", url: tripUrl },
+    ];
+
+    return {
+      links,
+      checkin: ci,
+      checkout: co,
+      nights,
+      adults,
+      prefMeta,
+      copyQuery: displayName || prefJa,
+      isAff,
+    };
+  }
+
+  function buildHotelCompareDrawerHtml(opts = {}) {
+    const res = buildHotelLinks(opts);
+    const datesShort = shortDateLabel(res.checkin, res.checkout);
+    const mode = opts.mode === "place" ? "place" : "night";
+    const sumKey = mode === "place" ? "hotelComparePlaceToggle" : "hotelCompareToggle";
+    const sumText = tr(sumKey, { dates: datesShort }, mode === "place" ? `🏨 查此住宿房價 (${datesShort}) ▾` : `🏨 查這晚房價 (${datesShort}) ▾`);
+    const adultOpts = [1, 2, 3, 4, 5, 6].map(n => `<option value="${n}" ${n === res.adults ? "selected" : ""}>${n}</option>`).join("");
+    const linksHtml = res.links.map(l =>
+      `<a class="hotel-ota-btn" data-ota-key="${esc(l.key)}" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer sponsored">${esc(l.label)} ↗</a>`
+    ).join("");
+    const noteText = res.isAff
+      ? tr("hotelCompareAffNote", null, "含合作夥伴分潤（不影響你支付價格）")
+      : tr("hotelComparePureNote", null, "純比價快捷鍵（無分潤追蹤）");
+    const jalanHint = tr("hotelCompareJalanHint", null, "※ じゃらん點開為該縣市日期清單，可按上方「複製名稱」貼上搜尋");
+
+    return `<details class="hotel-compare-details" onclick="event.stopPropagation()" data-mode="${esc(mode)}" data-hotel-name="${esc(opts.name || "")}" data-hotel-ja="${esc(opts.jaName || "")}" data-hotel-pref="${esc(opts.pref || "")}" data-hotel-lat="${opts.lat != null && Number.isFinite(Number(opts.lat)) ? esc(opts.lat) : ""}" data-hotel-lng="${opts.lng != null && Number.isFinite(Number(opts.lng)) ? esc(opts.lng) : ""}" data-hotel-fallback-pref="${esc(opts.fallbackPref || "")}">
+      <summary class="hotel-compare-sum"><span class="hotel-cmp-sum-txt">${esc(sumText)}</span></summary>
+      <div class="hotel-compare-body">
+        <div class="hotel-cmp-controls">
+          <label class="hotel-cmp-field"><span>${esc(tr("hotelCompareCheckin", null, "入住"))}</span><input type="date" class="hotel-cmp-ci" value="${esc(res.checkin)}" /></label>
+          <label class="hotel-cmp-field"><span>${esc(tr("hotelCompareCheckout", null, "退房"))}</span><input type="date" class="hotel-cmp-co" value="${esc(res.checkout)}" /></label>
+          <label class="hotel-cmp-field hotel-cmp-field-num"><span>${esc(tr("hotelCompareAdults", null, "人數"))}</span><select class="hotel-cmp-adults">${adultOpts}</select></label>
+          <button type="button" class="mini-btn hotel-cmp-copy" data-copy-text="${esc(res.copyQuery)}">${esc(tr("hotelCompareCopyBtn", null, "📋 複製名稱"))}</button>
+        </div>
+        <div class="hotel-compare-grid">${linksHtml}</div>
+        <div class="hotel-cmp-hint">${esc(jalanHint)}</div>
+        <div class="hotel-cmp-note">${esc(noteText)}</div>
+      </div>
+    </details>`;
+  }
+
+  if (typeof document !== "undefined" && !window.__jpgoHotelCmpBound) {
+    window.__jpgoHotelCmpBound = true;
+    document.addEventListener("change", e => {
+      const target = e.target;
+      if (!target || !target.matches?.(".hotel-cmp-ci, .hotel-cmp-co, .hotel-cmp-adults")) return;
+      const details = target.closest?.(".hotel-compare-details");
+      if (!details) return;
+      e.stopPropagation();
+      const ciEl = details.querySelector(".hotel-cmp-ci");
+      const coEl = details.querySelector(".hotel-cmp-co");
+      const adEl = details.querySelector(".hotel-cmp-adults");
+      const { ci, co } = normalizeDatePair(ciEl?.value, coEl?.value);
+      if (ciEl && ciEl.value !== ci) ciEl.value = ci;
+      if (coEl && coEl.value !== co) coEl.value = co;
+      const res = buildHotelLinks({
+        name: details.dataset.hotelName || "",
+        jaName: details.dataset.hotelJa || "",
+        pref: details.dataset.hotelPref || "",
+        lat: details.dataset.hotelLat !== "" ? Number(details.dataset.hotelLat) : undefined,
+        lng: details.dataset.hotelLng !== "" ? Number(details.dataset.hotelLng) : undefined,
+        fallbackPref: details.dataset.hotelFallbackPref || "",
+        checkin: ci,
+        checkout: co,
+        adults: Number(adEl?.value) || 2,
+      });
+      res.links.forEach(l => {
+        const a = details.querySelector(`.hotel-ota-btn[data-ota-key="${l.key}"]`);
+        if (a) a.setAttribute("href", l.url);
+      });
+      const sumTxtEl = details.querySelector(".hotel-cmp-sum-txt");
+      if (sumTxtEl) {
+        const datesShort = shortDateLabel(res.checkin, res.checkout);
+        const mode = details.dataset.mode === "place" ? "place" : "night";
+        const sumKey = mode === "place" ? "hotelComparePlaceToggle" : "hotelCompareToggle";
+        sumTxtEl.textContent = tr(sumKey, { dates: datesShort }, mode === "place" ? `🏨 查此住宿房價 (${datesShort}) ▾` : `🏨 查這晚房價 (${datesShort}) ▾`);
+      }
+    });
+    document.addEventListener("click", e => {
+      const btn = e.target?.closest?.(".hotel-cmp-copy");
+      if (!btn) return;
+      e.stopPropagation();
+      const q = btn.getAttribute("data-copy-text") || "";
+      if (q) copyText(q, tr("hotelCompareCopyBtn", null, "📋 複製名稱") + ": " + q);
+    });
+  }
+
+  function buildStayActionHtml(stayName, pref, opts = {}) {
+    return buildHotelCompareDrawerHtml({ ...opts, name: stayName, pref });
   }
 
   window.JpgoAffiliates = {
     getAffConfig,
     buildPassActionHtml,
     buildStayActionHtml,
+    buildHotelLinks,
+    buildHotelCompareDrawerHtml,
+    isHotelPlace,
+    PREF_OTA_MAP,
   };
 })();

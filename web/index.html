@@ -3441,6 +3441,121 @@
       border-color: #7dd3fc;
       font-weight: 800;
     }
+
+    /* v47 Multi-OTA Date-Aware Hotel Comparison Drawer (zero blur/scale, crisp borders) */
+    .plan-stay-compare-wrap {
+      margin: -2px 0 6px;
+      padding: 0 2px;
+    }
+    .hotel-compare-details {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+    .hotel-compare-sum {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      user-select: none;
+    }
+    .hotel-compare-sum::-webkit-details-marker { display: none; }
+    .hotel-compare-sum:hover { background: var(--hover); }
+    .hotel-compare-details[open] .hotel-compare-sum {
+      border-bottom: 1px dashed var(--border);
+    }
+    .hotel-compare-body {
+      padding: 8px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      background: var(--surface-solid);
+    }
+    .hotel-cmp-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 6px;
+    }
+    .hotel-cmp-field {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--muted);
+      min-width: 0;
+      flex: 1 1 112px;
+    }
+    .hotel-cmp-field-num { flex: 0 0 64px; }
+    .hotel-cmp-field input,
+    .hotel-cmp-field select {
+      width: 100%;
+      min-width: 0;
+      padding: 4px 6px;
+      font-size: 12px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+    }
+    .hotel-cmp-copy {
+      flex: 0 0 auto;
+      padding: 5px 8px;
+      font-size: 11px;
+      height: 28px;
+    }
+    .hotel-compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 5px;
+    }
+    @media (min-width: 540px) {
+      .detail-sheet .hotel-compare-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+    .hotel-ota-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
+    }
+    .hotel-ota-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .hotel-cmp-hint {
+      font-size: 10.5px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+    .hotel-cmp-note {
+      font-size: 10px;
+      color: var(--muted);
+      text-align: right;
+    }
   </style>
 </head>
 <body>
@@ -3521,7 +3636,7 @@
     </div>
     <div class="float-banner quake" id="jpgoQuakeBanner" style="display:none;"></div>
     <div class="float-banner update-ready" id="jpgoUpdateBanner" style="display:none;">
-      <span id="jpgoUpdateBannerText" data-i18n="updateReadyBanner">✨ 已更新至最新版本 (v46)，重新載入立即套用</span>
+      <span id="jpgoUpdateBannerText" data-i18n="updateReadyBanner">✨ 已更新至最新版本 (v47)，重新載入立即套用</span>
       <button class="btn" type="button" onclick="location.reload()" data-i18n="btnReloadNow" style="background:#fff;color:#0369a1;font-weight:800;">🔄 立即更新</button>
     </div>
   </div>
@@ -4027,22 +4142,22 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
   <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
-  <script src="./places_data.js?v=46"></script>
-  <script src="./pilgrimage_data.js?v=46"></script>
-  <script src="./features/jp_pref_svg.js?v=46"></script>
-  <script src="./features/osm_hours_pass_roi.js?v=46"></script>
-  <script src="./features/poster_qr.js?v=46"></script>
-  <script src="./features/live_hud_and_extras.js?v=46"></script>
-  <script src="./features/quiz_wrapped.js?v=46"></script>
-  <script src="./features/season_astro_dice.js?v=46"></script>
-  <script src="./features/flight_hp_multiday.js?v=46"></script>
-  <script src="./features/import_templates.js?v=46"></script>
-  <script src="./features/weather_quake_safety.js?v=46"></script>
-  <script src="./features/packing_print_budget.js?v=46"></script>
-  <script src="./features/photo_replay_badges.js?v=46"></script>
-  <script src="./features/group_diet_access.js?v=46"></script>
-  <script src="./features/i18n_ko_zhcn.js?v=46"></script>
-  <script src="./features/embed_integrations.js?v=46"></script>
+  <script src="./places_data.js?v=47"></script>
+  <script src="./pilgrimage_data.js?v=47"></script>
+  <script src="./features/jp_pref_svg.js?v=47"></script>
+  <script src="./features/osm_hours_pass_roi.js?v=47"></script>
+  <script src="./features/poster_qr.js?v=47"></script>
+  <script src="./features/live_hud_and_extras.js?v=47"></script>
+  <script src="./features/quiz_wrapped.js?v=47"></script>
+  <script src="./features/season_astro_dice.js?v=47"></script>
+  <script src="./features/flight_hp_multiday.js?v=47"></script>
+  <script src="./features/import_templates.js?v=47"></script>
+  <script src="./features/weather_quake_safety.js?v=47"></script>
+  <script src="./features/packing_print_budget.js?v=47"></script>
+  <script src="./features/photo_replay_badges.js?v=47"></script>
+  <script src="./features/group_diet_access.js?v=47"></script>
+  <script src="./features/i18n_ko_zhcn.js?v=47"></script>
+  <script src="./features/embed_integrations.js?v=47"></script>
   <script>
     // ============================================================
     // ✨ 網站基本設定（在 GitHub 網頁版直接編輯這裡，存檔即自動更新網站）
@@ -4060,6 +4175,10 @@
         klookAid: "",
         kkdayCid: "",
         agodaCid: "",
+        bookingAid: "",
+        tripAllianceId: "",
+        tripSid: "",
+        rakutenAffId: "",
       },
       speedBgmUrl: "", // Optional licensed MP3 URL (takes priority over YouTube IFrame when set)
       speedBgmYoutubeId: "EZEfN5z8Mlg",
@@ -4096,6 +4215,7 @@
     // 📝 版本更新日誌（精簡紀錄 v1 ~ 最新版，每次更新新增一行即可）
     // ============================================================
     const CHANGELOG_ITEMS = [
+      { v: "v47", zh: "🏨 新增 6 大訂房平台「帶日期智慧比價」收納抽屜（方案 A，預設純比價零追蹤）：① 支援 Google Hotels、Booking.com、Agoda、樂天旅遊（Rakuten Travel，UTF-8 免亂碼）、じゃらん Jalan（47 都道府縣對應）與 Trip.com 一鍵跳轉，自動帶入住宿名稱、入住／退房日期與人數；② 內嵌於三大位置：每天行程「住宿點」下方、溫泉／飯店詳情頁、以及規劃面板「已設定住宿」區，並可直接在抽屜內微調日期與人數即時重組連結（含一鍵複製名稱方便 Jalan 搜尋）；③ 同步擴充 47 縣完整 OTA 對應表與五語系（繁／簡／英／日／韓）對齊，未來填入聯盟 ID 即可無縫啟用誠實分潤！", en: "🏨 v47 6-OTA Date-Aware Hotel Price Comparison Drawers (Zero-Tracking Default): (1) Instant deep-links to Google Hotels, Booking.com, Agoda, Rakuten Travel (UTF-8), Jalan (all 47 prefectures mapped), and Trip.com prefilled with stay name, check-in/out dates & guest count; (2) Embedded cleanly as collapsed drawers on each day's nightly stay row, hotel/onsen place details, and the planner's active stay panel, with live in-drawer date/guest editing & 1-tap name copy for Jalan; (3) Full 5-language parity (TC/SC/EN/JA/KO) and ready-to-enable honest affiliate config (`bookingAid`, `agodaCid`, `tripAllianceId`, `rakutenAffId`)!", ja: "🏨 v47 6大予約サイト「日付自動入力」ホテル価格比較ドロワー追加（初期設定は追跡ゼロ）：① Google ホテル・Booking.com・Agoda・楽天トラベル（UTF-8文字化け対策済）・じゃらん（47都道府県対応）・Trip.com へ宿泊先名・チェックイン/アウト日・人数を自動入力してワンタップ移動；② 日別プランの宿泊行・温泉/ホテル詳細シート・宿泊設定パネルの3か所にスッキリ格納式で実装（その場で日付・人数変更＆宿名コピー対応）；③ 5言語完全一致＆将来用アフィリエイト設定枠も整備！", ko: "🏨 v47 6대 숙소 예약 플랫폼 '날짜 자동입력' 가격 비교 드로어 추가 (기본 추적 없음): ① Google 호텔·Booking.com·Agoda·라쿠텐 트래블(UTF-8)·자란 Jalan(47도도부현 매핑)·Trip.com에 숙소명·체크인/아웃·인원을 자동 전달; ② 일정표 숙소 행·온천/호텔 상세·플래너 숙소 패널 3곳에 접이식 드로어로 배치(내부 날짜/인원 즉시 수정 및 이름 복사 지원); ③ 5개 국어 100% 일치 및 향후 제휴 ID 설정 필드 확장!", "zh-CN": "🏨 新增 6 大订房平台「带日期智能比价」收纳抽屉（方案 A，默认纯比价零追踪）：① 支持 Google Hotels、Booking.com、Agoda、乐天旅游（Rakuten Travel，UTF-8 免乱码）、じゃらん Jalan（47 都道府县对应）与 Trip.com 一键跳转，自动带入住宿名称、入住／退房日期与人数；② 内嵌于三大位置：每天行程「住宿点」下方、温泉／酒店详情页以及规划面板「已设置住宿」区，并可直接在抽屉内微调日期与人数即时重组链接（含一键复制名称方便 Jalan 搜索）；③ 同步扩充 47 县完整 OTA 对应表与五语系对齐！" },
       { v: "v46", zh: "🔍 全站按鈕清晰銳利度大修復（告別糊糊字體）：① 移除 `plannerCtaGlow` 呼吸動畫中的小數倍 GPU 縮放（`scale(1.012)` 與 `translateZ(0)`），改以隨主題變色的純 `box-shadow` 光暈脈動，讓「⭐ 客製化行程」與全部 CTA 按鈕邊緣和中文字徹底回到像素級銳利；② 拔除面板內按鈕巢狀 `backdrop-filter: blur(14px)`（僅保留地圖上真正的浮動按鈕毛玻璃），並移除 hover 時造成字體發虛的 `filter: brightness()` 與 `scale(1.01)`；③ 調降流光層亮度避免沖淡白字，並將頁籤按鈕字級從 `11.5px` 修正為整數 `12px`！", en: "🔍 v46 Razor-Sharp Button Rendering Fix: (1) Removed fractional GPU scaling (`scale(1.012)` & `translateZ(0)`) from the infinite `plannerCtaGlow` animation, replacing it with theme-aware `box-shadow` glow pulsing so all CTA buttons and labels stay crisp; (2) Removed nested `backdrop-filter: blur(14px)` from in-panel buttons (kept exclusively on floating map overlays) and dropped hover `filter: brightness()` & `scale(1.01)`; (3) Softened sheen overlay opacity and snapped tab button font sizes from `11.5px` to integer `12px`!", ja: "🔍 v46 ボタン文字のにじみ・ぼやけ完全修正：① `plannerCtaGlow` アニメーションの小数倍GPU拡大縮小（`scale(1.012)` / `translateZ(0)`）を廃止し、テーマ連動 `box-shadow` 発光へ変更して全CTAボタンと文字をくっきり化；② パネル内ボタンの二重 `backdrop-filter` を解除（地図上のフローティングボタンのみ維持）し、ホバー時の `filter: brightness()` と `scale(1.01)` を撤去；③ シーン光の白飛びを緩和し、タブボタン文字サイズを `11.5px` → 整数 `12px` に統一！", ko: "🔍 v46 버튼 흐림/번짐 완벽 수정: ① `plannerCtaGlow` 무한 애니메이션의 소수 배율 GPU 스케일링(`scale(1.012)`·`translateZ(0)`)을 제거하고 테마 연동 `box-shadow` 발광으로 교체하여 모든 CTA 버튼과 텍스트를 선명하게 복원; ② 패널 내부 버튼의 중첩 `backdrop-filter` 제거(지도 위 플로팅 버튼에만 유지) 및 hover `filter: brightness()`·`scale(1.01)` 제거; ③ 광택 오버레이 투명도 완화 및 탭 버튼 글자 크기를 `11.5px` → 정수 `12px`로 정렬!", "zh-CN": "🔍 全站按钮清晰锐利度大修复（告别模糊字体）：① 移除 `plannerCtaGlow` 呼吸动画中的小数倍 GPU 缩放（`scale(1.012)` 与 `translateZ(0)`），改以随主题变色的纯 `box-shadow` 光晕脉动，让所有 CTA 按钮边缘和文字回到像素级锐利；② 移除面板内按钮嵌套 `backdrop-filter: blur(14px)`（仅保留地图上的浮动按钮毛玻璃），并去掉 hover 时造成字体发虚的 `filter: brightness()` 与 `scale(1.01)`；③ 调降流光层亮度避免冲淡白字，并将页签按钮字号从 `11.5px` 修正为整数 `12px`！" },
       { v: "v45", zh: "🗺️ 真實地圖底圖＋零舊快取極速優化完全體：① 🖼️ IG 限動戰報海報（9:16）與 🎬 路線回放動畫影片全面升級 Web Mercator 真實地圖底圖（支援 CARTO 彩色／暗黑／日本國土地理院一鍵切換＋白邊發光路線＋離線自動無縫退回）；② 🌐 保留並強化 5 大語系（繁中／简中／EN／日本語／한국어）選單顯色與寬度，同時修復 PWA 舊快取卡在舊版語系的痛點——全部資源鎖定版本號 `?v=45`、`sw.js` 強制 `no-cache` 抓取新檔，並新增即時更新橫幅（發現新版一鍵重載）；③ ⚡ 全站系統效能大優化：首屏啟動去重並延後背景分頁 DOM 渲染（Idle Scheduling）、`applyFilters` 空篩選快速路徑、Leaflet 圖磚 `updateWhenZooming:false` + `keepBuffer:2` 與 `.place-card` `content-visibility:auto` 穩跑 60fps、Worker SEO 邊緣快取強化（`stale-while-revalidate`）！", en: "🗺️ v45 Real Map Tiles, Zero-Staleness PWA & Full System Perf: (1) 🖼️ Upgraded both 9:16 IG Story Poster & Route Replay Video with real CORS-verified Web Mercator map tiles (CARTO Voyager / Dark / GSI Japan Pale toggles + crisp haloed polylines + offline fallback); (2) 🌐 Kept & polished all 5 languages (TC/SC/EN/JA/KO) dropdown contrast while permanently fixing stale PWA cache with ?v=45 asset versioning, no-cache SW install/navigation fetches, updateViaCache:'none', visibilitychange update checks & an instant 'Reload Now' update banner; (3) ⚡ Full-stack perf tuning: boot deduplication + idle deferral of off-tab DOM, zero-filter fast path, Leaflet updateWhenZooming:false / keepBuffer:2, animateAddingMarkers:false, CSS content-visibility:auto, preconnect hints, and Worker stale-while-revalidate edge caching!", ja: "🗺️ v45 実地図タイル＆キャッシュ刷新＆高速化アップデート：① 🖼️ IG戦報ポスター＆ルート再生動画に Web Mercator 実地図タイル（CARTO カラー／ダーク／国土地理院＋白縁ルート＋オフライン代替）を搭載；② 🌐 5言語（繁中/简中/EN/日本語/한국어）メニューを見やすく最適化し、?v=45 バージョン固定・no-cache SW更新・即時リロード通知バナーで古いキャッシュ残りを根本解消；③ ⚡ 全体高速化：起動時の不要描画削減＆非表示タブ遅延描画、フィルター高速パス、Leaflet描画チューニング、CSS content-visibility:auto、Worker エッジキャッシュ強化！", ko: "🗺️ v45 실제 지도 타일 & 캐시 즉시 갱신 & 전체 최적화: ① 🖼️ IG 포스터 및 경로 리플레이 영상에 Web Mercator 실제 지도 타일(CARTO 컬러/다크/일본 국토지리원 + 오프라인 폴백) 적용; ② 🌐 5개 국어 드롭다운 시인성 강화 및 ?v=45 버전 고정·no-cache SW 갱신·즉시 새로고침 배너로 구버전 캐시 문제 영구 해결; ③ ⚡ 부팅 중복 제거·비활성 탭 지연 렌더링·필터 패스트패스·Leaflet 타일 튜닝·content-visibility:auto·Worker 에지 캐시 강화!", "zh-CN": "🗺️ 真实地图底图＋零旧缓存极速优化完全体：① 🖼️ IG 快拍战报海报（9:16）与 🎬 路线回放动画视频全面升级 Web Mercator 真实地图底图（支持 CARTO 彩色／暗黑／日本国土地理院一键切换＋白边发光路线＋离线自动退回）；② 🌐 保留并强化 5 大语系（繁中／简中／EN／日本語／한국어）菜单显色，同时修复 PWA 旧缓存停留在旧版语系的问题——全部资源锁定 `?v=45`、`sw.js` 强制 `no-cache` 抓取新文件，并新增即时更新横幅；③ ⚡ 全站系统性能优化：首屏启动去重并延后后台页签 DOM 渲染、空筛选快速路径、Leaflet 图砖调优、CSS `content-visibility:auto` 与 Worker 边缘缓存强化！" },
       { v: "v44", zh: "🌍 全球化、SEO 與開放生態終極完全體（Wave 5 全線貫通）：① 🌐 全站擴充至 5 大語系（繁中／简中／English／日本語／한국어，525 組鍵值 100% 五語對齊＋後端 AI 同步支援韓文與簡中）；② 🔎 Cloudflare Worker 動態 SSR SEO 攻略落地頁（47 都道府縣＋191 組主題組合共 238 個原生 HTML 專頁、JSON-LD 結構化資料、/guide 總索引、/sitemap.xml 與 /robots.txt）；③ 🧩 部落客／KOL 專屬 ?embed=1 嵌入地圖模式與 iframe 產生器；④ 🔔 預留 Cloudflare KV 動態日曆訂閱介面（/api/calendar-feed ＋ /cal/*.ics，未綁定 KV 時自動降級標準 .ics 下載不報錯）；⑤ 🚩 預留群眾歇業回報介面（/api/report-spot，支援 GITHUB_REPORT_TOKEN 自動建單，無金鑰自動降級 GitHub 預填單）；⑥ 🎟️ 誠實套票比價／聯盟行銷介面（預設關閉零追蹤，虧損套票永遠不推銷）！", en: "🌍 v44 Global, SEO & Open Ecosystem Release (Wave 5 Complete): (1) 🌐 Expanded UI & AI backend to 5 full languages (Traditional Chinese, Simplified Chinese, English, Japanese, Korean — 100% 5-way parity across 525 keys); (2) 🔎 Cloudflare Worker dynamic SSR SEO landing pages (238 real HTML pages across 47 prefectures & 191 category combos, JSON-LD, /guide, /sitemap.xml & /robots.txt); (3) 🧩 Blogger/KOL ?embed=1 iframe mode & embed code generator; (4) 🔔 Ready-to-bind KV webcal:// calendar feed (/api/calendar-feed & /cal/*.ics with graceful .ics download fallback); (5) 🚩 Ready-to-bind spot error report endpoint (/api/report-spot with prefilled GitHub Issue fallback); (6) 🎟️ Honest configurable affiliate helper (off by default, zero tracking, never promotes unprofitable passes)!", ja: "🌍 v44 多言語・SEO・拡張エコシステム完全版（Wave 5 完了）：① 🌐 UI＆無料AIバックエンドを5言語対応（繁中・简中・EN・日本語・한국어／525キー完全一致）；② 🔎 Cloudflare Worker 動的SSR SEOページ（47都道府県＋191テーマ計238ページ・JSON-LD・/guide・/sitemap.xml・/robots.txt）；③ 🧩 ブログ・SNS向け ?embed=1 iframe埋め込みモード＆コード生成器；④ 🔔 KV対応 webcal:// 購読API（未設定時は通常.ics保存へ自動切替）；⑤ 🚩 閉店・誤情報報告API（トークン未設定時はGitHub Issue自動入力へ誘導）；⑥ 🎟️ 誠実アフィリエイト設定（初期無効・赤字パスには一切リンク非表示）！", ko: "🌍 v44 글로벌·SEO·확장 에코시스템 완성판 (Wave 5): ① 🌐 UI 및 AI 백엔드 5개 국어 확장 (번체/간체/영어/일본어/한국어 525키 100% 일치); ② 🔎 Cloudflare Worker 동적 SSR SEO 랜딩 페이지 238종 (/guide, /sitemap.xml, /robots.txt); ③ 🧩 블로그/SNS ?embed=1 iframe 모드 및 코드 생성기; ④ 🔔 KV 연동 준비 완료 webcal:// 구독 API; ⑤ 🚩 폐업/오류 제보 API (GitHub 자동 입력 폴백); ⑥ 🎟️ 정직한 패스 비교/제휴 인터페이스(기본 비활성·적자 패스 비노출)!", "zh-CN": "🌍 全球化、SEO 与开放生态终极完全体（Wave 5 全线贯通）：① 🌐 全站扩充至 5 大语系（繁中／简中／English／日本語／한국어，525 组键值 100% 五语对齐＋后端 AI 同步支持韩文与简中）；② 🔎 Cloudflare Worker 动态 SSR SEO 攻略落地页（47 都道府县＋191 组主题组合共 238 个原生 HTML 专页、JSON-LD 结构化数据、/guide 总索引、/sitemap.xml 与 /robots.txt）；③ 🧩 博主／KOL 专属 ?embed=1 嵌入地图模式与 iframe 生成器；④ 🔔 预留 Cloudflare KV 动态日历订阅接口（未绑定时自动降级标准 .ics 下载）；⑤ 🚩 预留歇业报错接口（无密钥时自动降级 GitHub 预填单）；⑥ 🎟️ 诚实套票比价／联盟营销接口（默认关闭零追踪，亏损套票永不推销）！" },
@@ -4473,7 +4593,16 @@
         reportModalTitle: "回報歇業／資訊有誤",
         statsSeoGuideLink: "🗺️ 全日本 47 縣攻略索引 (/guide)",
         statsEmbedBtn: "🧩 部落客嵌入碼",
-        updateReadyBanner: "✨ 已更新至最新版本 (v46)，重新載入立即套用",
+        updateReadyBanner: "✨ 已更新至最新版本 (v47)，重新載入立即套用",
+        hotelCompareToggle: "🏨 查這晚房價 ({dates}) ▾",
+        hotelComparePlaceToggle: "🏨 查此住宿房價 ({dates}) ▾",
+        hotelCompareCheckin: "入住",
+        hotelCompareCheckout: "退房",
+        hotelCompareAdults: "人數",
+        hotelCompareCopyBtn: "📋 複製名稱",
+        hotelComparePureNote: "純比價快捷鍵（無分潤追蹤）",
+        hotelCompareAffNote: "含合作夥伴分潤（不影響你支付價格）",
+        hotelCompareJalanHint: "※ じゃらん點開為該縣市日期清單，可按上方「複製名稱」貼上搜尋",
         btnReloadNow: "🔄 立即更新",
         posterMapVoyager: "彩色地圖",
         posterMapDark: "暗黑地圖",
@@ -5005,7 +5134,16 @@
         reportModalTitle: "Report Closed / Wrong Info",
         statsSeoGuideLink: "🗺️ All 47 Prefectures Guide (/guide)",
         statsEmbedBtn: "🧩 Embed Widget",
-        updateReadyBanner: "✨ New version (v46) is ready — reload to apply",
+        updateReadyBanner: "✨ New version (v47) is ready — reload to apply",
+        hotelCompareToggle: "🏨 Compare this night ({dates}) ▾",
+        hotelComparePlaceToggle: "🏨 Check stay prices ({dates}) ▾",
+        hotelCompareCheckin: "Check-in",
+        hotelCompareCheckout: "Check-out",
+        hotelCompareAdults: "Guests",
+        hotelCompareCopyBtn: "📋 Copy name",
+        hotelComparePureNote: "Direct comparison links (zero tracking)",
+        hotelCompareAffNote: "Contains affiliate links (no extra cost to you)",
+        hotelCompareJalanHint: "※ Jalan opens this prefecture's dated list — tap Copy name to search inside",
         btnReloadNow: "🔄 Reload Now",
         posterMapVoyager: "Color Map",
         posterMapDark: "Dark Map",
@@ -5537,7 +5675,16 @@
         reportModalTitle: "閉店・誤情報の報告",
         statsSeoGuideLink: "🗺️ 47都道府県ガイド索引 (/guide)",
         statsEmbedBtn: "🧩 埋め込みコード",
-        updateReadyBanner: "✨ 最新版 (v46) に更新されました。再読み込みで反映",
+        updateReadyBanner: "✨ 最新版 (v47) に更新されました。再読み込みで反映",
+        hotelCompareToggle: "🏨 この夜の料金を比較 ({dates}) ▾",
+        hotelComparePlaceToggle: "🏨 この宿の料金を比較 ({dates}) ▾",
+        hotelCompareCheckin: "チェックイン",
+        hotelCompareCheckout: "チェックアウト",
+        hotelCompareAdults: "人数",
+        hotelCompareCopyBtn: "📋 宿名コピー",
+        hotelComparePureNote: "純粋な比較ショートカット（追跡なし）",
+        hotelCompareAffNote: "提携リンクを含む場合があります（料金は同額）",
+        hotelCompareJalanHint: "※ じゃらんは都道府県の空室一覧を開きます（上の「宿名コピー」で検索可）",
         btnReloadNow: "🔄 今すぐ更新",
         posterMapVoyager: "カラー地図",
         posterMapDark: "ダーク地図",
@@ -6615,6 +6762,11 @@
         <button class="mini-btn" type="button" style="width:fit-content;" onclick="window.JpgoAccessDiet?.openModal?.('card')">${escapeHtml(t("btnDetailAllergyCard"))}</button>
         <div class="detail-ai-card" id="detailAiTipBox_${p.id}" style="display:none;"></div>
         <div class="detail-phrase-card" id="detailPhraseBox_${p.id}" style="display:none;"></div>
+        ${window.JpgoAffiliates?.isHotelPlace?.(p) ? (() => {
+          const ci = state.planStartDate || getDefaultPlanStartDate();
+          const co = addDaysToIsoDate(ci, 1).iso;
+          return window.JpgoAffiliates.buildHotelCompareDrawerHtml({ name: p.title, jaName: p.ja, pref: p.pref, lat: p.lat, lng: p.lng, checkin: ci, checkout: co, mode: "place" });
+        })() : ""}
         <button class="btn" id="btnDetailSetStay_${p.id}" type="button" onclick="setPlaceAsPlanStay(${p.id})" style="width:100%;">${escapeHtml(t("btnDetailSetStay"))}</button>
         <button class="mini-btn" type="button" style="width:fit-content;" onclick="window.JpgoSpotReport?.openModal?.(${p.id})">${escapeHtml(t("btnDetailReport"))}</button>
         <div class="ui-nudge-row detail-nudge">
@@ -8994,6 +9146,13 @@
             const editBtn = dayIdx < nDays - 1
               ? `<button class="mini-btn" type="button" onclick="editPlanNightStay(${dayIdx})">${escapeHtml(t("planStayEditNightBtn", { n: nightNum }))}</button>`
               : "";
+            const stayNightIdx = typeof endAnchor.nightIdx === "number" ? endAnchor.nightIdx : dayIdx;
+            const stayCi = addDaysToIsoDate(state.planStartDate, stayNightIdx).iso;
+            const stayCo = addDaysToIsoDate(state.planStartDate, stayNightIdx + 1).iso;
+            const stayFallbackPref = (stops[0] && stops[0].pref) || "";
+            const stayCompareHtml = window.JpgoAffiliates?.buildHotelCompareDrawerHtml
+              ? `<div class="plan-stay-compare-wrap" onclick="event.stopPropagation()">${window.JpgoAffiliates.buildHotelCompareDrawerHtml({ name: endAnchor.name, pref: endAnchor.pref, lat: endAnchor.lat, lng: endAnchor.lng, fallbackPref: stayFallbackPref, checkin: stayCi, checkout: stayCo, mode: "night" })}</div>`
+              : "";
             endAnchorHtml = `
               <div class="plan-stop-row stay-row">
                 <div class="plan-stop-num" style="background:#059669;">🏨</div>
@@ -9002,6 +9161,7 @@
                 </div>
                 ${editBtn ? `<div class="plan-stop-tools" onclick="event.stopPropagation()">${editBtn}</div>` : ""}
               </div>
+              ${stayCompareHtml}
             `;
           }
         }
@@ -9298,8 +9458,23 @@
         `;
       }).join("");
 
+      const [firstNKey, firstStay] = entries[0];
+      const firstIdx = Number(firstNKey);
+      let stayEndIdx = firstIdx + 1;
+      for (let i = 1; i < entries.length; i++) {
+        const idx = Number(entries[i][0]);
+        if (idx === stayEndIdx && entries[i][1]?.name === firstStay.name) stayEndIdx = idx + 1;
+        else break;
+      }
+      const stayCi = addDaysToIsoDate(state.planStartDate, firstIdx).iso;
+      const stayCo = addDaysToIsoDate(state.planStartDate, stayEndIdx).iso;
+      const stayPanelCmpHtml = window.JpgoAffiliates?.buildHotelCompareDrawerHtml
+        ? window.JpgoAffiliates.buildHotelCompareDrawerHtml({ name: firstStay.name, pref: firstStay.pref, lat: firstStay.lat, lng: firstStay.lng, checkin: stayCi, checkout: stayCo, mode: "night" })
+        : "";
+
       activeBox.innerHTML = `
         <div class="plan-stay-night-chips">${chipsHtml}</div>
+        ${stayPanelCmpHtml}
         <div class="plan-stay-active-tools" style="width:100%; justify-content:space-between;">
           <label class="plan-stay-ret-lbl">
             <input type="checkbox" id="planReturnToStayChk" ${state.planReturnToStay !== false ? "checked" : ""} onchange="toggleReturnToStay(this.checked)" />
@@ -13117,6 +13292,7 @@
         renderPlanDaysOnly();
         try { window.JpgoWeather?.fetchPlanWeather?.(state.plan, state.planStartDate); } catch {}
       }
+      renderStayUI();
     };
     document.getElementById("btnExportPlanIcs").onclick = () => exportPlanToIcs();
     const btnExportAppleNotes = document.getElementById("btnExportAppleNotes");
