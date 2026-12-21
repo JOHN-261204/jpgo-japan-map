@@ -16,7 +16,11 @@
   <meta name="apple-mobile-web-app-title" content="JPGO地圖" />
   <meta name="theme-color" id="metaThemeColor" content="#f8fafc" />
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
+  <link rel="preconnect" href="https://tile.openstreetmap.org" crossorigin />
+  <link rel="preconnect" href="https://a.basemaps.cartocdn.com" crossorigin />
   <link rel="dns-prefetch" href="https://router.project-osrm.org" />
+  <link rel="dns-prefetch" href="https://api.open-meteo.com" />
+  <link rel="dns-prefetch" href="https://api.p2pquake.net" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
@@ -2643,6 +2647,7 @@
     }
     .lang-select {
       height: 34px;
+      min-width: 68px;
       padding: 0 7px;
       border-radius: 10px;
       border: 1px solid var(--border);
@@ -2653,6 +2658,11 @@
       cursor: pointer;
       flex-shrink: 0;
       transition: background 0.15s, border-color 0.15s;
+    }
+    .lang-select option,
+    .lang-select-stats option {
+      background: var(--surface-solid);
+      color: var(--text);
     }
     .lang-select:hover, .lang-select:focus {
       background: var(--hover);
@@ -3402,6 +3412,18 @@
       border: 1px solid rgba(255, 255, 255, 0.25);
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
     }
+
+    /* v45 Performance & Instant Update Banner */
+    .place-card, .changelog-row {
+      content-visibility: auto;
+      contain-intrinsic-size: auto 92px;
+    }
+    .float-banner.update-ready {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #fff;
+      border-color: #7dd3fc;
+      font-weight: 800;
+    }
   </style>
 </head>
 <body>
@@ -3481,6 +3503,10 @@
       <button class="btn" id="btnCancelStayPick" type="button" data-i18n="planStayPickBannerCancel">✕ 取消</button>
     </div>
     <div class="float-banner quake" id="jpgoQuakeBanner" style="display:none;"></div>
+    <div class="float-banner update-ready" id="jpgoUpdateBanner" style="display:none;">
+      <span id="jpgoUpdateBannerText" data-i18n="updateReadyBanner">✨ 已更新至最新版本 (v45)，重新載入立即套用</span>
+      <button class="btn" type="button" onclick="location.reload()" data-i18n="btnReloadNow" style="background:#fff;color:#0369a1;font-weight:800;">🔄 立即更新</button>
+    </div>
   </div>
 
   <!-- Unified Responsive App Sheet -->
@@ -3984,22 +4010,22 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
   <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
-  <script src="./places_data.js"></script>
-  <script src="./pilgrimage_data.js"></script>
-  <script src="./features/jp_pref_svg.js"></script>
-  <script src="./features/osm_hours_pass_roi.js"></script>
-  <script src="./features/poster_qr.js"></script>
-  <script src="./features/live_hud_and_extras.js"></script>
-  <script src="./features/quiz_wrapped.js"></script>
-  <script src="./features/season_astro_dice.js"></script>
-  <script src="./features/flight_hp_multiday.js"></script>
-  <script src="./features/import_templates.js"></script>
-  <script src="./features/weather_quake_safety.js"></script>
-  <script src="./features/packing_print_budget.js"></script>
-  <script src="./features/photo_replay_badges.js"></script>
-  <script src="./features/group_diet_access.js"></script>
-  <script src="./features/i18n_ko_zhcn.js"></script>
-  <script src="./features/embed_integrations.js"></script>
+  <script src="./places_data.js?v=45"></script>
+  <script src="./pilgrimage_data.js?v=45"></script>
+  <script src="./features/jp_pref_svg.js?v=45"></script>
+  <script src="./features/osm_hours_pass_roi.js?v=45"></script>
+  <script src="./features/poster_qr.js?v=45"></script>
+  <script src="./features/live_hud_and_extras.js?v=45"></script>
+  <script src="./features/quiz_wrapped.js?v=45"></script>
+  <script src="./features/season_astro_dice.js?v=45"></script>
+  <script src="./features/flight_hp_multiday.js?v=45"></script>
+  <script src="./features/import_templates.js?v=45"></script>
+  <script src="./features/weather_quake_safety.js?v=45"></script>
+  <script src="./features/packing_print_budget.js?v=45"></script>
+  <script src="./features/photo_replay_badges.js?v=45"></script>
+  <script src="./features/group_diet_access.js?v=45"></script>
+  <script src="./features/i18n_ko_zhcn.js?v=45"></script>
+  <script src="./features/embed_integrations.js?v=45"></script>
   <script>
     // ============================================================
     // ✨ 網站基本設定（在 GitHub 網頁版直接編輯這裡，存檔即自動更新網站）
@@ -4053,6 +4079,7 @@
     // 📝 版本更新日誌（精簡紀錄 v1 ~ 最新版，每次更新新增一行即可）
     // ============================================================
     const CHANGELOG_ITEMS = [
+      { v: "v45", zh: "🗺️ 真實地圖底圖＋零舊快取極速優化完全體：① 🖼️ IG 限動戰報海報（9:16）與 🎬 路線回放動畫影片全面升級 Web Mercator 真實地圖底圖（支援 CARTO 彩色／暗黑／日本國土地理院一鍵切換＋白邊發光路線＋離線自動無縫退回）；② 🌐 保留並強化 5 大語系（繁中／简中／EN／日本語／한국어）選單顯色與寬度，同時修復 PWA 舊快取卡在舊版語系的痛點——全部資源鎖定版本號 `?v=45`、`sw.js` 強制 `no-cache` 抓取新檔，並新增即時更新橫幅（發現新版一鍵重載）；③ ⚡ 全站系統效能大優化：首屏啟動去重並延後背景分頁 DOM 渲染（Idle Scheduling）、`applyFilters` 空篩選快速路徑、Leaflet 圖磚 `updateWhenZooming:false` + `keepBuffer:2` 與 `.place-card` `content-visibility:auto` 穩跑 60fps、Worker SEO 邊緣快取強化（`stale-while-revalidate`）！", en: "🗺️ v45 Real Map Tiles, Zero-Staleness PWA & Full System Perf: (1) 🖼️ Upgraded both 9:16 IG Story Poster & Route Replay Video with real CORS-verified Web Mercator map tiles (CARTO Voyager / Dark / GSI Japan Pale toggles + crisp haloed polylines + offline fallback); (2) 🌐 Kept & polished all 5 languages (TC/SC/EN/JA/KO) dropdown contrast while permanently fixing stale PWA cache with ?v=45 asset versioning, no-cache SW install/navigation fetches, updateViaCache:'none', visibilitychange update checks & an instant 'Reload Now' update banner; (3) ⚡ Full-stack perf tuning: boot deduplication + idle deferral of off-tab DOM, zero-filter fast path, Leaflet updateWhenZooming:false / keepBuffer:2, animateAddingMarkers:false, CSS content-visibility:auto, preconnect hints, and Worker stale-while-revalidate edge caching!", ja: "🗺️ v45 実地図タイル＆キャッシュ刷新＆高速化アップデート：① 🖼️ IG戦報ポスター＆ルート再生動画に Web Mercator 実地図タイル（CARTO カラー／ダーク／国土地理院＋白縁ルート＋オフライン代替）を搭載；② 🌐 5言語（繁中/简中/EN/日本語/한국어）メニューを見やすく最適化し、?v=45 バージョン固定・no-cache SW更新・即時リロード通知バナーで古いキャッシュ残りを根本解消；③ ⚡ 全体高速化：起動時の不要描画削減＆非表示タブ遅延描画、フィルター高速パス、Leaflet描画チューニング、CSS content-visibility:auto、Worker エッジキャッシュ強化！", ko: "🗺️ v45 실제 지도 타일 & 캐시 즉시 갱신 & 전체 최적화: ① 🖼️ IG 포스터 및 경로 리플레이 영상에 Web Mercator 실제 지도 타일(CARTO 컬러/다크/일본 국토지리원 + 오프라인 폴백) 적용; ② 🌐 5개 국어 드롭다운 시인성 강화 및 ?v=45 버전 고정·no-cache SW 갱신·즉시 새로고침 배너로 구버전 캐시 문제 영구 해결; ③ ⚡ 부팅 중복 제거·비활성 탭 지연 렌더링·필터 패스트패스·Leaflet 타일 튜닝·content-visibility:auto·Worker 에지 캐시 강화!", "zh-CN": "🗺️ 真实地图底图＋零旧缓存极速优化完全体：① 🖼️ IG 快拍战报海报（9:16）与 🎬 路线回放动画视频全面升级 Web Mercator 真实地图底图（支持 CARTO 彩色／暗黑／日本国土地理院一键切换＋白边发光路线＋离线自动退回）；② 🌐 保留并强化 5 大语系（繁中／简中／EN／日本語／한국어）菜单显色，同时修复 PWA 旧缓存停留在旧版语系的问题——全部资源锁定 `?v=45`、`sw.js` 强制 `no-cache` 抓取新文件，并新增即时更新横幅；③ ⚡ 全站系统性能优化：首屏启动去重并延后后台页签 DOM 渲染、空筛选快速路径、Leaflet 图砖调优、CSS `content-visibility:auto` 与 Worker 边缘缓存强化！" },
       { v: "v44", zh: "🌍 全球化、SEO 與開放生態終極完全體（Wave 5 全線貫通）：① 🌐 全站擴充至 5 大語系（繁中／简中／English／日本語／한국어，525 組鍵值 100% 五語對齊＋後端 AI 同步支援韓文與簡中）；② 🔎 Cloudflare Worker 動態 SSR SEO 攻略落地頁（47 都道府縣＋191 組主題組合共 238 個原生 HTML 專頁、JSON-LD 結構化資料、/guide 總索引、/sitemap.xml 與 /robots.txt）；③ 🧩 部落客／KOL 專屬 ?embed=1 嵌入地圖模式與 iframe 產生器；④ 🔔 預留 Cloudflare KV 動態日曆訂閱介面（/api/calendar-feed ＋ /cal/*.ics，未綁定 KV 時自動降級標準 .ics 下載不報錯）；⑤ 🚩 預留群眾歇業回報介面（/api/report-spot，支援 GITHUB_REPORT_TOKEN 自動建單，無金鑰自動降級 GitHub 預填單）；⑥ 🎟️ 誠實套票比價／聯盟行銷介面（預設關閉零追蹤，虧損套票永遠不推銷）！", en: "🌍 v44 Global, SEO & Open Ecosystem Release (Wave 5 Complete): (1) 🌐 Expanded UI & AI backend to 5 full languages (Traditional Chinese, Simplified Chinese, English, Japanese, Korean — 100% 5-way parity across 525 keys); (2) 🔎 Cloudflare Worker dynamic SSR SEO landing pages (238 real HTML pages across 47 prefectures & 191 category combos, JSON-LD, /guide, /sitemap.xml & /robots.txt); (3) 🧩 Blogger/KOL ?embed=1 iframe mode & embed code generator; (4) 🔔 Ready-to-bind KV webcal:// calendar feed (/api/calendar-feed & /cal/*.ics with graceful .ics download fallback); (5) 🚩 Ready-to-bind spot error report endpoint (/api/report-spot with prefilled GitHub Issue fallback); (6) 🎟️ Honest configurable affiliate helper (off by default, zero tracking, never promotes unprofitable passes)!", ja: "🌍 v44 多言語・SEO・拡張エコシステム完全版（Wave 5 完了）：① 🌐 UI＆無料AIバックエンドを5言語対応（繁中・简中・EN・日本語・한국어／525キー完全一致）；② 🔎 Cloudflare Worker 動的SSR SEOページ（47都道府県＋191テーマ計238ページ・JSON-LD・/guide・/sitemap.xml・/robots.txt）；③ 🧩 ブログ・SNS向け ?embed=1 iframe埋め込みモード＆コード生成器；④ 🔔 KV対応 webcal:// 購読API（未設定時は通常.ics保存へ自動切替）；⑤ 🚩 閉店・誤情報報告API（トークン未設定時はGitHub Issue自動入力へ誘導）；⑥ 🎟️ 誠実アフィリエイト設定（初期無効・赤字パスには一切リンク非表示）！", ko: "🌍 v44 글로벌·SEO·확장 에코시스템 완성판 (Wave 5): ① 🌐 UI 및 AI 백엔드 5개 국어 확장 (번체/간체/영어/일본어/한국어 525키 100% 일치); ② 🔎 Cloudflare Worker 동적 SSR SEO 랜딩 페이지 238종 (/guide, /sitemap.xml, /robots.txt); ③ 🧩 블로그/SNS ?embed=1 iframe 모드 및 코드 생성기; ④ 🔔 KV 연동 준비 완료 webcal:// 구독 API; ⑤ 🚩 폐업/오류 제보 API (GitHub 자동 입력 폴백); ⑥ 🎟️ 정직한 패스 비교/제휴 인터페이스(기본 비활성·적자 패스 비노출)!", "zh-CN": "🌍 全球化、SEO 与开放生态终极完全体（Wave 5 全线贯通）：① 🌐 全站扩充至 5 大语系（繁中／简中／English／日本語／한국어，525 组键值 100% 五语对齐＋后端 AI 同步支持韩文与简中）；② 🔎 Cloudflare Worker 动态 SSR SEO 攻略落地页（47 都道府县＋191 组主题组合共 238 个原生 HTML 专页、JSON-LD 结构化数据、/guide 总索引、/sitemap.xml 与 /robots.txt）；③ 🧩 博主／KOL 专属 ?embed=1 嵌入地图模式与 iframe 生成器；④ 🔔 预留 Cloudflare KV 动态日历订阅接口（未绑定时自动降级标准 .ics 下载）；⑤ 🚩 预留歇业报错接口（无密钥时自动降级 GitHub 预填单）；⑥ 🎟️ 诚实套票比价／联盟营销接口（默认关闭零追踪，亏损套票永不推销）！" },
       { v: "v43", zh: "🚀 史詩回憶與團旅神級進化（5 大差異化功能全面落地）：① 📷 純前端 JPEG EXIF 照片對回行程（免上傳！直接讀取手機原圖 GPS 與拍攝時間，一鍵標記去過或還原成多日回憶路線）；② 🎬 Relive 風格 Canvas 路線回放動畫影片（支援 9:16 限動／16:9 橫版、即時里程跳動、可錄製 .webm 短影音＋內建 QR 結尾卡，絕不觸碰外部音樂版權音軌）；③ 🏅 日本旅人成就徽章與稱號系統（16 枚分級徽章連動 47 縣制霸與分類踩點，解鎖即時賀報＋可下載 PNG 成就圖鑑卡）；④ 👥 多人口味分歧與「下午分頭＋傍晚會合」模式（2–4 位旅伴各自選偏好，計算公平指數 0–100，自動產出雙線路線連結與 LINE 訊息）；⑤ ♿🥗 無障礙／親子／蔬食／清真友善篩選＋可勾選過敏原／飲食／輪椅日文指認語音卡（同時升級 enrich_osm.py 支援 wheelchair / diet:* / changing_table 原生標籤）！", en: "🚀 v43 Memories & Group Travel Power Edition (5 Major Features): (1) 📷 100% client-side JPEG EXIF GPS/time photo matcher (zero upload, mark visited or rebuild trip timeline); (2) 🎬 Relive-style Canvas route replay animation (9:16 / 16:9, live km counter, MediaRecorder WebM export + QR outro); (3) 🏅 16-badge traveler achievement & rank system with unlock toasts & downloadable PNG gallery card; (4) 👥 Multi-traveler taste merger (Fairness Index 0–100) + afternoon split-up / evening meetup mode with dual Google Maps routes; (5) ♿🥗 Accessible / Family / Vegetarian / Halal filter & customizable Japanese allergy/dietary voice card (plus OSM tag extraction in enrich_osm.py)!", ja: "🚀 v43 旅の思い出＆グループ機能大型進化（5大新機能）：① 📷 完全ローカル JPEG EXIF 写真位置・時刻マッチング（アップロード不要で訪問済記録や思い出ルート自動生成）；② 🎬 Relive風 Canvas ルート再生アニメーション動画（9:16／16:9・WebM出力・QRエンドカード付）；③ 🏅 全16種の旅人実績バッジ＆称号システム（PNG図鑑カード保存対応）；④ 👥 複数人メンバー好み公平ミックス＆「午後別行動＋夕食合流」モード；⑤ ♿🥗 バリアフリー／子連れ／ベジタリアン／ハラール絞込＆アレルギー・食事制限音声指差しカード（OSMタグ取得も拡張）！" },
       { v: "v42", zh: "🛡️ 旅途守護與收支完全體（8 大必備神器一次到位）：① 🌦️ Open-Meteo 每日天氣預報（免金鑰自動快取 3h）＋降雨機率 ≥55% 一鍵把戶外站換成附近室內避雨點；② 🚨 P2PQuake 日本即時地震／海嘯警報橫幅（僅在震度 3 以上或海嘯時顯示，不擾民）；③ 🆘 Live HUD 整合「緊急求助」頁籤（110／119／自動抓最近駐日辦事處電話＋最近醫院／交番搜尋＋緊急語音卡）；④ 💴 退稅門檻 ¥5,500 & 即時匯率小工具（JPY⇄TWD/HKD/USD/KRW）；⑤ 🧳 智慧行李與行前 Checklist（依天數×季節×自駕／溫泉／特種兵動態產生＋本機勾選紀錄）；⑥ 📄 A4 紙本小冊列印模式＋單檔離線 .html 匯出（含向量 QR Code，飛機上 0 網路可開）；⑦ 💰 整趟旅遊預算儀表板（省錢／標準／奢華三檔＋自動連動連假漲幅與匯率）；⑧ 💸 免登入旅伴分帳（多幣別最少筆數結算＋一鍵複製 LINE 明細）！", en: "🛡️ v42 Travel Safety & Trip Ops Complete Edition (8 Essential Tools): (1) 🌦️ Keyless Open-Meteo daily forecast (3h cache) + 1-tap rainy indoor swap; (2) 🚨 P2PQuake live earthquake/tsunami alert banner (only shown on scale 3+ / tsunami); (3) 🆘 Live HUD Emergency Tab (110/119, auto nearest Taiwan TECO office, nearest hospital/koban & voice flashcards); (4) 💴 ¥5,500 tax-free gap & live JPY/TWD/HKD/USD/KRW FX tool; (5) 🧳 Dynamic Smart Packing Checklist (season/mode/onsen/pace aware); (6) 📄 A4 printable booklet + single-file offline .html export with inline vector QR; (7) 💰 Trip Budget Dashboard (Budget/Mid/Luxury + holiday surge & FX); (8) 💸 No-login Companion Expense Split with min-transfer settlement & LINE copy!", ja: "🛡️ v42 安心旅＆予算管理フルコンプ版（8大実用ツール）：① 🌦️ Open-Meteo 天気予報＆雨天時ワンタップ屋内代替；② 🚨 P2P地震情報リアルタイム津波・震度3+速報バナー；③ 🆘 現地HUD「緊急SOS」タブ（110/119・最寄り窓口・救急病院/交番検索・音声カード）；④ 💴 免税¥5,500判定＆リアルタイム為替計算；⑤ 🧳 日数・季節・温泉・自走対応スマート持ち物リスト；⑥ 📄 A4印刷冊子＆完全オフライン単一HTML出力（QR内蔵）；⑦ 💰 旅費予算ダッシュボード（3ランク＋祝日割増連動）；⑧ 💸 ログイン不要ワリカン精算＆LINEコピー！" },
@@ -4428,6 +4455,11 @@
         reportModalTitle: "回報歇業／資訊有誤",
         statsSeoGuideLink: "🗺️ 全日本 47 縣攻略索引 (/guide)",
         statsEmbedBtn: "🧩 部落客嵌入碼",
+        updateReadyBanner: "✨ 已更新至最新版本 (v45)，重新載入立即套用",
+        btnReloadNow: "🔄 立即更新",
+        posterMapVoyager: "彩色地圖",
+        posterMapDark: "暗黑地圖",
+        posterMapGsi: "日本地圖(國土地理院)",
         packingModalTitle: "智慧行李與行前 Checklist",
         printModalTitle: "A4 列印紙本小冊 & 離線單檔 HTML",
         budgetModalTitle: "整趟旅遊預算儀表板",
@@ -4955,6 +4987,11 @@
         reportModalTitle: "Report Closed / Wrong Info",
         statsSeoGuideLink: "🗺️ All 47 Prefectures Guide (/guide)",
         statsEmbedBtn: "🧩 Embed Widget",
+        updateReadyBanner: "✨ New version (v45) is ready — reload to apply",
+        btnReloadNow: "🔄 Reload Now",
+        posterMapVoyager: "Color Map",
+        posterMapDark: "Dark Map",
+        posterMapGsi: "GSI Japan Map",
         packingModalTitle: "Smart Packing & Pre-Trip Checklist",
         printModalTitle: "A4 Printable Booklet & Offline HTML",
         budgetModalTitle: "Trip Budget Dashboard",
@@ -5482,6 +5519,11 @@
         reportModalTitle: "閉店・誤情報の報告",
         statsSeoGuideLink: "🗺️ 47都道府県ガイド索引 (/guide)",
         statsEmbedBtn: "🧩 埋め込みコード",
+        updateReadyBanner: "✨ 最新版 (v45) に更新されました。再読み込みで反映",
+        btnReloadNow: "🔄 今すぐ更新",
+        posterMapVoyager: "カラー地図",
+        posterMapDark: "ダーク地図",
+        posterMapGsi: "国土地理院",
         packingModalTitle: "スマート持ち物＆出発前チェック",
         printModalTitle: "A4印刷冊子 & 単一HTMLオフライン保存",
         budgetModalTitle: "旅費予算ダッシュボード",
@@ -6138,34 +6180,55 @@
       osm: L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
         attribution: "&copy; OpenStreetMap contributors",
         maxZoom: 19,
+        updateWhenZooming: false,
+        updateWhenIdle: true,
+        keepBuffer: 2,
       }),
       gsi_pale: L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png", {
         attribution: "&copy; <a href='https://maps.gsi.go.jp/development/ichiran.html' target='_blank' rel='noopener noreferrer'>國土地理院</a>",
         minZoom: 5,
         maxZoom: 18,
+        updateWhenZooming: false,
+        updateWhenIdle: true,
+        keepBuffer: 2,
       }),
       gsi_std: L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png", {
         attribution: "&copy; <a href='https://maps.gsi.go.jp/development/ichiran.html' target='_blank' rel='noopener noreferrer'>國土地理院</a>",
         minZoom: 5,
         maxZoom: 18,
+        updateWhenZooming: false,
+        updateWhenIdle: true,
+        keepBuffer: 2,
       }),
       dark: L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
         attribution: "&copy; OpenStreetMap contributors",
         maxZoom: 19,
         className: "dark-tiles",
+        updateWhenZooming: false,
+        updateWhenIdle: true,
+        keepBuffer: 2,
       }),
       esri_str: L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
         attribution: "Tiles &copy; Esri",
         maxZoom: 18,
+        updateWhenZooming: false,
+        updateWhenIdle: true,
+        keepBuffer: 2,
       }),
       esri_dark: L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
         attribution: "Tiles &copy; Esri",
         maxZoom: 18,
         className: "dark-tiles",
+        updateWhenZooming: false,
+        updateWhenIdle: true,
+        keepBuffer: 2,
       }),
       esri_sat: L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
         attribution: "Tiles &copy; Esri",
         maxZoom: 18,
+        updateWhenZooming: false,
+        updateWhenIdle: true,
+        keepBuffer: 2,
       }),
     };
     let currentTile = tileLayers[activeTileKey].addTo(map);
@@ -6189,6 +6252,7 @@
       chunkedLoading: true,
       chunkInterval: 100,
       chunkDelay: 25,
+      animateAddingMarkers: false,
       removeOutsideVisibleBounds: true,
       maxClusterRadius: 48,
       spiderfyOnMaxZoom: true,
@@ -6358,7 +6422,18 @@
         }
       }
       if (tabName === "trip") renderTripList();
-      if (tabName === "stats") renderStatsPane();
+      if (tabName === "anime" && !window.__jpgoAnimeBooted) {
+        window.__jpgoAnimeBooted = true;
+        initAnitabiPresets();
+      }
+      if (tabName === "stats") {
+        if (!window.__jpgoStatsExtrasBooted) {
+          window.__jpgoStatsExtrasBooted = true;
+          renderGmapsLists();
+          renderChangelog();
+        }
+        renderStatsPane();
+      }
       updateMobileTopVisibility();
       updateSheetHandleLabel();
     }
@@ -6760,29 +6835,43 @@
           )
         : null;
 
-      filteredPlaces = PLACES.filter(p => {
-        if (state.sharedTrip && !state.sharedTrip.ids.has(p.id)) return false;
-        if (planIdSet && !planIdSet.has(p.id)) return false;
-        if (state.tripMapOnly && !userState.starred.has(p.id)) return false;
-        if (state.region && p.region !== state.region) return false;
-        if (state.pref && p.pref !== state.pref) return false;
-        if (state.cats.size > 0 && !state.cats.has(p.cat)) return false;
-        if (state.onlyOsm && !p.hasOsm) return false;
-        if (state.onlyOpenNow && (!p.oh || !window.JpgoHours?.isOpenNowJapan?.(p.oh)?.open)) return false;
-        if (state.onlyNotes && !p.note) return false;
-        if (state.onlyDup && !p.dup) return false;
-        if (state.dietAccessMode && window.JpgoAccessDiet && !window.JpgoAccessDiet.matchesMode(p, state.dietAccessMode)) return false;
-        if (bounds && !bounds.contains([p.lat, p.lng])) return false;
-        if (qTerms.length > 0 && !qTerms.every(t => p.search.includes(t))) return false;
-        if (state.radarCenter) {
-          const d = haversineKm(state.radarCenter.lat, state.radarCenter.lng, p.lat, p.lng);
-          p._dist = d;
-          if (d > state.radarKm) return false;
-        } else {
-          p._dist = null;
+      const hasAnyFilter = Boolean(
+        state.sharedTrip || planIdSet || state.tripMapOnly || state.region || state.pref ||
+        state.cats.size > 0 || state.onlyOsm || state.onlyOpenNow || state.onlyNotes ||
+        state.onlyDup || state.dietAccessMode || bounds || qTerms.length > 0 || state.radarCenter
+      );
+      if (!hasAnyFilter) {
+        if (window.__jpgoHadRadarDist) {
+          for (let i = 0; i < PLACES.length; i++) PLACES[i]._dist = null;
+          window.__jpgoHadRadarDist = false;
         }
-        return true;
-      });
+        filteredPlaces = PLACES.slice();
+      } else {
+        window.__jpgoHadRadarDist = Boolean(state.radarCenter);
+        filteredPlaces = PLACES.filter(p => {
+          if (state.sharedTrip && !state.sharedTrip.ids.has(p.id)) return false;
+          if (planIdSet && !planIdSet.has(p.id)) return false;
+          if (state.tripMapOnly && !userState.starred.has(p.id)) return false;
+          if (state.region && p.region !== state.region) return false;
+          if (state.pref && p.pref !== state.pref) return false;
+          if (state.cats.size > 0 && !state.cats.has(p.cat)) return false;
+          if (state.onlyOsm && !p.hasOsm) return false;
+          if (state.onlyOpenNow && (!p.oh || !window.JpgoHours?.isOpenNowJapan?.(p.oh)?.open)) return false;
+          if (state.onlyNotes && !p.note) return false;
+          if (state.onlyDup && !p.dup) return false;
+          if (state.dietAccessMode && window.JpgoAccessDiet && !window.JpgoAccessDiet.matchesMode(p, state.dietAccessMode)) return false;
+          if (bounds && !bounds.contains([p.lat, p.lng])) return false;
+          if (qTerms.length > 0 && !qTerms.every(t => p.search.includes(t))) return false;
+          if (state.radarCenter) {
+            const d = haversineKm(state.radarCenter.lat, state.radarCenter.lng, p.lat, p.lng);
+            p._dist = d;
+            if (d > state.radarKm) return false;
+          } else {
+            p._dist = null;
+          }
+          return true;
+        });
+      }
 
       if (state.radarCenter) {
         filteredPlaces.sort((a, b) => a._dist - b._dist);
@@ -13257,8 +13346,21 @@
     document.getElementById("btnInstallAppStats").onclick = triggerInstallPrompt;
 
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.protocol === "http:")) {
+      const hadController = Boolean(navigator.serviceWorker.controller);
+      let updateShown = false;
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (!hadController || updateShown) return;
+        updateShown = true;
+        const b = document.getElementById("jpgoUpdateBanner");
+        if (b) b.style.display = "flex";
+        b?.classList.add("show");
+      });
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
+        navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then(reg => {
+          document.addEventListener("visibilitychange", () => {
+            if (document.visibilityState === "visible") reg.update().catch(() => {});
+          });
+        }).catch(() => {});
       });
     }
 
@@ -13319,7 +13421,7 @@
       });
     }
 
-    function applyLanguage(lang, persist = true, syncMapTile = false) {
+    function applyLanguage(lang, persist = true, syncMapTile = false, isBoot = false) {
       currentLang = SUPPORTED_LANGS.has(lang) ? lang : "zh";
       document.documentElement.lang = currentLang === "en" ? "en" : (currentLang === "ja" ? "ja" : (currentLang === "ko" ? "ko" : (currentLang === "zh-CN" ? "zh-Hans" : "zh-Hant")));
       if (persist) {
@@ -13372,16 +13474,36 @@
       populatePlanAirportSelect();
       populatePlanStayTargetSelect();
       renderCategoryChips();
-      renderGmapsLists();
-      renderChangelog();
-      initAnitabiPresets();
-      renderAnimeUI();
+      if (isBoot) {
+        const idleRun = () => {
+          if (!window.__jpgoStatsExtrasBooted) {
+            window.__jpgoStatsExtrasBooted = true;
+            renderGmapsLists();
+            renderChangelog();
+          }
+          if (!window.__jpgoAnimeBooted) {
+            window.__jpgoAnimeBooted = true;
+            initAnitabiPresets();
+          }
+          renderAnimeUI();
+          renderStatsPane();
+        };
+        if (typeof requestIdleCallback === "function") requestIdleCallback(idleRun, { timeout: 600 });
+        else setTimeout(idleRun, 80);
+      } else {
+        window.__jpgoStatsExtrasBooted = true;
+        window.__jpgoAnimeBooted = true;
+        renderGmapsLists();
+        renderChangelog();
+        initAnitabiPresets();
+        renderAnimeUI();
+        renderStatsPane();
+        renderList();
+      }
       updateSharedTripBannerText();
       updateRadarBannerText();
       updateRadarInfoLabel();
-      renderList();
       renderTripList();
-      renderStatsPane();
 
       if (state.activeDetail) {
         if (state.activeDetail.kind === "place") {
@@ -13551,7 +13673,7 @@
     setMapTile(activeTileKey);
     updateAnitabiPortalLink();
     initFilters();
-    applyLanguage(currentLang, false);
+    applyLanguage(currentLang, false, false, true);
     syncPlanPaceStyle(false);
     applyFilters(false);
     switchTab(state.activeTab || "trip");

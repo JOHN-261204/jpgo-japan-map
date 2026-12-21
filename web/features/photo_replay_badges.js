@@ -521,6 +521,9 @@
   const replayState = {
     dayIdx: -1,
     aspect: "9:16",
+    mapStyle: "dark",
+    tiles: [],
+    tilesToken: 0,
     speed: 1,
     chime: false,
     playing: false,
@@ -576,24 +579,36 @@
       });
     });
 
+    let viewport = null;
     if (waypoints.length > 0) {
-      let minLat = Infinity, maxLat = -Infinity, minLng = Infinity, maxLng = -Infinity;
-      waypoints.forEach(w => {
-        if (w.lat < minLat) minLat = w.lat;
-        if (w.lat > maxLat) maxLat = w.lat;
-        if (w.lng < minLng) minLng = w.lng;
-        if (w.lng > maxLng) maxLng = w.lng;
-      });
-      const latSpan = Math.max(0.03, maxLat - minLat);
-      const lngSpan = Math.max(0.03, maxLng - minLng);
       const isPortrait = (opts.aspect || "9:16") === "9:16";
-      const padX = isPortrait ? 0.14 : 0.16;
-      const padTop = isPortrait ? 0.20 : 0.20;
-      const padBot = isPortrait ? 0.26 : 0.26;
-      waypoints.forEach(w => {
-        w.nx = padX + ((w.lng - minLng) / lngSpan) * (1 - padX * 2);
-        w.ny = padTop + (1 - (w.lat - minLat) / latSpan) * (1 - padTop - padBot);
-      });
+      const vw = isPortrait ? 540 : 960;
+      const vh = isPortrait ? 960 : 540;
+      if (window.JpgoMapTiles?.computeFittedViewport) {
+        viewport = window.JpgoMapTiles.computeFittedViewport(waypoints, vw, vh, isPortrait ? 86 : 96);
+        waypoints.forEach(w => {
+          const [px, py] = viewport.project(w.lat, w.lng);
+          w.nx = px / vw;
+          w.ny = py / vh;
+        });
+      } else {
+        let minLat = Infinity, maxLat = -Infinity, minLng = Infinity, maxLng = -Infinity;
+        waypoints.forEach(w => {
+          if (w.lat < minLat) minLat = w.lat;
+          if (w.lat > maxLat) maxLat = w.lat;
+          if (w.lng < minLng) minLng = w.lng;
+          if (w.lng > maxLng) maxLng = w.lng;
+        });
+        const latSpan = Math.max(0.03, maxLat - minLat);
+        const lngSpan = Math.max(0.03, maxLng - minLng);
+        const padX = isPortrait ? 0.14 : 0.16;
+        const padTop = isPortrait ? 0.20 : 0.20;
+        const padBot = isPortrait ? 0.26 : 0.26;
+        waypoints.forEach(w => {
+          w.nx = padX + ((w.lng - minLng) / lngSpan) * (1 - padX * 2);
+          w.ny = padTop + (1 - (w.lat - minLat) / latSpan) * (1 - padTop - padBot);
+        });
+      }
 
       const moveSpan = 0.82; // Last 18% reserved for outro summary + QR
       if (waypoints.length === 1) {
@@ -615,6 +630,7 @@
       totalKm: Math.round(cumKm * 10) / 10,
       durationSec,
       aspect: opts.aspect || "9:16",
+      viewport,
       waypoints,
     };
   }
@@ -640,12 +656,13 @@
     } catch {}
   }
 
-  function drawReplayFrame(ctx, w, h, timeline, progress) {
+  function drawReplayFrame(ctx, w, h, timeline, progress, tilesArg) {
     if (!ctx || !timeline) return;
     const p = Math.max(0, Math.min(1, Number(progress) || 0));
     const app = getApp();
+    const tiles = Array.isArray(tilesArg) ? tilesArg : replayState.tiles;
 
-    // Backdrop gradient
+    // Backdrop gradient (fallback when tiles unavailable/offline)
     const bg = ctx.createLinearGradient(0, 0, w, h);
     bg.addColorStop(0, "#020617");
     bg.addColorStop(0.55, "#0f172a");
@@ -653,34 +670,46 @@
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, w, h);
 
-    // Subtle radar grid
-    ctx.strokeStyle = "rgba(56, 189, 248, 0.08)";
-    ctx.lineWidth = 1;
-    const grid = Math.max(36, Math.round(w / 10));
-    for (let x = grid; x < w; x += grid) {
-      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
-    }
-    for (let y = grid; y < h; y += grid) {
-      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+    // Draw real Web Mercator map tiles full-bleed behind route when loaded
+    let drewTiles = false;
+    if (tiles && tiles.length && timeline.viewport && window.JpgoMapTiles?.drawTilesBox) {
+      const styleCfg = window.JpgoMapTiles.TILE_STYLES?.[replayState.mapStyle] || {};
+      drewTiles = window.JpgoMapTiles.drawTilesBox(ctx, tiles, timeline.viewport, 0, 0, w, h, 0, {
+        tintColor: replayState.mapStyle === "dark" ? "rgba(2, 6, 23, 0.30)" : "rgba(15, 23, 42, 0.16)",
+        attribution: styleCfg.attr || "© OpenStreetMap",
+      });
     }
 
-    // Soft Japan archipelago watermark
-    if (window.JP_PREF_SVG && Array.isArray(window.JP_PREF_SVG.prefs) && typeof Path2D === "function") {
-      try {
-        ctx.save();
-        const scale = Math.min(w * 0.72 / 560, h * 0.56 / 560);
-        ctx.translate(w * 0.5 - 280 * scale, h * 0.48 - 280 * scale);
-        ctx.scale(scale, scale);
-        ctx.fillStyle = "rgba(56, 189, 248, 0.06)";
-        ctx.strokeStyle = "rgba(56, 189, 248, 0.14)";
-        ctx.lineWidth = 1.2;
-        window.JP_PREF_SVG.prefs.forEach(pr => {
-          const path = new Path2D(pr.d);
-          ctx.fill(path);
-          ctx.stroke(path);
-        });
-        ctx.restore();
-      } catch {}
+    if (!drewTiles) {
+      // Subtle radar grid
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.08)";
+      ctx.lineWidth = 1;
+      const grid = Math.max(36, Math.round(w / 10));
+      for (let x = grid; x < w; x += grid) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+      }
+      for (let y = grid; y < h; y += grid) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      }
+
+      // Soft Japan archipelago watermark
+      if (window.JP_PREF_SVG && Array.isArray(window.JP_PREF_SVG.prefs) && typeof Path2D === "function") {
+        try {
+          ctx.save();
+          const scale = Math.min(w * 0.72 / 560, h * 0.56 / 560);
+          ctx.translate(w * 0.5 - 280 * scale, h * 0.48 - 280 * scale);
+          ctx.scale(scale, scale);
+          ctx.fillStyle = "rgba(56, 189, 248, 0.06)";
+          ctx.strokeStyle = "rgba(56, 189, 248, 0.14)";
+          ctx.lineWidth = 1.2;
+          window.JP_PREF_SVG.prefs.forEach(pr => {
+            const path = new Path2D(pr.d);
+            ctx.fill(path);
+            ctx.stroke(path);
+          });
+          ctx.restore();
+        } catch {}
+      }
     }
 
     const wps = timeline.waypoints || [];
@@ -948,6 +977,7 @@
           <button class="mini-btn ${isPort ? "on-starred" : ""}" type="button" onclick="window.JpgoRouteReplay.setAspect('9:16')">📱 9:16 限動</button>
           <button class="mini-btn ${!isPort ? "on-starred" : ""}" type="button" onclick="window.JpgoRouteReplay.setAspect('16:9')">🖥️ 16:9 橫版</button>
           <select id="replayDaySel" style="padding:4px 6px;border-radius:8px;border:1px solid var(--border);background:var(--surface-solid);color:var(--text);font-size:12px;">${dayOpts}</select>
+          <button class="mini-btn" type="button" onclick="window.JpgoRouteReplay.toggleMapStyle()">${replayState.mapStyle === "dark" ? "🌃 暗黑圖" : "🗺️ 彩色圖"}</button>
           <button class="mini-btn ${replayState.chime ? "on-starred" : ""}" type="button" onclick="window.JpgoRouteReplay.toggleChime()">${replayState.chime ? "🔔 音效開" : "🔕 靜音"}</button>
         </div>
         <div class="replay-canvas-wrap">
@@ -966,7 +996,20 @@
     const canvas = document.getElementById("jpgoReplayCanvas");
     if (canvas) {
       const timeline = buildReplayTimeline(plan, { dayIdx: replayState.dayIdx, aspect: replayState.aspect });
-      drawReplayFrame(canvas.getContext("2d"), cw, ch, timeline, replayState.progress || 0.45);
+      replayState.tiles = [];
+      replayState.tilesToken++;
+      const myToken = replayState.tilesToken;
+      drawReplayFrame(canvas.getContext("2d"), cw, ch, timeline, replayState.progress || 0.45, []);
+      if (timeline.viewport && window.JpgoMapTiles?.loadTilesForViewport) {
+        window.JpgoMapTiles.loadTilesForViewport(timeline.viewport, cw, ch, replayState.mapStyle).then(tiles => {
+          if (myToken !== replayState.tilesToken || !tiles.length) return;
+          replayState.tiles = tiles;
+          const liveCanvas = document.getElementById("jpgoReplayCanvas");
+          if (liveCanvas && !replayState.playing) {
+            drawReplayFrame(liveCanvas.getContext("2d"), cw, ch, timeline, replayState.progress || 0.45, tiles);
+          }
+        }).catch(() => {});
+      }
     }
   }
 
@@ -990,6 +1033,7 @@
     openModal,
     close,
     setAspect: a => { stopAnim(); replayState.aspect = a; replayState.progress = 0.42; renderReplayModal(); },
+    toggleMapStyle: () => { replayState.mapStyle = replayState.mapStyle === "dark" ? "voyager" : "dark"; renderReplayModal(); },
     toggleChime: () => { replayState.chime = !replayState.chime; renderReplayModal(); },
     togglePlay: () => {
       if (replayState.playing) stopAnim();

@@ -383,7 +383,189 @@
     downloadDataUrl(canvas.toDataURL("image/png"), fileName);
   }
 
-  function buildPosterCanvas(plan) {
+  // ============================================================
+  // 🗺️ Shared Web Mercator Tile Engine (CORS-safe, 0-dependency)
+  // ============================================================
+  const TILE_STYLES = {
+    voyager: {
+      label: "彩色地圖",
+      attr: "© OpenStreetMap · © CARTO",
+      url: (z, x, y) => {
+        const s = ["a", "b", "c", "d"][Math.abs(x + y) % 4];
+        return `https://${s}.basemaps.cartocdn.com/rastertiles/voyager/${z}/${x}/${y}.png`;
+      },
+      tint: "rgba(15, 23, 42, 0.14)",
+    },
+    dark: {
+      label: "暗黑地圖",
+      attr: "© OpenStreetMap · © CARTO",
+      url: (z, x, y) => {
+        const s = ["a", "b", "c", "d"][Math.abs(x + y) % 4];
+        return `https://${s}.basemaps.cartocdn.com/dark_all/${z}/${x}/${y}.png`;
+      },
+      tint: "rgba(2, 6, 23, 0.16)",
+    },
+    gsi: {
+      label: "日本國土地理院",
+      attr: "© 國土地理院 GSI",
+      url: (z, x, y) => `https://cyberjapandata.gsi.go.jp/xyz/pale/${z}/${x}/${y}.png`,
+      tint: "rgba(15, 23, 42, 0.12)",
+    },
+  };
+  const tileImgCache = new Map();
+
+  function latLngToWorldPx(lat, lng, zoom) {
+    const safeLat = Math.max(-85, Math.min(85, Number(lat) || 35.68));
+    const safeLng = Number(lng) || 139.76;
+    const scale = Math.pow(2, zoom) * 256;
+    const x = ((safeLng + 180) / 360) * scale;
+    const sinLat = Math.sin((safeLat * Math.PI) / 180);
+    const y = (0.5 - Math.log((1 + sinLat) / (1 - sinLat)) / (4 * Math.PI)) * scale;
+    return [x, y];
+  }
+
+  function computeFittedViewport(points, boxW, boxH, padPx = 56) {
+    const pts = (points || []).filter(p => p && Number.isFinite(Number(p.lat)) && Number.isFinite(Number(p.lng)));
+    const w = Math.max(100, Number(boxW) || 540);
+    const h = Math.max(100, Number(boxH) || 490);
+    const availW = Math.max(40, w - padPx * 2);
+    const availH = Math.max(40, h - padPx * 2);
+    if (!pts.length) {
+      const [cx, cy] = latLngToWorldPx(35.68, 139.76, 6);
+      const originX = cx - w / 2, originY = cy - h / 2;
+      return { zoom: 6, centerX: cx, centerY: cy, originX, originY, project: (lat, lng) => { const [wx, wy] = latLngToWorldPx(lat, lng, 6); return [wx - originX, wy - originY]; } };
+    }
+    let minLat = Infinity, maxLat = -Infinity, minLng = Infinity, maxLng = -Infinity;
+    pts.forEach(p => {
+      if (p.lat < minLat) minLat = p.lat;
+      if (p.lat > maxLat) maxLat = p.lat;
+      if (p.lng < minLng) minLng = p.lng;
+      if (p.lng > maxLng) maxLng = p.lng;
+    });
+    let zoom = 15;
+    for (let z = 15; z >= 5; z--) {
+      const [x1, y1] = latLngToWorldPx(maxLat, minLng, z);
+      const [x2, y2] = latLngToWorldPx(minLat, maxLng, z);
+      if (Math.abs(x2 - x1) <= availW && Math.abs(y2 - y1) <= availH) {
+        zoom = z;
+        break;
+      }
+      zoom = z;
+    }
+    const [wxMin, wyMin] = latLngToWorldPx(maxLat, minLng, zoom);
+    const [wxMax, wyMax] = latLngToWorldPx(minLat, maxLng, zoom);
+    const centerX = (wxMin + wxMax) / 2;
+    const centerY = (wyMin + wyMax) / 2;
+    const originX = centerX - w / 2;
+    const originY = centerY - h / 2;
+    return {
+      zoom,
+      centerX,
+      centerY,
+      originX,
+      originY,
+      project(lat, lng) {
+        const [wx, wy] = latLngToWorldPx(lat, lng, zoom);
+        return [wx - originX, wy - originY];
+      },
+    };
+  }
+
+  function loadSingleTile(url, key) {
+    if (tileImgCache.has(key)) return Promise.resolve(tileImgCache.get(key));
+    if (typeof Image === "undefined") return Promise.resolve(null);
+    return new Promise(resolve => {
+      let settled = false;
+      const done = val => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        if (val) tileImgCache.set(key, val);
+        resolve(val);
+      };
+      const timer = setTimeout(() => done(null), 3500);
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => done(img);
+      img.onerror = () => done(null);
+      img.src = url;
+    });
+  }
+
+  async function loadTilesForViewport(vp, boxW, boxH, style = "voyager") {
+    if (!vp || typeof Image === "undefined") return [];
+    const cfg = TILE_STYLES[style] || TILE_STYLES.voyager;
+    const maxIdx = Math.pow(2, vp.zoom) - 1;
+    const txMin = Math.floor(vp.originX / 256);
+    const txMax = Math.floor((vp.originX + boxW - 1) / 256);
+    const tyMin = Math.max(0, Math.floor(vp.originY / 256));
+    const tyMax = Math.min(maxIdx, Math.floor((vp.originY + boxH - 1) / 256));
+
+    const reqs = [];
+    for (let tx = txMin; tx <= txMax; tx++) {
+      for (let ty = tyMin; ty <= tyMax; ty++) {
+        if (reqs.length >= 20) break;
+        const wrappedX = ((tx % (maxIdx + 1)) + (maxIdx + 1)) % (maxIdx + 1);
+        const key = `${style}:${vp.zoom}:${wrappedX}:${ty}`;
+        const primaryUrl = cfg.url(vp.zoom, wrappedX, ty);
+        reqs.push(
+          loadSingleTile(primaryUrl, key).then(async img => {
+            if (img) return { img, tx, ty };
+            const fbUrl = `https://tile.openstreetmap.org/${vp.zoom}/${wrappedX}/${ty}.png`;
+            const fbImg = await loadSingleTile(fbUrl, `osm:${vp.zoom}:${wrappedX}:${ty}`);
+            return fbImg ? { img: fbImg, tx, ty } : null;
+          })
+        );
+      }
+    }
+    const res = await Promise.all(reqs);
+    return res.filter(Boolean);
+  }
+
+  function drawTilesBox(ctx, tiles, vp, boxX, boxY, boxW, boxH, radius = 0, opts = {}) {
+    if (!ctx || !vp || !Array.isArray(tiles) || !tiles.length) return false;
+    ctx.save();
+    if (radius > 0) {
+      roundRect(ctx, boxX, boxY, boxW, boxH, radius);
+    } else {
+      ctx.beginPath();
+      ctx.rect(boxX, boxY, boxW, boxH);
+    }
+    ctx.clip();
+    tiles.forEach(t => {
+      if (!t?.img) return;
+      const dx = Math.floor(boxX + t.tx * 256 - vp.originX);
+      const dy = Math.floor(boxY + t.ty * 256 - vp.originY);
+      ctx.drawImage(t.img, dx, dy, 257, 257);
+    });
+    if (opts.tintColor) {
+      ctx.fillStyle = opts.tintColor;
+      ctx.fillRect(boxX, boxY, boxW, boxH);
+    }
+    if (opts.attribution) {
+      const txt = String(opts.attribution);
+      ctx.font = "600 16px 'Segoe UI',sans-serif";
+      const tw = ctx.measureText ? ctx.measureText(txt).width : txt.length * 9;
+      ctx.fillStyle = "rgba(15,23,42,0.58)";
+      ctx.fillRect(boxX + boxW - tw - 22, boxY + boxH - 28, tw + 16, 22);
+      ctx.fillStyle = "#f8fafc";
+      ctx.textAlign = "right";
+      ctx.fillText(txt, boxX + boxW - 14, boxY + boxH - 11);
+      ctx.textAlign = "left";
+    }
+    ctx.restore();
+    return true;
+  }
+
+  window.JpgoMapTiles = {
+    TILE_STYLES,
+    latLngToWorldPx,
+    computeFittedViewport,
+    loadTilesForViewport,
+    drawTilesBox,
+  };
+
+  function buildPosterCanvas(plan, opts = {}) {
     const app = getApp();
     const W = 1080;
     const H = 1920;
@@ -391,6 +573,9 @@
     canvas.width = W;
     canvas.height = H;
     const ctx = canvas.getContext("2d");
+    const mapStyle = opts.mapStyle || "voyager";
+    const styleCfg = TILE_STYLES[mapStyle] || TILE_STYLES.voyager;
+    const loadedTiles = Array.isArray(opts.tiles) ? opts.tiles : null;
 
     const days = plan.days || [];
     const nDays = days.length;
@@ -447,40 +632,47 @@
     ctx.font = "700 30px 'Segoe UI','Microsoft JhengHei',sans-serif";
     ctx.fillText(`${startDate ? `出發日 ${startDate} · ` : ""}${nDays} 天 ${totalStops} 站`, 64, 266);
 
-    // Mini route silhouette map card
+    // Mini route map card (real Web Mercator tiles when loaded, clean silhouette fallback offline)
     const mapX = 64, mapY = 304, mapW = W - 128, mapH = 490;
     ctx.fillStyle = pal.card;
     roundRect(ctx, mapX, mapY, mapW, mapH, 32);
     ctx.fill();
-    ctx.strokeStyle = "rgba(255,255,255,0.22)";
-    ctx.lineWidth = 2;
+
+    const vp = computeFittedViewport(allStops, mapW, mapH, 62);
+    const hasTiles = drawTilesBox(ctx, loadedTiles, vp, mapX, mapY, mapW, mapH, 32, {
+      tintColor: styleCfg.tint,
+      attribution: styleCfg.attr,
+    });
+    ctx.strokeStyle = hasTiles ? "rgba(255,255,255,0.45)" : "rgba(255,255,255,0.22)";
+    ctx.lineWidth = hasTiles ? 3 : 2;
+    roundRect(ctx, mapX, mapY, mapW, mapH, 32);
     ctx.stroke();
 
     if (allStops.length > 0) {
-      let minLat = Infinity, maxLat = -Infinity, minLng = Infinity, maxLng = -Infinity;
-      allStops.forEach(p => {
-        if (p.lat < minLat) minLat = p.lat;
-        if (p.lat > maxLat) maxLat = p.lat;
-        if (p.lng < minLng) minLng = p.lng;
-        if (p.lng > maxLng) maxLng = p.lng;
-      });
-      const pad = 64;
-      const latSpan = Math.max(0.02, maxLat - minLat);
-      const lngSpan = Math.max(0.02, maxLng - minLng);
-      const scale = Math.min((mapW - pad * 2) / lngSpan, (mapH - pad * 2) / latSpan);
-      const ox = mapX + (mapW - lngSpan * scale) / 2;
-      const oy = mapY + (mapH - latSpan * scale) / 2;
-      const ptXY = p => [ox + (p.lng - minLng) * scale, oy + (maxLat - p.lat) * scale];
+      const ptXY = p => {
+        const [rx, ry] = vp.project(p.lat, p.lng);
+        return [mapX + rx, mapY + ry];
+      };
 
       const dayColors = app.PLAN_DAY_COLORS || ["#38bdf8", "#fb923c", "#4ade80", "#c084fc", "#fb7185", "#2dd4bf"];
       days.forEach((dIds, idx) => {
         const ds = dIds.map(id => app.placeById?.get(id)).filter(Boolean);
         if (ds.length === 0) return;
         const c = dayColors[idx % dayColors.length];
-        ctx.strokeStyle = c;
-        ctx.lineWidth = 8;
         ctx.lineJoin = "round";
         ctx.lineCap = "round";
+        if (hasTiles) {
+          ctx.beginPath();
+          ds.forEach((p, i) => {
+            const [px, py] = ptXY(p);
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          });
+          ctx.strokeStyle = "rgba(255,255,255,0.92)";
+          ctx.lineWidth = 13;
+          ctx.stroke();
+        }
+        ctx.strokeStyle = c;
+        ctx.lineWidth = 8;
         ctx.beginPath();
         ds.forEach((p, i) => {
           const [px, py] = ptXY(p);
@@ -493,16 +685,19 @@
           const [px, py] = ptXY(p);
           ctx.fillStyle = "#ffffff";
           ctx.beginPath();
-          ctx.arc(px, py, 12, 0, Math.PI * 2);
+          ctx.arc(px, py, 13, 0, Math.PI * 2);
           ctx.fill();
           ctx.fillStyle = c;
           ctx.beginPath();
-          ctx.arc(px, py, 8, 0, Math.PI * 2);
+          ctx.arc(px, py, 8.5, 0, Math.PI * 2);
           ctx.fill();
           if (i === 0 && ds.length > 0) {
+            ctx.fillStyle = "rgba(15,23,42,0.84)";
+            roundRect(ctx, px + 11, py - 14, 42, 26, 8);
+            ctx.fill();
             ctx.fillStyle = "#ffffff";
-            ctx.font = "bold 20px 'Segoe UI',sans-serif";
-            ctx.fillText(`D${idx + 1}`, px + 14, py + 7);
+            ctx.font = "bold 18px 'Segoe UI',sans-serif";
+            ctx.fillText(`D${idx + 1}`, px + 19, py + 5);
           }
         });
       });
@@ -602,23 +797,48 @@
     }
   }
 
-  function openPlanPosterModal() {
+  async function buildPosterCanvasAsync(plan, mapStyle = "voyager") {
+    const app = getApp();
+    const allStops = (plan?.days || []).flat().map(id => app.placeById?.get(id)).filter(Boolean);
+    const vp = computeFittedViewport(allStops, 1080 - 128, 490, 62);
+    const tiles = await loadTilesForViewport(vp, 1080 - 128, 490, mapStyle);
+    return { canvas: buildPosterCanvas(plan, { mapStyle, tiles }), hasTiles: tiles.length > 0 };
+  }
+
+  let activePosterStyle = "voyager";
+  let activePosterCanvas = null;
+  let activePosterToken = 0;
+
+  function openPlanPosterModal(initialStyle) {
     const app = getApp();
     if (!app.state?.plan?.days?.length) {
       app.showToast?.(app.t?.("planNeedPlanErr") || "請先生成行程再產生海報！");
       return;
     }
-    const canvas = buildPosterCanvas(app.state.plan);
-    const dataUrl = canvas.toDataURL("image/png");
+    if (initialStyle && TILE_STYLES[initialStyle]) activePosterStyle = initialStyle;
+    const plan = app.state.plan;
     const modal = app.openFeatureModal?.("poster");
     if (!modal) return;
+    activePosterToken++;
+    const myToken = activePosterToken;
+
+    // Instant 0ms fallback preview first, then swap in real CORS map tiles asynchronously
+    activePosterCanvas = buildPosterCanvas(plan, { mapStyle: activePosterStyle, tiles: null });
+    let activeDataUrl = activePosterCanvas.toDataURL("image/png");
+
     modal.innerHTML = `
       <div class="jpgo-modal-head">
         <span>🃏 ${app.escapeHtml?.(app.t?.("posterModalTitle") || "IG 限動戰報海報（9:16）")}</span>
         <button class="mini-btn" type="button" onclick="window.JPGO_APP.closeFeatureModal()">✕</button>
       </div>
-      <div class="jpgo-modal-body" style="align-items:center;gap:10px;">
-        <img src="${dataUrl}" alt="JPGO Poster" style="max-width:100%;max-height:60vh;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,0.28);" />
+      <div class="jpgo-modal-body" style="align-items:center;gap:9px;">
+        <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:center;">
+          <button class="mini-btn ${activePosterStyle === "voyager" ? "on-starred" : ""}" type="button" onclick="window.JpgoPoster.openPlanPosterModal('voyager')">🗺️ ${app.escapeHtml?.(app.t?.("posterMapVoyager") || "彩色地圖")}</button>
+          <button class="mini-btn ${activePosterStyle === "dark" ? "on-starred" : ""}" type="button" onclick="window.JpgoPoster.openPlanPosterModal('dark')">🌃 ${app.escapeHtml?.(app.t?.("posterMapDark") || "暗黑地圖")}</button>
+          <button class="mini-btn ${activePosterStyle === "gsi" ? "on-starred" : ""}" type="button" onclick="window.JpgoPoster.openPlanPosterModal('gsi')">🗾 ${app.escapeHtml?.(app.t?.("posterMapGsi") || "日本地圖(國土地理院)")}</button>
+        </div>
+        <div id="posterMapStatus" style="font-size:11.5px;color:var(--muted);">⏳ 正在套用真實 Web Mercator 地圖底圖...</div>
+        <img id="posterPreviewImg" src="${activeDataUrl}" alt="JPGO Poster" style="max-width:100%;max-height:56vh;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,0.28);" />
         <div style="display:flex;gap:8px;width:100%;justify-content:center;flex-wrap:wrap;">
           <button class="btn btn-primary" id="btnDownloadPosterPng" type="button">📥 ${app.escapeHtml?.(app.t?.("posterDownloadBtn") || "下載 IG 限動海報 (.png)")}</button>
           <button class="btn" id="btnSharePosterPng" type="button">📤 ${app.escapeHtml?.(app.t?.("posterShareBtn") || "分享圖片")}</button>
@@ -626,9 +846,28 @@
       </div>
     `;
     const dl = document.getElementById("btnDownloadPosterPng");
-    if (dl) dl.onclick = () => downloadDataUrl(dataUrl, "JPGO_旅遊戰報海報.png");
+    if (dl) dl.onclick = () => downloadDataUrl(activeDataUrl, "JPGO_旅遊戰報海報.png");
     const sh = document.getElementById("btnSharePosterPng");
-    if (sh) sh.onclick = () => shareCanvasOrDownload(canvas, "JPGO_旅遊戰報海報.png", "JPGO 日本旅遊戰報");
+    if (sh) sh.onclick = () => shareCanvasOrDownload(activePosterCanvas, "JPGO_旅遊戰報海報.png", "JPGO 日本旅遊戰報");
+
+    buildPosterCanvasAsync(plan, activePosterStyle).then(({ canvas, hasTiles }) => {
+      if (myToken !== activePosterToken) return;
+      const stEl = document.getElementById("posterMapStatus");
+      if (hasTiles) {
+        try {
+          const nextUrl = canvas.toDataURL("image/png");
+          activePosterCanvas = canvas;
+          activeDataUrl = nextUrl;
+          const imgEl = document.getElementById("posterPreviewImg");
+          if (imgEl) imgEl.src = nextUrl;
+          if (stEl) stEl.textContent = "✅ 已套用真實地圖底圖（支援直接下載／分享）";
+        } catch {
+          if (stEl) stEl.textContent = "📐 圖磚受跨網域限制，已維持俐落純色路線模式";
+        }
+      } else {
+        if (stEl) stEl.textContent = "📐 目前為離線／圖磚逾時，維持俐落純色路線模式";
+      }
+    }).catch(() => {});
   }
 
   function openConquestPosterModal() {
@@ -722,6 +961,7 @@
     generateQrMatrix,
     drawQrOnCanvas,
     buildPosterCanvas,
+    buildPosterCanvasAsync,
     openPlanPosterModal,
     openConquestPosterModal,
   };

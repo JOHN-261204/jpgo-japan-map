@@ -4,7 +4,7 @@ import { SEO_PREFS, SEO_CATS, SEO_COMBOS, SEO_TOTAL_PLACES } from "./seo_catalog
 // - KV namespace binding "JPGO_KV" (#23 webcal:// live calendar subscription feed)
 // - Worker secret "GITHUB_REPORT_TOKEN" (#39 automatic GitHub Issue creation for spot reports)
 // - Optional var "GITHUB_REPO" (default: "JOHN-261204/jpgo-japan-map")
-const CACHE_VERSION = "v44";
+const CACHE_VERSION = "v45";
 const MAX_BODY_BYTES = 20000;
 const MAX_CAL_BODY_BYTES = 65536;
 const DEFAULT_GITHUB_REPO = "JOHN-261204/jpgo-japan-map";
@@ -905,7 +905,7 @@ function handleSeoRoute(pathname, origin) {
     });
     return new Response(html, {
       status: 200,
-      headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=3600, s-maxage=86400" },
+      headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400", "Vary": "Accept-Encoding" },
     });
   }
 
@@ -932,7 +932,7 @@ function handleSeoRoute(pathname, origin) {
     });
     return new Response(html, {
       status: 200,
-      headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=3600, s-maxage=86400" },
+      headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400", "Vary": "Accept-Encoding" },
     });
   }
 
@@ -972,7 +972,7 @@ function handleSeoRoute(pathname, origin) {
     });
     return new Response(html, {
       status: 200,
-      headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=3600, s-maxage=86400" },
+      headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400", "Vary": "Accept-Encoding" },
     });
   }
 
@@ -1021,7 +1021,7 @@ export default {
         githubReportConfigured: Boolean(env?.GITHUB_REPORT_TOKEN),
         seoPageCount: Object.keys(SEO_PREFS).length + Object.keys(SEO_COMBOS).length,
         endpoints: Object.keys(POST_ROUTES),
-      });
+      }, 200, { "Cache-Control": "no-store" });
     }
 
     // #23 webcal:// live calendar GET endpoint

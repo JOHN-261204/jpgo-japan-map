@@ -1,23 +1,23 @@
-const CACHE_NAME = "jpgo-map-app-v44";
+const CACHE_NAME = "jpgo-map-app-v45";
 const CORE_ASSETS = [
   "./",
   "./index.html",
-  "./places_data.js",
-  "./pilgrimage_data.js",
-  "./features/jp_pref_svg.js",
-  "./features/osm_hours_pass_roi.js",
-  "./features/poster_qr.js",
-  "./features/live_hud_and_extras.js",
-  "./features/quiz_wrapped.js",
-  "./features/season_astro_dice.js",
-  "./features/flight_hp_multiday.js",
-  "./features/import_templates.js",
-  "./features/weather_quake_safety.js",
-  "./features/packing_print_budget.js",
-  "./features/photo_replay_badges.js",
-  "./features/group_diet_access.js",
-  "./features/i18n_ko_zhcn.js",
-  "./features/embed_integrations.js",
+  "./places_data.js?v=45",
+  "./pilgrimage_data.js?v=45",
+  "./features/jp_pref_svg.js?v=45",
+  "./features/osm_hours_pass_roi.js?v=45",
+  "./features/poster_qr.js?v=45",
+  "./features/live_hud_and_extras.js?v=45",
+  "./features/quiz_wrapped.js?v=45",
+  "./features/season_astro_dice.js?v=45",
+  "./features/flight_hp_multiday.js?v=45",
+  "./features/import_templates.js?v=45",
+  "./features/weather_quake_safety.js?v=45",
+  "./features/packing_print_budget.js?v=45",
+  "./features/photo_replay_badges.js?v=45",
+  "./features/group_diet_access.js?v=45",
+  "./features/i18n_ko_zhcn.js?v=45",
+  "./features/embed_integrations.js?v=45",
   "./manifest.json",
   "./icon.svg?v=10",
   "./icon-192.png?v=10",
@@ -26,7 +26,11 @@ const CORE_ASSETS = [
 
 self.addEventListener("install", event => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => cache.addAll(CORE_ASSETS)).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME)
+      .then(cache => Promise.all(CORE_ASSETS.map(url =>
+        fetch(new Request(url, { cache: "no-cache" })).then(res => (res && res.ok ? cache.put(url, res) : null))
+      )))
+      .then(() => self.skipWaiting())
   );
 });
 
@@ -58,7 +62,8 @@ self.addEventListener("fetch", event => {
     if (isHtmlNav) {
       event.respondWith(
         caches.open(CACHE_NAME).then(cache => {
-          const networkPromise = fetch(req).then(res => {
+          const freshReq = new Request(req, { cache: "no-cache" });
+          const networkPromise = fetch(freshReq).then(res => {
             if (res && res.ok) {
               cache.put(req, res.clone()).catch(() => {});
             }
@@ -67,7 +72,7 @@ self.addEventListener("fetch", event => {
           const timeoutFallback = new Promise((resolve, reject) => {
             setTimeout(() => {
               cache.match(req).then(hit => (hit ? resolve(hit) : networkPromise.then(resolve, reject)));
-            }, 1800);
+            }, 2500);
           });
           return Promise.race([networkPromise, timeoutFallback]).catch(() =>
             cache.match(req).then(hit => hit || cache.match("./index.html"))
