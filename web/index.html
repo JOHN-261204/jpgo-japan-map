@@ -3473,6 +3473,131 @@
     .wheel-canvas-wrap { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px 0; }
     .wheel-pointer { font-size: 20px; color: #ef4444; line-height: 1; margin-bottom: -6px; z-index: 2; }
     .wheel-result-card { padding: 10px 12px; border-radius: 11px; background: rgba(2, 132, 199, 0.12); border: 1.5px solid rgba(2, 132, 199, 0.45); text-align: center; }
+    .plan-toolbox-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-top: 2px;
+    }
+    .toolbox-quick-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .toolbox-quick-row .mini-btn {
+      width: 100%;
+      justify-content: center;
+      text-align: center;
+      padding: 7px 6px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toolbox-drawer-toggle {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: left;
+    }
+    .toolbox-drawer-toggle:hover {
+      background: var(--surface-solid);
+    }
+    .toolbox-drawer-toggle #toolboxArrow {
+      font-size: 12px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .plan-toolbox-drawer {
+      display: none;
+      flex-direction: column;
+      gap: 9px;
+      padding: 10px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-solid);
+    }
+    .plan-toolbox-drawer.open {
+      display: flex;
+    }
+    .toolbox-search-inp {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      outline: none;
+    }
+    .toolbox-search-inp:focus {
+      border-color: var(--accent);
+    }
+    .toolbox-stage {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .toolbox-stage-title {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted);
+      letter-spacing: 0.01em;
+    }
+    .toolbox-stage-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 5px;
+    }
+    .toolbox-tile {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 5px;
+      width: 100%;
+      min-width: 0;
+      padding: 7px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toolbox-tile:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    [data-theme="dark"] .plan-toolbox-drawer {
+      background: var(--surface-solid);
+      border-color: var(--border);
+    }
+    [data-theme="dark"] .toolbox-tile {
+      background: var(--surface-2);
+      border-color: var(--border);
+      color: var(--text);
+    }
+    [data-theme="dark"] .toolbox-drawer-toggle:hover {
+      background: var(--hover);
+    }
     .import-tab-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     .import-results-box { padding: 10px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 7px; }
     .import-res-item { display: flex; justify-content: space-between; font-size: 12px; padding: 3px 0; border-bottom: 1px dashed var(--border); }
@@ -3802,7 +3927,7 @@
     </div>
     <div class="float-banner quake" id="jpgoQuakeBanner" style="display:none;"></div>
     <div class="float-banner update-ready" id="jpgoUpdateBanner" style="display:none;">
-      <span id="jpgoUpdateBannerText" data-i18n="updateReadyBanner">✨ 已更新至最新版本 (v52)，重新載入立即套用</span>
+      <span id="jpgoUpdateBannerText" data-i18n="updateReadyBanner">✨ 已更新至最新版本 (v53)，重新載入立即套用</span>
       <button class="btn" type="button" onclick="location.reload()" data-i18n="btnReloadNow" style="background:#fff;color:#0369a1;font-weight:800;">🔄 立即更新</button>
     </div>
   </div>
@@ -4133,21 +4258,48 @@
               <button class="btn" id="btnExportAppleNotes" type="button" data-i18n="btnExportAppleNotes">📝 蘋果記事本</button>
               <button class="btn" id="btnClearPlan" type="button" data-i18n="btnClearPlan">🗑️ 清除</button>
             </div>
-            <div class="plan-toolkit-bar" id="planToolkitBar">
-              <button class="mini-btn" id="btnOpenHealthCheck" type="button" data-i18n="btnOpenHealthCheck">🩺 行程健檢</button>
-              <button class="mini-btn" id="btnOpenPacking" type="button" data-i18n="btnOpenPacking">🧳 行李清單</button>
-              <button class="mini-btn" id="btnOpenPrintOffline" type="button" data-i18n="btnOpenPrintOffline">📄 列印/離線檔</button>
-              <button class="mini-btn" id="btnOpenBudget" type="button" data-i18n="btnOpenBudget">💰 預算試算</button>
-              <button class="mini-btn" id="btnOpenSplit" type="button" data-i18n="btnOpenSplit">💸 旅伴分帳</button>
-              <button class="mini-btn" id="btnOpenTaxFx" type="button" data-i18n="btnOpenTaxFx">💴 退稅匯率</button>
-              <button class="mini-btn" id="btnOpenPhotoExif" type="button" data-i18n="btnOpenPhotoExif">📷 照片對行程</button>
-              <button class="mini-btn" id="btnOpenRouteReplay" type="button" data-i18n="btnOpenRouteReplay">🎬 路線回放</button>
-              <button class="mini-btn" id="btnOpenGroupMode" type="button" data-i18n="btnOpenGroupMode">👥 多人分頭</button>
-              <button class="mini-btn" id="btnOpenAccessDiet" type="button" data-i18n="btnOpenAccessDiet">♿🥗 友善/過敏卡</button>
-              <button class="mini-btn" id="btnOpenEmbedGen" type="button" data-i18n="btnOpenEmbedGen">🧩 嵌入碼</button>
-              <button class="mini-btn" id="btnOpenSnapshots" type="button" data-i18n="btnOpenSnapshots">🗂️ 快照比較</button>
-              <button class="mini-btn" id="btnOpenWheel" type="button" data-i18n="btnOpenWheel">🎰 決策轉盤</button>
-              <button class="mini-btn" id="btnOpenPlaza" type="button" data-i18n="btnOpenPlaza">🌍 行程廣場</button>
+            <div class="plan-toolbox-wrap" id="planToolkitBar">
+              <div class="toolbox-quick-row">
+                <button class="mini-btn" id="btnOpenHealthCheck" type="button" data-i18n="btnOpenHealthCheck">🩺 行程健檢</button>
+                <button class="mini-btn" id="btnOpenTaxFx" type="button" data-i18n="btnOpenTaxFx">💴 退稅匯率</button>
+                <button class="mini-btn" id="btnQuickLiveHud" type="button" data-i18n="btnOpenLiveHud">🚨 現場模式</button>
+              </div>
+              <button class="toolbox-drawer-toggle" id="btnToolboxToggle" type="button" aria-expanded="false" aria-controls="planToolboxDrawer">
+                <span data-i18n="toolboxToggleLabel">🧰 更多旅行百寶箱（14 工具）</span>
+                <span id="toolboxArrow" aria-hidden="true">▾</span>
+              </button>
+              <div class="plan-toolbox-drawer" id="planToolboxDrawer">
+                <input class="toolbox-search-inp" id="toolboxSearchInput" type="search" data-i18n-placeholder="toolboxSearchPlaceholder" placeholder="🔎 搜尋工具（如：分帳、行李、回放、素食…）" />
+                <div class="toolbox-stage" data-toolbox-stage="pre">
+                  <div class="toolbox-stage-title" data-i18n="toolboxStagePre">🗓️ 行前規劃與整備</div>
+                  <div class="toolbox-stage-grid">
+                    <button class="toolbox-tile" type="button" onclick="window.JpgoHealth?.openModal?.()" data-i18n="btnOpenHealthCheck" data-tool-q="健檢 健检 健康 檢查 衝突 公休 地雷 health check diagnostic doctor 診断 診斷 衝突 점검 진단">🩺 行程健檢</button>
+                    <button class="toolbox-tile" id="btnOpenPacking" type="button" data-i18n="btnOpenPacking" data-tool-q="行李 清單 行前 檢查 打包 packing checklist 持ち物 パッキング 준비물 짐">🧳 行李清單</button>
+                    <button class="toolbox-tile" id="btnOpenBudget" type="button" data-i18n="btnOpenBudget" data-tool-q="預算 预算 花費 旅費 錢 試算 budget cost money expense 予算 旅費 예산 비용">💰 預算試算</button>
+                    <button class="toolbox-tile" id="btnOpenSnapshots" type="button" data-i18n="btnOpenSnapshots" data-tool-q="快照 比較 比较 版本 備份 ab compare snapshot version スナップショット 比較 스냅샷 비교">🗂️ 快照比較</button>
+                    <button class="toolbox-tile" id="btnOpenPrintOffline" type="button" data-i18n="btnOpenPrintOffline" data-tool-q="列印 打印 離線 离线 html a4 紙本 小冊 pdf print offline booklet 印刷 オフライン 인쇄 오프라인">📄 列印/離線檔</button>
+                    <button class="toolbox-tile" id="btnOpenGroupMode" type="button" data-i18n="btnOpenGroupMode" data-tool-q="多人 分頭 分头 旅伴 群組 意見 group split mode meetup グループ 別行動 그룹 다인">👥 多人分頭</button>
+                  </div>
+                </div>
+                <div class="toolbox-stage" data-toolbox-stage="live">
+                  <div class="toolbox-stage-title" data-i18n="toolboxStageLive">📍 日本現場神救援</div>
+                  <div class="toolbox-stage-grid">
+                    <button class="toolbox-tile" type="button" onclick="window.JpgoTaxFx?.openModal?.('bag')" data-i18n="toolboxShopBagShortcut" data-tool-q="免稅 免税 湊單 凑单 藥妝 药妆 購物 购物 秤重 行李 超重 廉航 tax free bag shopping weight lcc 免税 合算 重量 면세 합산 무게">🛍️ 免稅湊單/秤重</button>
+                    <button class="toolbox-tile" id="btnOpenSplit" type="button" data-i18n="btnOpenSplit" data-tool-q="分帳 分账 拆帳 結算 均攤 expense split bill settle ワリカン 精算 정산 더치페이">💸 旅伴分帳</button>
+                    <button class="toolbox-tile" id="btnOpenAccessDiet" type="button" data-i18n="btnOpenAccessDiet" data-tool-q="無障礙 无障碍 輪椅 轮椅 素食 清真 過敏 过敏 親子 亲子 友善 尿布 wheelchair vegan vegetarian halal allergy diet accessible バリアフリー 菜食 ハラール アレルギー 휠체어 채식 할랄 알레르기">♿🥗 友善/過敏卡</button>
+                    <button class="toolbox-tile" id="btnOpenWheel" type="button" data-i18n="btnOpenWheel" data-tool-q="轉盤 转盘 輪盤 選擇 吃什麼 排隊 抽籤 決定 wheel roulette random decide ルーレット 決定 룰렛 결정">🎰 決策轉盤</button>
+                  </div>
+                </div>
+                <div class="toolbox-stage" data-toolbox-stage="post">
+                  <div class="toolbox-stage-title" data-i18n="toolboxStagePost">🎬 行後回憶與分享</div>
+                  <div class="toolbox-stage-grid">
+                    <button class="toolbox-tile" id="btnOpenPhotoExif" type="button" data-i18n="btnOpenPhotoExif" data-tool-q="照片 相片 足跡 exif gps 回憶 回忆 photo gallery memory 写真 思い出 사진 추억">📷 照片對行程</button>
+                    <button class="toolbox-tile" id="btnOpenRouteReplay" type="button" data-i18n="btnOpenRouteReplay" data-tool-q="回放 動畫 动画 影片 視頻 短影音 relive video replay route animation webm 動画 再生 リプレイ 영상 리플레이">🎬 路線回放</button>
+                    <button class="toolbox-tile" id="btnOpenEmbedGen" type="button" data-i18n="btnOpenEmbedGen" data-tool-q="嵌入 部落格 kol iframe 語法 embed widget blog code 埋め込み 퍼가기 임베드">🧩 嵌入碼</button>
+                    <button class="toolbox-tile" id="btnOpenPlaza" type="button" data-i18n="btnOpenPlaza" data-tool-q="廣場 广场 公開 公开 社群 分享 範本 plaza community public share 広場 公開 광장 공개">🌍 行程廣場</button>
+                  </div>
+                </div>
+              </div>
             </div>
             <div class="plan-cal-bar" id="planCalendarBar">
               <label for="planStartDateInput" class="plan-cal-lbl" data-i18n="planStartDateLabel">📆 出發日</label>
@@ -4316,20 +4468,20 @@
   <script src="./vendor/leaflet/leaflet.js"></script>
   <script src="./vendor/markercluster/leaflet.markercluster.js"></script>
   <script src="./vendor/leaflet-heat/leaflet-heat.js"></script>
-  <script src="./places_data.js?v=52"></script>
-  <script src="./pilgrimage_data.js?v=52"></script>
-  <script src="./features/trip_doctor.js?v=52"></script>
-  <script src="./features/today_shop_tools.js?v=52"></script>
-  <script src="./features/osm_hours_pass_roi.js?v=52"></script>
-  <script src="./features/live_hud_and_extras.js?v=52"></script>
-  <script src="./features/season_astro_dice.js?v=52"></script>
-  <script src="./features/flight_hp_multiday.js?v=52"></script>
-  <script src="./features/import_templates.js?v=52"></script>
-  <script src="./features/weather_quake_safety.js?v=52"></script>
-  <script src="./features/group_diet_access.js?v=52"></script>
-  <script src="./features/embed_integrations.js?v=52"></script>
+  <script src="./places_data.js?v=53"></script>
+  <script src="./pilgrimage_data.js?v=53"></script>
+  <script src="./features/trip_doctor.js?v=53"></script>
+  <script src="./features/today_shop_tools.js?v=53"></script>
+  <script src="./features/osm_hours_pass_roi.js?v=53"></script>
+  <script src="./features/live_hud_and_extras.js?v=53"></script>
+  <script src="./features/season_astro_dice.js?v=53"></script>
+  <script src="./features/flight_hp_multiday.js?v=53"></script>
+  <script src="./features/import_templates.js?v=53"></script>
+  <script src="./features/weather_quake_safety.js?v=53"></script>
+  <script src="./features/group_diet_access.js?v=53"></script>
+  <script src="./features/embed_integrations.js?v=53"></script>
   <script>
-    const APP_VERSION_NUM = 52;
+    const APP_VERSION_NUM = 53;
     const APP_VERSION_TAG = `v${APP_VERSION_NUM}`;
     const LAZY_FEATURE_FILES = [
       "jp_pref_svg.js",
@@ -4420,6 +4572,7 @@
     // 📝 版本更新日誌（精簡紀錄 v1 ~ 最新版，每次更新新增一行即可）
     // ============================================================
     const CHANGELOG_ITEMS = [
+      { v: "v53", zh: "🧰 全新「三階段可收合旅行百寶箱」正式上線：① ⚡ 置頂 3 顆最高頻直達鍵（`🩺 行程健檢`／`💴 退稅匯率`／`🚨 現場模式`），收合後首屏工具區省下超過一半高度，Day 卡片直接上移更好滑；② 🗂️ 展開抽屜依「🗓️ 行前規劃與整備／📍 日本現場神救援／🎬 行後回憶與分享」三階段整齊收納 14 大工具（含直開免稅湊單／秤重分頁捷徑）；③ 🔎 內建五語關鍵字即時搜尋列（如輸入「分帳」「行李」「素食」「split」秒篩對應工具並自動隱藏空白階段），全面支援亮／暗色與所有強度主題且維持像素級銳利字體！", en: "🧰 v53 Three-Stage Collapsible Travel Toolbox: (1) ⚡ Pinned 3 quick-access buttons (`🩺 Health Check` / `💴 Tax-Free/FX` / `🚨 Live HUD`) cutting collapsed toolbar height by over half so Day cards sit higher on screen; (2) 🗂️ Collapsible drawer organizes all 14 tools into Pre-Trip Planning / On-Trip Helpers / Post-Trip Memories (including a direct Tax-Free Bag & Weight shortcut); (3) 🔎 Built-in multilingual instant keyword search filters tools across 5 languages and auto-hides empty stages, staying crisp across light/dark and all pace themes!", ja: "🧰 v53 3段階折りたたみ式「旅の便利ツール箱」登場：① ⚡ 高頻度の3ボタン（`🩺 行程診断`／`💴 免税・為替`／`🚨 現地モード`）を上部に固定し、折りたたみ時の高さを半分以下にスリム化；② 🗂️ 展開ドロワーで14ツールを「🗓️ 出発前／📍 現地／🎬 思い出」の3段階に整理（免税合算・重量ショートカット付）；③ 🔎 多言語キーワード即時検索を搭載し、空のグループを自動非表示化！", ko: "🧰 v53 3단계 접이식 「여행 도구함」 출시: ① ⚡ 자주 쓰는 3개 버튼(`🩺 일정 진단`·`💴 면세/환율`·`🚨 현지 모드`) 상단 고정으로 접었을 때 높이 절반 이상 절약; ② 🗂️ 펼침 서랍에서 14개 도구를 출발 전 / 현지 / 추억 3단계로 정리(면세 합산·무게 바로가기 포함); ③ 🔎 다국어 키워드 실시간 검색 지원 및 빈 단계 자동 숨김!", "zh-CN": "🧰 全新「三阶段可收合旅行百宝箱」上线：① ⚡ 置顶 3 颗最高频直达键（`🩺 行程健检`／`💴 退税汇率`／`🚨 现场模式`），收合后首屏工具区省下超过一半高度；② 🗂️ 展开抽屉按「🗓️ 行前规划与整备／📍 日本现场神救援／🎬 行后回忆与分享」三阶段整齐收纳 14 大工具；③ 🔎 内建五语关键词即时搜索列，自动隐藏空白阶段，全面兼容亮／暗色与所有强度主题！" },
       { v: "v52", zh: "⚡ 效能大瘦身＋無障礙飲食資料全面補抓＋動態版號修復：① ⚡ 7 支重型非首屏模組（圖鑑 SVG／海報 QR／測驗回顧／行李預算分帳／EXIF 影片徽章／韓簡中字典／社群投稿）改為安全按需載入（Lazy Load），首屏少下載解析約 **248 KB** JS（仍保留於 Service Worker 離線預快取，零影響離線可用性！）；② ♿🥗 執行 `#26` 全 3,714 點 OSM 無障礙（輪椅）、素食／純素、清真與親子換尿布台標籤補抓並修復 `process_places.py` 匯出管線，友善篩選正式啟用真實資料；③ ✨ 徹底修復更新提示橫幅 `updateReadyBanner` 殘留寫死版號 `(v49)` 的瑕疵，全面改為動態 `{v}` 佔位符並納入 `verify_all.mjs` 防呆檢查！", en: "⚡ v52 Performance Diet, OSM Accessibility/Diet Refresh & Dynamic Update Banner: (1) ⚡ Converted 7 heavy non-critical feature modules (~248 KB) to safe on-demand lazy loading while keeping them precached in Service Worker for full offline use; (2) ♿🥗 Refreshed real OpenStreetMap wheelchair, vegetarian/vegan, halal & baby-changing tags across all 3,714 places and wired them cleanly through `process_places.py`; (3) ✨ Fixed hardcoded `(v49)` in `updateReadyBanner` across all 5 languages using dynamic `{v}` versioning!", ja: "⚡ v52 高速化ダイエット＆OSMバリアフリー/食事タグ刷新＆動的バージョン表示：① ⚡ 7つの大型非初期モジュール（約248KB）をオンデマンド遅延読込化（Service Workerには引き続き全件オフラインキャッシュ済）；② ♿🥗 全3,714件のOSM車椅子・ベジタリアン・ハラール・おむつ替え台タグを再取得してDBへ反映；③ ✨ 更新バナーに残っていた `(v49)` 固定文字を動的 `{v}` へ修正！", ko: "⚡ v52 성능 최적화·OSM 편의/식단 태그 갱신·동적 버전 배너: ① ⚡ 대형 비핵심 모듈 7종(~248KB)을 온디맨드 지연 로딩으로 전환(SW 오프라인 프리캐시 유지); ② ♿🥗 전체 3,714개 장소의 OSM 휠체어·채식·할랄·기저귀 교환대 태그 재수집 및 반영; ③ ✨ 업데이트 배너의 고정 `(v49)` 문구를 동적 `{v}` 치환으로 수정!", "zh-CN": "⚡ 性能大瘦身＋无障碍饮食数据全面补抓＋动态版本号修复：① ⚡ 7 支重型非首屏模块（约 248 KB）改为安全按需加载（Lazy Load），同时保留于 Service Worker 离线预缓存；② ♿🥗 执行 `#26` 全 3,714 点 OSM 无障碍、素食、清真与母婴换尿布台标签补抓并修复导出管线；③ ✨ 彻底修复更新提示横幅残留 `(v49)` 的瑕疵，全面改为动态 `{v}` 占位符！" },
       { v: "v51", zh: "🔥 行中留存＋自然成長 0 成本終極大包（9 大新武器一次上線）：① 📍 全新「今日模式」（出發期間打開自動聚焦今天卡片、顯示下一站倒數／導航／一鍵打卡；未出發也可倒數與預覽）；② 🛍️ 藥妝伴手禮「免稅湊單＋門市比價＋行李秤重計算機」（內建退稅匯率彈窗第二頁籤，含 8 大熱門藥妝 1 鍵預設、各門市 ¥5,500 差額、7/15/20/23 kg 廉航超重警戒）；③ 📍 Live HUD「150m GPS 自動打卡雷達」（靠近行程景點自動彈出標記去過）；④ ☔ 單日「整天雨天 Plan B 一鍵換室內」＋ ↩️ 一鍵復原備份；⑤ ⏰ `.ics` 匯出內建 `VALARM` 行前提醒（出發前一晚 20:00 檢查護照／Visit Japan Web＋Day 1 首站前 30 分鐘提醒）；⑥ 🗂️ 行程版本快照 & A/B 比較（最多存 5 版，自動標記最短里程／最護膝）；⑦ 🎰 日本旅伴迷因決策轉盤（吃什麼／誰去排隊／自訂）；⑧ 💬 一鍵 LINE 分享＋首趟生成後 PWA 安裝引導；⑨ 🔎 SSR SEO 擴充至 **283 頁**（新增 16 部動漫聖地＋29 張套票攻略專頁、深連結 `/?anime=`／`/?pass=`）＋ 48 張真實 PNG `og:image` 分享圖；並同步修復 `v50` 健檢在高強度模式下互相踢站過載的問題！", en: "🔥 v51 Live-Trip Retention & Organic Growth Bundle (9 Zero-Cost Upgrades): (1) 📍 Today Mode (auto-focuses today during your trip with next-stop countdown, navigation & 1-tap check-in, plus pre-trip countdown & preview); (2) 🛍️ Tax-Free Shopping Bag & LCC Luggage Weight Calculator (2nd tab inside Tax-Free/FX with 8 presets, per-store ¥5,500 gap & 7/15/20/23 kg overweight warning); (3) 📍 Live HUD 150m GPS Auto Check-in Radar; (4) ☔ Full-Day Rain Plan B Indoor Swap with ↩️ 1-Tap Undo; (5) ⏰ `.ics` VALARM Pre-Trip Checklist & Day 1 First-Stop Reminders; (6) 🗂️ Itinerary Version Snapshots & A/B Compare (shortest distance & best Knee HP badges); (7) 🎰 Meme Decision Wheel (What to eat / Who queues / Custom); (8) 💬 1-Tap LINE Share & post-plan PWA install nudge; (9) 🔎 Expanded SSR SEO from 238 → 283 pages (16 Anime Pilgrimages + 29 Transit Passes + deep links) & 48 PNG OG share cards, plus v50 Health Check rebalance polish!", ja: "🔥 v51 現地リテンション＆自然流入ゼロコスト大型強化（9大新機能）：① 📍「今日モード」（旅行中は自動で当日にフォーカス＆次のスポットカウントダウン・ナビ・チェックイン）；② 🛍️ 免税¥5,500合算＆LCC手荷物重量計算機（定番8品プリセット・店舗別差額・7/15/20/23kg警告）；③ 📍 現地HUD「150m GPS自動チェックイン」；④ ☔ 終日雨天プランB屋内一括入替＋↩️ワンタップ復元；⑤ ⏰ `.ics` に `VALARM` 出発前日リマインダー＆初日開始前通知を追加；⑥ 🗂️ プラン版スナップショット＆A/B比較（最短距離・膝ケアバッジ）；⑦ 🎰 何食べる／誰が並ぶルーレット；⑧ 💬 LINEシェア＆初回生成後PWAインストール案内；⑨ 🔎 SSR SEOを283ページへ拡張（アニメ聖地16＋交通パス29）＆48枚のPNG OGP画像生成！", ko: "🔥 v51 현지 리텐션 & 자연 유입 무비용 패키지 (9대 신규 기능): ① 📍 오늘 모드 (여행 중 자동 포커스·다음 장소 카운트다운·길찾기·체크인); ② 🛍️ 면세 합산 & 저비용항공 수하물 무게 계산기; ③ 📍 현지 HUD 150m GPS 자동 체크인; ④ ☔ 종일 우천 플랜B 실내 교체 + ↩️ 원클릭 복원; ⑤ ⏰ `.ics` VALARM 출발 전날 체크리스트 알림; ⑥ 🗂️ 일정 스냅샷 & A/B 비교; ⑦ 🎰 밈 결정 룰렛 (뭐 먹을까/누가 줄 설까); ⑧ 💬 LINE 공유 & PWA 설치 안내; ⑨ 🔎 SSR SEO 283페이지 확장 (애니 성지 16 + 교통 패스 29) & 48장 PNG OG 이미지!", "zh-CN": "🔥 行中留存＋自然增长 0 成本终极大包（9 大新武器上线）：① 📍 全新「今日模式」（自动聚焦当天、下一站倒计时／导航／一键打卡）；② 🛍️ 药妆伴手礼「免税凑单＋门店比价＋行李秤重计算器」；③ 📍 Live HUD「150m GPS 自动打卡雷达」；④ ☔ 单日「整天雨天 Plan B 一键换室内」＋ ↩️ 一键复原；⑤ ⏰ `.ics` 导出内置 `VALARM` 行前提醒；⑥ 🗂️ 行程版本快照 & A/B 比较；⑦ 🎰 日本旅伴迷因决策转盘；⑧ 💬 一键 LINE 分享＋PWA 安装引导；⑨ 🔎 SSR SEO 扩充至 283 页（16 部动漫圣地＋29 张套票专页）＋ 48 张真实 PNG OG 分享图，并修复 v50 健检高强度互踢问题！" },
       { v: "v50", zh: "🛠️ 零成本防雷＋現場求生大進化（維護者爆肝打造 7 大硬核升級）：① 🩺 全新「行程健檢報告」（自動掃描 6 大地雷：公休／非營業時間衝突、沒排午餐、路線折返、單日過載、Day 1 晚到塞太滿、末班車風險，紅黃綠燈 0–100 分評級＋單項一鍵修復與「全部修好」）；② 🔀 智慧「附近備胎挑選器」（每站 🔀 升級成半徑漸進擴大搜尋，排除已用點與非營業衝突、顯示步行分鐘與分類權重，仍保留隨機換一個）；③ 🧳 頭尾日「行李空窗決策卡」（機場進出日自動顯示置物櫃搜尋與 ecbo cloak 連結）；④ 🗣️ Live HUD 日文救命卡從 6 句暴增至 14 句並補齊 5 大語系翻譯（繁／簡／英／日／韓，新增廁所、拍照、刷卡、置物櫃、計程車、末班車、遺失物、收據）；⑤ 📡 自建免金鑰前端錯誤回報信標（POST /api/client-error，去重限流、零個資，第一時間抓出靜默崩潰）；⑥ 📴 Leaflet／MarkerCluster／Leaflet-Heat 全面自託管至 web/vendor/，告別外部 CDN 斷線、實現真離線開圖；⑦ 🧪 新增常駐自動化回歸測試 scripts/verify_all.mjs（語法＋版本同步＋5 語系對齊＋270 組全站無修改 VM 壓測＋Worker 路由實測），守護每次上線零翻車！", en: "🛠️ v50 Zero-Cost Reliability & Field Survival Upgrade (7 Major Additions): (1) 🩺 Trip Health Check (6 rules: opening-hours conflicts, missing lunch, route zigzag, day overload, late Day 1 arrival & last-train risk; 0–100 traffic-light score with 1-tap & Fix-All); (2) 🔀 Smart Nearby Swap Picker (progressive radius search, excludes used/closed spots, shows walk minutes, plus random fallback); (3) 🧳 Arrival/Departure Luggage Gap Cards (coin locker map search & ecbo cloak links); (4) 🗣️ Expanded Live HUD Japanese phrase cards from 6 → 14 with full 5-language localization; (5) 📡 Keyless Client Error Beacon (POST /api/client-error, deduped, rate-limited, zero PII); (6) 📴 Self-hosted Leaflet, MarkerCluster & Leaflet-Heat in web/vendor/ for true offline resilience; (7) 🧪 Permanent zero-dep scripts/verify_all.mjs regression suite (syntax, version parity, 5-lang I18N parity, 270 full-app VM combos & Worker route checks)!", ja: "🛠️ v50 ゼロコスト信頼性＆現地サバイバル強化（7大アップデート）：① 🩺 行程ヘルスチェック（定休日・営業時間外・昼食抜け・折返し動線・過密・遅い到着・終電リスクの6項目を0〜100点採点＆ワンタップ修復／一括修復）；② 🔀 近隣代替スポット選択ピッカー（距離順＆徒歩分数・営業時間チェック・ランダム変更対応）；③ 🧳 初日・最終日の荷物預かり空白アドバイスカード（コインロッカー検索＆ecbo cloak導線）；④ 🗣️ 現地HUDの日本語指差しカードを6→14文へ倍増＆5言語完全対応；⑤ 📡 キー不要クライアントエラー通知（POST /api/client-error・個人情報ゼロ）；⑥ 📴 Leaflet／MarkerCluster／Leaflet-Heat を web/vendor/ に完全セルフホスト化して真のオフライン起動を実現；⑦ 🧪 常設回帰テスト scripts/verify_all.mjs を追加し270パターンのフルVM検証を自動化！", ko: "🛠️ v50 무비용 안정성 & 현지 생존 업그레이드 (7대 핵심 개선): ① 🩺 일정 건강 진단 (휴무/영업시간 충돌·점심 누락·동선 우회·과밀·늦은 도착·막차 위험 6종 규칙 0–100점 채점 및 원클릭/일괄 수정); ② 🔀 주변 대체 장소 선택기 (거리순·도보 시간·영업 확인 및 랜덤 교체 지원); ③ 🧳 입·출국일 짐 보관 공백 팁 카드 (코인락커 검색 및 ecbo cloak 링크); ④ 🗣️ 현지 HUD 일본어 구조 카드 6→14문장 확장 및 5개 국어 현지화; ⑤ 📡 무료 클라이언트 오류 비콘(POST /api/client-error, 개인정보 없음); ⑥ 📴 Leaflet·MarkerCluster·Leaflet-Heat 자체 호스팅(web/vendor/)으로 완전 오프라인 지도 보장; ⑦ 🧪 상시 회귀 테스트 scripts/verify_all.mjs 도입 (270개 조합 전체 VM 스트레스 테스트 자동화)!", "zh-CN": "🛠️ 零成本防雷＋现场求生大进化（维护者爆肝打造 7 大硬核升级）：① 🩺 全新「行程健检报告」（自动扫描 6 大地雷：公休／非营业时间冲突、没排午餐、路线折返、单日过载、Day 1 晚到塞太满、末班车风险，红黄绿灯 0–100 分评级＋单项一键修复与「全部修好」）；② 🔀 智慧「附近备胎挑选器」（每站 🔀 升级成半径渐进扩大搜索，排除已用点与非营业冲突、显示步行分钟与分类权重，仍保留随机换一个）；③ 🧳 头尾日「行李空窗决策卡」（机场进出日自动显示储物柜搜索与 ecbo cloak 链接）；④ 🗣️ Live HUD 日文救命卡从 6 句暴增至 14 句并补齐 5 大语系翻译（繁／简／英／日／韩）；⑤ 📡 自建免密钥前端错误回报信标（POST /api/client-error，去重限流、零隐私）；⑥ 📴 Leaflet／MarkerCluster／Leaflet-Heat 全面自托管至 web/vendor/，告别外部 CDN 断线；⑦ 🧪 新增常驻自动化回归测试 scripts/verify_all.mjs（270 组全站无修改 VM 压测＋Worker 路由实测）！" },
@@ -4878,6 +5031,12 @@
         installNudgeBtn: "立即安裝",
         icsPreTripSummary: "✈️ [出發前檢查] 護照・Visit Japan Web・網卡・充電器",
         icsPreTripDesc: "JPGO 出發前最終檢查：護照效期、Visit Japan Web QR Code、eSIM／漫遊、行動電源與訂房／套票憑證。",
+        toolboxToggleLabel: "🧰 更多旅行百寶箱（14 工具）",
+        toolboxSearchPlaceholder: "🔎 搜尋工具（如：分帳、行李、回放、素食…）",
+        toolboxStagePre: "🗓️ 行前規劃與整備",
+        toolboxStageLive: "📍 日本現場神救援",
+        toolboxStagePost: "🎬 行後回憶與分享",
+        toolboxShopBagShortcut: "🛍️ 免稅湊單/秤重",
         spotSubmitModalTitle: "投稿私房景點（審核制公開收錄）",
         plazaModalTitle: "旅人公開行程廣場",
         spotContributorBadge: "旅人 {by} 推薦",
@@ -5504,6 +5663,12 @@
         installNudgeBtn: "Install Now",
         icsPreTripSummary: "✈️ [Pre-Trip Check] Passport · Visit Japan Web · SIM · Charger",
         icsPreTripDesc: "JPGO final pre-trip check: passport validity, Visit Japan Web QR, eSIM/data, power bank, and hotel/pass vouchers.",
+        toolboxToggleLabel: "🧰 More Travel Toolbox (14 Tools)",
+        toolboxSearchPlaceholder: "🔎 Search tools (e.g. split, packing, replay, vegan…)",
+        toolboxStagePre: "🗓️ Pre-Trip Planning & Prep",
+        toolboxStageLive: "📍 On-Trip Helpers",
+        toolboxStagePost: "🎬 Post-Trip Memories & Share",
+        toolboxShopBagShortcut: "🛍️ Tax-Free Bag/Weight",
         spotSubmitModalTitle: "Submit a Hidden Gem Spot (Reviewed)",
         plazaModalTitle: "Public Traveler Itinerary Plaza",
         spotContributorBadge: "Recommended by {by}",
@@ -6130,6 +6295,12 @@
         installNudgeBtn: "インストール",
         icsPreTripSummary: "✈️ [出発前チェック] パスポート・Visit Japan Web・通信・充電器",
         icsPreTripDesc: "JPGO 最終確認：パスポート有効期限、Visit Japan Web QR、eSIM、モバイルバッテリー、予約控え。",
+        toolboxToggleLabel: "🧰 旅の便利ツール箱（14機能）",
+        toolboxSearchPlaceholder: "🔎 ツール検索（例：ワリカン、持ち物、動画、菜食…）",
+        toolboxStagePre: "🗓️ 出発前の計画・準備",
+        toolboxStageLive: "📍 現地での便利ツール",
+        toolboxStagePost: "🎬 旅の思い出・シェア",
+        toolboxShopBagShortcut: "🛍️ 免税合算・重量",
         spotSubmitModalTitle: "穴場スポットを投稿（審査制）",
         plazaModalTitle: "公開プラン広場",
         spotContributorBadge: "旅人 {by} おすすめ",
@@ -14447,6 +14618,34 @@
     }
     const btnOpenHealthCheck = document.getElementById("btnOpenHealthCheck");
     if (btnOpenHealthCheck) btnOpenHealthCheck.onclick = () => window.JpgoHealth?.openModal?.();
+    const btnQuickLiveHud = document.getElementById("btnQuickLiveHud");
+    if (btnQuickLiveHud) btnQuickLiveHud.onclick = () => window.JpgoLiveHud?.open?.();
+    const btnToolboxToggle = document.getElementById("btnToolboxToggle");
+    const planToolboxDrawer = document.getElementById("planToolboxDrawer");
+    const toolboxArrow = document.getElementById("toolboxArrow");
+    if (btnToolboxToggle && planToolboxDrawer) {
+      btnToolboxToggle.onclick = () => {
+        const isOpen = planToolboxDrawer.classList.toggle("open");
+        btnToolboxToggle.setAttribute("aria-expanded", String(isOpen));
+        if (toolboxArrow) toolboxArrow.textContent = isOpen ? "▴" : "▾";
+      };
+    }
+    const toolboxSearchInput = document.getElementById("toolboxSearchInput");
+    if (toolboxSearchInput && planToolboxDrawer) {
+      toolboxSearchInput.oninput = () => {
+        const q = String(toolboxSearchInput.value || "").trim().toLowerCase();
+        planToolboxDrawer.querySelectorAll(".toolbox-stage").forEach(stage => {
+          let visibleCount = 0;
+          stage.querySelectorAll(".toolbox-tile").forEach(tile => {
+            const hay = `${tile.textContent || ""} ${tile.dataset.toolQ || ""}`.toLowerCase();
+            const show = !q || hay.includes(q);
+            tile.style.display = show ? "" : "none";
+            if (show) visibleCount++;
+          });
+          stage.style.display = visibleCount > 0 ? "" : "none";
+        });
+      };
+    }
     const btnOpenPacking = document.getElementById("btnOpenPacking");
     if (btnOpenPacking) btnOpenPacking.onclick = () => window.jpgoRunLazy("packing_print_budget.js", () => window.JpgoPacking?.openModal?.());
     const btnOpenPrintOffline = document.getElementById("btnOpenPrintOffline");
