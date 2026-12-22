@@ -353,14 +353,15 @@
   };
 
   function tr(key, vars, fallback) {
+    const safeVars = vars && typeof vars === "object" ? vars : undefined;
     const app = getApp();
     if (typeof app.t === "function") {
-      const val = app.t(key, vars);
+      const val = app.t(key, safeVars);
       if (val && val !== key) return val;
     }
     let s = fallback || key;
-    if (vars) {
-      for (const [k, v] of Object.entries(vars)) s = s.replaceAll(`{${k}}`, String(v));
+    if (safeVars) {
+      for (const [k, v] of Object.entries(safeVars)) s = s.replaceAll(`{${k}}`, String(v));
     }
     return s;
   }
@@ -573,18 +574,18 @@
       `<a class="hotel-ota-btn" data-ota-key="${esc(l.key)}" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer sponsored">${esc(l.label)} ↗</a>`
     ).join("");
     const noteText = res.isAff
-      ? tr("hotelCompareAffNote", null, "含合作夥伴分潤（不影響你支付價格）")
-      : tr("hotelComparePureNote", null, "純比價快捷鍵（無分潤追蹤）");
-    const jalanHint = tr("hotelCompareJalanHint", null, "※ じゃらん點開為該縣市日期清單，可按上方「複製名稱」貼上搜尋");
+      ? tr("hotelCompareAffNote", undefined, "含合作夥伴分潤（不影響你支付價格）")
+      : tr("hotelComparePureNote", undefined, "純比價快捷鍵（無分潤追蹤）");
+    const jalanHint = tr("hotelCompareJalanHint", undefined, "※ じゃらん點開為該縣市日期清單，可按上方「複製名稱」貼上搜尋");
 
     return `<details class="hotel-compare-details" onclick="event.stopPropagation()" data-mode="${esc(mode)}" data-hotel-name="${esc(opts.name || "")}" data-hotel-ja="${esc(opts.jaName || "")}" data-hotel-pref="${esc(opts.pref || "")}" data-hotel-lat="${opts.lat != null && Number.isFinite(Number(opts.lat)) ? esc(opts.lat) : ""}" data-hotel-lng="${opts.lng != null && Number.isFinite(Number(opts.lng)) ? esc(opts.lng) : ""}" data-hotel-fallback-pref="${esc(opts.fallbackPref || "")}">
       <summary class="hotel-compare-sum"><span class="hotel-cmp-sum-txt">${esc(sumText)}</span></summary>
       <div class="hotel-compare-body">
         <div class="hotel-cmp-controls">
-          <label class="hotel-cmp-field"><span>${esc(tr("hotelCompareCheckin", null, "入住"))}</span><input type="date" class="hotel-cmp-ci" value="${esc(res.checkin)}" /></label>
-          <label class="hotel-cmp-field"><span>${esc(tr("hotelCompareCheckout", null, "退房"))}</span><input type="date" class="hotel-cmp-co" value="${esc(res.checkout)}" /></label>
-          <label class="hotel-cmp-field hotel-cmp-field-num"><span>${esc(tr("hotelCompareAdults", null, "人數"))}</span><select class="hotel-cmp-adults">${adultOpts}</select></label>
-          <button type="button" class="mini-btn hotel-cmp-copy" data-copy-text="${esc(res.copyQuery)}">${esc(tr("hotelCompareCopyBtn", null, "📋 複製名稱"))}</button>
+          <label class="hotel-cmp-field"><span>${esc(tr("hotelCompareCheckin", undefined, "入住"))}</span><input type="date" class="hotel-cmp-ci" value="${esc(res.checkin)}" /></label>
+          <label class="hotel-cmp-field"><span>${esc(tr("hotelCompareCheckout", undefined, "退房"))}</span><input type="date" class="hotel-cmp-co" value="${esc(res.checkout)}" /></label>
+          <label class="hotel-cmp-field hotel-cmp-field-num"><span>${esc(tr("hotelCompareAdults", undefined, "人數"))}</span><select class="hotel-cmp-adults">${adultOpts}</select></label>
+          <button type="button" class="mini-btn hotel-cmp-copy" data-copy-text="${esc(res.copyQuery)}">${esc(tr("hotelCompareCopyBtn", undefined, "📋 複製名稱"))}</button>
         </div>
         <div class="hotel-compare-grid">${linksHtml}</div>
         <div class="hotel-cmp-hint">${esc(jalanHint)}</div>
@@ -635,7 +636,7 @@
       if (!btn) return;
       e.stopPropagation();
       const q = btn.getAttribute("data-copy-text") || "";
-      if (q) copyText(q, tr("hotelCompareCopyBtn", null, "📋 複製名稱") + ": " + q);
+      if (q) copyText(q, tr("hotelCompareCopyBtn", undefined, "📋 複製名稱") + ": " + q);
     });
   }
 
