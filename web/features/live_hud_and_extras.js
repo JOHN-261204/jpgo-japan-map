@@ -530,12 +530,14 @@
       <div class="jpgo-modal-head">
         <span>🚨 ${esc(app.t?.("liveHudTitle") || "我在日本現場 · 戰術 HUD")}</span>
         <div style="display:flex;gap:6px;align-items:center;">
+          <button class="mini-btn ${window.JpgoGpsCheckin?.isWatching?.() ? "on-starred" : ""}" type="button" onclick="window.JpgoGpsCheckin?.toggleWatch?.()">${esc(app.t?.("gpsCheckinWatchBtn") || "📍 150m")}</button>
           <button class="mini-btn" type="button" onclick="window.JpgoLiveHud.locate()">📡 GPS</button>
           <button class="mini-btn" type="button" onclick="window.JPGO_APP.closeFeatureModal()">✕</button>
         </div>
       </div>
       <div class="jpgo-modal-body" style="gap:10px;">
         <div class="hud-gps-pill">${center.isSimulated ? "📍 預覽座標（可按右上 GPS 切換實地定位）" : `🟢 GPS 已定位 (${center.lat.toFixed(4)}, ${center.lng.toFixed(4)})`}</div>
+        ${!center.isSimulated && window.JpgoGpsCheckin?.renderHudBannerHtml ? window.JpgoGpsCheckin.renderHudBannerHtml(center) : ""}
         <div class="hud-tab-grid">
           <button class="btn ${hudState.tab === "radar" ? "btn-primary" : ""}" type="button" onclick="window.JpgoLiveHud.setTab('radar')">🎯 下一站</button>
           <button class="btn ${hudState.tab === "queue" ? "btn-primary" : ""}" type="button" onclick="window.JpgoLiveHud.setTab('queue')">😵 排隊平替</button>
@@ -562,6 +564,11 @@
           hudState.gpsLat = lat;
           hudState.gpsLng = lng;
           hudState.isSimulated = false;
+          const hit = window.JpgoGpsCheckin?.checkProximity?.(lat, lng, 150);
+          if (hit) {
+            const pName = getApp().displayPlaceTitle?.(hit.place) || hit.place.title;
+            getApp().showToast?.(`📍 你就在「${pName}」旁邊（約 ${hit.meters} m）！`);
+          }
         } else {
           // Outside Japan: keep preview fallback and explain gently
           hudState.isSimulated = true;
@@ -627,6 +634,7 @@
     pickPhrase,
     speak,
     speakJa,
+    renderHudContent,
     markVisitedAndNext,
     swapCurrentStop,
     insertIntoToday,

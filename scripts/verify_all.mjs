@@ -630,6 +630,132 @@ async function run() {
     };
   }
 
+  // ============================================================
+  // D. v51+ Feature, OG PNG & Expanded SEO (283 Pages) Checks
+  // ============================================================
+  let v51Stats = null;
+  if (verNum >= 51) {
+    vm.runInContext(`applyLanguage("zh", false, false, false)`, ctx);
+
+    // 1. OG PNG checks: default.png + all 47 prefectures
+    const seoMod = await import(pathToFileURL(path.join(ROOT, "src/seo_catalog.js")).href);
+    const prefSlugs = Object.keys(seoMod.SEO_PREFS);
+    assert(prefSlugs.length === 47, `Expected 47 SEO_PREFS, got ${prefSlugs.length}`);
+    const ogExpected = ["default", ...prefSlugs];
+    for (const slug of ogExpected) {
+      const p = path.join(ROOT, "web/og", `${slug}.png`);
+      assert(fs.existsSync(p), `Missing OG PNG: web/og/${slug}.png`);
+      const buf = fs.readFileSync(p);
+      assert(buf.length >= 5120 && buf.length <= 250000, `Unexpected OG PNG size for ${slug}.png: ${buf.length}`);
+      assert(buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47, `Bad PNG signature: ${slug}.png`);
+    }
+
+    // 2. Fresh 3-day Kyoto plan
+    getOrCreateEl("planAreaSelect").value = "pref:京都府";
+    getOrCreateEl("planDaysSelect").value = "3";
+    getOrCreateEl("planPaceSelect").value = "6";
+    app.state.planTravelMode = "pass";
+    app.state.planArriveTime = "";
+    app.state.planDepartTime = "";
+    app.generateTripPlan();
+
+    // 3. JpgoTodayMode checks (live, countdown, preview)
+    assert(ctx.JpgoTodayMode, "JpgoTodayMode missing");
+    const todayIso = ctx.JpgoTodayMode.getJapanNowIso().iso;
+    app.state.planStartDate = todayIso;
+    ctx.JpgoTodayMode.renderBanner(app.state.plan);
+    assert(getOrCreateEl("planTodayBanner").innerHTML.includes("is-live"), "TodayMode live banner missing");
+    app.state.planStartDate = app.addDaysToIsoDate(todayIso, 10).iso;
+    ctx.JpgoTodayMode.renderBanner(app.state.plan);
+    assert(getOrCreateEl("planTodayBanner").innerHTML.includes("is-countdown"), "TodayMode countdown banner missing");
+    ctx.JpgoTodayMode.setPreview(0);
+    assert(getOrCreateEl("planTodayBanner").innerHTML.includes("is-preview"), "TodayMode preview banner missing");
+    ctx.JpgoTodayMode.exitPreview();
+
+    // 4. JpgoShopBag checks (tax-free gap & 7kg overweight)
+    assert(ctx.JpgoShopBag, "JpgoShopBag missing");
+    ctx.JpgoShopBag.clearAll();
+    ctx.JpgoShopBag.setLimitKg(7);
+    ctx.JpgoShopBag.addItem({ name: "Test Snack", jpy: 3000, qty: 1, grams: 4000, store: "唐吉訶德", taxRate: 0.08 });
+    const s1 = ctx.JpgoShopBag.getSummary();
+    assert(s1.storeRows[0].qualified === false && s1.storeRows[0].gapJpy === 2500, `Unexpected tax gap: ${JSON.stringify(s1)}`);
+    ctx.JpgoShopBag.addItem({ name: "Test Heavy", jpy: 3000, qty: 1, grams: 3500, store: "唐吉訶德", taxRate: 0.10 });
+    const s2 = ctx.JpgoShopBag.getSummary();
+    assert(s2.storeRows[0].qualified === true && s2.weightStatus === "over", `Unexpected bag summary 2: ${JSON.stringify(s2)}`);
+    ctx.JpgoTaxFx.openModal("bag");
+    assert(getOrCreateEl("jpgoFeatureModalBody").innerHTML.includes("shop-bag-wrap"), "TaxFx bag tab failed to render");
+
+    // 5. JpgoGpsCheckin proximity (40m hit vs 500m miss)
+    assert(ctx.JpgoGpsCheckin, "JpgoGpsCheckin missing");
+    const firstStop = app.placeById.get(app.state.plan.days[0][0]);
+    const hit40 = ctx.JpgoGpsCheckin.checkProximity(firstStop.lat + 0.00036, firstStop.lng, 150);
+    assert(hit40 && hit40.place.id === firstStop.id && hit40.meters <= 150, `Expected 40m hit, got ${JSON.stringify(hit40)}`);
+    const miss500 = ctx.JpgoGpsCheckin.checkProximity(firstStop.lat + 0.005, firstStop.lng, 150);
+    assert(miss500 === null || miss500.place.id !== firstStop.id, "Expected 500m offset to miss firstStop");
+
+    // 6. Full-day rain swap + undo
+    assert(ctx.JpgoWeather && typeof ctx.JpgoWeather.undoRainSwap === "function", "JpgoWeather.undoRainSwap missing");
+    const origDay0 = app.state.plan.days[0].slice();
+    const swappedCnt = ctx.JpgoWeather.swapRainyDayToIndoor(0);
+    if (swappedCnt > 0) {
+      assert(ctx.JpgoWeather.hasRainUndo(0) === true, "Rain undo backup missing after swap");
+      ctx.JpgoWeather.undoRainSwap(0);
+      assert(JSON.stringify(app.state.plan.days[0]) === JSON.stringify(origDay0), "Rain undo did not restore Day 1");
+    }
+
+    // 7. ICS VALARM reminders
+    const icsOut = app.buildPlanIcsContent(app.state.plan, todayIso, false);
+    assert(icsOut && icsOut.icsText.includes("BEGIN:VALARM"), "ICS missing BEGIN:VALARM");
+    assert(icsOut.icsText.includes("TRIGGER:-PT15M") && icsOut.icsText.includes("TRIGGER:-PT30M"), "ICS missing -PT15M / -PT30M triggers");
+
+    // 8. JpgoSnapshots save/list/restore
+    assert(ctx.JpgoSnapshots, "JpgoSnapshots missing");
+    const savedSnap = ctx.JpgoSnapshots.saveCurrent("Verify A");
+    assert(savedSnap && ctx.JpgoSnapshots.loadSnapshots().length >= 1, "Snapshot save failed");
+    ctx.JpgoSnapshots.openModal();
+    assert(ctx.JpgoSnapshots.restore(savedSnap.id) === true, "Snapshot restore failed");
+
+    // 9. JpgoWheel open & synchronous spin in VM
+    assert(ctx.JpgoWheel, "JpgoWheel missing");
+    ctx.JpgoWheel.openModal();
+    const win = ctx.JpgoWheel.spin();
+    assert(typeof win === "string" && win.length > 0, "Wheel spin did not return winner");
+
+    // 10. Worker v51 SEO routes (283 pages) & OG tags
+    const workerMod = await import(pathToFileURL(path.join(ROOT, "src/worker.js")).href);
+    const worker = workerMod.default;
+    const mockEnv = { ASSETS: { fetch: async () => new Response("ok", { status: 200 }) } };
+
+    const healthRes = await worker.fetch(new Request("https://jpgo.test/api/health"), mockEnv, {});
+    const healthJson = await healthRes.json();
+    assert(healthJson.version === verTag && healthJson.seoPageCount === 283, `Worker v51 health failed: ${JSON.stringify(healthJson)}`);
+
+    const animeRes = await worker.fetch(new Request("https://jpgo.test/guide/anime/bocchi-the-rock"), mockEnv, {});
+    const animeHtml = await animeRes.text();
+    assert(animeRes.status === 200 && animeHtml.includes("og:image") && animeHtml.includes("/?anime=328609"), "Anime SSR route failed");
+
+    const passRes = await worker.fetch(new Request("https://jpgo.test/guide/pass/tokyo_subway"), mockEnv, {});
+    const passHtml = await passRes.text();
+    assert(passRes.status === 200 && passHtml.includes("/?pass=tokyo_subway"), "Pass SSR route failed");
+
+    const kyotoRes = await worker.fetch(new Request("https://jpgo.test/kyoto"), mockEnv, {});
+    const kyotoHtml = await kyotoRes.text();
+    assert(kyotoRes.status === 200 && kyotoHtml.includes("/og/kyoto.png"), "Kyoto OG image tag missing");
+
+    const siteRes = await worker.fetch(new Request("https://jpgo.test/sitemap.xml"), mockEnv, {});
+    const siteXml = await siteRes.text();
+    assert(siteRes.status === 200 && siteXml.includes("/guide/anime/bocchi-the-rock") && siteXml.includes("/guide/pass/tokyo_subway"), "Sitemap missing anime/pass URLs");
+
+    v51Stats = {
+      ogPngs: ogExpected.length,
+      seoPages: healthJson.seoPageCount,
+      rainSwappedAndUndone: swappedCnt,
+      icsValarmOk: true,
+      gps40mHit: hit40.meters,
+      wheelWinner: win,
+    };
+  }
+
   assert(fatalErrors.length === 0, `Fatal async errors:\n${fatalErrors.join("\n")}`);
 
   const summary = {
@@ -640,6 +766,7 @@ async function run() {
     i18nLangs: langs.length,
     combosTested: comboCount,
     v50: v50Stats,
+    v51: v51Stats,
   };
   console.log("VERIFY_ALL_PASSED " + JSON.stringify(summary));
   process.exit(0);

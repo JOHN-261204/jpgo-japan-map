@@ -1,10 +1,10 @@
-import { SEO_PREFS, SEO_CATS, SEO_COMBOS, SEO_TOTAL_PLACES } from "./seo_catalog.js";
+import { SEO_PREFS, SEO_CATS, SEO_COMBOS, SEO_ANIME, SEO_PASSES, SEO_TOTAL_PLACES } from "./seo_catalog.js";
 
 // Optional future bindings/secrets (safe zero-key fallbacks active by default):
 // - KV namespace binding "JPGO_KV" (#23 webcal:// live calendar subscription feed)
 // - Worker secret "GITHUB_REPORT_TOKEN" (#39 automatic GitHub Issue creation for spot reports)
 // - Optional var "GITHUB_REPO" (default: "JOHN-261204/jpgo-japan-map")
-const CACHE_VERSION = "v50";
+const CACHE_VERSION = "v51";
 const MAX_BODY_BYTES = 20000;
 const MAX_CAL_BODY_BYTES = 65536;
 const DEFAULT_GITHUB_REPO = "JOHN-261204/jpgo-japan-map";
@@ -1060,7 +1060,9 @@ async function handlePlazaVote(src, env, _ctx, request) {
 // ============================================================
 // #36 Dynamic SSR SEO Landing Pages + sitemap.xml + robots.txt
 // ============================================================
-function renderSeoShell({ title, desc, canonical, jsonLd, bodyHtml }) {
+function renderSeoShell({ title, desc, canonical, jsonLd, bodyHtml, ogImage }) {
+  const origin = (() => { try { return new URL(canonical).origin; } catch { return ""; } })();
+  const imgUrl = ogImage || (origin ? `${origin}/og/default.png` : "");
   return `<!doctype html>
 <html lang="zh-Hant">
 <head>
@@ -1073,6 +1075,7 @@ function renderSeoShell({ title, desc, canonical, jsonLd, bodyHtml }) {
   <meta property="og:title" content="${escHtml(title)}" />
   <meta property="og:description" content="${escHtml(desc)}" />
   <meta property="og:url" content="${escHtml(canonical)}" />
+  ${imgUrl ? `<meta property="og:image" content="${escHtml(imgUrl)}" />\n  <meta property="og:image:width" content="1200" />\n  <meta property="og:image:height" content="630" />\n  <meta name="twitter:card" content="summary_large_image" />\n  <meta name="twitter:image" content="${escHtml(imgUrl)}" />` : ""}
   ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, "\\u003c")}</script>` : ""}
   <style>
     body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC",sans-serif;background:#f8fafc;color:#0f172a;line-height:1.55;}
@@ -1126,6 +1129,8 @@ function handleSeoRoute(pathname, origin) {
     const urls = [`${origin}/`, `${origin}/guide`];
     Object.keys(SEO_PREFS).forEach(slug => urls.push(`${origin}/${slug}`));
     Object.keys(SEO_COMBOS).forEach(key => urls.push(`${origin}/${key}`));
+    Object.keys(SEO_ANIME).forEach(slug => urls.push(`${origin}/guide/anime/${slug}`));
+    Object.keys(SEO_PASSES).forEach(id => urls.push(`${origin}/guide/pass/${id}`));
     const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${escHtml(u)}</loc></url>`).join("\n")}\n</urlset>\n`;
     return new Response(xml, {
       status: 200,
@@ -1135,6 +1140,8 @@ function handleSeoRoute(pathname, origin) {
 
   if (clean === "/guide") {
     const prefLinks = Object.values(SEO_PREFS).map(pr => `<a class="pill" href="/${pr.slug}">${escHtml(pr.zh)} (${pr.count})</a>`).join("");
+    const animeLinks = Object.values(SEO_ANIME).map(w => `<a class="pill" href="/guide/anime/${w.slug}">🎌 ${escHtml(w.title)} (${w.points.length})</a>`).join("");
+    const passLinks = Object.values(SEO_PASSES).map(ps => `<a class="pill" href="/guide/pass/${ps.id}">🎫 ${escHtml(ps.nameZh)}</a>`).join("");
     const popularCombos = ["tokyo/ramen", "kyoto/temple", "osaka/yakiniku", "hokkaido/sushi", "fukuoka/ramen", "kyoto/cafe", "okinawa/nature", "tokyo/shopping"]
       .filter(k => SEO_COMBOS[k])
       .map(k => {
@@ -1142,11 +1149,12 @@ function handleSeoRoute(pathname, origin) {
         return `<a class="pill" href="/${k}">${SEO_CATS[cs].icon} ${escHtml(SEO_PREFS[ps].zh)} ${escHtml(SEO_CATS[cs].zh)} (${SEO_COMBOS[k].count})</a>`;
       }).join("");
     const html = renderSeoShell({
-      title: `全日本 47 都道府縣景點美食攻略索引｜JPGO 日本玩爆地圖`,
-      desc: `收錄全日本 47 都道府縣共 ${SEO_TOTAL_PLACES} 個精選景點、拉麵、咖啡、神社與溫泉，一鍵開啟互動地圖與免費自動排程。`,
+      title: `全日本 47 都道府縣景點美食・動漫聖地・套票攻略索引｜JPGO 日本玩爆地圖`,
+      desc: `收錄全日本 47 都道府縣共 ${SEO_TOTAL_PLACES} 個精選景點、${Object.keys(SEO_ANIME).length} 部動漫聖地巡禮與 ${Object.keys(SEO_PASSES).length} 款日本交通套票，一鍵開啟互動地圖與免費自動排程。`,
       canonical: `${origin}/guide`,
-      jsonLd: { "@context": "https://schema.org", "@type": "CollectionPage", name: "JPGO Japan 47 Prefectures Guide", url: `${origin}/guide` },
-      bodyHtml: `<header><div class="wrap"><div class="crumb"><a href="/">JPGO 日本玩爆地圖</a> / 全日本攻略索引</div><h1>🇯🇵 全日本 47 都道府縣攻略索引</h1><p>收錄 ${SEO_TOTAL_PLACES.toLocaleString()} 個精選景點美食與 ${Object.keys(SEO_COMBOS).length} 個主題專頁，免登入一鍵排行程。</p><a class="cta" href="/">🗺️ 開啟互動地圖 →</a></div></header><main><h2>🔥 熱門主題直達</h2><div class="pills">${popularCombos}</div><h2>🗾 依都道府縣瀏覽</h2><div class="pills">${prefLinks}</div><footer>JPGO｜日本玩爆地圖 · 資料來源：© OpenStreetMap contributors / Wikimedia Commons</footer></main>`,
+      ogImage: `${origin}/og/default.png`,
+      jsonLd: { "@context": "https://schema.org", "@type": "CollectionPage", name: "JPGO Japan 47 Prefectures, Anime & Passes Guide", url: `${origin}/guide` },
+      bodyHtml: `<header><div class="wrap"><div class="crumb"><a href="/">JPGO 日本玩爆地圖</a> / 全日本攻略索引</div><h1>🇯🇵 全日本 47 都道府縣攻略索引</h1><p>收錄 ${SEO_TOTAL_PLACES.toLocaleString()} 個精選景點美食、${Object.keys(SEO_COMBOS).length} 個主題專頁、${Object.keys(SEO_ANIME).length} 部動漫聖地與 ${Object.keys(SEO_PASSES).length} 款交通套票，免登入一鍵排行程。</p><a class="cta" href="/">🗺️ 開啟互動地圖 →</a></div></header><main><h2>🔥 熱門主題直達</h2><div class="pills">${popularCombos}</div><h2>🗾 依都道府縣瀏覽</h2><div class="pills">${prefLinks}</div><h2>🎌 ${Object.keys(SEO_ANIME).length} 部動漫聖地巡禮專頁</h2><div class="pills">${animeLinks}</div><h2>🎫 ${Object.keys(SEO_PASSES).length} 款日本交通套票攻略專頁</h2><div class="pills">${passLinks}</div><footer>JPGO｜日本玩爆地圖 · 資料來源：© OpenStreetMap contributors / Wikimedia Commons</footer></main>`,
     });
     return new Response(html, {
       status: 200,
@@ -1155,6 +1163,63 @@ function handleSeoRoute(pathname, origin) {
   }
 
   const parts = clean.slice(1).split("/");
+  if (parts.length === 3 && parts[0] === "guide" && parts[1] === "anime" && SEO_ANIME[parts[2]]) {
+    const w = SEO_ANIME[parts[2]];
+    const canonical = `${origin}/guide/anime/${w.slug}`;
+    const cardsHtml = `<div class="grid">${w.points.map((pt, i) => {
+      const mUrl = `https://www.google.com/maps/search/?api=1&query=${pt.la},${pt.ln}`;
+      return `<article class="card"><h3>${i + 1}. ${escHtml(pt.cn)}</h3>${pt.name && pt.name !== pt.cn ? `<div class="meta">${escHtml(pt.name)}</div>` : ""}<div class="meta">${pt.ep ? `📺 ${escHtml(pt.ep)} · ` : ""}${escHtml(pt.scene)}</div><div style="display:flex;gap:10px;font-size:12.5px;font-weight:700;"><a href="/?anime=${encodeURIComponent(String(w.id))}">📍 在地圖查看</a><a href="${escHtml(mUrl)}" target="_blank" rel="noopener noreferrer">🧭 Google Maps ↗</a></div></article>`;
+    }).join("")}</div>`;
+    const otherAnime = Object.values(SEO_ANIME).filter(x => x.slug !== w.slug).slice(0, 12).map(x => `<a class="pill" href="/guide/anime/${x.slug}">🎌 ${escHtml(x.title)}</a>`).join("");
+    const html = renderSeoShell({
+      title: `《${w.title}》聖地巡禮地圖與景點清單（${w.points.length} 處）｜JPGO`,
+      desc: `《${w.title}》（${w.jp}）日本聖地巡禮完整清單：涵蓋 ${w.area} 等 ${w.points.length} 個劇中取景地，附集數場景對照與一鍵混排美食路線。`,
+      canonical,
+      ogImage: `${origin}/og/default.png`,
+      jsonLd: {
+        "@context": "https://schema.org",
+        "@type": "ItemList",
+        name: `${w.title} 聖地巡禮景點`,
+        numberOfItems: w.points.length,
+        itemListElement: w.points.map((pt, i) => ({ "@type": "ListItem", position: i + 1, name: pt.cn, url: canonical })),
+      },
+      bodyHtml: `<header><div class="wrap"><div class="crumb"><a href="/">JPGO</a> / <a href="/guide">攻略索引</a> / 動漫聖地 / ${escHtml(w.title)}</div><h1>🎌 《${escHtml(w.title)}》聖地巡禮攻略 (${w.points.length} 處)</h1><p>${escHtml(w.jp)} · 取景區域：${escHtml(w.area)} — 免登入一鍵在地圖疊加聖地與順路美食。</p><a class="cta" href="/?anime=${encodeURIComponent(String(w.id))}">🗺️ 在 JPGO 開啟聖地並自動排程 →</a></div></header><main><h2>📍 劇中取景地清單</h2>${cardsHtml}<h2>🔎 其他熱門動漫聖地</h2><div class="pills">${otherAnime}</div><footer><a href="/guide">← 返回攻略總索引</a></footer></main>`,
+    });
+    return new Response(html, {
+      status: 200,
+      headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400", "Vary": "Accept-Encoding" },
+    });
+  }
+
+  if (parts.length === 3 && parts[0] === "guide" && parts[1] === "pass" && SEO_PASSES[parts[2]]) {
+    const ps = SEO_PASSES[parts[2]];
+    const canonical = `${origin}/guide/pass/${ps.id}`;
+    const priceItems = Object.entries(ps.prices || {}).sort((a, b) => Number(a[0]) - Number(b[0]))
+      .map(([d, jpy]) => `<span class="pill">${escHtml(d)} 日券 · ¥${Number(jpy).toLocaleString()}</span>`).join("");
+    const prefPills = (ps.prefs || []).map(pr => pr.slug ? `<a class="pill" href="/${pr.slug}">${escHtml(pr.zh)}</a>` : `<span class="pill">${escHtml(pr.zh)}</span>`).join("");
+    const firstPrefSlug = ps.prefs?.find(x => x.slug)?.slug || "";
+    const passOg = firstPrefSlug ? `${origin}/og/${firstPrefSlug}.png` : `${origin}/og/default.png`;
+    const otherPasses = Object.values(SEO_PASSES).filter(x => x.id !== ps.id).slice(0, 12).map(x => `<a class="pill" href="/guide/pass/${x.id}">🎫 ${escHtml(x.nameZh)}</a>`).join("");
+    const html = renderSeoShell({
+      title: `${ps.nameZh} 攻略・票價與適用景點｜JPGO 日本玩爆地圖`,
+      desc: `${ps.nameZh}（${ps.nameEn}）：${ps.noteZh}。支援誠實回本試算與一鍵自動規劃套票順路行程。`,
+      canonical,
+      ogImage: passOg,
+      jsonLd: {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        name: ps.nameZh,
+        description: ps.noteZh,
+        url: canonical,
+      },
+      bodyHtml: `<header><div class="wrap"><div class="crumb"><a href="/">JPGO</a> / <a href="/guide">攻略索引</a> / 交通套票 / ${escHtml(ps.nameZh)}</div><h1>🎫 ${escHtml(ps.nameZh)}</h1><p>${escHtml(ps.nameEn)} · ${escHtml(ps.nameJa)}</p><p>${escHtml(ps.noteZh)}</p><a class="cta" href="/?pass=${encodeURIComponent(ps.id)}">✨ 套用此券自動排行程 →</a>${ps.url ? ` <a class="cta" style="margin-left:8px;background:rgba(255,255,255,.18);color:#fff;" href="${escHtml(ps.url)}" target="_blank" rel="noopener noreferrer">官方詳情 ↗</a>` : ""}</div></header><main>${priceItems ? `<h2>💴 成人官方票價級距</h2><div class="pills">${priceItems}</div>` : ""}${prefPills ? `<h2>🗾 適用都道府縣</h2><div class="pills">${prefPills}</div>` : ""}<h2>⭐ 適用範圍精選代表景點</h2>${renderSeoSpotCards(ps.spots || [])}<h2>🔎 其他日本交通套票</h2><div class="pills">${otherPasses}</div><footer><a href="/guide">← 返回攻略總索引</a></footer></main>`,
+    });
+    return new Response(html, {
+      status: 200,
+      headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400", "Vary": "Accept-Encoding" },
+    });
+  }
+
   if (parts.length === 1 && SEO_PREFS[parts[0]]) {
     const pr = SEO_PREFS[parts[0]];
     const catLinks = Object.values(SEO_CATS)
@@ -1166,6 +1231,7 @@ function handleSeoRoute(pathname, origin) {
       title: `${pr.zh}精選景點美食地圖（${pr.count} 處）｜JPGO 日本玩爆地圖`,
       desc: `精選日本${pr.zh}（${pr.en} / ${pr.ja}）共 ${pr.count} 個必去景點、美食、咖啡與溫泉，支援免費套票回本試算與一鍵路線規劃。`,
       canonical,
+      ogImage: `${origin}/og/${pr.slug}.png`,
       jsonLd: {
         "@context": "https://schema.org",
         "@type": "ItemList",
@@ -1194,6 +1260,7 @@ function handleSeoRoute(pathname, origin) {
       title: `${pr.zh}${cat.zh}推薦（精選 ${combo.count} 間）｜JPGO 日本玩爆地圖`,
       desc: `收錄日本${pr.zh}${cat.zh}（${pr.en} ${cat.en}）共 ${combo.count} 處精選名單，附 Google Maps 座標、營業時間與一鍵自動順路排程。`,
       canonical,
+      ogImage: `${origin}/og/${pr.slug}.png`,
       jsonLd: {
         "@context": "https://schema.org",
         "@graph": [
@@ -1312,7 +1379,7 @@ export default {
         githubReportConfigured: Boolean(env?.GITHUB_REPORT_TOKEN),
         turnstileConfigured: Boolean(env?.TURNSTILE_SECRET_KEY),
         plazaReady: Boolean(env?.JPGO_KV),
-        seoPageCount: Object.keys(SEO_PREFS).length + Object.keys(SEO_COMBOS).length,
+        seoPageCount: Object.keys(SEO_PREFS).length + Object.keys(SEO_COMBOS).length + Object.keys(SEO_ANIME).length + Object.keys(SEO_PASSES).length,
         endpoints: Object.keys(POST_ROUTES),
       }, 200, { "Cache-Control": "no-store" });
     }

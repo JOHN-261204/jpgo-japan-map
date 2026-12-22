@@ -2,7 +2,7 @@
 (() => {
   "use strict";
 
-  const APP_VERSION = "v50";
+  const APP_VERSION = "v51";
 
   function getApp() {
     return window.JPGO_APP || {};
@@ -278,13 +278,14 @@
       const effPace = getEffectivePace(state, d);
       if (lastEv && lastEv.endMin >= 21 * 60 + 30 && effPace <= 10) {
         const targetDay = nDays > 1 ? findLeastCrowdedOtherDay(plan, d) : -1;
+        const canRebalance = targetDay >= 0 && stops.length > 1 && (plan.days[targetDay].length + 1) < stops.length && plan.days[targetDay].length < effPace;
         issues.push({
           id: `overload:${d}`,
           dayIdx: d,
           severity: "med",
           text: tr("healthIssueOverload", `Day ${d + 1} 排到 ${fmtHHMM(lastEv.endMin)}，強度偏滿`, { d: d + 1, time: fmtHHMM(lastEv.endMin) }),
-          fixable: targetDay >= 0 && stops.length > 1,
-          fix: targetDay >= 0 ? { type: "moveLast", toDay: targetDay } : null,
+          fixable: canRebalance,
+          fix: canRebalance ? { type: "moveLast", toDay: targetDay } : null,
         });
       }
 

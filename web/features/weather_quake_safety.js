@@ -163,10 +163,31 @@
     el.innerHTML = `<span class="day-weather-pill ${w.isRainy ? "is-rainy" : ""}">${esc(w.text)}</span>${swapBtn}`;
   }
 
+  const rainSwapBackups = new Map();
+
+  function hasRainUndo(dayIdx) {
+    return rainSwapBackups.has(dayIdx);
+  }
+
+  function undoRainSwap(dayIdx) {
+    const app = getApp();
+    const prev = rainSwapBackups.get(dayIdx);
+    if (!prev || !app.state?.plan?.days?.[dayIdx]) return false;
+    app.state.plan.days[dayIdx] = prev.slice();
+    rainSwapBackups.delete(dayIdx);
+    app.recomputePlanContinuity?.(app.state.plan);
+    app.savePlanDraft?.();
+    app.renderPlanUI?.();
+    app.renderPlanMapAndRoutes?.(false);
+    app.showToast?.(`↩️ 已復原 Day ${dayIdx + 1} 原本的戶外行程！`);
+    return true;
+  }
+
   function swapRainyDayToIndoor(dayIdx) {
     const app = getApp();
     const dayIds = app.state?.plan?.days?.[dayIdx];
     if (!dayIds || !app.PLACES) return 0;
+    const prevIds = dayIds.slice();
     const indoorSet = app.INDOOR_CATS || new Set(["咖啡・甜點・烘焙", "購物・古著・選物・商圈", "拉麵・麵類", "壽司・海鮮・和食・餐酒", "燒肉・肉料理・炸物", "溫泉・住宿飯店"]);
     const used = new Set((app.state.plan.days || []).flat());
     let swapped = 0;
@@ -186,12 +207,18 @@
     });
 
     if (swapped > 0) {
+      rainSwapBackups.set(dayIdx, prevIds);
       app.state.plan.days[dayIdx] = nextIds;
-      app.recomputePlanContinuity?.(app.state.plan);
-      app.savePlanDraft?.();
-      app.renderPlanUI?.();
-      app.renderPlanMapAndRoutes?.(false);
-      app.showToast?.(`☔ 已將 Day ${dayIdx + 1} 共 ${swapped} 個戶外站替換為附近室內避雨點！`);
+      const msg = `☔ 已將 Day ${dayIdx + 1} 共 ${swapped} 個戶外站替換為附近室內避雨點！（可點 ↩️ 復原）`;
+      if (typeof window.planCommitEdit === "function") {
+        window.planCommitEdit(msg);
+      } else {
+        app.recomputePlanContinuity?.(app.state.plan);
+        app.savePlanDraft?.();
+        app.renderPlanUI?.();
+        app.renderPlanMapAndRoutes?.(false);
+        app.showToast?.(msg);
+      }
     } else {
       app.showToast?.("Day " + (dayIdx + 1) + " 已無需替換或附近暫無空餘室內點");
     }
@@ -204,6 +231,8 @@
     getDayWeather,
     renderDayWeatherIntoDom,
     swapRainyDayToIndoor,
+    undoRainSwap,
+    hasRainUndo,
   };
 
   // ============================================================
@@ -482,17 +511,32 @@
     `;
   }
 
-  function openTaxFxModal() {
+  let taxFxTab = "fx";
+
+  function setTaxFxTab(tab) {
+    taxFxTab = tab === "bag" ? "bag" : "fx";
+    openTaxFxModal(taxFxTab);
+  }
+
+  function openTaxFxModal(initialTab) {
+    if (initialTab === "bag" || initialTab === "fx") taxFxTab = initialTab;
     const app = getApp();
     const esc = app.escapeHtml || (s => String(s ?? ""));
     const modal = app.openFeatureModal?.("tax-fx");
     if (!modal) return;
-    modal.innerHTML = `
-      <div class="jpgo-modal-head">
-        <span>💴 ${esc(app.t?.("taxFxModalTitle") || "日本退稅門檻 & 即時匯率小幫手")}</span>
-        <button class="mini-btn" type="button" onclick="window.JPGO_APP.closeFeatureModal()">✕</button>
+    const fxTabLbl = app.t?.("taxFxTabFx") && app.t("taxFxTabFx") !== "taxFxTabFx" ? app.t("taxFxTabFx") : "💴 退稅匯率";
+    const bagTabLbl = app.t?.("taxFxTabBag") && app.t("taxFxTabBag") !== "taxFxTabBag" ? app.t("taxFxTabBag") : "🛍️ 採購湊單＆秤重";
+
+    const tabsHtml = `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+        <button class="btn ${taxFxTab === "fx" ? "btn-primary" : ""}" type="button" onclick="window.JpgoTaxFx.setTab('fx')">${esc(fxTabLbl)}</button>
+        <button class="btn ${taxFxTab === "bag" ? "btn-primary" : ""}" type="button" onclick="window.JpgoTaxFx.setTab('bag')">${esc(bagTabLbl)}</button>
       </div>
-      <div class="jpgo-modal-body" style="gap:10px;">
+    `;
+
+    const contentHtml = taxFxTab === "bag"
+      ? (window.JpgoShopBag?.renderTabHtml?.() || `<div style="font-size:12px;color:var(--muted);">Loading...</div>`)
+      : `
         <div class="planner-grid">
           <div class="planner-field">
             <label for="fxJpyInput">日圓金額（含稅 JPY）</label>
@@ -514,10 +558,24 @@
           匯率基準：1 JPY ≈ ${getRate("TWD").toFixed(4)} TWD ${fxUpdatedAt ? `（${esc(fxUpdatedAt)}）` : "（內建備援參考值）"}。<br/>
           💡 結帳請主動出示護照正本（不接受照片）；消耗品免稅密封袋出境前請勿拆封。
         </div>
+      `;
+
+    modal.innerHTML = `
+      <div class="jpgo-modal-head">
+        <span>💴 ${esc(app.t?.("taxFxModalTitle") || "日本退稅門檻 & 即時匯率小幫手")}</span>
+        <button class="mini-btn" type="button" onclick="window.JPGO_APP.closeFeatureModal()">✕</button>
+      </div>
+      <div class="jpgo-modal-body" style="gap:10px;">
+        ${tabsHtml}
+        ${contentHtml}
       </div>
     `;
-    updateTaxFxOutput();
-    loadRates().then(() => updateTaxFxOutput());
+    if (taxFxTab === "fx") {
+      updateTaxFxOutput();
+      loadRates().then(() => {
+        if (taxFxTab === "fx") updateTaxFxOutput();
+      });
+    }
   }
 
   window.JpgoTaxFx = {
@@ -526,6 +584,7 @@
     convertFromJpy,
     calcTaxFree,
     updateTaxFxOutput,
+    setTab: setTaxFxTab,
     openModal: openTaxFxModal,
   };
 })();
