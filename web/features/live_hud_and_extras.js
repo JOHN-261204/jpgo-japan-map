@@ -781,7 +781,7 @@
           <span class="conquest-score">${conquered} / 47</span>
           <span class="conquest-score-sub">${esc(app.t?.("conquestUnit") || "都道府縣已制霸")}</span>
         </div>
-        <button class="mini-btn" type="button" onclick="window.JpgoPoster?.openConquestPosterModal?.()">📸 ${esc(app.t?.("conquestShareBtn") || "下載圖鑑卡")}</button>
+        <button class="mini-btn" type="button" onclick="window.jpgoRunLazy?.('poster_qr.js', () => window.JpgoPoster?.openConquestPosterModal?.())">📸 ${esc(app.t?.("conquestShareBtn") || "下載圖鑑卡")}</button>
       </div>
       <div class="conquest-svg-wrap">
         <svg viewBox="${svgData.viewBox}" role="img" aria-label="Japan 47 Prefectures Conquest Map">

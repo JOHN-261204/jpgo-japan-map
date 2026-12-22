@@ -50,7 +50,8 @@
     "osm_cat": "神社・寺廟・城堡・文化",
     "oh": "11:00-18:00; Fr,Sa 11:00-20:00; Mo closed",
     "ws": "http://www.intermediatheque.jp/",
-    "ja": "インターメディアテク"
+    "ja": "インターメディアテク",
+    "wc": "yes"
   },
   "743085701": {},
   "84237266": {},
@@ -58,7 +59,8 @@
     "osm_cat": "購物・古著・選物・商圈",
     "wd": "Q11453061",
     "ja": "COREDO室町1 (室町東三井ビルディング)",
-    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/COREDO_1_2019.jpg?width=480"
+    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/COREDO_1_2019.jpg?width=480",
+    "wc": "yes"
   },
   "194869908": {},
   "154268482": {},
@@ -69,7 +71,8 @@
   "512381936": {},
   "44042888": {
     "osm_cat": "壽司・海鮮・和食・餐酒",
-    "ja": "808LOUNGE"
+    "ja": "808LOUNGE",
+    "wc": "limited"
   },
   "309676907": {
     "ja": "プラウドジェム三田聖坂"
@@ -91,7 +94,8 @@
   "679271874": {
     "osm_cat": "拉麵・麵類",
     "cu": "拉麵",
-    "ja": "久留米大砲ラーメン"
+    "ja": "久留米大砲ラーメン",
+    "wc": "yes"
   },
   "552856774": {},
   "976252262": {
@@ -124,7 +128,9 @@
   "620169035": {},
   "697036051": {},
   "385452733": {},
-  "116416935": {},
+  "116416935": {
+    "wc": "no"
+  },
   "409964134": {},
   "966601125": {
     "ja": "湖山亭うぶや"
@@ -164,7 +170,8 @@
   "1051393175": {},
   "356438243": {},
   "597144815": {
-    "ja": "京都"
+    "ja": "京都",
+    "wc": "limited"
   },
   "459400731": {
     "osm_cat": "壽司・海鮮・和食・餐酒",
@@ -175,7 +182,8 @@
   "489283706": {
     "wd": "Q872759",
     "ja": "新千歳空港",
-    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/JR_Chitose-Line_New_Chitose_Airport_Station_Gates_%2820181227%29.jpg?width=480"
+    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/JR_Chitose-Line_New_Chitose_Airport_Station_Gates_%2820181227%29.jpg?width=480",
+    "wc": "yes"
   },
   "904728795": {},
   "657060954": {},
@@ -269,7 +277,8 @@
     "osm_cat": "壽司・海鮮・和食・餐酒",
     "cu": "日本料理",
     "ws": "http://ajidokoro.jp/",
-    "ja": "味処古川"
+    "ja": "味処古川",
+    "wc": "yes"
   },
   "113461778": {},
   "886053791": {
@@ -304,7 +313,9 @@
   "121354132": {},
   "234267365": {},
   "68499969": {},
-  "1044202415": {},
+  "1044202415": {
+    "wc": "no"
+  },
   "278302587": {
     "ja": "札幌"
   },
@@ -365,7 +376,8 @@
   "959404529": {
     "osm_cat": "購物・古著・選物・商圈",
     "oh": "Mo-Su 09:00-18:00",
-    "ja": "箔一東山店"
+    "ja": "箔一東山店",
+    "wc": "no"
   },
   "544206550": {
     "osm_cat": "神社・寺廟・城堡・文化"
@@ -376,7 +388,8 @@
     "oh": "Mo,We-Su 10:00-17:30; Tu off",
     "ph": "+81 76-2018-966",
     "ws": "https://ohmicho-ichiba.com/gourmet/shop73402/",
-    "ja": "もりもり壽司"
+    "ja": "もりもり壽司",
+    "wc": "limited"
   },
   "714587272": {
     "osm_cat": "自然風景・公園・展望",
@@ -384,7 +397,8 @@
   },
   "416738367": {
     "osm_cat": "咖啡・甜點・烘焙",
-    "ja": "Café Maruju"
+    "ja": "Café Maruju",
+    "wc": "no"
   },
   "626115909": {
     "osm_cat": "神社・寺廟・城堡・文化",
@@ -454,7 +468,8 @@
     "oh": "Mo-Th 07:00-22:30; Fr 07:00-23:00; Sa 07:30-23:00; Su,PH 07:30-22:30; closed",
     "ph": "+81 3-3226-9201",
     "ws": "https://www.starbucks.co.jp/",
-    "ja": "スターバックス"
+    "ja": "スターバックス",
+    "wc": "no"
   },
   "763240693": {
     "osm_cat": "神社・寺廟・城堡・文化"
@@ -464,7 +479,8 @@
     "cu": "拉麵",
     "oh": "11:00-03:00",
     "ws": "http://www.gojougen.com/",
-    "ja": "らーめん五丈原"
+    "ja": "らーめん五丈原",
+    "wc": "no"
   },
   "464930770": {},
   "536397516": {},
@@ -507,7 +523,8 @@
   "526066738": {},
   "525347328": {
     "osm_cat": "壽司・海鮮・和食・餐酒",
-    "ja": "キッチンABC"
+    "ja": "キッチンABC",
+    "wc": "no"
   },
   "363232702": {
     "osm_cat": "溫泉・住宿飯店",
@@ -521,7 +538,8 @@
   "845250246": {
     "osm_cat": "拉麵・麵類",
     "cu": "日本料理・麵類",
-    "ja": "おにやんま"
+    "ja": "おにやんま",
+    "wc": "no"
   },
   "10712203": {},
   "810155883": {},
@@ -529,7 +547,8 @@
   "779229165": {
     "osm_cat": "拉麵・麵類",
     "cu": "麵類",
-    "ph": "+81 857 53 7585"
+    "ph": "+81 857 53 7585",
+    "wc": "limited"
   },
   "929623553": {},
   "41216972": {
@@ -538,7 +557,8 @@
   },
   "337984202": {
     "osm_cat": "購物・古著・選物・商圈",
-    "ja": "カメラBOX"
+    "ja": "カメラBOX",
+    "wc": "no"
   },
   "586525718": {},
   "381495102": {
@@ -607,7 +627,8 @@
     "oh": "Mo-Su,PH 10:00-02:00",
     "ph": "+81 839 8091",
     "ws": "https://www.yamaokaya.com/shops/7103/",
-    "ja": "煮干しラーメン山岡家"
+    "ja": "煮干しラーメン山岡家",
+    "wc": "yes"
   },
   "334455612": {},
   "808744423": {},
@@ -628,7 +649,8 @@
     "ws": "https://odawaracastle.com/",
     "wd": "Q1013437",
     "ja": "小田原城天守閣",
-    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Odawara-jo.jpg?width=480"
+    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Odawara-jo.jpg?width=480",
+    "wc": "no"
   },
   "229017549": {},
   "33809709": {
@@ -638,7 +660,8 @@
   "239299239": {},
   "45551293": {
     "osm_cat": "神社・寺廟・城堡・文化",
-    "ja": "常盤木門"
+    "ja": "常盤木門",
+    "wc": "no"
   },
   "129182969": {},
   "855354390": {
@@ -650,7 +673,8 @@
     "oh": "Mo-Tu,Th-Su 11:00-14:30,17:00-19:00; We off",
     "ph": "+81460821440",
     "ws": "http://www.ginkatsutei.jp",
-    "ja": "田むら銀かつ"
+    "ja": "田むら銀かつ",
+    "vg": "yes"
   },
   "683601632": {},
   "945916780": {},
@@ -660,7 +684,8 @@
     "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Hond%C5%8D_of_S%C5%8Dun-ji.jpg?width=480"
   },
   "961274746": {
-    "osm_cat": "神社・寺廟・城堡・文化"
+    "osm_cat": "神社・寺廟・城堡・文化",
+    "wc": "no"
   },
   "789302704": {
     "osm_cat": "壽司・海鮮・和食・餐酒",
@@ -673,7 +698,8 @@
     "oh": "Mo-Su 11:00-21:00",
     "ph": "+81 3-6811-1139",
     "ws": "http://susumu.me/",
-    "ja": "肉汁麺ススム"
+    "ja": "肉汁麺ススム",
+    "wc": "yes"
   },
   "946915451": {
     "osm_cat": "購物・古著・選物・商圈",
@@ -787,7 +813,8 @@
   "700319594": {
     "osm_cat": "壽司・海鮮・和食・餐酒",
     "cu": "咖哩",
-    "ja": "ゴーゴーカレー"
+    "ja": "ゴーゴーカレー",
+    "wc": "no"
   },
   "196730966": {
     "osm_cat": "拉麵・麵類",
@@ -1044,7 +1071,8 @@
   "842928577": {
     "osm_cat": "神社・寺廟・城堡・文化",
     "wd": "Q3514065",
-    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Taisanji14s3200.jpg?width=480"
+    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Taisanji14s3200.jpg?width=480",
+    "wc": "no"
   },
   "227216350": {},
   "560482072": {
@@ -1070,7 +1098,8 @@
   },
   "630015851": {
     "osm_cat": "溫泉・住宿飯店",
-    "ja": "ドーミーイン心斎橋"
+    "ja": "ドーミーイン心斎橋",
+    "wc": "no"
   },
   "853108751": {},
   "81861872": {
@@ -1111,7 +1140,8 @@
   "1044376515": {},
   "749877889": {
     "osm_cat": "溫泉・住宿飯店",
-    "ja": "前野原温泉さやの湯処"
+    "ja": "前野原温泉さやの湯処",
+    "wc": "limited"
   },
   "464958456": {
     "ja": "用賀中町通り"
@@ -1152,16 +1182,21 @@
     "osm_cat": "壽司・海鮮・和食・餐酒",
     "cu": "法式料理",
     "ws": "https://www.hiramatsurestaurant.jp/paulbocuse-jardin/",
-    "ja": "金沢・しいのき迎賓館 ジャルダン ポール・ボキューズ"
+    "ja": "金沢・しいのき迎賓館 ジャルダン ポール・ボキューズ",
+    "wc": "yes"
   },
   "625445986": {
     "osm_cat": "壽司・海鮮・和食・餐酒",
     "cu": "印度料理",
     "ph": "+81 76 262 2170",
     "ws": "https://m.facebook.com/aashirwad.kanazawa/",
-    "ja": "アシルワード"
+    "ja": "アシルワード",
+    "wc": "limited",
+    "vg": "vegan"
   },
-  "781122290": {},
+  "781122290": {
+    "wc": "no"
+  },
   "822653327": {
     "osm_cat": "溫泉・住宿飯店",
     "ja": "ホテルビスタ"
@@ -1205,7 +1240,8 @@
     "ja": "達磨酒場"
   },
   "679766569": {
-    "ja": "南口"
+    "ja": "南口",
+    "wc": "no"
   },
   "127019161": {
     "osm_cat": "神社・寺廟・城堡・文化",
@@ -1214,7 +1250,8 @@
     "ws": "https://www.zojoji.or.jp/",
     "wd": "Q249139",
     "ja": "増上寺",
-    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Zojoji_frontal_steps.jpg?width=480"
+    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Zojoji_frontal_steps.jpg?width=480",
+    "wc": "yes"
   },
   "713049775": {},
   "1034214208": {},
@@ -1243,7 +1280,8 @@
   "438598869": {
     "osm_cat": "壽司・海鮮・和食・餐酒",
     "cu": "日本料理",
-    "ja": "やきとん"
+    "ja": "やきとん",
+    "wc": "no"
   },
   "1037212698": {},
   "112156776": {
@@ -1267,7 +1305,8 @@
     "cu": "麵類"
   },
   "607115896": {
-    "ja": "内神田三丁目"
+    "ja": "内神田三丁目",
+    "wc": "no"
   },
   "727321465": {},
   "195658448": {},
@@ -1287,7 +1326,9 @@
     "ph": "+81 45-640-3304",
     "ja": "H&M"
   },
-  "961957686": {},
+  "961957686": {
+    "wc": "yes"
+  },
   "381236826": {},
   "40484721": {
     "osm_cat": "壽司・海鮮・和食・餐酒",
@@ -1330,7 +1371,8 @@
     "oh": "Mo-Su 10:30-20:00",
     "ph": "0922609432",
     "ws": "https://www.tokado-coffee.com/",
-    "ja": "豆香洞コーヒー"
+    "ja": "豆香洞コーヒー",
+    "wc": "yes"
   },
   "750249285": {},
   "577645878": {
@@ -1368,7 +1410,8 @@
   },
   "170425846": {
     "osm_cat": "咖啡・甜點・烘焙",
-    "ja": "Rec Coffee"
+    "ja": "Rec Coffee",
+    "wc": "yes"
   },
   "276321231": {
     "osm_cat": "壽司・海鮮・和食・餐酒",
@@ -1429,7 +1472,8 @@
   },
   "89959835": {},
   "638661993": {
-    "osm_cat": "壽司・海鮮・和食・餐酒"
+    "osm_cat": "壽司・海鮮・和食・餐酒",
+    "wc": "no"
   },
   "886483421": {},
   "173902725": {
@@ -1529,7 +1573,8 @@
   "1834365": {
     "osm_cat": "溫泉・住宿飯店",
     "ws": "https://www.grids-hostel.com/hostels/sapporo",
-    "ja": "GRIDS Sapporo"
+    "ja": "GRIDS Sapporo",
+    "wc": "yes"
   },
   "247105516": {},
   "832717596": {
@@ -1606,7 +1651,8 @@
     "ja": "天下一品"
   },
   "764249854": {
-    "ja": "大阪"
+    "ja": "大阪",
+    "wc": "yes"
   },
   "390214127": {},
   "434916558": {},
@@ -1622,12 +1668,15 @@
     "ws": "https://www.osakamushis.jp/",
     "wd": "Q11261312",
     "ja": "大阪歴史博物館",
-    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/140923_Osaka_Museum_of_History_Osaka_Japan02s3.jpg?width=480"
+    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/140923_Osaka_Museum_of_History_Osaka_Japan02s3.jpg?width=480",
+    "wc": "yes"
   },
   "834157013": {
     "ja": "金堂"
   },
-  "24839529": {},
+  "24839529": {
+    "wc": "no"
+  },
   "960700909": {
     "ja": "第三寮"
   },
@@ -1650,7 +1699,8 @@
     "oh": "Mo-Su 08:00-17:00",
     "ph": "+81-3-3841-4686",
     "ws": "https://www.bakerpelican.com/",
-    "ja": "ペリカン"
+    "ja": "ペリカン",
+    "wc": "yes"
   },
   "975458584": {
     "osm_cat": "購物・古著・選物・商圈",
@@ -1668,7 +1718,8 @@
     "ja": "香取神社"
   },
   "146859132": {
-    "osm_cat": "交通・車站・機場・港"
+    "osm_cat": "交通・車站・機場・港",
+    "wc": "yes"
   },
   "4927839": {},
   "536086612": {},
@@ -1713,7 +1764,8 @@
     "ws": "https://kuromon.com/",
     "wd": "Q10855506",
     "ja": "黒門市場",
-    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/%E9%BB%92%E9%96%80%E5%B8%82%E5%A0%B4_2024%281%29.jpg?width=480"
+    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/%E9%BB%92%E9%96%80%E5%B8%82%E5%A0%B4_2024%281%29.jpg?width=480",
+    "wc": "yes"
   },
   "1034896483": {},
   "444622572": {
@@ -1765,7 +1817,8 @@
     "osm_cat": "購物・古著・選物・商圈"
   },
   "220783768": {
-    "ja": "後楽園"
+    "ja": "後楽園",
+    "wc": "yes"
   },
   "106028779": {
     "osm_cat": "咖啡・甜點・烘焙",
@@ -1802,7 +1855,8 @@
   "783699512": {
     "wd": "Q861547",
     "ja": "尾道",
-    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Onomichi-Station-new-South-building2020.jpg?width=480"
+    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Onomichi-Station-new-South-building2020.jpg?width=480",
+    "wc": "yes"
   },
   "955713177": {
     "osm_cat": "購物・古著・選物・商圈",
@@ -1845,14 +1899,16 @@
   },
   "227359233": {},
   "614420119": {
-    "ja": "ジョイフィット"
+    "ja": "ジョイフィット",
+    "wc": "no"
   },
   "122683008": {},
   "195978220": {},
   "395269311": {},
   "119286449": {},
   "123858487": {
-    "osm_cat": "購物・古著・選物・商圈"
+    "osm_cat": "購物・古著・選物・商圈",
+    "wc": "yes"
   },
   "545108305": {},
   "756863351": {},
@@ -1889,7 +1945,8 @@
   "669933405": {
     "osm_cat": "壽司・海鮮・和食・餐酒",
     "ws": "https://nabe-zo.com/",
-    "ja": "Nabe-zo Sukiyaki and Shabu Shabu"
+    "ja": "Nabe-zo Sukiyaki and Shabu Shabu",
+    "wc": "yes"
   },
   "241720717": {},
   "587392552": {},
@@ -2089,7 +2146,8 @@
   "558643568": {},
   "809990823": {
     "osm_cat": "燒肉・肉料理・炸物",
-    "ja": "松屋"
+    "ja": "松屋",
+    "wc": "no"
   },
   "250313166": {},
   "304967546": {},
@@ -2193,7 +2251,8 @@
     "osm_cat": "交通・車站・機場・港",
     "wd": "Q774385",
     "ja": "垂水",
-    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/JRW-TarumiStation.jpg?width=480"
+    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/JRW-TarumiStation.jpg?width=480",
+    "wc": "yes"
   },
   "397520382": {
     "ja": "塩屋"
@@ -2268,7 +2327,8 @@
   "130598604": {},
   "332153999": {
     "osm_cat": "壽司・海鮮・和食・餐酒",
-    "ja": "松のや"
+    "ja": "松のや",
+    "wc": "no"
   },
   "724996393": {
     "osm_cat": "神社・寺廟・城堡・文化",
@@ -2308,11 +2368,13 @@
   "857103917": {},
   "957174158": {},
   "813318764": {
-    "ja": "東銀座"
+    "ja": "東銀座",
+    "wc": "no"
   },
   "196786063": {
     "osm_cat": "交通・車站・機場・港",
-    "ja": "神保町"
+    "ja": "神保町",
+    "wc": "no"
   },
   "404950452": {
     "osm_cat": "壽司・海鮮・和食・餐酒",
@@ -2321,7 +2383,8 @@
   },
   "450804214": {
     "osm_cat": "壽司・海鮮・和食・餐酒",
-    "ja": "テング酒場"
+    "ja": "テング酒場",
+    "wc": "no"
   },
   "693923918": {
     "osm_cat": "壽司・海鮮・和食・餐酒",
@@ -2330,14 +2393,16 @@
     "ja": "開楽本店"
   },
   "221342047": {
-    "ja": "上野御徒町中央通り"
+    "ja": "上野御徒町中央通り",
+    "wc": "no"
   },
   "735527778": {
     "osm_cat": "購物・古著・選物・商圈"
   },
   "327493272": {
     "ws": "https://www.gungho.co.jp/",
-    "ja": "ガンホー・オンライン・エンターテイメント"
+    "ja": "ガンホー・オンライン・エンターテイメント",
+    "wc": "yes"
   },
   "744107593": {
     "ja": "高田馬場第二郵便局"
@@ -2350,14 +2415,17 @@
   },
   "822414518": {},
   "436758769": {},
-  "247625347": {},
+  "247625347": {
+    "wc": "yes"
+  },
   "16334720": {
     "osm_cat": "咖啡・甜點・烘焙",
     "ja": "和栗や"
   },
   "20433227": {},
   "591613536": {
-    "ja": "東駒ビル"
+    "ja": "東駒ビル",
+    "wc": "limited"
   },
   "1042404702": {},
   "937690500": {},
@@ -2461,7 +2529,8 @@
     "oh": "Mo-Fr 11:00-14:00",
     "ph": "+81-52-582-6013",
     "ws": "https://udon.wappa-no-kai.jp/",
-    "ja": "則武家うどん"
+    "ja": "則武家うどん",
+    "wc": "yes"
   },
   "756833150": {},
   "619002002": {},
@@ -2485,7 +2554,8 @@
     "osm_cat": "購物・古著・選物・商圈",
     "ph": "+81 52-264-8111",
     "ws": "https://nagoya.parco.jp/",
-    "ja": "パルコ"
+    "ja": "パルコ",
+    "wc": "limited"
   },
   "987888386": {
     "osm_cat": "咖啡・甜點・烘焙",
@@ -2515,7 +2585,8 @@
   "698787800": {},
   "314662576": {},
   "728716247": {
-    "osm_cat": "神社・寺廟・城堡・文化"
+    "osm_cat": "神社・寺廟・城堡・文化",
+    "wc": "no"
   },
   "42604220": {
     "osm_cat": "燒肉・肉料理・炸物"
@@ -2553,7 +2624,8 @@
     "osm_cat": "壽司・海鮮・和食・餐酒",
     "oh": "Mo-Su 11:30-18:00",
     "ph": "+81 3 6885-1910",
-    "ws": "https://tokyomamehana.com"
+    "ws": "https://tokyomamehana.com",
+    "vg": "vegan"
   },
   "885269963": {},
   "183365022": {
@@ -2564,7 +2636,8 @@
     "osm_cat": "溫泉・住宿飯店",
     "wd": "Q130133194",
     "ja": "お茶ノ水ホテルジュラク",
-    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/20220707_-_Hotel_Juraku_-_1_%2852842700951%29.jpg?width=480"
+    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/20220707_-_Hotel_Juraku_-_1_%2852842700951%29.jpg?width=480",
+    "wc": "yes"
   },
   "635856356": {
     "osm_cat": "咖啡・甜點・烘焙",
@@ -2573,7 +2646,8 @@
   "911591785": {
     "osm_cat": "咖啡・甜點・烘焙",
     "cu": "咖啡",
-    "ja": "襤褸"
+    "ja": "襤褸",
+    "wc": "no"
   },
   "635251659": {},
   "777193147": {
@@ -2582,7 +2656,8 @@
     "oh": "Mo-Fr 11:30-22:30; Sa-Su 12:00-19:00",
     "wd": "Q123134311",
     "ja": "ラドリオ",
-    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Jinbocho_ladrio_2023-10-20%282%29_as.jpg?width=480"
+    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Jinbocho_ladrio_2023-10-20%282%29_as.jpg?width=480",
+    "wc": "no"
   },
   "652669764": {
     "osm_cat": "神社・寺廟・城堡・文化",
@@ -2594,7 +2669,8 @@
   "661671247": {},
   "93992096": {
     "osm_cat": "咖啡・甜點・烘焙",
-    "ja": "TAM TAM"
+    "ja": "TAM TAM",
+    "wc": "no"
   },
   "623180510": {
     "osm_cat": "壽司・海鮮・和食・餐酒",
@@ -2703,7 +2779,8 @@
   "198382440": {
     "osm_cat": "咖啡・甜點・烘焙",
     "cu": "牛排",
-    "ja": "吉祥吉"
+    "ja": "吉祥吉",
+    "wc": "yes"
   },
   "779187638": {
     "osm_cat": "燒肉・肉料理・炸物",
@@ -2712,7 +2789,8 @@
   },
   "675480802": {
     "osm_cat": "咖啡・甜點・烘焙",
-    "ja": "フロインドリーブ"
+    "ja": "フロインドリーブ",
+    "wc": "yes"
   },
   "119838155": {
     "osm_cat": "壽司・海鮮・和食・餐酒",
@@ -2795,7 +2873,8 @@
     "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Takayamaouan_%28An_Onsen_Ryokan_style_Hotel%29.jpg?width=480"
   },
   "891228824": {
-    "osm_cat": "購物・古著・選物・商圈"
+    "osm_cat": "購物・古著・選物・商圈",
+    "wc": "yes"
   },
   "938975082": {
     "osm_cat": "咖啡・甜點・烘焙",
@@ -2806,12 +2885,14 @@
     "ja": "パルパローレビル"
   },
   "889697086": {
-    "osm_cat": "自然風景・公園・展望"
+    "osm_cat": "自然風景・公園・展望",
+    "wc": "yes"
   },
   "270981101": {},
   "318520676": {},
   "376621260": {
-    "ja": "チャイナコート"
+    "ja": "チャイナコート",
+    "wc": "yes"
   },
   "178777432": {},
   "581777725": {
@@ -2842,7 +2923,8 @@
   "227393969": {
     "osm_cat": "咖啡・甜點・烘焙",
     "cu": "咖啡",
-    "ja": "スターバックス"
+    "ja": "スターバックス",
+    "wc": "no"
   },
   "1071799852": {},
   "998494289": {
@@ -2935,7 +3017,8 @@
   "1005608768": {
     "osm_cat": "自然風景・公園・展望",
     "wd": "Q5372158",
-    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Parque_Yamashita_2.JPG?width=480"
+    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Parque_Yamashita_2.JPG?width=480",
+    "wc": "yes"
   },
   "628915672": {},
   "775845327": {
@@ -2943,7 +3026,8 @@
     "cu": "咖啡・蛋糕甜點・茶飲",
     "oh": "Mo-Fr 09:30-21:30; Sa 10:30-21:30",
     "ph": "+81 456417750",
-    "ja": "コーヒーの大学院 ルミエール・ド・パリ"
+    "ja": "コーヒーの大学院 ルミエール・ド・パリ",
+    "wc": "no"
   },
   "226095595": {},
   "732316742": {
@@ -3006,12 +3090,14 @@
     "ja": "元祖 本吉屋"
   },
   "364604563": {
-    "ja": "三町ドーム"
+    "ja": "三町ドーム",
+    "wc": "yes"
   },
   "410732098": {
     "osm_cat": "自然風景・公園・展望",
     "oh": "Su 10:00-15:00",
-    "ja": "北浜アリー"
+    "ja": "北浜アリー",
+    "wc": "no"
   },
   "78932018": {
     "osm_cat": "咖啡・甜點・烘焙",
@@ -3053,7 +3139,8 @@
     "osm_cat": "購物・古著・選物・商圈",
     "oh": "09:00-20:00",
     "ws": "https://www.jre-abc.com/wp/afactory/index/",
-    "ja": "エーファクトリー"
+    "ja": "エーファクトリー",
+    "wc": "limited"
   },
   "257040798": {},
   "203666786": {},
@@ -3131,7 +3218,8 @@
   "559895942": {},
   "402787513": {},
   "745554067": {
-    "ja": "美栄橋"
+    "ja": "美栄橋",
+    "wc": "yes"
   },
   "7787694": {},
   "59827614": {},
@@ -3151,11 +3239,13 @@
     "cu": "日本料理",
     "oh": "Sa-Su 11:30-14:30, 17:00-20:00; Mo-Fr 11:30-14:30, 17:00-21:30",
     "ph": "+81 3-6215-6211",
-    "ws": "https://www.sato-yoske.co.jp/shop/ginza"
+    "ws": "https://www.sato-yoske.co.jp/shop/ginza",
+    "wc": "no"
   },
   "647240981": {
     "osm_cat": "神社・寺廟・城堡・文化",
-    "ja": "騫護稲荷神社"
+    "ja": "騫護稲荷神社",
+    "wc": "yes"
   },
   "721561941": {},
   "432417402": {},
@@ -3163,7 +3253,8 @@
   "452220816": {},
   "909025248": {
     "osm_cat": "購物・古著・選物・商圈",
-    "ja": "杉江美術店"
+    "ja": "杉江美術店",
+    "wc": "yes"
   },
   "329447472": {},
   "207844834": {},
@@ -3177,7 +3268,8 @@
   "652155627": {},
   "709452032": {
     "osm_cat": "咖啡・甜點・烘焙",
-    "ja": "ミスタードーナツ"
+    "ja": "ミスタードーナツ",
+    "wc": "yes"
   },
   "354819055": {
     "ph": "0944530137",
@@ -3201,7 +3293,8 @@
     "oh": "Mo-Su 08:30-18:00",
     "ph": "+81 577-32-0480",
     "ws": "https://www.ohnoya-takeda.co.jp/",
-    "ja": "（株）大のや醸造"
+    "ja": "（株）大のや醸造",
+    "wc": "yes"
   },
   "377684133": {
     "osm_cat": "自然風景・公園・展望"
@@ -3226,7 +3319,8 @@
   "1002097604": {},
   "411150651": {
     "osm_cat": "自然風景・公園・展望",
-    "oh": "Mo-Fr 07:00-17:00, Sa-Su 07:00-21:00"
+    "oh": "Mo-Fr 07:00-17:00, Sa-Su 07:00-21:00",
+    "wc": "no"
   },
   "811957227": {
     "osm_cat": "自然風景・公園・展望"
@@ -3295,7 +3389,8 @@
     "oh": "Mar 01-May 31 Mo-Su 08:00-18:00; Jun 01-Dec 01 Mo-Su 05:00-17:00; Jan 04-Feb 29 off",
     "ws": "https://www.city.asago.hyogo.jp/site/takeda/",
     "wd": "Q8013060",
-    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/20130507_takeda_castle_10.jpg?width=480"
+    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/20130507_takeda_castle_10.jpg?width=480",
+    "wc": "no"
   },
   "357072748": {
     "ja": "首都高速10号晴海線"
@@ -3312,7 +3407,8 @@
     "osm_cat": "自然風景・公園・展望",
     "wd": "Q11437230",
     "ja": "神磯の鳥居",
-    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Oarai_Isosaki_Shrine_04.jpg?width=480"
+    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Oarai_Isosaki_Shrine_04.jpg?width=480",
+    "wc": "no"
   },
   "186814590": {
     "osm_cat": "咖啡・甜點・烘焙"
@@ -3325,7 +3421,8 @@
     "ws": "https://www.jmsdf-kure-museum.go.jp/",
     "wd": "Q3805303",
     "ja": "海上自衛隊呉史料館",
-    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/JMSDF-KureMuseum.jpg?width=480"
+    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/JMSDF-KureMuseum.jpg?width=480",
+    "wc": "yes"
   },
   "615933009": {},
   "342208088": {},
@@ -3355,14 +3452,16 @@
     "oh": "10:00-17:00",
     "ph": "+81 75-2027-824",
     "ws": "https://goodtime.coffee",
-    "ja": "Good Time Coffee"
+    "ja": "Good Time Coffee",
+    "wc": "limited"
   },
   "241734342": {
     "osm_cat": "咖啡・甜點・烘焙",
     "oh": "08:00-20:00",
     "ph": "+81 75 574 7478",
     "ws": "https://www.inoda-coffee.co.jp/shop/hachijo/",
-    "ja": "イノダコーヒ"
+    "ja": "イノダコーヒ",
+    "wc": "yes"
   },
   "814652516": {},
   "369333315": {},
@@ -3375,7 +3474,8 @@
     "cu": "中華料理",
     "oh": "Th-Tu 11:00-14:30, 17:00-21:00",
     "ph": "05058699623",
-    "ja": "神戸元町別館牡丹園"
+    "ja": "神戸元町別館牡丹園",
+    "wc": "yes"
   },
   "309027504": {
     "ja": "三宮イーストビル"
@@ -3419,10 +3519,12 @@
   },
   "895303207": {
     "osm_cat": "神社・寺廟・城堡・文化",
-    "ja": "網敷天満宮御旅所"
+    "ja": "網敷天満宮御旅所",
+    "wc": "no"
   },
   "906381294": {
-    "osm_cat": "神社・寺廟・城堡・文化"
+    "osm_cat": "神社・寺廟・城堡・文化",
+    "wc": "no"
   },
   "93349153": {
     "osm_cat": "神社・寺廟・城堡・文化",
@@ -3457,7 +3559,8 @@
     "oh": "Mo-Su 10:30-04:00",
     "ph": "+81 3 3982 7656",
     "ws": "https://www.mutekiya.com/",
-    "ja": "無敵家"
+    "ja": "無敵家",
+    "wc": "no"
   },
   "490568874": {},
   "184688230": {},
@@ -3511,7 +3614,8 @@
   "860072198": {
     "osm_cat": "交通・車站・機場・港",
     "wd": "Q124373408",
-    "ja": "仙台"
+    "ja": "仙台",
+    "wc": "limited"
   },
   "874687831": {},
   "434978698": {
@@ -3538,14 +3642,17 @@
     "ja": "お惣菜の店ふるや"
   },
   "537892574": {},
-  "274751122": {},
+  "274751122": {
+    "wc": "no"
+  },
   "590453316": {},
   "300675043": {},
   "1039215643": {},
   "444019955": {},
   "47199731": {},
   "9344672": {
-    "osm_cat": "購物・古著・選物・商圈"
+    "osm_cat": "購物・古著・選物・商圈",
+    "wc": "yes"
   },
   "216702434": {},
   "350207125": {
@@ -3686,7 +3793,8 @@
   "801902136": {
     "osm_cat": "咖啡・甜點・烘焙",
     "oh": "Mo-Su 10:00-18:00",
-    "ja": "福堂 锦市场店"
+    "ja": "福堂 锦市场店",
+    "wc": "yes"
   },
   "601177801": {
     "osm_cat": "購物・古著・選物・商圈",
@@ -3776,7 +3884,8 @@
     "osm_cat": "自然風景・公園・展望",
     "oh": "Mo-Su 11:00-23:00",
     "ws": "https://www.marunouchi-house.com/",
-    "ja": "丸の内ハウス"
+    "ja": "丸の内ハウス",
+    "wc": "yes"
   },
   "765325012": {
     "ja": "東山動植物園植物園門"
@@ -3784,7 +3893,9 @@
   "827239331": {
     "ja": "鶴舞公園案内所"
   },
-  "989739869": {},
+  "989739869": {
+    "wc": "yes"
+  },
   "955703219": {},
   "680466140": {
     "osm_cat": "壽司・海鮮・和食・餐酒"
@@ -3967,12 +4078,14 @@
   },
   "301043749": {},
   "550262509": {
-    "ja": "第103東京ビル"
+    "ja": "第103東京ビル",
+    "wc": "no"
   },
   "656066206": {
     "osm_cat": "拉麵・麵類",
     "cu": "蕎麥麵",
-    "ja": "かめや"
+    "ja": "かめや",
+    "wc": "limited"
   },
   "94423124": {
     "ja": "泊まれる公園 INN THE PARK"
@@ -4000,7 +4113,8 @@
   "567508791": {
     "osm_cat": "壽司・海鮮・和食・餐酒",
     "ws": "https://www.soupcurry-king.com/",
-    "ja": "king soup curry"
+    "ja": "king soup curry",
+    "wc": "limited"
   },
   "374138083": {
     "osm_cat": "壽司・海鮮・和食・餐酒",
@@ -4009,7 +4123,8 @@
   },
   "761138922": {
     "osm_cat": "購物・古著・選物・商圈",
-    "ja": "リンクス ウメダ"
+    "ja": "リンクス ウメダ",
+    "wc": "yes"
   },
   "1046313561": {},
   "67827269": {
@@ -4031,7 +4146,8 @@
     "ja": "eイヤホン"
   },
   "402974045": {
-    "ja": "神戸大学百年記念館"
+    "ja": "神戸大学百年記念館",
+    "wc": "yes"
   },
   "222876884": {
     "ja": "ザ・ヒルサイド神戸"
@@ -4102,13 +4218,15 @@
   },
   "740812344": {
     "osm_cat": "壽司・海鮮・和食・餐酒",
-    "ja": "南海"
+    "ja": "南海",
+    "wc": "no"
   },
   "685195475": {},
   "397660603": {},
   "44639260": {
     "osm_cat": "壽司・海鮮・和食・餐酒",
-    "ja": "銀座 篝"
+    "ja": "銀座 篝",
+    "wc": "yes"
   },
   "866447442": {},
   "184991764": {},
@@ -4122,7 +4240,8 @@
   },
   "620889234": {
     "ws": "http://www.jr-odekake.net/eki/top.php?id=0620831",
-    "ja": "天王寺"
+    "ja": "天王寺",
+    "wc": "yes"
   },
   "718268826": {},
   "73328315": {
@@ -4133,7 +4252,8 @@
   },
   "439260795": {
     "osm_cat": "壽司・海鮮・和食・餐酒",
-    "ja": "あわい家"
+    "ja": "あわい家",
+    "wc": "limited"
   },
   "528289378": {
     "osm_cat": "壽司・海鮮・和食・餐酒",
@@ -4169,7 +4289,8 @@
     "osm_cat": "溫泉・住宿飯店",
     "ph": "+81 76-2545-608",
     "ws": "https://www.hotel-pacific.jp",
-    "ja": "ホテルパシフィック金沢"
+    "ja": "ホテルパシフィック金沢",
+    "vg": "vegan"
   },
   "24271445": {},
   "733264807": {},
@@ -4241,7 +4362,8 @@
     "ja": "Steakland Kobe"
   },
   "843799515": {
-    "ja": "元町マンションビル"
+    "ja": "元町マンションビル",
+    "wc": "yes"
   },
   "442698819": {},
   "643558678": {
@@ -4270,7 +4392,8 @@
   },
   "272139190": {},
   "799521892": {
-    "ja": "神戸三宮"
+    "ja": "神戸三宮",
+    "wc": "yes"
   },
   "898518075": {},
   "705395803": {},
@@ -4325,7 +4448,8 @@
   },
   "937137478": {
     "osm_cat": "咖啡・甜點・烘焙",
-    "cu": "咖啡"
+    "cu": "咖啡",
+    "wc": "yes"
   },
   "726554901": {},
   "303101639": {},
@@ -4339,7 +4463,8 @@
   },
   "1060359170": {
     "osm_cat": "壽司・海鮮・和食・餐酒",
-    "cu": "日本料理"
+    "cu": "日本料理",
+    "wc": "no"
   },
   "953337113": {},
   "767691782": {},
@@ -4357,11 +4482,13 @@
   "188187618": {
     "osm_cat": "咖啡・甜點・烘焙",
     "ws": "https://www.ginzakimuraya.jp/",
-    "ja": "銀座木村家"
+    "ja": "銀座木村家",
+    "wc": "yes"
   },
   "866094651": {
     "osm_cat": "咖啡・甜點・烘焙",
-    "ja": "あけぼの 銀座本店"
+    "ja": "あけぼの 銀座本店",
+    "wc": "yes"
   },
   "348982274": {
     "osm_cat": "咖啡・甜點・烘焙",
@@ -4381,7 +4508,8 @@
     "osm_cat": "拉麵・麵類",
     "cu": "中華料理・麵類",
     "oh": "Mo-Fr 11:00-23:00; Sa 11:00-22:00",
-    "ph": "+81 332676917"
+    "ph": "+81 332676917",
+    "wc": "no"
   },
   "232586077": {},
   "856724968": {},
@@ -4445,7 +4573,8 @@
   },
   "877321563": {
     "osm_cat": "壽司・海鮮・和食・餐酒",
-    "cu": "中華料理・餃子"
+    "cu": "中華料理・餃子",
+    "wc": "no"
   },
   "564500716": {},
   "94502893": {
@@ -4487,7 +4616,8 @@
     "ws": "https://www.kanazawa21.jp/",
     "wd": "Q3242206",
     "ja": "金沢21世紀美術館",
-    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/21st_Century_Museum_of_Contemporary_Art%2C_Kanazawa011.jpg?width=480"
+    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/21st_Century_Museum_of_Contemporary_Art%2C_Kanazawa011.jpg?width=480",
+    "wc": "yes"
   },
   "51881948": {
     "osm_cat": "購物・古著・選物・商圈",
@@ -4500,17 +4630,20 @@
   },
   "235930024": {
     "osm_cat": "咖啡・甜點・烘焙",
-    "ja": "たいやき大阪浪花家"
+    "ja": "たいやき大阪浪花家",
+    "wc": "no"
   },
   "6469828": {},
   "886890574": {},
   "748787011": {
     "osm_cat": "購物・古著・選物・商圈",
-    "ja": "三澤屋"
+    "ja": "三澤屋",
+    "wc": "yes"
   },
   "262331736": {
     "osm_cat": "壽司・海鮮・和食・餐酒",
-    "ja": "マルモ食堂"
+    "ja": "マルモ食堂",
+    "wc": "no"
   },
   "413551643": {
     "osm_cat": "拉麵・麵類",
@@ -4531,13 +4664,15 @@
     "osm_cat": "神社・寺廟・城堡・文化",
     "wd": "Q106582187",
     "ja": "鎌倉大仏",
-    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Kamakura_Budda_Daibutsu_front_1885.jpg?width=480"
+    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Kamakura_Budda_Daibutsu_front_1885.jpg?width=480",
+    "wc": "yes"
   },
   "174378254": {
     "osm_cat": "交通・車站・機場・港",
     "wd": "Q859202",
     "ja": "鎌倉高校前",
-    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Enoden-EN08-Kamakura-koko-mae-station-building-20200315-134942.jpg?width=480"
+    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Enoden-EN08-Kamakura-koko-mae-station-building-20200315-134942.jpg?width=480",
+    "wc": "limited"
   },
   "895437560": {
     "osm_cat": "神社・寺廟・城堡・文化",
@@ -4572,7 +4707,8 @@
   "761574720": {},
   "217349004": {},
   "771593384": {
-    "osm_cat": "購物・古著・選物・商圈"
+    "osm_cat": "購物・古著・選物・商圈",
+    "wc": "yes"
   },
   "1047994895": {},
   "755466545": {},
@@ -4608,10 +4744,12 @@
     "ph": "+81 79-289-4120",
     "ws": "http://www.himeji-machishin.jp/ryokka/kokoen/",
     "wd": "Q6426700",
-    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Himeji_Koukoen32n4592.jpg?width=480"
+    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Himeji_Koukoen32n4592.jpg?width=480",
+    "wc": "yes"
   },
   "678688833": {
-    "ja": "観光コンベンションビューロー"
+    "ja": "観光コンベンションビューロー",
+    "wc": "no"
   },
   "15820703": {},
   "526027002": {},
@@ -4738,7 +4876,8 @@
     "osm_cat": "咖啡・甜點・烘焙",
     "cu": "咖啡",
     "ws": "http://www.komeda.co.jp/search/shopdetail.php?id=777",
-    "ja": "コメダ珈琲店"
+    "ja": "コメダ珈琲店",
+    "wc": "yes"
   },
   "365968984": {},
   "288603009": {
@@ -4754,7 +4893,8 @@
     "oh": "Mo-Sa 08:30-14:14; Su off",
     "ph": "+81 877 21-1955",
     "ws": "http://www.maruwa-wataya.com",
-    "ja": "麺処 綿谷"
+    "ja": "麺処 綿谷",
+    "wc": "yes"
   },
   "256129696": {
     "ja": "丸亀城天守閣"
@@ -4906,7 +5046,8 @@
     "ja": "ライフ"
   },
   "632447007": {
-    "ja": "京都旅荘かすみ"
+    "ja": "京都旅荘かすみ",
+    "wc": "limited"
   },
   "329554400": {},
   "535992183": {
@@ -4967,7 +5108,8 @@
   },
   "717869337": {},
   "1009107478": {
-    "osm_cat": "購物・古著・選物・商圈"
+    "osm_cat": "購物・古著・選物・商圈",
+    "wc": "no"
   },
   "510696322": {
     "ja": "ニューもとビル"
@@ -5007,7 +5149,8 @@
   "97826633": {},
   "248161991": {
     "osm_cat": "咖啡・甜點・烘焙",
-    "cu": "咖啡"
+    "cu": "咖啡",
+    "wc": "yes"
   },
   "314838951": {
     "ja": "河南矯正歯科"
@@ -5059,7 +5202,8 @@
   "406870051": {
     "osm_cat": "壽司・海鮮・和食・餐酒",
     "cu": "印度料理",
-    "ja": "東京らっきょブラザーズ"
+    "ja": "東京らっきょブラザーズ",
+    "wc": "yes"
   },
   "81987188": {
     "osm_cat": "咖啡・甜點・烘焙",
@@ -5162,7 +5306,8 @@
   },
   "619035387": {
     "osm_cat": "咖啡・甜點・烘焙",
-    "ja": "カフェアリや"
+    "ja": "カフェアリや",
+    "wc": "no"
   },
   "1065638767": {
     "osm_cat": "壽司・海鮮・和食・餐酒",
@@ -5240,16 +5385,19 @@
     "ja": "吉祥寺プティット村"
   },
   "571015108": {
-    "ja": "ダイヤ街 East Zone"
+    "ja": "ダイヤ街 East Zone",
+    "wc": "yes"
   },
   "958374709": {
     "osm_cat": "咖啡・甜點・烘焙",
     "cu": "義式料理",
-    "ja": "カナルカフェ"
+    "ja": "カナルカフェ",
+    "wc": "limited"
   },
   "843933571": {},
   "681673627": {
-    "ja": "栄町市場"
+    "ja": "栄町市場",
+    "wc": "limited"
   },
   "239400203": {},
   "82016993": {
@@ -5299,20 +5447,26 @@
   },
   "730344688": {
     "osm_cat": "購物・古著・選物・商圈",
-    "ja": "PLUSTA"
+    "ja": "PLUSTA",
+    "wc": "yes"
   },
   "531428403": {
     "osm_cat": "購物・古著・選物・商圈",
     "ws": "https://kyoto.aeonmall.jp/",
-    "ja": "イオンモール京都"
+    "ja": "イオンモール京都",
+    "wc": "yes",
+    "ch": "yes"
   },
   "447143439": {
     "osm_cat": "壽司・海鮮・和食・餐酒"
   },
-  "765099763": {},
+  "765099763": {
+    "wc": "no"
+  },
   "445132760": {},
   "555969006": {
-    "osm_cat": "壽司・海鮮・和食・餐酒"
+    "osm_cat": "壽司・海鮮・和食・餐酒",
+    "wc": "limited"
   },
   "448518505": {
     "osm_cat": "購物・古著・選物・商圈",
@@ -5321,15 +5475,19 @@
     "ws": "https://www.yodobashi-kyoto.com/",
     "wd": "Q11374827",
     "ja": "ヨドバシカメラ",
-    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Kyoto_Yodobashi_Bldg_20101106-001.jpg?width=480"
+    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Kyoto_Yodobashi_Bldg_20101106-001.jpg?width=480",
+    "wc": "yes"
   },
   "964732316": {
     "osm_cat": "神社・寺廟・城堡・文化",
     "wd": "Q11374868",
-    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Kyoto_Theater.JPG?width=480"
+    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Kyoto_Theater.JPG?width=480",
+    "wc": "yes"
   },
   "78409723": {},
-  "863691924": {},
+  "863691924": {
+    "wc": "no"
+  },
   "478159909": {},
   "709878632": {
     "osm_cat": "溫泉・住宿飯店",
@@ -5374,7 +5532,8 @@
   },
   "121516746": {},
   "680520527": {
-    "ja": "ハーバーランドダイヤニッセイビル"
+    "ja": "ハーバーランドダイヤニッセイビル",
+    "wc": "yes"
   },
   "69244340": {
     "ja": "神戸市役所1号館"
@@ -5409,7 +5568,8 @@
   "909242576": {},
   "885408901": {
     "osm_cat": "購物・古著・選物・商圈",
-    "ja": "西友"
+    "ja": "西友",
+    "wc": "yes"
   },
   "831486773": {},
   "609331233": {},
@@ -5519,13 +5679,15 @@
   "889613632": {},
   "132010518": {
     "osm_cat": "自然風景・公園・展望",
-    "ja": "象の鼻テラス"
+    "ja": "象の鼻テラス",
+    "wc": "yes"
   },
   "898717493": {},
   "372830383": {
     "osm_cat": "咖啡・甜點・烘焙",
     "oh": "Mo-Su 10:00-16:00",
-    "ja": "しょうゆ・きゃふぇ"
+    "ja": "しょうゆ・きゃふぇ",
+    "wc": "yes"
   },
   "915371901": {
     "osm_cat": "神社・寺廟・城堡・文化",
@@ -5533,14 +5695,16 @@
     "ph": "045-211-1101",
     "wd": "Q28685470",
     "ja": "エリスマン邸",
-    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Ehrisman_house.jpg?width=480"
+    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Ehrisman_house.jpg?width=480",
+    "wc": "limited"
   },
   "709058179": {},
   "526509097": {
     "oh": "Mo-Sa 07:00-21:00; Su,PH 09:00-20:00",
     "ph": "+81 22 354 8158",
     "ws": "https://scgroup.jp/",
-    "ja": "エスシー調剤薬局"
+    "ja": "エスシー調剤薬局",
+    "wc": "limited"
   },
   "158438006": {},
   "937158406": {
@@ -5565,7 +5729,8 @@
   "15828354": {
     "wd": "Q6358682",
     "ja": "アエル",
-    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/AER_from_south-southwest_2010-06-02.jpg?width=480"
+    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/AER_from_south-southwest_2010-06-02.jpg?width=480",
+    "wc": "yes"
   },
   "1010030699": {
     "osm_cat": "壽司・海鮮・和食・餐酒",
@@ -5621,7 +5786,9 @@
     "osm_cat": "壽司・海鮮・和食・餐酒",
     "ja": "ZAKURO"
   },
-  "329646985": {},
+  "329646985": {
+    "wc": "yes"
+  },
   "119633484": {
     "osm_cat": "咖啡・甜點・烘焙",
     "cu": "咖啡",
@@ -5643,7 +5810,8 @@
     "ph": "+81 3‐3822-0753",
     "ws": "https://nedujinja.or.jp/",
     "wd": "Q335612",
-    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Nezu_Shrine_2010.jpg?width=480"
+    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Nezu_Shrine_2010.jpg?width=480",
+    "wc": "limited"
   },
   "49558500": {
     "osm_cat": "壽司・海鮮・和食・餐酒",
@@ -5692,7 +5860,8 @@
     "osm_cat": "咖啡・甜點・烘焙",
     "cu": "咖啡",
     "ph": "+81 76-439-2630",
-    "ja": "スターバックス"
+    "ja": "スターバックス",
+    "wc": "yes"
   },
   "760058371": {
     "osm_cat": "壽司・海鮮・和食・餐酒",
@@ -5740,10 +5909,12 @@
   },
   "354257773": {
     "osm_cat": "壽司・海鮮・和食・餐酒",
-    "ja": "常の山"
+    "ja": "常の山",
+    "wc": "no"
   },
   "598146246": {
-    "osm_cat": "購物・古著・選物・商圈"
+    "osm_cat": "購物・古著・選物・商圈",
+    "wc": "no"
   },
   "791160788": {},
   "503921230": {},
@@ -5751,10 +5922,12 @@
     "osm_cat": "壽司・海鮮・和食・餐酒"
   },
   "440092369": {
-    "ja": "国道176号"
+    "ja": "国道176号",
+    "wc": "yes"
   },
   "670533319": {
-    "ja": "国道176号"
+    "ja": "国道176号",
+    "wc": "yes"
   },
   "475491808": {
     "ja": "国道176号"
@@ -5762,12 +5935,14 @@
   "83119872": {
     "wd": "Q20023053",
     "ja": "梅田",
-    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Hankyu_Osaka_Umeda_Station_20200607.jpg?width=480"
+    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Hankyu_Osaka_Umeda_Station_20200607.jpg?width=480",
+    "wc": "yes"
   },
   "619133198": {},
   "258641212": {},
   "493612919": {
-    "ja": "大阪"
+    "ja": "大阪",
+    "wc": "yes"
   },
   "539130044": {
     "osm_cat": "購物・古著・選物・商圈",
@@ -5775,7 +5950,8 @@
     "ph": "+81 6 4802 1010",
     "wd": "Q11346101",
     "ja": "ヨドバシカメラ",
-    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Yodobashi_Umeda_3.JPG?width=480"
+    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Yodobashi_Umeda_3.JPG?width=480",
+    "wc": "yes"
   },
   "27278871": {
     "osm_cat": "購物・古著・選物・商圈",
@@ -5783,7 +5959,8 @@
     "ws": "https://www.hankyu-dept.co.jp/honten",
     "wd": "Q11656794",
     "ja": "阪急うめだ本店",
-    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Umeda_Hankyu_Department_Store.JPG?width=480"
+    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Umeda_Hankyu_Department_Store.JPG?width=480",
+    "wc": "yes"
   },
   "801404223": {
     "osm_cat": "神社・寺廟・城堡・文化",
@@ -5792,7 +5969,8 @@
   },
   "889103893": {
     "osm_cat": "購物・古著・選物・商圈",
-    "ja": "EST"
+    "ja": "EST",
+    "wc": "yes"
   },
   "499112584": {
     "ws": "https://www.hepfive.jp/",
@@ -5812,7 +5990,8 @@
   "419585381": {
     "osm_cat": "交通・車站・機場・港",
     "wd": "Q80545",
-    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Oshiage_Sta.jpg?width=480"
+    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Oshiage_Sta.jpg?width=480",
+    "wc": "yes"
   },
   "686725977": {},
   "1036108576": {},
@@ -5838,19 +6017,22 @@
     "oh": "Mo-Su 09:00-18:00",
     "ph": "0120-540-738",
     "ws": "https://www.shichimiya.co.jp/",
-    "ja": "七味家本舗"
+    "ja": "七味家本舗",
+    "wc": "no"
   },
   "529903611": {
     "osm_cat": "購物・古著・選物・商圈"
   },
   "273052029": {
-    "osm_cat": "神社・寺廟・城堡・文化"
+    "osm_cat": "神社・寺廟・城堡・文化",
+    "wc": "limited"
   },
   "668866711": {
     "osm_cat": "神社・寺廟・城堡・文化",
     "wd": "Q251650",
     "ja": "盛岡城",
-    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/171103_Morioka_Castle_Morioka_Iwate_pref_Japan17bs3.jpg?width=480"
+    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/171103_Morioka_Castle_Morioka_Iwate_pref_Japan17bs3.jpg?width=480",
+    "wc": "limited"
   },
   "401563583": {},
   "64064270": {
@@ -5917,7 +6099,8 @@
     "osm_cat": "交通・車站・機場・港",
     "ws": "http://www.jr-odekake.net/eki/top.php?id=0610155",
     "wd": "Q801438",
-    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Shin-%C5%8Csaka_Station.jpg?width=480"
+    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Shin-%C5%8Csaka_Station.jpg?width=480",
+    "wc": "yes"
   },
   "749077168": {},
   "779668740": {
@@ -5942,7 +6125,8 @@
     "ws": "https://www.museum.or.jp/osakajo/;https://osakacastle.net/",
     "wd": "Q321242",
     "ja": "大阪城",
-    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Osaka_Castle_02bs3200.jpg?width=480"
+    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Osaka_Castle_02bs3200.jpg?width=480",
+    "wc": "yes"
   },
   "458956520": {},
   "1043312294": {
@@ -6095,7 +6279,8 @@
   "199506779": {
     "osm_cat": "溫泉・住宿飯店",
     "wd": "Q27842978",
-    "ja": "あかん遊久の里鶴雅"
+    "ja": "あかん遊久の里鶴雅",
+    "wc": "yes"
   },
   "385565917": {},
   "86321355": {
@@ -6128,7 +6313,8 @@
     "ws": "https://www.kobe-port-tower.com/",
     "wd": "Q798766",
     "ja": "神戸ポートタワー",
-    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Kobe_port_tower12s3200.jpg?width=480"
+    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Kobe_port_tower12s3200.jpg?width=480",
+    "wc": "yes"
   },
   "85664776": {},
   "419827827": {
@@ -6146,7 +6332,8 @@
     "ws": "https://www.abenoharukas-300.jp/index.html",
     "wd": "Q16318627",
     "ja": "あべのハルカス",
-    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Abeno_Harukas_Osaka_Japan01-r.jpg?width=480"
+    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Abeno_Harukas_Osaka_Japan01-r.jpg?width=480",
+    "wc": "yes"
   },
   "227045093": {
     "osm_cat": "壽司・海鮮・和食・餐酒",
@@ -6213,7 +6400,9 @@
     "ws": "https://sendaiasaichi.com/",
     "ja": "仙台朝市"
   },
-  "398038549": {},
+  "398038549": {
+    "wc": "no"
+  },
   "887999227": {
     "osm_cat": "神社・寺廟・城堡・文化",
     "oh": "Mo-Su 08:00-17:00",
@@ -6225,7 +6414,8 @@
   },
   "468108138": {
     "osm_cat": "自然風景・公園・展望",
-    "ja": "文翔館（旧山形県庁舎）"
+    "ja": "文翔館（旧山形県庁舎）",
+    "wc": "yes"
   },
   "179007432": {},
   "287625333": {
@@ -6244,7 +6434,8 @@
     "osm_cat": "壽司・海鮮・和食・餐酒",
     "ph": "+81 22 265 4333",
     "ws": "http://0109g.com/marutoku/index.html",
-    "ja": "こちら丸特漁業部"
+    "ja": "こちら丸特漁業部",
+    "wc": "limited"
   },
   "707022202": {
     "osm_cat": "溫泉・住宿飯店",
@@ -6286,7 +6477,8 @@
     "ws": "https://www.jrkyushu.co.jp/railway/station/1191668_1601.html",
     "wd": "Q2105971",
     "ja": "武雄温泉",
-    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/JRKyushu_Takeo-Onsen_Station_NorthExit_200912.jpg?width=480"
+    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/JRKyushu_Takeo-Onsen_Station_NorthExit_200912.jpg?width=480",
+    "wc": "yes"
   },
   "173510253": {},
   "711858949": {
@@ -6495,7 +6687,8 @@
   "47198346": {
     "osm_cat": "自然風景・公園・展望",
     "ws": "https://www.mojiko.info/spot/tenbo.html",
-    "ja": "門司港レトロ展望室"
+    "ja": "門司港レトロ展望室",
+    "wc": "yes"
   },
   "1052023292": {},
   "51887602": {},
@@ -6518,7 +6711,8 @@
   },
   "163173483": {
     "osm_cat": "交通・車站・機場・港",
-    "ja": "西03a"
+    "ja": "西03a",
+    "wc": "no"
   },
   "893549524": {
     "osm_cat": "咖啡・甜點・烘焙",
@@ -6534,13 +6728,15 @@
   "759977546": {},
   "318716821": {},
   "267530813": {
-    "ja": "有楽町駅D7出入口"
+    "ja": "有楽町駅D7出入口",
+    "wc": "limited"
   },
   "649496411": {
     "osm_cat": "咖啡・甜點・烘焙",
     "oh": "08:00-23:00",
     "ph": "+81 3 6259 8630",
-    "ja": "クリスピー・クリーム・ドーナツ"
+    "ja": "クリスピー・クリーム・ドーナツ",
+    "wc": "yes"
   },
   "262525221": {},
   "118490400": {},
@@ -6577,7 +6773,9 @@
   "601494621": {
     "ja": "KARATE FITNESS"
   },
-  "1045892323": {},
+  "1045892323": {
+    "vg": "only"
+  },
   "69933036": {},
   "944488849": {
     "osm_cat": "拉麵・麵類",
@@ -6682,7 +6880,8 @@
     "osm_cat": "交通・車站・機場・港",
     "wd": "Q800875",
     "ja": "博多",
-    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/JR_Hakata_City_2011_Jan.jpg?width=480"
+    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/JR_Hakata_City_2011_Jan.jpg?width=480",
+    "wc": "yes"
   },
   "773288250": {
     "osm_cat": "壽司・海鮮・和食・餐酒",
@@ -6843,7 +7042,8 @@
   "773960638": {},
   "633444974": {
     "osm_cat": "咖啡・甜點・烘焙",
-    "ja": "Kenyan 紅茶の店"
+    "ja": "Kenyan 紅茶の店",
+    "wc": "no"
   },
   "742493603": {},
   "987323277": {},
@@ -6863,13 +7063,15 @@
     "ja": "京都嵐山オルゴール博物館"
   },
   "989056323": {
-    "ja": "城崎温泉"
+    "ja": "城崎温泉",
+    "wc": "yes"
   },
   "1037507885": {},
   "126348819": {},
   "540553024": {
     "wd": "Q74710",
-    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Meganebashi%2C_Nagasaki_cropped_1.jpg?width=480"
+    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Meganebashi%2C_Nagasaki_cropped_1.jpg?width=480",
+    "wc": "no"
   },
   "916078673": {
     "osm_cat": "溫泉・住宿飯店",
@@ -6937,7 +7139,8 @@
     "oh": "Mo-Su 11:00-20:30",
     "ph": "0338454618",
     "ws": "https://yoroiya.jp/",
-    "ja": "浅草名代らーめん 与ろゐ屋"
+    "ja": "浅草名代らーめん 与ろゐ屋",
+    "wc": "limited"
   },
   "974433163": {
     "osm_cat": "燒肉・肉料理・炸物",
@@ -6953,10 +7156,12 @@
   "747925929": {},
   "639966544": {},
   "1061531806": {
-    "osm_cat": "購物・古著・選物・商圈"
+    "osm_cat": "購物・古著・選物・商圈",
+    "wc": "yes"
   },
   "273047336": {
-    "ja": "Rainbow Karaoke"
+    "ja": "Rainbow Karaoke",
+    "wc": "yes"
   },
   "47333519": {
     "osm_cat": "拉麵・麵類",
@@ -6966,7 +7171,8 @@
   "515475932": {
     "osm_cat": "拉麵・麵類",
     "cu": "拉麵",
-    "ja": "ばんから"
+    "ja": "ばんから",
+    "wc": "no"
   },
   "543157439": {
     "osm_cat": "拉麵・麵類",
@@ -6976,7 +7182,8 @@
   "1039902962": {
     "osm_cat": "壽司・海鮮・和食・餐酒",
     "cu": "義式料理",
-    "ja": "ダルマット"
+    "ja": "ダルマット",
+    "wc": "yes"
   },
   "99634355": {
     "ja": "JR尾道駅"
@@ -6987,7 +7194,8 @@
     "ph": "+81 774-21-2861",
     "ws": "https://www.byodoin.or.jp/",
     "wd": "Q61094",
-    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Phoenix_Hall%2C_Byodo-in%2C_November_2016_-01.jpg?width=480"
+    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Phoenix_Hall%2C_Byodo-in%2C_November_2016_-01.jpg?width=480",
+    "wc": "limited"
   },
   "1063659728": {
     "osm_cat": "拉麵・麵類",
@@ -6997,19 +7205,22 @@
   "556137203": {
     "osm_cat": "壽司・海鮮・和食・餐酒",
     "cu": "日本料理",
-    "ja": "Coco Curry House"
+    "ja": "Coco Curry House",
+    "wc": "no"
   },
   "650425641": {
     "osm_cat": "壽司・海鮮・和食・餐酒",
     "cu": "法式料理",
-    "ja": "Bistro Liberté"
+    "ja": "Bistro Liberté",
+    "wc": "yes"
   },
   "448999845": {},
   "331701145": {},
   "460825926": {},
   "318049232": {
     "osm_cat": "咖啡・甜點・烘焙",
-    "ja": "椿屋カフェ"
+    "ja": "椿屋カフェ",
+    "wc": "no"
   },
   "902432309": {
     "osm_cat": "壽司・海鮮・和食・餐酒",
@@ -7032,7 +7243,8 @@
   },
   "491482070": {
     "osm_cat": "咖啡・甜點・烘焙",
-    "cu": "咖啡"
+    "cu": "咖啡",
+    "wc": "yes"
   },
   "569187638": {},
   "69300662": {},
@@ -7049,7 +7261,8 @@
     "ja": "manucoffee roasters クジラ店"
   },
   "995296348": {
-    "osm_cat": "交通・車站・機場・港"
+    "osm_cat": "交通・車站・機場・港",
+    "wc": "no"
   },
   "293040770": {
     "ws": "https://www.metro.tokyo.lg.jp/",
@@ -7083,7 +7296,8 @@
     "oh": "Mo-Su 07:30-22:00",
     "ph": "+81 3 5812 0309",
     "ws": "http://www.saint-marc-hd.com/cafe/",
-    "ja": "サンマルクカフェ"
+    "ja": "サンマルクカフェ",
+    "wc": "yes"
   },
   "455865917": {},
   "991736552": {},
@@ -7098,7 +7312,8 @@
     "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Kyoto_Byoudouji.JPG?width=480"
   },
   "289872269": {
-    "osm_cat": "購物・古著・選物・商圈"
+    "osm_cat": "購物・古著・選物・商圈",
+    "vg": "vegan"
   },
   "639306817": {},
   "750281563": {
@@ -7111,7 +7326,8 @@
     "ph": "+81 3-3262-3566",
     "ws": "https://www.tokyodaijingu.or.jp/",
     "wd": "Q11524717",
-    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Tokyo_Daijingu_2019e.jpg?width=480"
+    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Tokyo_Daijingu_2019e.jpg?width=480",
+    "wc": "no"
   },
   "947809374": {},
   "577961553": {
@@ -7120,7 +7336,8 @@
     "ws": "https://shibuya109.jp",
     "wd": "Q685328",
     "ja": "SHIBUYA 109",
-    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Shibuya_109_-_3.jpg?width=480"
+    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Shibuya_109_-_3.jpg?width=480",
+    "wc": "limited"
   },
   "836494548": {},
   "351272885": {},
@@ -7137,7 +7354,8 @@
   "628460533": {},
   "331230273": {
     "osm_cat": "咖啡・甜點・烘焙",
-    "ja": "Bakery & Table"
+    "ja": "Bakery & Table",
+    "wc": "yes"
   },
   "720394490": {
     "osm_cat": "溫泉・住宿飯店"
@@ -7167,13 +7385,15 @@
     "ja": "Hostel Sui Kyoto"
   },
   "321514159": {
-    "osm_cat": "購物・古著・選物・商圈"
+    "osm_cat": "購物・古著・選物・商圈",
+    "wc": "no"
   },
   "224843445": {
     "osm_cat": "自然風景・公園・展望",
     "wd": "Q119693119",
     "ja": "スラムダンク登場する場所",
-    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Level_crossing_near_the_Kamakura-K%C5%8Dk%C5%8D-Mae_Station_03.jpg?width=480"
+    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Level_crossing_near_the_Kamakura-K%C5%8Dk%C5%8D-Mae_Station_03.jpg?width=480",
+    "wc": "yes"
   },
   "292796414": {},
   "811549742": {},
@@ -7207,7 +7427,8 @@
     "ph": "+81-467-25-1081",
     "wd": "Q642681",
     "ja": "銭洗弁天 宇賀福神社",
-    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Zeniarai_Benzaiten_-_Benten_01.jpg?width=480"
+    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Zeniarai_Benzaiten_-_Benten_01.jpg?width=480",
+    "wc": "limited"
   },
   "141142072": {
     "osm_cat": "壽司・海鮮・和食・餐酒",
@@ -7225,7 +7446,8 @@
     "osm_cat": "交通・車站・機場・港",
     "wd": "Q1065002",
     "ja": "高尾",
-    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Takao_Station_-_2025_Nov_10_various_01.jpg?width=480"
+    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Takao_Station_-_2025_Nov_10_various_01.jpg?width=480",
+    "wc": "yes"
   },
   "691796735": {
     "ja": "上越新幹線"
@@ -7263,7 +7485,8 @@
     "oh": "17:00+",
     "ph": "+81 42-221-6464",
     "ws": "https://www.shop-satou.com/shop/kichijouji1/index.html",
-    "ja": "ステーキハウスSATOU"
+    "ja": "ステーキハウスSATOU",
+    "wc": "no"
   },
   "351160227": {},
   "899332865": {
@@ -7301,20 +7524,23 @@
   "501146351": {
     "wd": "Q602942",
     "ja": "サンシャイン60",
-    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Sunshine_60.JPG?width=480"
+    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Sunshine_60.JPG?width=480",
+    "wc": "yes"
   },
   "867410991": {},
   "410677951": {
     "osm_cat": "燒肉・肉料理・炸物",
     "cu": "漢堡",
     "oh": "11:00-20:00",
-    "ja": "HENRY'S BURGER"
+    "ja": "HENRY'S BURGER",
+    "wc": "yes"
   },
   "363715937": {
     "oh": "Mo-Fr 09:00-15:00",
     "ph": "+81-3-32692211",
     "ws": "https://www.mizuhobank.co.jp/",
-    "ja": "みずほ銀行"
+    "ja": "みずほ銀行",
+    "wc": "yes"
   },
   "836602492": {
     "osm_cat": "壽司・海鮮・和食・餐酒",
@@ -7371,7 +7597,8 @@
     "osm_cat": "咖啡・甜點・烘焙",
     "oh": "Mo-Su,PH 09:00-18:00; Oct 21-Apr 20 off",
     "ws": "https://www.letao.jp/",
-    "ja": "フロマージュデニッシュ デニルタオ"
+    "ja": "フロマージュデニッシュ デニルタオ",
+    "wc": "yes"
   },
   "380497316": {
     "ja": "御茶ノ水"
@@ -7416,7 +7643,8 @@
   },
   "878378163": {
     "osm_cat": "咖啡・甜點・烘焙",
-    "ja": "かつて"
+    "ja": "かつて",
+    "wc": "no"
   },
   "284636163": {
     "osm_cat": "神社・寺廟・城堡・文化",
@@ -7434,7 +7662,8 @@
     "osm_cat": "溫泉・住宿飯店",
     "ws": "https://www.hotespa.net/hotels/sapporo_ax/",
     "wd": "Q111866816",
-    "ja": "ドーミーイン札幌ANNEX"
+    "ja": "ドーミーイン札幌ANNEX",
+    "wc": "yes"
   },
   "30337849": {
     "osm_cat": "溫泉・住宿飯店",
@@ -7475,7 +7704,8 @@
   },
   "926499750": {
     "osm_cat": "壽司・海鮮・和食・餐酒",
-    "cu": "日本料理"
+    "cu": "日本料理",
+    "vg": "vegan"
   },
   "130396154": {
     "osm_cat": "自然風景・公園・展望",
@@ -7483,7 +7713,8 @@
     "ph": "+81 6-6641-9555",
     "ws": "https://www.tsutenkaku.co.jp/",
     "wd": "Q1148463",
-    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/New_Tsutenkaku_in_201409_003.JPG?width=480"
+    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/New_Tsutenkaku_in_201409_003.JPG?width=480",
+    "wc": "yes"
   },
   "96427495": {
     "oh": "PH,Mo-Su 09:00-23:00",
@@ -7494,11 +7725,13 @@
     "oh": "10:00-21:00",
     "ph": "+81 3-5391-8000",
     "ws": "https://ikebukuro.parco.jp/",
-    "ja": "パルコ"
+    "ja": "パルコ",
+    "wc": "yes"
   },
   "841372389": {
     "osm_cat": "購物・古著・選物・商圈",
-    "ja": "ルミネ池袋"
+    "ja": "ルミネ池袋",
+    "wc": "yes"
   },
   "534173106": {},
   "1057343305": {
@@ -7521,14 +7754,17 @@
     "osm_cat": "神社・寺廟・城堡・文化",
     "ja": "梶井 三千院門跡"
   },
-  "863385618": {},
+  "863385618": {
+    "wc": "yes"
+  },
   "541257009": {
     "osm_cat": "購物・古著・選物・商圈"
   },
   "623237087": {
     "wd": "Q1156428",
     "ja": "広尾",
-    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/HirooStation1372.jpg?width=480"
+    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/HirooStation1372.jpg?width=480",
+    "wc": "no"
   },
   "146252334": {
     "osm_cat": "燒肉・肉料理・炸物",
@@ -7536,7 +7772,8 @@
     "oh": "11:00-22:00",
     "ph": "+81-3-6277-4221",
     "ws": "http://www.burger-mania.com/",
-    "ja": "Burger Mania"
+    "ja": "Burger Mania",
+    "wc": "limited"
   },
   "96994223": {},
   "290980478": {},
@@ -7593,7 +7830,8 @@
   "1014983075": {},
   "4176530": {
     "osm_cat": "咖啡・甜點・烘焙",
-    "ja": "Yesterday"
+    "ja": "Yesterday",
+    "wc": "no"
   },
   "389743698": {
     "osm_cat": "壽司・海鮮・和食・餐酒",
@@ -7603,12 +7841,14 @@
   "314477563": {},
   "677628619": {},
   "225514847": {
-    "ja": "金沢"
+    "ja": "金沢",
+    "wc": "yes"
   },
   "84557545": {},
   "787169003": {},
   "47485076": {
-    "osm_cat": "購物・古著・選物・商圈"
+    "osm_cat": "購物・古著・選物・商圈",
+    "wc": "no"
   },
   "122615613": {
     "osm_cat": "拉麵・麵類",
@@ -7621,7 +7861,8 @@
   "971973485": {
     "osm_cat": "溫泉・住宿飯店",
     "ph": "080-3749-7657",
-    "ws": "https://bluehourkanazawa.com/"
+    "ws": "https://bluehourkanazawa.com/",
+    "wc": "no"
   },
   "742170797": {},
   "372811981": {
@@ -7691,10 +7932,12 @@
   "332246526": {
     "oh": "24/7",
     "ph": "+81 76 255 1747",
-    "ws": "https://www.machi-nori.jp/"
+    "ws": "https://www.machi-nori.jp/",
+    "wc": "no"
   },
   "285443207": {
-    "ja": "金沢商工会議所"
+    "ja": "金沢商工会議所",
+    "wc": "yes"
   },
   "299452072": {
     "osm_cat": "溫泉・住宿飯店",
@@ -7707,11 +7950,13 @@
     "ws": "https://www.himejicastle.jp/",
     "wd": "Q188754",
     "ja": "姫路城",
-    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Himeji_Castle%2C_Hy%C5%8Dgo_Prefecture%3B_August_2018_%2804%29.jpg?width=480"
+    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Himeji_Castle%2C_Hy%C5%8Dgo_Prefecture%3B_August_2018_%2804%29.jpg?width=480",
+    "wc": "no"
   },
   "903700240": {},
   "110883483": {
-    "ja": "城崎温泉"
+    "ja": "城崎温泉",
+    "wc": "yes"
   },
   "275164358": {},
   "911067647": {},
@@ -7787,7 +8032,8 @@
     "ph": "+81 2075-251-2333",
     "ws": "https://www.a-cho.com/",
     "wd": "Q131721046",
-    "ja": "a-cho"
+    "ja": "a-cho",
+    "vg": "yes"
   },
   "550995575": {},
   "807553145": {},
@@ -7799,7 +8045,8 @@
   "398011928": {
     "osm_cat": "咖啡・甜點・烘焙",
     "oh": "Mo-Su 10:00-18:00",
-    "ja": "幸福堂"
+    "ja": "幸福堂",
+    "wc": "yes"
   },
   "523872661": {
     "osm_cat": "壽司・海鮮・和食・餐酒"
@@ -7811,7 +8058,8 @@
     "osm_cat": "自然風景・公園・展望",
     "wd": "Q80622906",
     "ja": "二寧坂",
-    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Pedestrian_road_with_pavements_and_paper_umbrellas%2C_Higashiyama-ku%2C_Kyoto%2C_Japan%2C_early_morning.jpg?width=480"
+    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Pedestrian_road_with_pavements_and_paper_umbrellas%2C_Higashiyama-ku%2C_Kyoto%2C_Japan%2C_early_morning.jpg?width=480",
+    "vg": "vegan"
   },
   "534496150": {
     "osm_cat": "溫泉・住宿飯店",
@@ -7824,7 +8072,8 @@
   "449539213": {
     "wd": "Q801046",
     "ja": "京都",
-    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/130609_Kyoto_Station_Kyoto_Japan03s3.jpg?width=480"
+    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/130609_Kyoto_Station_Kyoto_Japan03s3.jpg?width=480",
+    "wc": "yes"
   },
   "1028422847": {},
   "535765164": {},
@@ -7888,7 +8137,8 @@
   "71470992": {
     "osm_cat": "交通・車站・機場・港",
     "wd": "Q1053070",
-    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Toyama_station_2019-08-12%281%29_sa.jpg?width=480"
+    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Toyama_station_2019-08-12%281%29_sa.jpg?width=480",
+    "wc": "yes"
   },
   "741825079": {},
   "530688313": {},
@@ -7897,7 +8147,8 @@
     "oh": "Mo-Su 08:30-17:00; Apr 29-May 05 Mo-Su 08:00-18:00; Aug Mo-Su 08:00-18:00; Dec 29-Dec 31 off",
     "ws": "https://www.matsumoto-castle.jp/",
     "wd": "Q739612",
-    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Matsumoto_Castle05s5s4592.jpg?width=480"
+    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Matsumoto_Castle05s5s4592.jpg?width=480",
+    "wc": "yes"
   },
   "440703228": {},
   "197446519": {},
@@ -7914,7 +8165,8 @@
     "ph": "+81 75-861-0435",
     "ws": "https://www.jojakko-ji.or.jp/",
     "wd": "Q11060322",
-    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Jojakkoji01s3200.jpg?width=480"
+    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Jojakkoji01s3200.jpg?width=480",
+    "wc": "no"
   },
   "638416181": {},
   "577939485": {},
@@ -7960,7 +8212,8 @@
     "ja": "太閤の足湯"
   },
   "314485316": {
-    "osm_cat": "咖啡・甜點・烘焙"
+    "osm_cat": "咖啡・甜點・烘焙",
+    "wc": "no"
   },
   "112431106": {
     "ja": "モーリヤビル"
@@ -7995,7 +8248,8 @@
   "279427528": {},
   "761647590": {
     "osm_cat": "壽司・海鮮・和食・餐酒",
-    "cu": "海鮮"
+    "cu": "海鮮",
+    "wc": "yes"
   },
   "118473659": {},
   "795809120": {},
@@ -8025,7 +8279,8 @@
   "608495522": {},
   "332873771": {},
   "918324208": {
-    "ja": "銀座"
+    "ja": "銀座",
+    "wc": "no"
   },
   "61538073": {},
   "148824539": {},
@@ -8061,13 +8316,16 @@
   "861246065": {
     "osm_cat": "交通・車站・機場・港",
     "wd": "Q5507478",
-    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Fujisan_sta.jpg?width=480"
+    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Fujisan_sta.jpg?width=480",
+    "wc": "yes"
   },
   "796358481": {
     "osm_cat": "溫泉・住宿飯店",
     "ph": "+81555752214",
     "ws": "https://saruya-hostel.com/",
-    "ja": "Saruya Hostel"
+    "ja": "Saruya Hostel",
+    "vg": "vegan",
+    "hl": "yes"
   },
   "328587584": {},
   "931726838": {
@@ -8113,7 +8371,8 @@
   "304425820": {
     "osm_cat": "拉麵・麵類",
     "cu": "日本料理・拉麵",
-    "oh": "Mo-We,Fr-Su 10:00-20:00"
+    "oh": "Mo-We,Fr-Su 10:00-20:00",
+    "wc": "limited"
   },
   "705222548": {},
   "610959607": {},
@@ -8141,7 +8400,8 @@
     "osm_cat": "拉麵・麵類",
     "cu": "拉麵・日本料理",
     "ph": "+81 577-73-2931",
-    "ja": "さか江家食堂"
+    "ja": "さか江家食堂",
+    "wc": "yes"
   },
   "713387551": {},
   "307465706": {},
@@ -8149,7 +8409,8 @@
     "osm_cat": "咖啡・甜點・烘焙",
     "cu": "咖啡",
     "oh": "Th-Tu 10:00-16:00",
-    "ja": "FabCafe Hida（ファブカフェ飛騨）"
+    "ja": "FabCafe Hida（ファブカフェ飛騨）",
+    "wc": "no"
   },
   "925516695": {},
   "360601964": {},
@@ -8176,7 +8437,8 @@
     "im": "https://commons.wikimedia.org/wiki/Special:FilePath/View_of_Nagoya_TV_Tower_from_Oasis_21.jpg?width=480"
   },
   "588650901": {
-    "osm_cat": "壽司・海鮮・和食・餐酒"
+    "osm_cat": "壽司・海鮮・和食・餐酒",
+    "wc": "limited"
   },
   "806483257": {
     "osm_cat": "拉麵・麵類",
@@ -8226,12 +8488,14 @@
   "793204190": {},
   "360352540": {
     "osm_cat": "購物・古著・選物・商圈",
-    "ja": "United Arrows"
+    "ja": "United Arrows",
+    "wc": "yes"
   },
   "782122156": {
     "wd": "Q11346736",
     "ja": "ラシック",
-    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/LACHIC_01.JPG?width=480"
+    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/LACHIC_01.JPG?width=480",
+    "wc": "limited"
   },
   "478175272": {},
   "46766059": {
@@ -8255,14 +8519,16 @@
     "osm_cat": "神社・寺廟・城堡・文化",
     "wd": "Q30929432",
     "ja": "円光寺",
-    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Hida_Furukawa_Enkouji_Temple_ac.jpg?width=480"
+    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Hida_Furukawa_Enkouji_Temple_ac.jpg?width=480",
+    "wc": "yes"
   },
   "634041431": {},
   "846874361": {
     "osm_cat": "壽司・海鮮・和食・餐酒",
     "cu": "日本料理",
     "oh": "Mo-Su 11:00-15:00, 17:00-21:00",
-    "ja": "Suzuya"
+    "ja": "Suzuya",
+    "wc": "yes"
   },
   "563073753": {
     "osm_cat": "壽司・海鮮・和食・餐酒",
@@ -8302,7 +8568,8 @@
   "893823534": {
     "osm_cat": "壽司・海鮮・和食・餐酒",
     "oh": "Mo-Su 11:00-14:30",
-    "ja": "まるは食堂8F"
+    "ja": "まるは食堂8F",
+    "wc": "limited"
   },
   "163448218": {},
   "738746315": {},
@@ -8313,7 +8580,8 @@
   "862653927": {
     "wd": "Q11639117",
     "ja": "名古屋近鉄ビル",
-    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Kintetsu_Corporation_-_Kintetsu_Nagoya_Station_-_01.JPG?width=480"
+    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Kintetsu_Corporation_-_Kintetsu_Nagoya_Station_-_01.JPG?width=480",
+    "wc": "limited"
   },
   "646301682": {
     "wd": "Q11437385",
@@ -8329,13 +8597,15 @@
   "566504383": {},
   "37764209": {},
   "357912605": {
-    "ja": "伊勢町通"
+    "ja": "伊勢町通",
+    "wc": "limited"
   },
   "450497637": {
     "osm_cat": "燒肉・肉料理・炸物",
     "oh": "24/7",
     "ph": "+81-52-950-6120",
-    "ja": "松屋"
+    "ja": "松屋",
+    "wc": "limited"
   },
   "469069603": {},
   "826990830": {},
@@ -8354,10 +8624,12 @@
     "osm_cat": "自然風景・公園・展望"
   },
   "434608052": {
-    "osm_cat": "壽司・海鮮・和食・餐酒"
+    "osm_cat": "壽司・海鮮・和食・餐酒",
+    "wc": "no"
   },
   "424734111": {
-    "osm_cat": "壽司・海鮮・和食・餐酒"
+    "osm_cat": "壽司・海鮮・和食・餐酒",
+    "wc": "limited"
   },
   "1001657602": {
     "osm_cat": "燒肉・肉料理・炸物",
@@ -8410,7 +8682,9 @@
     "ws": "http://www.kitchenhida.com/modules/main/tenpo.html",
     "ja": "Kitchen Hida"
   },
-  "351564116": {},
+  "351564116": {
+    "wc": "no"
+  },
   "707406719": {
     "osm_cat": "壽司・海鮮・和食・餐酒",
     "cu": "日本料理",
@@ -8459,7 +8733,8 @@
     "cu": "日本料理",
     "oh": "Th-Tu 10:00-15:00",
     "ph": "+81-577-33-7563",
-    "ja": "とうふ料理のぐちや"
+    "ja": "とうふ料理のぐちや",
+    "vg": "vegan"
   },
   "28928251": {},
   "275494509": {},
@@ -8477,7 +8752,8 @@
   "758277057": {
     "osm_cat": "交通・車站・機場・港",
     "wd": "Q875450",
-    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/JR_Hida-Furukawa_Station_ac_%281%29.jpg?width=480"
+    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/JR_Hida-Furukawa_Station_ac_%281%29.jpg?width=480",
+    "wc": "yes"
   },
   "942941271": {},
   "481626778": {},
@@ -8522,7 +8798,8 @@
     "cu": "日本料理",
     "oh": "Th-Tu 10:00-15:00",
     "ph": "+81-577-33-7563",
-    "ja": "とうふ料理のぐちや"
+    "ja": "とうふ料理のぐちや",
+    "vg": "vegan"
   },
   "750591457": {
     "osm_cat": "壽司・海鮮・和食・餐酒",
@@ -8547,7 +8824,8 @@
     "ws": "https://skyle.jp/",
     "wd": "Q66314566",
     "ja": "Skyle",
-    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/%E6%9D%B1%E6%B5%B7%E6%9D%B1%E4%BA%AC%E8%A8%BC%E5%88%B8_%E7%AB%B9%E4%B8%8B%E6%99%AF%E5%AD%90_%2810626963685%29.jpg?width=480"
+    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/%E6%9D%B1%E6%B5%B7%E6%9D%B1%E4%BA%AC%E8%A8%BC%E5%88%B8_%E7%AB%B9%E4%B8%8B%E6%99%AF%E5%AD%90_%2810626963685%29.jpg?width=480",
+    "wc": "yes"
   },
   "43922577": {
     "ws": "https://skyle.jp/",
@@ -8556,7 +8834,8 @@
     "im": "https://commons.wikimedia.org/wiki/Special:FilePath/%E6%9D%B1%E6%B5%B7%E6%9D%B1%E4%BA%AC%E8%A8%BC%E5%88%B8_%E7%AB%B9%E4%B8%8B%E6%99%AF%E5%AD%90_%2810626963685%29.jpg?width=480"
   },
   "639110349": {
-    "osm_cat": "購物・古著・選物・商圈"
+    "osm_cat": "購物・古著・選物・商圈",
+    "wc": "limited"
   },
   "509059131": {
     "osm_cat": "購物・古著・選物・商圈",
@@ -8587,7 +8866,8 @@
   },
   "63656026": {},
   "695038166": {
-    "ja": "名古屋"
+    "ja": "名古屋",
+    "wc": "yes"
   },
   "406838696": {},
   "701037747": {
@@ -8606,12 +8886,14 @@
   "103518030": {
     "wd": "Q11346736",
     "ja": "ラシック",
-    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/LACHIC_01.JPG?width=480"
+    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/LACHIC_01.JPG?width=480",
+    "wc": "limited"
   },
   "573023554": {
     "osm_cat": "咖啡・甜點・烘焙",
     "oh": "Mo-Tu,Th-Su 08:00-18:00",
-    "ja": "まつば"
+    "ja": "まつば",
+    "wc": "no"
   },
   "838563225": {
     "osm_cat": "購物・古著・選物・商圈",
@@ -8632,7 +8914,8 @@
   "999886630": {},
   "308791082": {},
   "689275004": {
-    "osm_cat": "壽司・海鮮・和食・餐酒"
+    "osm_cat": "壽司・海鮮・和食・餐酒",
+    "wc": "no"
   },
   "864379206": {
     "osm_cat": "神社・寺廟・城堡・文化",
@@ -8718,7 +9001,8 @@
   "698804856": {
     "wd": "Q1155401",
     "ja": "ミッドランドスクエア",
-    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Midland_Square-1.JPG?width=480"
+    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Midland_Square-1.JPG?width=480",
+    "vg": "vegan"
   },
   "743769123": {},
   "482436370": {
@@ -8726,11 +9010,13 @@
     "ws": "http://www.sunshine-sakae.jp/",
     "wd": "Q1106616",
     "ja": "サンシャインサカエ",
-    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Sunshine_Sakae_001.JPG?width=480"
+    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Sunshine_Sakae_001.JPG?width=480",
+    "wc": "yes"
   },
   "691532034": {},
   "964396323": {
-    "ja": "金山"
+    "ja": "金山",
+    "wc": "yes"
   },
   "327525697": {},
   "601434960": {
@@ -8756,7 +9042,8 @@
     "cu": "日本料理",
     "oh": "11:00-14:00,17:00-21:00",
     "ws": "https://ajikura.jp",
-    "ja": "味藏天国"
+    "ja": "味藏天国",
+    "wc": "yes"
   },
   "609644592": {
     "osm_cat": "溫泉・住宿飯店",
@@ -8806,7 +9093,8 @@
   "161006738": {
     "wd": "Q94575558",
     "ja": "名鉄百貨店本館ビル",
-    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/MEITETSU_Department_Store_-_Head_Store_-_01.JPG?width=480"
+    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/MEITETSU_Department_Store_-_Head_Store_-_01.JPG?width=480",
+    "wc": "limited"
   },
   "808540176": {},
   "461517214": {},
@@ -8817,23 +9105,28 @@
     "ja": "Q.O.L. Coffee"
   },
   "135275564": {},
-  "687706923": {},
+  "687706923": {
+    "vg": "vegan"
+  },
   "794207995": {
     "osm_cat": "購物・古著・選物・商圈",
     "oh": "Mo-Su 10:00-20:00",
     "ph": "+81 52 252 1111",
     "ws": "https://www.mitsukoshi.mistore.jp/nagoya.html",
-    "ja": "名古屋栄三越"
+    "ja": "名古屋栄三越",
+    "wc": "yes"
   },
   "871121948": {
-    "ja": "松坂屋"
+    "ja": "松坂屋",
+    "wc": "yes"
   },
   "444924421": {
     "osm_cat": "神社・寺廟・城堡・文化",
     "ws": "https://www.nagoya-tv-tower.co.jp/",
     "wd": "Q283373",
     "ja": "名古屋テレビ塔",
-    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Nagoya_TV_Tower2.jpg?width=480"
+    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Nagoya_TV_Tower2.jpg?width=480",
+    "wc": "yes"
   },
   "426885446": {
     "osm_cat": "神社・寺廟・城堡・文化",
@@ -8842,7 +9135,8 @@
     "ws": "https://www.ncsm.city.nagoya.jp/",
     "wd": "Q11415016",
     "ja": "名古屋市科学館",
-    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Nagoya_City_Science_Museum-March_2012.jpg?width=480"
+    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Nagoya_City_Science_Museum-March_2012.jpg?width=480",
+    "wc": "yes"
   },
   "685607793": {
     "osm_cat": "購物・古著・選物・商圈",
@@ -8856,7 +9150,9 @@
     "ws": "https://nagoya.parco.jp/",
     "ja": "名古屋西館"
   },
-  "1037765323": {},
+  "1037765323": {
+    "wc": "no"
+  },
   "735294905": {},
   "463547778": {
     "osm_cat": "交通・車站・機場・港",
@@ -8878,7 +9174,8 @@
   "429177885": {
     "osm_cat": "拉麵・麵類",
     "cu": "日本料理・麵類",
-    "ja": "大久手山本屋"
+    "ja": "大久手山本屋",
+    "vg": "vegan"
   },
   "947710342": {},
   "259362581": {
@@ -8888,7 +9185,8 @@
   "858267957": {},
   "962413444": {
     "osm_cat": "壽司・海鮮・和食・餐酒",
-    "ja": "麺闘庵"
+    "ja": "麺闘庵",
+    "wc": "yes"
   },
   "165070099": {},
   "77973147": {
@@ -8904,7 +9202,8 @@
   "430995038": {
     "osm_cat": "購物・古著・選物・商圈",
     "oh": "24/7",
-    "ja": "Shinanoya"
+    "ja": "Shinanoya",
+    "wc": "limited"
   },
   "552673253": {},
   "97879759": {
@@ -8979,7 +9278,8 @@
   "631523884": {},
   "331546287": {
     "osm_cat": "壽司・海鮮・和食・餐酒",
-    "ja": "麵屋武藏 武骨"
+    "ja": "麵屋武藏 武骨",
+    "wc": "no"
   },
   "593536844": {},
   "361768608": {
@@ -8987,16 +9287,19 @@
     "oh": "Mo-Su 10:00-19:00",
     "ph": "+81 3-6447-1411",
     "ws": "https://www.afternoon-tea.net/tearoom/",
-    "ja": "アフタヌーンティー・ラブアンドテーブル 表参道"
+    "ja": "アフタヌーンティー・ラブアンドテーブル 表参道",
+    "wc": "yes"
   },
   "291796569": {
     "osm_cat": "咖啡・甜點・烘焙",
-    "ja": "ハーブス"
+    "ja": "ハーブス",
+    "wc": "yes"
   },
   "820084723": {
     "osm_cat": "咖啡・甜點・烘焙",
     "ws": "https://www.harbs.co.jp/",
-    "ja": "ハーブス"
+    "ja": "ハーブス",
+    "wc": "yes"
   },
   "621067735": {
     "osm_cat": "咖啡・甜點・烘焙",
@@ -9036,7 +9339,8 @@
   },
   "826459386": {
     "osm_cat": "神社・寺廟・城堡・文化",
-    "ja": "「清水寺」境界標"
+    "ja": "「清水寺」境界標",
+    "wc": "yes"
   },
   "555524133": {
     "osm_cat": "自然風景・公園・展望",
@@ -9045,7 +9349,8 @@
   },
   "1051549902": {
     "osm_cat": "壽司・海鮮・和食・餐酒",
-    "ja": "つけ麺 雀 アメ村本店"
+    "ja": "つけ麺 雀 アメ村本店",
+    "wc": "no"
   },
   "517445818": {
     "osm_cat": "壽司・海鮮・和食・餐酒",
@@ -9202,11 +9507,13 @@
     "osm_cat": "購物・古著・選物・商圈",
     "oh": "Mo-Su 10:00-20:15",
     "ph": "+81 3-3910-1409",
-    "ja": "マルジ 2号館"
+    "ja": "マルジ 2号館",
+    "wc": "yes"
   },
   "735538641": {},
   "37113626": {
-    "ja": "すえひろがり第７ビル"
+    "ja": "すえひろがり第７ビル",
+    "wc": "limited"
   },
   "1002234256": {
     "osm_cat": "購物・古著・選物・商圈",
@@ -9244,7 +9551,8 @@
   },
   "108847013": {
     "osm_cat": "拉麵・麵類",
-    "cu": "麵類・拉麵"
+    "cu": "麵類・拉麵",
+    "wc": "limited"
   },
   "714150015": {},
   "127896989": {},
@@ -9263,7 +9571,9 @@
     "ja": "ギョーザ専門店イチロー"
   },
   "118279203": {},
-  "354750923": {},
+  "354750923": {
+    "wc": "no"
+  },
   "758415589": {},
   "886382630": {
     "osm_cat": "溫泉・住宿飯店",
@@ -9280,7 +9590,8 @@
     "cu": "壽司"
   },
   "217360163": {
-    "osm_cat": "購物・古著・選物・商圈"
+    "osm_cat": "購物・古著・選物・商圈",
+    "wc": "yes"
   },
   "375761487": {},
   "1045361543": {
@@ -9289,7 +9600,8 @@
     "oh": "Th-Mo 11:00-15:00",
     "ph": "+81-465-62-4147",
     "ws": "https://r.iidashouten.com/",
-    "ja": "らぁ麺 飯田商店"
+    "ja": "らぁ麺 飯田商店",
+    "wc": "yes"
   },
   "731924018": {
     "ja": "ドラッグ・オゾン"
@@ -9328,7 +9640,8 @@
     "osm_cat": "購物・古著・選物・商圈",
     "wd": "Q18457061",
     "ja": "ルミネ新宿",
-    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Lumine_Shinjuku.jpg?width=480"
+    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Lumine_Shinjuku.jpg?width=480",
+    "wc": "yes"
   },
   "197249020": {},
   "117170242": {},
@@ -9337,7 +9650,8 @@
   "623359147": {},
   "53885974": {
     "osm_cat": "燒肉・肉料理・炸物",
-    "cu": "漢堡"
+    "cu": "漢堡",
+    "wc": "no"
   },
   "595752010": {
     "osm_cat": "壽司・海鮮・和食・餐酒",
@@ -9368,7 +9682,8 @@
   "661008307": {
     "osm_cat": "購物・古著・選物・商圈",
     "oh": "Mo-Su 10:00-21:00",
-    "ja": "ピーチジョン ザ ストア"
+    "ja": "ピーチジョン ザ ストア",
+    "wc": "yes"
   },
   "331528075": {},
   "830085620": {},
@@ -9412,7 +9727,8 @@
   "557821784": {
     "wd": "Q844023",
     "ja": "関西空港",
-    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Kansai_Airport_Station01s5s3200.jpg?width=480"
+    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Kansai_Airport_Station01s5s3200.jpg?width=480",
+    "wc": "yes"
   },
   "5655780": {
     "ja": "りんくうタウン"
@@ -9448,7 +9764,8 @@
     "osm_cat": "神社・寺廟・城堡・文化",
     "ws": "https://www-shibuya.jp/",
     "wd": "Q21653539",
-    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Tokyo-Shibuya_Cinema-Rise_Razgrad.JPG?width=480"
+    "im": "https://commons.wikimedia.org/wiki/Special:FilePath/Tokyo-Shibuya_Cinema-Rise_Razgrad.JPG?width=480",
+    "wc": "no"
   },
   "285769703": {},
   "237586457": {},

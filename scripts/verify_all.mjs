@@ -275,16 +275,43 @@ async function run() {
 
   // Version parity across worker.js, index.html, sw.js
   const versionedScriptMatches = indexHtml.match(new RegExp(`<script\\s+src="\\./[^"]*\\?v=${verNum}"`, "g")) || [];
-  const expectedVersionedCount = featureFiles.length + 2;
-  assert(
-    versionedScriptMatches.length === expectedVersionedCount,
-    `Expected ${expectedVersionedCount} ?v=${verNum} script tags in web/index.html, got ${versionedScriptMatches.length}`
-  );
+  const expectedTotalSwCount = featureFiles.length + 2;
+  let lazyFiles = [];
+  if (verNum >= 52) {
+    const lm = /const LAZY_FEATURE_FILES = (\[[\s\S]*?\]);/.exec(mainScript);
+    assert(lm, "Missing LAZY_FEATURE_FILES in web/index.html for v52+");
+    lazyFiles = vm.runInNewContext(`(${lm[1]})`);
+    assert(Array.isArray(lazyFiles) && lazyFiles.length === 7, `Expected 7 LAZY_FEATURE_FILES, got ${lazyFiles.length}`);
+    const expectedSyncCount = expectedTotalSwCount - lazyFiles.length;
+    assert(
+      versionedScriptMatches.length === expectedSyncCount,
+      `Expected ${expectedSyncCount} sync ?v=${verNum} script tags in web/index.html, got ${versionedScriptMatches.length}`
+    );
+    const syncFeatureBases = (indexHtml.match(new RegExp(`<script\\s+src="\\./features/([^"?]+)\\?v=${verNum}"`, "g")) || [])
+      .map(s => /\/features\/([^"?]+)/.exec(s)[1]);
+    const combined = [...syncFeatureBases, ...lazyFiles].sort();
+    const allBases = featureFiles.map(r => path.basename(r)).sort();
+    assert(JSON.stringify(combined) === JSON.stringify(allBases), `Sync+Lazy features mismatch: ${combined.join(",")} vs ${allBases.join(",")}`);
+    // No stale hardcoded (v49)/(v50)/(v51) in updateReadyBanner lines (exclude changelog prose)
+    const updLines = indexHtml.split("\n").filter(l => l.includes("updateReadyBanner") && !l.trim().startsWith("{ v:"));
+    for (const l of updLines) {
+      assert(!/\(v(?:4[0-9]|5[01])\)/.test(l), `Stale hardcoded version in updateReadyBanner: ${l.trim()}`);
+    }
+    const koUpdLines = readUtf8("web/features/i18n_ko_zhcn.js").split("\n").filter(l => l.includes("updateReadyBanner"));
+    for (const l of koUpdLines) {
+      assert(!/\(v(?:4[0-9]|5[01])\)/.test(l), `Stale hardcoded version in i18n_ko_zhcn.js updateReadyBanner: ${l.trim()}`);
+    }
+  } else {
+    assert(
+      versionedScriptMatches.length === expectedTotalSwCount,
+      `Expected ${expectedTotalSwCount} ?v=${verNum} script tags in web/index.html, got ${versionedScriptMatches.length}`
+    );
+  }
   assert(swSrc.includes(`jpgo-map-app-${verTag}`), `web/sw.js missing jpgo-map-app-${verTag}`);
   const swVerMatches = swSrc.match(new RegExp(`\\?v=${verNum}\\b`, "g")) || [];
   assert(
-    swVerMatches.length === expectedVersionedCount,
-    `Expected ${expectedVersionedCount} ?v=${verNum} entries in web/sw.js, got ${swVerMatches.length}`
+    swVerMatches.length === expectedTotalSwCount,
+    `Expected ${expectedTotalSwCount} ?v=${verNum} entries in web/sw.js, got ${swVerMatches.length}`
   );
 
   // No stale ?v= on actual asset/script references (other than icon*?v=10 and current verNum)
@@ -299,10 +326,13 @@ async function run() {
     }
   }
 
-  // Every web/features/*.js must be referenced in both index.html and sw.js
+  // Every web/features/*.js must be referenced in sw.js (and in index.html sync or lazy list)
   for (const rel of featureFiles) {
     const base = path.basename(rel);
-    assert(indexHtml.includes(`./features/${base}?v=${verNum}`), `Feature ${base} not referenced in web/index.html`);
+    assert(
+      indexHtml.includes(`./features/${base}?v=${verNum}`) || lazyFiles.includes(base),
+      `Feature ${base} not referenced in web/index.html`
+    );
     assert(swSrc.includes(`./features/${base}?v=${verNum}`), `Feature ${base} not referenced in web/sw.js`);
   }
 
@@ -450,7 +480,8 @@ async function run() {
 
   // Load scripts in exact index.html order (skip vendor scripts)
   const localScripts = extractScriptSrcs(indexHtml).filter(s => !s.startsWith("vendor/"));
-  assert(localScripts.length === expectedVersionedCount, `Unexpected local script count in index.html: ${localScripts.length}`);
+  const expectedSyncBootCount = verNum >= 52 ? (expectedTotalSwCount - lazyFiles.length) : expectedTotalSwCount;
+  assert(localScripts.length === expectedSyncBootCount, `Unexpected local script count in index.html: ${localScripts.length} (expected ${expectedSyncBootCount})`);
   for (const s of localScripts) {
     const cleanRel = "web/" + s.split("?")[0];
     vm.runInContext(readUtf8(cleanRel), ctx, { filename: cleanRel });
@@ -460,6 +491,28 @@ async function run() {
   const app = ctx.JPGO_APP;
   assert(app && Array.isArray(app.PLACES), "JPGO_APP not initialized");
   assert(app.PLACES.length === 3714, `Expected 3714 places, got ${app.PLACES.length}`);
+
+  // Phase 1 (v52+): verify sync-only boot works cleanly before lazy modules load
+  let osmAccessStats = null;
+  if (verNum >= 52) {
+    const wcCnt = app.PLACES.filter(p => p.wc).length;
+    const vgCnt = app.PLACES.filter(p => p.vg).length;
+    const hlCnt = app.PLACES.filter(p => p.hl).length;
+    const chCnt = app.PLACES.filter(p => p.ch).length;
+    osmAccessStats = { wc: wcCnt, vg: vgCnt, hl: hlCnt, ch: chCnt, sum: wcCnt + vgCnt + hlCnt + chCnt };
+    assert(osmAccessStats.sum > 0, `Expected non-zero OSM wc/vg/hl/ch tags in places_data.js, got ${JSON.stringify(osmAccessStats)}`);
+    getOrCreateEl("planAreaSelect").value = "pref:京都府";
+    getOrCreateEl("planDaysSelect").value = "3";
+    getOrCreateEl("planPaceSelect").value = "6";
+    app.state.planTravelMode = "pass";
+    assert(app.generateTripPlan() === true, "Sync-only v52 boot generateTripPlan failed");
+    // Now load lazy modules for Phase 2 full 5-lang + 270-combo stress tests
+    ctx.__JPGO_PRELOADED_FEATURES = new Set(lazyFiles);
+    for (const lf of lazyFiles) {
+      vm.runInContext(readUtf8(`web/features/${lf}`), ctx, { filename: `web/features/${lf}` });
+    }
+    app.ensureExtraI18nMerged?.();
+  }
 
   // 5-way I18N key parity
   const i18nObj = vm.runInContext("I18N", ctx);
@@ -767,6 +820,7 @@ async function run() {
     combosTested: comboCount,
     v50: v50Stats,
     v51: v51Stats,
+    v52: verNum >= 52 ? { lazyCount: lazyFiles.length, osmAccess: osmAccessStats } : null,
   };
   console.log("VERIFY_ALL_PASSED " + JSON.stringify(summary));
   process.exit(0);

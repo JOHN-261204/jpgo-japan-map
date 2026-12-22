@@ -465,6 +465,10 @@ def main():
                 "ph": osm_rec.get("ph", ""),
                 "ws": osm_rec.get("ws", ""),
                 "im": osm_rec.get("im", ""),
+                "wc": osm_rec.get("wc", ""),
+                "vg": osm_rec.get("vg", ""),
+                "hl": osm_rec.get("hl", ""),
+                "ch": osm_rec.get("ch", ""),
             }
         )
 
@@ -580,6 +584,10 @@ def main():
         "osm_with_phone": sum(1 for r in records if r["ph"]),
         "osm_with_cuisine": sum(1 for r in records if r["cu"]),
         "osm_with_photo": sum(1 for r in records if r["im"]),
+        "osm_with_wc": sum(1 for r in records if r["wc"]),
+        "osm_with_vg": sum(1 for r in records if r["vg"]),
+        "osm_with_hl": sum(1 for r in records if r["hl"]),
+        "osm_with_ch": sum(1 for r in records if r["ch"]),
         "osm_any_detail": sum(1 for r in records if any(r[k] for k in ("oh", "ws", "ph", "cu", "im"))),
         "by_region": Counter(r["region"] for r in records).most_common(),
         "by_prefecture": Counter(r["prefecture"] for r in records).most_common(),

@@ -19,6 +19,10 @@
   "osm_with_phone": 216,
   "osm_with_cuisine": 238,
   "osm_with_photo": 325,
+  "osm_with_wc": 282,
+  "osm_with_vg": 15,
+  "osm_with_hl": 1,
+  "osm_with_ch": 1,
   "osm_any_detail": 764,
   "by_region": [
     [

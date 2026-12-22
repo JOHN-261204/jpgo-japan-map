@@ -450,7 +450,7 @@
     reportModalTitle: "폐업·정보 오류 신고",
     statsSeoGuideLink: "🗺️ 일본 47도도부현 가이드 (/guide)",
     statsEmbedBtn: "🧩 지도 퍼가기 코드",
-    updateReadyBanner: "✨ 새 버전 (v49) 업데이트 완료! 새로고침하여 적용하세요",
+    updateReadyBanner: "✨ 새 버전 ({v}) 업데이트 완료! 새로고침하여 적용하세요",
     hotelCompareToggle: "🏨 이 밤 요금 비교 ({dates}) ▾",
     hotelComparePlaceToggle: "🏨 이 숙소 요금 비교 ({dates}) ▾",
     hotelCompareCheckin: "체크인",

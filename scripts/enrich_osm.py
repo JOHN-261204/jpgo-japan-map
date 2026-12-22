@@ -1,6 +1,7 @@
 import json
 import math
 import re
+import sys
 import time
 import unicodedata
 import urllib.parse
@@ -14,8 +15,8 @@ OUT_JSON = BASE_DIR / "data" / "osm_enrichment.json"
 UA = "JPGOJapanMap/1.0 (https://github.com/JOHN-261204/jpgo-japan-map; personal-open-source-map)"
 
 OVERPASS_ENDPOINTS = [
+    "https://overpass.openstreetmap.fr/api/interpreter",
     "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
-    "https://overpass-api.de/api/interpreter",
 ]
 
 NOISE_AMENITIES = {
@@ -213,7 +214,7 @@ def clean_url(u: str) -> str:
     return ""
 
 
-def build_spatial_boxes(places: list[dict]) -> list[tuple[float, float, float, float, list[dict]]]:
+def build_spatial_boxes(places: list[dict], max_dlat: float = 0.008, max_dlng: float = 0.010) -> list[tuple[float, float, float, float, list[dict]]]:
     rem = sorted(places, key=lambda p: (p["la"], p["ln"]))
     used = [False] * len(rem)
     boxes = []
@@ -228,11 +229,11 @@ def build_spatial_boxes(places: list[dict]) -> list[tuple[float, float, float, f
             if used[j]:
                 continue
             q = rem[j]
-            if q["la"] - s > 0.008:
+            if q["la"] - s > max_dlat:
                 break
             ns, nn = min(s, q["la"]), max(n, q["la"])
             nw_, ne = min(w, q["ln"]), max(e, q["ln"])
-            if (nn - ns) <= 0.008 and (ne - nw_) <= 0.010:
+            if (nn - ns) <= max_dlat and (ne - nw_) <= max_dlng:
                 s, n, w, e = ns, nn, nw_, ne
                 used[j] = True
                 members.append(q)
@@ -240,8 +241,17 @@ def build_spatial_boxes(places: list[dict]) -> list[tuple[float, float, float, f
     return boxes
 
 
-def fetch_overpass_boxes(box_batch: list[tuple], ep_idx: int) -> list[dict] | None:
-    clauses = [f"nw({b[0]},{b[1]},{b[2]},{b[3]})[name];" for b in box_batch]
+def fetch_overpass_boxes(box_batch: list[tuple], ep_idx: int, access_only: bool = False) -> list[dict] | None:
+    if access_only:
+        clauses = []
+        for b in box_batch:
+            bb = f"({b[0]},{b[1]},{b[2]},{b[3]})"
+            clauses.append(
+                f'nw{bb}["wheelchair"];nw{bb}["diet:vegetarian"];nw{bb}["diet:vegan"];'
+                f'nw{bb}["diet:halal"];nw{bb}["changing_table"];nw{bb}["diaper"];'
+            )
+    else:
+        clauses = [f"nw({b[0]},{b[1]},{b[2]},{b[3]})[name];" for b in box_batch]
     query = f'[out:json][timeout:35];({"".join(clauses)});out tags center;'
     body = urllib.parse.urlencode({"data": query}).encode("utf-8")
 
@@ -308,6 +318,115 @@ def commons_tag_to_thumb(val: str) -> str:
     return ""
 
 
+def refresh_access_tags(places: list[dict], enriched: dict):
+    boxes = build_spatial_boxes(places, max_dlat=0.006, max_dlng=0.008)
+    print(f"[--refresh-access] Total places: {len(places)}, cached: {len(enriched)}, spatial boxes: {len(boxes)}", flush=True)
+    BOX_BATCH = 20
+    batches_total = math.ceil(len(boxes) / BOX_BATCH)
+    batches_failed = 0
+    updated_places = 0
+
+    for b_idx in range(0, len(boxes), BOX_BATCH):
+        box_slice = boxes[b_idx : b_idx + BOX_BATCH]
+        batch = [p for b in box_slice for p in b[4]]
+        elements = fetch_overpass_boxes(box_slice, 0, access_only=True)
+        if elements is None:
+            batches_failed += 1
+            print(f"  [Access batch {b_idx // BOX_BATCH + 1}/{batches_total} skipped due to server error]", flush=True)
+            continue
+
+        parsed_els = []
+        for el in elements:
+            tags = el.get("tags") or {}
+            amenity = (tags.get("amenity") or "").lower()
+            if amenity in NOISE_AMENITIES:
+                continue
+            elat = el.get("lat") or (el.get("center") or {}).get("lat")
+            elng = el.get("lon") or (el.get("center") or {}).get("lon")
+            if elat is None or elng is None:
+                continue
+            cand_names = [
+                tags.get(k)
+                for k in ("name", "name:zh-Hant", "name:zh", "name:ja", "name:en", "brand", "brand:ja", "brand:en", "alt_name", "official_name")
+                if tags.get(k)
+            ]
+            parsed_els.append((float(elat), float(elng), tags, cand_names))
+
+        for p in batch:
+            plat, plng = p["la"], p["ln"]
+            ptitle = p["t"]
+            best_named = None
+            best_close = None
+            for elat, elng, tags, cand_names in parsed_els:
+                if abs(elat - plat) > 0.0006 or abs(elng - plng) > 0.0007:
+                    continue
+                dist = haversine_m(plat, plng, elat, elng)
+                if dist > 52.0:
+                    continue
+                sim = max((name_similarity(ptitle, cn) for cn in cand_names), default=0.0)
+                is_conv = (tags.get("shop") or "").lower() == "convenience"
+                if sim >= 0.45:
+                    rank = sim - (dist / 250.0)
+                    if best_named is None or rank > best_named[0]:
+                        best_named = (rank, dist, tags)
+                if not is_conv and dist <= 16.0:
+                    if best_close is None or dist < best_close[0]:
+                        best_close = (dist, tags)
+
+            chosen_tags = best_named[2] if best_named is not None else (best_close[1] if best_close is not None else None)
+            if chosen_tags is None:
+                continue
+            rec = enriched.setdefault(str(p["id"]), {})
+            changed = False
+            wc = (chosen_tags.get("wheelchair") or "").strip().lower()
+            if wc in ("yes", "limited", "no", "designated"):
+                if rec.get("wc") != wc:
+                    rec["wc"] = wc
+                    changed = True
+            dvg = (chosen_tags.get("diet:vegan") or "").strip().lower()
+            dvt = (chosen_tags.get("diet:vegetarian") or "").strip().lower()
+            if dvg in ("yes", "only"):
+                if rec.get("vg") != "vegan":
+                    rec["vg"] = "vegan"
+                    changed = True
+            elif dvt in ("yes", "only"):
+                if rec.get("vg") != dvt:
+                    rec["vg"] = dvt
+                    changed = True
+            hl = (chosen_tags.get("diet:halal") or "").strip().lower()
+            if hl in ("yes", "only"):
+                if rec.get("hl") != hl:
+                    rec["hl"] = hl
+                    changed = True
+            ch = (chosen_tags.get("changing_table") or chosen_tags.get("diaper") or "").strip().lower()
+            if ch in ("yes", "limited"):
+                if rec.get("ch") != "yes":
+                    rec["ch"] = "yes"
+                    changed = True
+            if changed:
+                updated_places += 1
+
+        done_boxes = min(b_idx + BOX_BATCH, len(boxes))
+        if (b_idx // BOX_BATCH + 1) % 3 == 0 or done_boxes == len(boxes):
+            OUT_JSON.write_text(json.dumps(enriched, ensure_ascii=False, indent=2), encoding="utf-8")
+            wc_c = sum(1 for v in enriched.values() if v.get("wc"))
+            vg_c = sum(1 for v in enriched.values() if v.get("vg"))
+            hl_c = sum(1 for v in enriched.values() if v.get("hl"))
+            ch_c = sum(1 for v in enriched.values() if v.get("ch"))
+            print(f"Access progress: {done_boxes}/{len(boxes)} boxes (failed={batches_failed}, wc={wc_c}, vg={vg_c}, hl={hl_c}, ch={ch_c})", flush=True)
+
+        time.sleep(0.35)
+
+    wc_c = sum(1 for v in enriched.values() if v.get("wc"))
+    vg_c = sum(1 for v in enriched.values() if v.get("vg"))
+    hl_c = sum(1 for v in enriched.values() if v.get("hl"))
+    ch_c = sum(1 for v in enriched.values() if v.get("ch"))
+    print(
+        f"ACCESS_DONE batches={batches_total} failed={batches_failed} updated={updated_places} wc={wc_c} vg={vg_c} hl={hl_c} ch={ch_c}",
+        flush=True,
+    )
+
+
 def main():
     raw_js = PLACES_JS.read_text(encoding="utf-8")
     json_str = re.sub(r"^window\.JAPAN_PLACES\s*=\s*", "", raw_js).rstrip().rstrip(";")
@@ -319,6 +438,10 @@ def main():
             enriched = json.loads(OUT_JSON.read_text(encoding="utf-8"))
         except Exception:
             enriched = {}
+
+    if "--refresh-access" in sys.argv:
+        refresh_access_tags(places, enriched)
+        return
 
     todo = [p for p in places if str(p["id"]) not in enriched]
     boxes = build_spatial_boxes(todo)

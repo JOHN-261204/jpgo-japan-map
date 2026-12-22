@@ -186,7 +186,7 @@
           <span class="today-mode-badge">${esc(tr("todayModeEnded", "📸 旅程已結束，用照片整理回憶吧！"))}</span>
           <div style="display:flex;gap:5px;flex-wrap:wrap;">
             <button class="mini-btn" type="button" onclick="window.JpgoTodayMode.setPreview(0)">${esc(tr("todayModePreviewBtn", "📍 預覽今日模式"))}</button>
-            <button class="mini-btn" type="button" onclick="window.JpgoPhotoExif?.openModal?.()">📷</button>
+            <button class="mini-btn" type="button" onclick="window.jpgoRunLazy?.('photo_replay_badges.js', () => window.JpgoPhotoExif?.openModal?.())">📷</button>
           </div>
         </div>
       </div>

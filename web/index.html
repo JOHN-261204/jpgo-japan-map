@@ -3802,7 +3802,7 @@
     </div>
     <div class="float-banner quake" id="jpgoQuakeBanner" style="display:none;"></div>
     <div class="float-banner update-ready" id="jpgoUpdateBanner" style="display:none;">
-      <span id="jpgoUpdateBannerText" data-i18n="updateReadyBanner">✨ 已更新至最新版本 (v49)，重新載入立即套用</span>
+      <span id="jpgoUpdateBannerText" data-i18n="updateReadyBanner">✨ 已更新至最新版本 (v52)，重新載入立即套用</span>
       <button class="btn" type="button" onclick="location.reload()" data-i18n="btnReloadNow" style="background:#fff;color:#0369a1;font-weight:800;">🔄 立即更新</button>
     </div>
   </div>
@@ -4316,26 +4316,54 @@
   <script src="./vendor/leaflet/leaflet.js"></script>
   <script src="./vendor/markercluster/leaflet.markercluster.js"></script>
   <script src="./vendor/leaflet-heat/leaflet-heat.js"></script>
-  <script src="./places_data.js?v=51"></script>
-  <script src="./pilgrimage_data.js?v=51"></script>
-  <script src="./features/trip_doctor.js?v=51"></script>
-  <script src="./features/today_shop_tools.js?v=51"></script>
-  <script src="./features/jp_pref_svg.js?v=51"></script>
-  <script src="./features/osm_hours_pass_roi.js?v=51"></script>
-  <script src="./features/poster_qr.js?v=51"></script>
-  <script src="./features/live_hud_and_extras.js?v=51"></script>
-  <script src="./features/quiz_wrapped.js?v=51"></script>
-  <script src="./features/season_astro_dice.js?v=51"></script>
-  <script src="./features/flight_hp_multiday.js?v=51"></script>
-  <script src="./features/import_templates.js?v=51"></script>
-  <script src="./features/weather_quake_safety.js?v=51"></script>
-  <script src="./features/packing_print_budget.js?v=51"></script>
-  <script src="./features/photo_replay_badges.js?v=51"></script>
-  <script src="./features/group_diet_access.js?v=51"></script>
-  <script src="./features/i18n_ko_zhcn.js?v=51"></script>
-  <script src="./features/embed_integrations.js?v=51"></script>
-  <script src="./features/community_submit.js?v=51"></script>
+  <script src="./places_data.js?v=52"></script>
+  <script src="./pilgrimage_data.js?v=52"></script>
+  <script src="./features/trip_doctor.js?v=52"></script>
+  <script src="./features/today_shop_tools.js?v=52"></script>
+  <script src="./features/osm_hours_pass_roi.js?v=52"></script>
+  <script src="./features/live_hud_and_extras.js?v=52"></script>
+  <script src="./features/season_astro_dice.js?v=52"></script>
+  <script src="./features/flight_hp_multiday.js?v=52"></script>
+  <script src="./features/import_templates.js?v=52"></script>
+  <script src="./features/weather_quake_safety.js?v=52"></script>
+  <script src="./features/group_diet_access.js?v=52"></script>
+  <script src="./features/embed_integrations.js?v=52"></script>
   <script>
+    const APP_VERSION_NUM = 52;
+    const APP_VERSION_TAG = `v${APP_VERSION_NUM}`;
+    const LAZY_FEATURE_FILES = [
+      "jp_pref_svg.js",
+      "poster_qr.js",
+      "quiz_wrapped.js",
+      "packing_print_budget.js",
+      "photo_replay_badges.js",
+      "i18n_ko_zhcn.js",
+      "community_submit.js",
+    ];
+    const LAZY_PROMISES = new Map();
+    function loadLazyFeature(file) {
+      if (window.__JPGO_PRELOADED_FEATURES?.has?.(file)) return Promise.resolve(true);
+      if (LAZY_PROMISES.has(file)) return LAZY_PROMISES.get(file);
+      const p = new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = `./features/${file}?v=${APP_VERSION_NUM}`;
+        s.async = true;
+        s.onload = () => resolve(true);
+        s.onerror = () => { LAZY_PROMISES.delete(file); reject(new Error(`Failed to load ${file}`)); };
+        document.head.appendChild(s);
+      });
+      LAZY_PROMISES.set(file, p);
+      return p;
+    }
+    window.jpgoRunLazy = async function(files, fn) {
+      const list = Array.isArray(files) ? files : [files];
+      try {
+        await Promise.all(list.map(loadLazyFeature));
+        if (typeof fn === "function") fn();
+      } catch {
+        if (typeof showToast === "function") showToast("⚠️ 模組載入失敗，請檢查網路後重試");
+      }
+    };
     // ============================================================
     // ✨ 網站基本設定（在 GitHub 網頁版直接編輯這裡，存檔即自動更新網站）
     // ============================================================
@@ -4392,6 +4420,7 @@
     // 📝 版本更新日誌（精簡紀錄 v1 ~ 最新版，每次更新新增一行即可）
     // ============================================================
     const CHANGELOG_ITEMS = [
+      { v: "v52", zh: "⚡ 效能大瘦身＋無障礙飲食資料全面補抓＋動態版號修復：① ⚡ 7 支重型非首屏模組（圖鑑 SVG／海報 QR／測驗回顧／行李預算分帳／EXIF 影片徽章／韓簡中字典／社群投稿）改為安全按需載入（Lazy Load），首屏少下載解析約 **248 KB** JS（仍保留於 Service Worker 離線預快取，零影響離線可用性！）；② ♿🥗 執行 `#26` 全 3,714 點 OSM 無障礙（輪椅）、素食／純素、清真與親子換尿布台標籤補抓並修復 `process_places.py` 匯出管線，友善篩選正式啟用真實資料；③ ✨ 徹底修復更新提示橫幅 `updateReadyBanner` 殘留寫死版號 `(v49)` 的瑕疵，全面改為動態 `{v}` 佔位符並納入 `verify_all.mjs` 防呆檢查！", en: "⚡ v52 Performance Diet, OSM Accessibility/Diet Refresh & Dynamic Update Banner: (1) ⚡ Converted 7 heavy non-critical feature modules (~248 KB) to safe on-demand lazy loading while keeping them precached in Service Worker for full offline use; (2) ♿🥗 Refreshed real OpenStreetMap wheelchair, vegetarian/vegan, halal & baby-changing tags across all 3,714 places and wired them cleanly through `process_places.py`; (3) ✨ Fixed hardcoded `(v49)` in `updateReadyBanner` across all 5 languages using dynamic `{v}` versioning!", ja: "⚡ v52 高速化ダイエット＆OSMバリアフリー/食事タグ刷新＆動的バージョン表示：① ⚡ 7つの大型非初期モジュール（約248KB）をオンデマンド遅延読込化（Service Workerには引き続き全件オフラインキャッシュ済）；② ♿🥗 全3,714件のOSM車椅子・ベジタリアン・ハラール・おむつ替え台タグを再取得してDBへ反映；③ ✨ 更新バナーに残っていた `(v49)` 固定文字を動的 `{v}` へ修正！", ko: "⚡ v52 성능 최적화·OSM 편의/식단 태그 갱신·동적 버전 배너: ① ⚡ 대형 비핵심 모듈 7종(~248KB)을 온디맨드 지연 로딩으로 전환(SW 오프라인 프리캐시 유지); ② ♿🥗 전체 3,714개 장소의 OSM 휠체어·채식·할랄·기저귀 교환대 태그 재수집 및 반영; ③ ✨ 업데이트 배너의 고정 `(v49)` 문구를 동적 `{v}` 치환으로 수정!", "zh-CN": "⚡ 性能大瘦身＋无障碍饮食数据全面补抓＋动态版本号修复：① ⚡ 7 支重型非首屏模块（约 248 KB）改为安全按需加载（Lazy Load），同时保留于 Service Worker 离线预缓存；② ♿🥗 执行 `#26` 全 3,714 点 OSM 无障碍、素食、清真与母婴换尿布台标签补抓并修复导出管线；③ ✨ 彻底修复更新提示横幅残留 `(v49)` 的瑕疵，全面改为动态 `{v}` 占位符！" },
       { v: "v51", zh: "🔥 行中留存＋自然成長 0 成本終極大包（9 大新武器一次上線）：① 📍 全新「今日模式」（出發期間打開自動聚焦今天卡片、顯示下一站倒數／導航／一鍵打卡；未出發也可倒數與預覽）；② 🛍️ 藥妝伴手禮「免稅湊單＋門市比價＋行李秤重計算機」（內建退稅匯率彈窗第二頁籤，含 8 大熱門藥妝 1 鍵預設、各門市 ¥5,500 差額、7/15/20/23 kg 廉航超重警戒）；③ 📍 Live HUD「150m GPS 自動打卡雷達」（靠近行程景點自動彈出標記去過）；④ ☔ 單日「整天雨天 Plan B 一鍵換室內」＋ ↩️ 一鍵復原備份；⑤ ⏰ `.ics` 匯出內建 `VALARM` 行前提醒（出發前一晚 20:00 檢查護照／Visit Japan Web＋Day 1 首站前 30 分鐘提醒）；⑥ 🗂️ 行程版本快照 & A/B 比較（最多存 5 版，自動標記最短里程／最護膝）；⑦ 🎰 日本旅伴迷因決策轉盤（吃什麼／誰去排隊／自訂）；⑧ 💬 一鍵 LINE 分享＋首趟生成後 PWA 安裝引導；⑨ 🔎 SSR SEO 擴充至 **283 頁**（新增 16 部動漫聖地＋29 張套票攻略專頁、深連結 `/?anime=`／`/?pass=`）＋ 48 張真實 PNG `og:image` 分享圖；並同步修復 `v50` 健檢在高強度模式下互相踢站過載的問題！", en: "🔥 v51 Live-Trip Retention & Organic Growth Bundle (9 Zero-Cost Upgrades): (1) 📍 Today Mode (auto-focuses today during your trip with next-stop countdown, navigation & 1-tap check-in, plus pre-trip countdown & preview); (2) 🛍️ Tax-Free Shopping Bag & LCC Luggage Weight Calculator (2nd tab inside Tax-Free/FX with 8 presets, per-store ¥5,500 gap & 7/15/20/23 kg overweight warning); (3) 📍 Live HUD 150m GPS Auto Check-in Radar; (4) ☔ Full-Day Rain Plan B Indoor Swap with ↩️ 1-Tap Undo; (5) ⏰ `.ics` VALARM Pre-Trip Checklist & Day 1 First-Stop Reminders; (6) 🗂️ Itinerary Version Snapshots & A/B Compare (shortest distance & best Knee HP badges); (7) 🎰 Meme Decision Wheel (What to eat / Who queues / Custom); (8) 💬 1-Tap LINE Share & post-plan PWA install nudge; (9) 🔎 Expanded SSR SEO from 238 → 283 pages (16 Anime Pilgrimages + 29 Transit Passes + deep links) & 48 PNG OG share cards, plus v50 Health Check rebalance polish!", ja: "🔥 v51 現地リテンション＆自然流入ゼロコスト大型強化（9大新機能）：① 📍「今日モード」（旅行中は自動で当日にフォーカス＆次のスポットカウントダウン・ナビ・チェックイン）；② 🛍️ 免税¥5,500合算＆LCC手荷物重量計算機（定番8品プリセット・店舗別差額・7/15/20/23kg警告）；③ 📍 現地HUD「150m GPS自動チェックイン」；④ ☔ 終日雨天プランB屋内一括入替＋↩️ワンタップ復元；⑤ ⏰ `.ics` に `VALARM` 出発前日リマインダー＆初日開始前通知を追加；⑥ 🗂️ プラン版スナップショット＆A/B比較（最短距離・膝ケアバッジ）；⑦ 🎰 何食べる／誰が並ぶルーレット；⑧ 💬 LINEシェア＆初回生成後PWAインストール案内；⑨ 🔎 SSR SEOを283ページへ拡張（アニメ聖地16＋交通パス29）＆48枚のPNG OGP画像生成！", ko: "🔥 v51 현지 리텐션 & 자연 유입 무비용 패키지 (9대 신규 기능): ① 📍 오늘 모드 (여행 중 자동 포커스·다음 장소 카운트다운·길찾기·체크인); ② 🛍️ 면세 합산 & 저비용항공 수하물 무게 계산기; ③ 📍 현지 HUD 150m GPS 자동 체크인; ④ ☔ 종일 우천 플랜B 실내 교체 + ↩️ 원클릭 복원; ⑤ ⏰ `.ics` VALARM 출발 전날 체크리스트 알림; ⑥ 🗂️ 일정 스냅샷 & A/B 비교; ⑦ 🎰 밈 결정 룰렛 (뭐 먹을까/누가 줄 설까); ⑧ 💬 LINE 공유 & PWA 설치 안내; ⑨ 🔎 SSR SEO 283페이지 확장 (애니 성지 16 + 교통 패스 29) & 48장 PNG OG 이미지!", "zh-CN": "🔥 行中留存＋自然增长 0 成本终极大包（9 大新武器上线）：① 📍 全新「今日模式」（自动聚焦当天、下一站倒计时／导航／一键打卡）；② 🛍️ 药妆伴手礼「免税凑单＋门店比价＋行李秤重计算器」；③ 📍 Live HUD「150m GPS 自动打卡雷达」；④ ☔ 单日「整天雨天 Plan B 一键换室内」＋ ↩️ 一键复原；⑤ ⏰ `.ics` 导出内置 `VALARM` 行前提醒；⑥ 🗂️ 行程版本快照 & A/B 比较；⑦ 🎰 日本旅伴迷因决策转盘；⑧ 💬 一键 LINE 分享＋PWA 安装引导；⑨ 🔎 SSR SEO 扩充至 283 页（16 部动漫圣地＋29 张套票专页）＋ 48 张真实 PNG OG 分享图，并修复 v50 健检高强度互踢问题！" },
       { v: "v50", zh: "🛠️ 零成本防雷＋現場求生大進化（維護者爆肝打造 7 大硬核升級）：① 🩺 全新「行程健檢報告」（自動掃描 6 大地雷：公休／非營業時間衝突、沒排午餐、路線折返、單日過載、Day 1 晚到塞太滿、末班車風險，紅黃綠燈 0–100 分評級＋單項一鍵修復與「全部修好」）；② 🔀 智慧「附近備胎挑選器」（每站 🔀 升級成半徑漸進擴大搜尋，排除已用點與非營業衝突、顯示步行分鐘與分類權重，仍保留隨機換一個）；③ 🧳 頭尾日「行李空窗決策卡」（機場進出日自動顯示置物櫃搜尋與 ecbo cloak 連結）；④ 🗣️ Live HUD 日文救命卡從 6 句暴增至 14 句並補齊 5 大語系翻譯（繁／簡／英／日／韓，新增廁所、拍照、刷卡、置物櫃、計程車、末班車、遺失物、收據）；⑤ 📡 自建免金鑰前端錯誤回報信標（POST /api/client-error，去重限流、零個資，第一時間抓出靜默崩潰）；⑥ 📴 Leaflet／MarkerCluster／Leaflet-Heat 全面自託管至 web/vendor/，告別外部 CDN 斷線、實現真離線開圖；⑦ 🧪 新增常駐自動化回歸測試 scripts/verify_all.mjs（語法＋版本同步＋5 語系對齊＋270 組全站無修改 VM 壓測＋Worker 路由實測），守護每次上線零翻車！", en: "🛠️ v50 Zero-Cost Reliability & Field Survival Upgrade (7 Major Additions): (1) 🩺 Trip Health Check (6 rules: opening-hours conflicts, missing lunch, route zigzag, day overload, late Day 1 arrival & last-train risk; 0–100 traffic-light score with 1-tap & Fix-All); (2) 🔀 Smart Nearby Swap Picker (progressive radius search, excludes used/closed spots, shows walk minutes, plus random fallback); (3) 🧳 Arrival/Departure Luggage Gap Cards (coin locker map search & ecbo cloak links); (4) 🗣️ Expanded Live HUD Japanese phrase cards from 6 → 14 with full 5-language localization; (5) 📡 Keyless Client Error Beacon (POST /api/client-error, deduped, rate-limited, zero PII); (6) 📴 Self-hosted Leaflet, MarkerCluster & Leaflet-Heat in web/vendor/ for true offline resilience; (7) 🧪 Permanent zero-dep scripts/verify_all.mjs regression suite (syntax, version parity, 5-lang I18N parity, 270 full-app VM combos & Worker route checks)!", ja: "🛠️ v50 ゼロコスト信頼性＆現地サバイバル強化（7大アップデート）：① 🩺 行程ヘルスチェック（定休日・営業時間外・昼食抜け・折返し動線・過密・遅い到着・終電リスクの6項目を0〜100点採点＆ワンタップ修復／一括修復）；② 🔀 近隣代替スポット選択ピッカー（距離順＆徒歩分数・営業時間チェック・ランダム変更対応）；③ 🧳 初日・最終日の荷物預かり空白アドバイスカード（コインロッカー検索＆ecbo cloak導線）；④ 🗣️ 現地HUDの日本語指差しカードを6→14文へ倍増＆5言語完全対応；⑤ 📡 キー不要クライアントエラー通知（POST /api/client-error・個人情報ゼロ）；⑥ 📴 Leaflet／MarkerCluster／Leaflet-Heat を web/vendor/ に完全セルフホスト化して真のオフライン起動を実現；⑦ 🧪 常設回帰テスト scripts/verify_all.mjs を追加し270パターンのフルVM検証を自動化！", ko: "🛠️ v50 무비용 안정성 & 현지 생존 업그레이드 (7대 핵심 개선): ① 🩺 일정 건강 진단 (휴무/영업시간 충돌·점심 누락·동선 우회·과밀·늦은 도착·막차 위험 6종 규칙 0–100점 채점 및 원클릭/일괄 수정); ② 🔀 주변 대체 장소 선택기 (거리순·도보 시간·영업 확인 및 랜덤 교체 지원); ③ 🧳 입·출국일 짐 보관 공백 팁 카드 (코인락커 검색 및 ecbo cloak 링크); ④ 🗣️ 현지 HUD 일본어 구조 카드 6→14문장 확장 및 5개 국어 현지화; ⑤ 📡 무료 클라이언트 오류 비콘(POST /api/client-error, 개인정보 없음); ⑥ 📴 Leaflet·MarkerCluster·Leaflet-Heat 자체 호스팅(web/vendor/)으로 완전 오프라인 지도 보장; ⑦ 🧪 상시 회귀 테스트 scripts/verify_all.mjs 도입 (270개 조합 전체 VM 스트레스 테스트 자동화)!", "zh-CN": "🛠️ 零成本防雷＋现场求生大进化（维护者爆肝打造 7 大硬核升级）：① 🩺 全新「行程健检报告」（自动扫描 6 大地雷：公休／非营业时间冲突、没排午餐、路线折返、单日过载、Day 1 晚到塞太满、末班车风险，红黄绿灯 0–100 分评级＋单项一键修复与「全部修好」）；② 🔀 智慧「附近备胎挑选器」（每站 🔀 升级成半径渐进扩大搜索，排除已用点与非营业冲突、显示步行分钟与分类权重，仍保留随机换一个）；③ 🧳 头尾日「行李空窗决策卡」（机场进出日自动显示储物柜搜索与 ecbo cloak 链接）；④ 🗣️ Live HUD 日文救命卡从 6 句暴增至 14 句并补齐 5 大语系翻译（繁／简／英／日／韩）；⑤ 📡 自建免密钥前端错误回报信标（POST /api/client-error，去重限流、零隐私）；⑥ 📴 Leaflet／MarkerCluster／Leaflet-Heat 全面自托管至 web/vendor/，告别外部 CDN 断线；⑦ 🧪 新增常驻自动化回归测试 scripts/verify_all.mjs（270 组全站无修改 VM 压测＋Worker 路由实测）！" },
       { v: "v49", zh: "🚨 緊急修復「自動生成分天順路行程」中斷錯誤：修復 `v47` 訂房比價抽屜呼叫多語函式 `t(key, null)` 引發 `Object.entries(null)` `TypeError` 的問題（連帶修復飯店詳情頁與已設定住宿區顯示），並替核心 `t()` 與 `embed_integrations.js` 加上防禦性 `null` 保護，全面通過真實全站 VM 壓力測試（涵蓋 1～30 站、15 天、自駕／套票與 5 大語系）！", en: "🚨 Hotfix for auto-plan route generation crash: fixed `TypeError: Object.entries(null)` triggered when the v47 hotel comparison drawer called `t(key, null)` (also fixing hotel detail sheets and the active stay panel), and added defensive guards in both `t()` and `embed_integrations.js`, verified across full-app VM stress tests (all paces 1–30, 15d, drive/pass & 5 languages)!", ja: "🚨 自動ルート生成クラッシュの緊急修正：v47 ホテル比較ドロワーが `t(key, null)` を呼び出した際に発生していた `Object.entries(null)` エラーを解消（ホテル詳細・宿泊設定パネルも同時修正）し、コア `t()` と `embed_integrations.js` に防御ガードを追加！", ko: "🚨 자동 일정 생성 오류 긴급 수정: v47 숙소 가격 비교 드로어에서 `t(key, null)` 호출 시 발생하던 `Object.entries(null)` 오류를 해결(숙소 상세 및 숙소 패널 포함)하고 핵심 `t()` 및 `embed_integrations.js`에 방어 가드를 추가했습니다!", "zh-CN": "🚨 紧急修复「自动生成分天顺路行程」中断错误：修复 `v47` 订房比价抽屉调用多语函数 `t(key, null)` 引发 `Object.entries(null)` `TypeError` 的问题（连带修复酒店详情页与已设置住宿区显示），并为 `t()` 与 `embed_integrations.js` 增加防御性保护！" },
@@ -4859,7 +4888,7 @@
         reportModalTitle: "回報歇業／資訊有誤",
         statsSeoGuideLink: "🗺️ 全日本 47 縣攻略索引 (/guide)",
         statsEmbedBtn: "🧩 部落客嵌入碼",
-        updateReadyBanner: "✨ 已更新至最新版本 (v49)，重新載入立即套用",
+        updateReadyBanner: "✨ 已更新至最新版本 ({v})，重新載入立即套用",
         hotelCompareToggle: "🏨 查這晚房價 ({dates}) ▾",
         hotelComparePlaceToggle: "🏨 查此住宿房價 ({dates}) ▾",
         hotelCompareCheckin: "入住",
@@ -5485,7 +5514,7 @@
         reportModalTitle: "Report Closed / Wrong Info",
         statsSeoGuideLink: "🗺️ All 47 Prefectures Guide (/guide)",
         statsEmbedBtn: "🧩 Embed Widget",
-        updateReadyBanner: "✨ New version (v49) is ready — reload to apply",
+        updateReadyBanner: "✨ New version ({v}) is ready — reload to apply",
         hotelCompareToggle: "🏨 Compare this night ({dates}) ▾",
         hotelComparePlaceToggle: "🏨 Check stay prices ({dates}) ▾",
         hotelCompareCheckin: "Check-in",
@@ -6111,7 +6140,7 @@
         reportModalTitle: "閉店・誤情報の報告",
         statsSeoGuideLink: "🗺️ 47都道府県ガイド索引 (/guide)",
         statsEmbedBtn: "🧩 埋め込みコード",
-        updateReadyBanner: "✨ 最新版 (v49) に更新されました。再読み込みで反映",
+        updateReadyBanner: "✨ 最新版 ({v}) に更新されました。再読み込みで反映",
         hotelCompareToggle: "🏨 この夜の料金を比較 ({dates}) ▾",
         hotelComparePlaceToggle: "🏨 この宿の料金を比較 ({dates}) ▾",
         hotelCompareCheckin: "チェックイン",
@@ -6468,12 +6497,15 @@
         langSwitchedToast: "🌐 日本語に切り替えました（UI・地図）",
       },
     };
-    if (window.JPGO_I18N_EXTRA) {
-      if (window.JPGO_I18N_EXTRA.ko) I18N.ko = window.JPGO_I18N_EXTRA.ko;
-      if (typeof window.JPGO_I18N_EXTRA.buildZhCnDict === "function") {
+    function ensureExtraI18nMerged() {
+      if (!window.JPGO_I18N_EXTRA) return false;
+      if (window.JPGO_I18N_EXTRA.ko && !I18N.ko) I18N.ko = window.JPGO_I18N_EXTRA.ko;
+      if (typeof window.JPGO_I18N_EXTRA.buildZhCnDict === "function" && !I18N["zh-CN"]) {
         I18N["zh-CN"] = window.JPGO_I18N_EXTRA.buildZhCnDict(I18N.zh);
       }
+      return true;
     }
+    ensureExtraI18nMerged();
 
     function t(key, vars = {}) {
       const dict = I18N[currentLang] || I18N.zh;
@@ -7208,7 +7240,7 @@
           return window.JpgoAffiliates.buildHotelCompareDrawerHtml({ name: p.title, jaName: p.ja, pref: p.pref, lat: p.lat, lng: p.lng, checkin: ci, checkout: co, mode: "place" });
         })() : ""}
         <button class="btn" id="btnDetailSetStay_${p.id}" type="button" onclick="setPlaceAsPlanStay(${p.id})" style="width:100%;">${escapeHtml(t("btnDetailSetStay"))}</button>
-        ${p.isCustom && !p.isAnimeStop ? `<button class="btn" type="button" style="width:100%;" onclick="window.JpgoSpotSubmit?.openForCustomStop?.(${p.id})">${escapeHtml(t("btnRecommendCustomStop"))}</button>` : ""}
+        ${p.isCustom && !p.isAnimeStop ? `<button class="btn" type="button" style="width:100%;" onclick="window.jpgoRunLazy?.('community_submit.js', () => window.JpgoSpotSubmit?.openForCustomStop?.(${p.id}))">${escapeHtml(t("btnRecommendCustomStop"))}</button>` : ""}
         <button class="mini-btn" type="button" style="width:fit-content;" onclick="window.JpgoSpotReport?.openModal?.(${p.id})">${escapeHtml(t("btnDetailReport"))}</button>
         <div class="ui-nudge-row detail-nudge">
           <button class="ui-nudge" type="button" onclick="goToGmapsEmbed()">
@@ -7307,7 +7339,7 @@
       else userState.visited.delete(id);
       saveUserState();
       showToast(added ? t("toastVisitAdded") : t("toastVisitRemoved"));
-      if (added) { try { window.JpgoBadges?.checkNewUnlocksAndToast?.(); } catch {} }
+      if (added) { window.jpgoRunLazy?.("photo_replay_badges.js", () => window.JpgoBadges?.checkNewUnlocksAndToast?.()); }
       if (state.activeDetail && state.activeDetail.kind === "place" && state.activeDetail.id === id) {
         openPlaceDetail(placeById.get(id), false);
       }
@@ -9567,7 +9599,7 @@
                 ${dayMoveSelectHtml}
                 <button class="mini-btn" type="button" title="${escapeHtml(t("planSwapSpotTitle"))}" onclick="planSwapStop(${dayIdx}, ${sIdx})">🔀</button>
                 <button class="mini-btn" type="button" title="${escapeHtml(t("planRainSwapTitle"))}" onclick="planRainSwapStop(${dayIdx}, ${sIdx})">🌧️</button>
-                ${p.isCustom && !p.isAnimeStop ? `<button class="mini-btn" type="button" title="${escapeHtml(t("btnRecommendCustomStop"))}" onclick="window.JpgoSpotSubmit?.openForCustomStop?.(${p.id})">🌍</button>` : ""}
+                ${p.isCustom && !p.isAnimeStop ? `<button class="mini-btn" type="button" title="${escapeHtml(t("btnRecommendCustomStop"))}" onclick="window.jpgoRunLazy?.('community_submit.js', () => window.JpgoSpotSubmit?.openForCustomStop?.(${p.id}))">🌍</button>` : ""}
                 <button class="mini-btn" type="button" title="${escapeHtml(t("planRemoveStopTitle"))}" onclick="planRemoveStop(${dayIdx}, ${sIdx})">✕</button>
               </div>
             </div>
@@ -12651,9 +12683,9 @@
                 <span class="planner-hero-cta-sub">${escapeHtml(t("heroPlannerCtaSub"))}</span>
               </button>
               <div class="quick-fun-row">
-                <button class="btn" type="button" onclick="window.JpgoQuiz?.openModal?.()">${escapeHtml(t("btnOpenQuiz"))}</button>
+                <button class="btn" type="button" onclick="window.jpgoRunLazy?.(['poster_qr.js','quiz_wrapped.js'], () => window.JpgoQuiz?.openModal?.())">${escapeHtml(t("btnOpenQuiz"))}</button>
                 <button class="btn" type="button" onclick="window.JpgoDice?.openModal?.()">${escapeHtml(t("btnDiceBox"))}</button>
-                <button class="btn" type="button" onclick="window.JpgoWrapped?.openModal?.()">${escapeHtml(t("btnOpenWrapped"))}</button>
+                <button class="btn" type="button" onclick="window.jpgoRunLazy?.(['poster_qr.js','quiz_wrapped.js'], () => window.JpgoWrapped?.openModal?.())">${escapeHtml(t("btnOpenWrapped"))}</button>
               </div>
               <div class="quick-fun-row" style="grid-template-columns:1fr 1fr;">
                 <button class="btn" type="button" onclick="window.JpgoTemplates?.openModal?.()">${escapeHtml(t("btnTemplates"))}</button>
@@ -12680,9 +12712,9 @@
             <span class="planner-hero-cta-sub">${escapeHtml(t("heroPlannerCtaSub"))}</span>
           </button>
           <div class="quick-fun-row">
-            <button class="btn" type="button" onclick="window.JpgoQuiz?.openModal?.()">${escapeHtml(t("btnOpenQuiz"))}</button>
+            <button class="btn" type="button" onclick="window.jpgoRunLazy?.(['poster_qr.js','quiz_wrapped.js'], () => window.JpgoQuiz?.openModal?.())">${escapeHtml(t("btnOpenQuiz"))}</button>
             <button class="btn" type="button" onclick="window.JpgoDice?.openModal?.()">${escapeHtml(t("btnDiceBox"))}</button>
-            <button class="btn" type="button" onclick="window.JpgoWrapped?.openModal?.()">${escapeHtml(t("btnOpenWrapped"))}</button>
+            <button class="btn" type="button" onclick="window.jpgoRunLazy?.(['poster_qr.js','quiz_wrapped.js'], () => window.JpgoWrapped?.openModal?.())">${escapeHtml(t("btnOpenWrapped"))}</button>
           </div>
           <div class="quick-fun-row" style="grid-template-columns:1fr 1fr;">
             <button class="btn" type="button" onclick="window.JpgoTemplates?.openModal?.()">${escapeHtml(t("btnTemplates"))}</button>
@@ -12953,12 +12985,15 @@
         catWrap.appendChild(row);
       });
       const conquestWrap = document.getElementById("jpConquestMapWrap");
-      if (conquestWrap && window.JpgoConquestMap?.render) {
-        window.JpgoConquestMap.render(conquestWrap);
-      }
       const badgesWrap = document.getElementById("jpgoBadgesCard");
-      if (badgesWrap && window.JpgoBadges?.renderInlineCard) {
-        window.JpgoBadges.renderInlineCard(badgesWrap);
+      if (window.JP_PREF_SVG_PATHS && window.JpgoBadges) {
+        if (conquestWrap && window.JpgoConquestMap?.render) window.JpgoConquestMap.render(conquestWrap);
+        if (badgesWrap && window.JpgoBadges?.renderInlineCard) window.JpgoBadges.renderInlineCard(badgesWrap);
+      } else if (conquestWrap || badgesWrap) {
+        window.jpgoRunLazy?.(["jp_pref_svg.js", "photo_replay_badges.js"], () => {
+          if (conquestWrap && window.JpgoConquestMap?.render) window.JpgoConquestMap.render(conquestWrap);
+          if (badgesWrap && window.JpgoBadges?.renderInlineCard) window.JpgoBadges.renderInlineCard(badgesWrap);
+        });
       }
     }
 
@@ -14201,6 +14236,8 @@
       document.querySelectorAll("[data-i18n]").forEach(el => {
         el.textContent = t(el.dataset.i18n);
       });
+      const updBannerEl = document.getElementById("jpgoUpdateBannerText");
+      if (updBannerEl) updBannerEl.textContent = t("updateReadyBanner", { v: APP_VERSION_TAG });
       document.querySelectorAll("[data-i18n-html]").forEach(el => {
         el.innerHTML = t(el.dataset.i18nHtml);
       });
@@ -14269,7 +14306,16 @@
       updateSheetHandleLabel();
     }
 
-    function selectLanguage(nextLang) {
+    async function selectLanguage(nextLang) {
+      if ((nextLang === "ko" || nextLang === "zh-CN") && !window.JPGO_I18N_EXTRA) {
+        try {
+          await loadLazyFeature("i18n_ko_zhcn.js");
+          ensureExtraI18nMerged();
+        } catch {
+          showToast("⚠️ 語系包載入失敗，請重試");
+          return;
+        }
+      }
       applyLanguage(nextLang, true, true);
       showToast(t("langSwitchedToast"));
     }
@@ -14323,6 +14369,8 @@
       setPlanActiveDay: d => { state.planActiveDay = Number(d); },
       toggleAnimeWork,
       populatePlanPassSelect,
+      ensureExtraI18nMerged,
+      loadLazyFeature,
       syncPlanPaceStyle,
       generateTripPlan,
       focusPlaceById,
@@ -14359,7 +14407,7 @@
     const btnOpenLiveHud = document.getElementById("btnOpenLiveHud");
     if (btnOpenLiveHud) btnOpenLiveHud.onclick = () => window.JpgoLiveHud?.open?.();
     const btnExportPoster = document.getElementById("btnExportPoster");
-    if (btnExportPoster) btnExportPoster.onclick = () => window.JpgoPoster?.openPlanPosterModal?.();
+    if (btnExportPoster) btnExportPoster.onclick = () => window.jpgoRunLazy("poster_qr.js", () => window.JpgoPoster?.openPlanPosterModal?.());
     const btnAddCustomStop = document.getElementById("btnAddCustomStop");
     if (btnAddCustomStop) btnAddCustomStop.onclick = () => window.JpgoCustomStops?.openModal?.(state.planActiveDay >= 0 ? state.planActiveDay : 0);
     const btnAnimeAutoPlan = document.getElementById("btnAnimeAutoPlan");
@@ -14369,7 +14417,7 @@
     const btnPlanDice = document.getElementById("btnPlanDice");
     if (btnPlanDice) btnPlanDice.onclick = () => window.JpgoDice?.openModal?.();
     const btnOpenWrapped = document.getElementById("btnOpenWrapped");
-    if (btnOpenWrapped) btnOpenWrapped.onclick = () => window.JpgoWrapped?.openModal?.();
+    if (btnOpenWrapped) btnOpenWrapped.onclick = () => window.jpgoRunLazy(["poster_qr.js", "quiz_wrapped.js"], () => window.JpgoWrapped?.openModal?.());
     const planSeasonBoostChk = document.getElementById("planSeasonBoostChk");
     if (planSeasonBoostChk) {
       planSeasonBoostChk.checked = state.planSeasonBoost !== false;
@@ -14400,23 +14448,23 @@
     const btnOpenHealthCheck = document.getElementById("btnOpenHealthCheck");
     if (btnOpenHealthCheck) btnOpenHealthCheck.onclick = () => window.JpgoHealth?.openModal?.();
     const btnOpenPacking = document.getElementById("btnOpenPacking");
-    if (btnOpenPacking) btnOpenPacking.onclick = () => window.JpgoPacking?.openModal?.();
+    if (btnOpenPacking) btnOpenPacking.onclick = () => window.jpgoRunLazy("packing_print_budget.js", () => window.JpgoPacking?.openModal?.());
     const btnOpenPrintOffline = document.getElementById("btnOpenPrintOffline");
-    if (btnOpenPrintOffline) btnOpenPrintOffline.onclick = () => window.JpgoPrintOffline?.openModal?.();
+    if (btnOpenPrintOffline) btnOpenPrintOffline.onclick = () => window.jpgoRunLazy(["poster_qr.js", "packing_print_budget.js"], () => window.JpgoPrintOffline?.openModal?.());
     const btnOpenBudget = document.getElementById("btnOpenBudget");
-    if (btnOpenBudget) btnOpenBudget.onclick = () => window.JpgoBudget?.openModal?.();
+    if (btnOpenBudget) btnOpenBudget.onclick = () => window.jpgoRunLazy("packing_print_budget.js", () => window.JpgoBudget?.openModal?.());
     const btnOpenSplit = document.getElementById("btnOpenSplit");
-    if (btnOpenSplit) btnOpenSplit.onclick = () => window.JpgoSplit?.openModal?.();
+    if (btnOpenSplit) btnOpenSplit.onclick = () => window.jpgoRunLazy("packing_print_budget.js", () => window.JpgoSplit?.openModal?.());
     const btnOpenTaxFx = document.getElementById("btnOpenTaxFx");
     if (btnOpenTaxFx) btnOpenTaxFx.onclick = () => window.JpgoTaxFx?.openModal?.();
     const btnAccessDietFilter = document.getElementById("btnAccessDietFilter");
     if (btnAccessDietFilter) btnAccessDietFilter.onclick = () => window.JpgoAccessDiet?.openModal?.("filter");
     const btnOpenPhotoExif = document.getElementById("btnOpenPhotoExif");
-    if (btnOpenPhotoExif) btnOpenPhotoExif.onclick = () => window.JpgoPhotoExif?.openModal?.();
+    if (btnOpenPhotoExif) btnOpenPhotoExif.onclick = () => window.jpgoRunLazy("photo_replay_badges.js", () => window.JpgoPhotoExif?.openModal?.());
     const btnOpenPhotoExifStats = document.getElementById("btnOpenPhotoExifStats");
-    if (btnOpenPhotoExifStats) btnOpenPhotoExifStats.onclick = () => window.JpgoPhotoExif?.openModal?.();
+    if (btnOpenPhotoExifStats) btnOpenPhotoExifStats.onclick = () => window.jpgoRunLazy("photo_replay_badges.js", () => window.JpgoPhotoExif?.openModal?.());
     const btnOpenRouteReplay = document.getElementById("btnOpenRouteReplay");
-    if (btnOpenRouteReplay) btnOpenRouteReplay.onclick = () => window.JpgoRouteReplay?.openModal?.();
+    if (btnOpenRouteReplay) btnOpenRouteReplay.onclick = () => window.jpgoRunLazy(["poster_qr.js", "photo_replay_badges.js"], () => window.JpgoRouteReplay?.openModal?.());
     const btnOpenGroupMode = document.getElementById("btnOpenGroupMode");
     if (btnOpenGroupMode) btnOpenGroupMode.onclick = () => window.JpgoGroupMode?.openModal?.();
     const btnOpenAccessDiet = document.getElementById("btnOpenAccessDiet");
@@ -14424,9 +14472,9 @@
     const btnOpenEmbedGen = document.getElementById("btnOpenEmbedGen");
     if (btnOpenEmbedGen) btnOpenEmbedGen.onclick = () => window.JpgoEmbed?.openModal?.();
     const btnExploreSubmitSpot = document.getElementById("btnExploreSubmitSpot");
-    if (btnExploreSubmitSpot) btnExploreSubmitSpot.onclick = () => window.JpgoSpotSubmit?.openModal?.();
+    if (btnExploreSubmitSpot) btnExploreSubmitSpot.onclick = () => window.jpgoRunLazy("community_submit.js", () => window.JpgoSpotSubmit?.openModal?.());
     const btnOpenPlaza = document.getElementById("btnOpenPlaza");
-    if (btnOpenPlaza) btnOpenPlaza.onclick = () => window.JpgoPlaza?.openModal?.();
+    if (btnOpenPlaza) btnOpenPlaza.onclick = () => window.jpgoRunLazy("community_submit.js", () => window.JpgoPlaza?.openModal?.());
     const btnOpenSnapshots = document.getElementById("btnOpenSnapshots");
     if (btnOpenSnapshots) btnOpenSnapshots.onclick = () => window.JpgoSnapshots?.openModal?.();
     const btnOpenWheel = document.getElementById("btnOpenWheel");
@@ -14441,6 +14489,12 @@
     updateAnitabiPortalLink();
     initFilters();
     applyLanguage(currentLang, false, false, true);
+    if ((currentLang === "ko" || currentLang === "zh-CN") && !window.JPGO_I18N_EXTRA) {
+      loadLazyFeature("i18n_ko_zhcn.js").then(() => {
+        ensureExtraI18nMerged();
+        applyLanguage(currentLang, false, false, true);
+      }).catch(() => {});
+    }
     syncPlanPaceStyle(false);
     applyFilters(false);
     switchTab(state.activeTab || "trip");
