@@ -1,0 +1,651 @@
+// JPGO Automated Regression Verification Suite (Zero-Dependency Node.js)
+// Run from repo root: node scripts/verify_all.mjs
+import fs from "node:fs";
+import path from "node:path";
+import os from "node:os";
+import vm from "node:vm";
+import { spawnSync } from "node:child_process";
+import { pathToFileURL } from "node:url";
+
+const ROOT = process.cwd();
+const readUtf8 = rel => fs.readFileSync(path.join(ROOT, rel), "utf8");
+const assert = (cond, msg) => {
+  if (!cond) throw new Error(`ASSERTION FAILED: ${msg}`);
+};
+
+function checkJsSyntax(label, filePath) {
+  const res = spawnSync(process.execPath, ["--check", filePath], { encoding: "utf8" });
+  if (res.status !== 0) {
+    throw new Error(`Syntax check failed for ${label}:\n${res.stderr || res.stdout}`);
+  }
+}
+
+function listFiles(relDir, ext) {
+  const full = path.join(ROOT, relDir);
+  if (!fs.existsSync(full)) return [];
+  return fs.readdirSync(full)
+    .filter(f => f.endsWith(ext) && fs.statSync(path.join(full, f)).isFile())
+    .sort()
+    .map(f => path.join(relDir, f).replace(/\\/g, "/"));
+}
+
+function makeClassList(el) {
+  const set = new Set();
+  const sync = () => { el._className = Array.from(set).join(" "); };
+  return {
+    add: (...names) => { names.forEach(n => n && set.add(String(n))); sync(); },
+    remove: (...names) => { names.forEach(n => set.delete(String(n))); sync(); },
+    toggle: (n, force) => {
+      const k = String(n);
+      const next = force === undefined ? !set.has(k) : Boolean(force);
+      if (next) set.add(k); else set.delete(k);
+      sync();
+      return next;
+    },
+    contains: n => set.has(String(n)),
+    toString: () => Array.from(set).join(" "),
+  };
+}
+
+function makeStyleProxy() {
+  const map = new Map();
+  return new Proxy({
+    setProperty: (k, v) => map.set(k, String(v)),
+    getPropertyValue: k => map.get(k) || "",
+    removeProperty: k => map.delete(k),
+  }, {
+    get(target, prop) {
+      if (prop in target) return target[prop];
+      return map.get(String(prop)) || "";
+    },
+    set(_target, prop, val) {
+      map.set(String(prop), String(val));
+      return true;
+    },
+  });
+}
+
+function createNoopChain() {
+  const fn = () => proxy;
+  const proxy = new Proxy(fn, {
+    get(_target, prop) {
+      if (prop === "isValid") return () => true;
+      if (prop === "then") return undefined;
+      if (prop === Symbol.toPrimitive) return () => "";
+      if (prop === "getLatLng") return () => ({ lat: 35.0, lng: 135.7 });
+      if (prop === "getBounds") return () => ({ isValid: () => true, getNorthEast: () => ({ lat: 36, lng: 136 }), getSouthWest: () => ({ lat: 34, lng: 134 }), pad() { return this; } });
+      if (prop === "getCenter") return () => ({ lat: 35.0, lng: 135.7 });
+      if (prop === "getZoom") return () => 12;
+      if (prop === "hasLayer") return () => false;
+      if (prop === "eachLayer") return () => {};
+      if (prop === "getLayers") return () => [];
+      if (prop === "length") return 0;
+      return proxy;
+    },
+    apply() { return proxy; },
+    construct() { return proxy; },
+  });
+  return proxy;
+}
+
+function createElementStub(tag = "div", id = "") {
+  const listeners = new Map();
+  const attrs = new Map();
+  const children = [];
+  const options = [];
+  const el = {
+    tagName: String(tag).toUpperCase(),
+    id: String(id || ""),
+    value: "",
+    checked: false,
+    disabled: false,
+    selected: false,
+    hidden: false,
+    open: false,
+    innerHTML: "",
+    textContent: "",
+    innerText: "",
+    title: "",
+    placeholder: "",
+    href: "",
+    src: "",
+    type: "",
+    name: "",
+    _className: "",
+    dataset: {},
+    style: makeStyleProxy(),
+    children,
+    options,
+    files: [],
+    selectedIndex: 0,
+    parentElement: null,
+    parentNode: null,
+    firstChild: null,
+    lastChild: null,
+    nextSibling: null,
+    offsetWidth: 320,
+    offsetHeight: 40,
+    scrollTop: 0,
+    scrollHeight: 400,
+    clientWidth: 320,
+    clientHeight: 640,
+    get className() { return this._className; },
+    set className(v) { this._className = String(v || ""); },
+    appendChild(child) {
+      if (child) {
+        child.parentElement = this;
+        child.parentNode = this;
+        children.push(child);
+        if (child.tagName === "OPTION") options.push(child);
+        this.firstChild = children[0];
+        this.lastChild = children[children.length - 1];
+      }
+      return child;
+    },
+    append(...nodes) { nodes.forEach(n => this.appendChild(n)); },
+    prepend(child) { children.unshift(child); },
+    removeChild(child) {
+      const i = children.indexOf(child);
+      if (i >= 0) children.splice(i, 1);
+      return child;
+    },
+    remove() {},
+    replaceChildren(...nodes) { children.length = 0; options.length = 0; this.append(...nodes); },
+    insertBefore(n) { return this.appendChild(n); },
+    insertAdjacentHTML() {},
+    setAttribute(k, v) { attrs.set(String(k), String(v)); if (k === "value") this.value = String(v); },
+    getAttribute(k) { return attrs.has(String(k)) ? attrs.get(String(k)) : null; },
+    removeAttribute(k) { attrs.delete(String(k)); },
+    hasAttribute(k) { return attrs.has(String(k)); },
+    addEventListener(type, fn) {
+      if (!listeners.has(type)) listeners.set(type, []);
+      listeners.get(type).push(fn);
+    },
+    removeEventListener() {},
+    dispatchEvent(ev) {
+      const arr = listeners.get(ev?.type) || [];
+      arr.forEach(fn => { try { fn(ev); } catch {} });
+      return true;
+    },
+    querySelector() { return createElementStub("div"); },
+    querySelectorAll() { return []; },
+    getElementsByTagName() { return []; },
+    closest() { return null; },
+    contains() { return false; },
+    matches() { return false; },
+    focus() {},
+    blur() {},
+    click() { if (typeof this.onclick === "function") this.onclick({ target: this, preventDefault() {}, stopPropagation() {} }); },
+    select() {},
+    scrollIntoView() {},
+    scrollTo() {},
+    getBoundingClientRect() { return { top: 0, left: 0, right: 320, bottom: 40, width: 320, height: 40, x: 0, y: 0 }; },
+    getContext() {
+      return new Proxy({}, { get: (_t, p) => (p === "measureText" ? () => ({ width: 50 }) : (p === "createLinearGradient" || p === "createRadialGradient" ? () => ({ addColorStop() {} }) : () => {})) });
+    },
+    cloneNode() { return createElementStub(tag, id); },
+  };
+  el.classList = makeClassList(el);
+  return el;
+}
+
+function makeStorage() {
+  const m = new Map();
+  return {
+    getItem: k => (m.has(String(k)) ? m.get(String(k)) : null),
+    setItem: (k, v) => { m.set(String(k), String(v)); },
+    removeItem: k => { m.delete(String(k)); },
+    clear: () => { m.clear(); },
+    key: i => Array.from(m.keys())[i] ?? null,
+    get length() { return m.size; },
+  };
+}
+
+function extractInlineMainScript(html) {
+  const marker = "<script>";
+  const startIdx = html.lastIndexOf(marker);
+  assert(startIdx >= 0, "Could not find main inline <script> in web/index.html");
+  const endIdx = html.indexOf("</script>", startIdx);
+  assert(endIdx > startIdx, "Could not find closing </script> for main inline script");
+  return html.slice(startIdx + marker.length, endIdx);
+}
+
+function extractScriptSrcs(html) {
+  const srcs = [];
+  const re = /<script\s+src="\.\/([^"]+)"\s*><\/script>/g;
+  let m;
+  while ((m = re.exec(html)) !== null) {
+    srcs.push(m[1]);
+  }
+  return srcs;
+}
+
+function extractChangelog(mainScript) {
+  const m = /const CHANGELOG_ITEMS = (\[[\s\S]*?\n\s*\]);/.exec(mainScript);
+  assert(m, "Could not locate CHANGELOG_ITEMS in web/index.html");
+  return vm.runInNewContext(`(${m[1]})`);
+}
+
+async function run() {
+  const fatalErrors = [];
+  process.on("uncaughtException", err => {
+    const msg = String(err?.message || err);
+    if (!msg.includes("offline-test")) fatalErrors.push(`uncaughtException: ${msg}`);
+  });
+  process.on("unhandledRejection", err => {
+    const msg = String(err?.message || err);
+    if (!msg.includes("offline-test")) fatalErrors.push(`unhandledRejection: ${msg}`);
+  });
+
+  // ============================================================
+  // A. Static Checks
+  // ============================================================
+  const workerSrc = readUtf8("src/worker.js");
+  const indexHtml = readUtf8("web/index.html");
+  const swSrc = readUtf8("web/sw.js");
+  const verMatch = /const CACHE_VERSION = "v(\d+)";/.exec(workerSrc);
+  assert(verMatch, "Missing CACHE_VERSION = \"vN\" in src/worker.js");
+  const verNum = Number(verMatch[1]);
+  const verTag = `v${verNum}`;
+
+  const featureFiles = listFiles("web/features", ".js");
+  const scriptFiles = listFiles("scripts", ".mjs");
+  const syntaxTargets = [
+    ...featureFiles,
+    "web/sw.js",
+    "web/places_data.js",
+    "web/pilgrimage_data.js",
+    "src/worker.js",
+    "src/seo_catalog.js",
+    ...scriptFiles,
+  ].filter(f => fs.existsSync(path.join(ROOT, f)));
+
+  for (const rel of syntaxTargets) {
+    checkJsSyntax(rel, path.join(ROOT, rel));
+  }
+
+  const mainScript = extractInlineMainScript(indexHtml);
+  const tmpMain = path.join(os.tmpdir(), `jpgo_verify_inline_${process.pid}.js`);
+  fs.writeFileSync(tmpMain, mainScript, "utf8");
+  try {
+    checkJsSyntax("web/index.html<inline>", tmpMain);
+  } finally {
+    try { fs.unlinkSync(tmpMain); } catch {}
+  }
+
+  // Version parity across worker.js, index.html, sw.js
+  const versionedScriptMatches = indexHtml.match(new RegExp(`<script\\s+src="\\./[^"]*\\?v=${verNum}"`, "g")) || [];
+  const expectedVersionedCount = featureFiles.length + 2;
+  assert(
+    versionedScriptMatches.length === expectedVersionedCount,
+    `Expected ${expectedVersionedCount} ?v=${verNum} script tags in web/index.html, got ${versionedScriptMatches.length}`
+  );
+  assert(swSrc.includes(`jpgo-map-app-${verTag}`), `web/sw.js missing jpgo-map-app-${verTag}`);
+  const swVerMatches = swSrc.match(new RegExp(`\\?v=${verNum}\\b`, "g")) || [];
+  assert(
+    swVerMatches.length === expectedVersionedCount,
+    `Expected ${expectedVersionedCount} ?v=${verNum} entries in web/sw.js, got ${swVerMatches.length}`
+  );
+
+  // No stale ?v= on actual asset/script references (other than icon*?v=10 and current verNum)
+  for (const [name, content] of [["web/index.html", indexHtml], ["web/sw.js", swSrc], ["src/worker.js", workerSrc]]) {
+    const re = /(\.\/[A-Za-z0-9_./-]+)\?v=(\d+)/g;
+    let m;
+    while ((m = re.exec(content)) !== null) {
+      const target = m[1];
+      const n = Number(m[2]);
+      if (target.includes("icon") && n === 10) continue;
+      assert(n === verNum, `Stale version ?v=${n} on ${target} in ${name} (expected v=${verNum})`);
+    }
+  }
+
+  // Every web/features/*.js must be referenced in both index.html and sw.js
+  for (const rel of featureFiles) {
+    const base = path.basename(rel);
+    assert(indexHtml.includes(`./features/${base}?v=${verNum}`), `Feature ${base} not referenced in web/index.html`);
+    assert(swSrc.includes(`./features/${base}?v=${verNum}`), `Feature ${base} not referenced in web/sw.js`);
+  }
+
+  // Vendor self-hosting enforcement (strict from v50+)
+  const requiredVendorAssets = [
+    "web/vendor/leaflet/leaflet.js",
+    "web/vendor/leaflet/leaflet.css",
+    "web/vendor/markercluster/leaflet.markercluster.js",
+    "web/vendor/markercluster/MarkerCluster.css",
+    "web/vendor/markercluster/MarkerCluster.Default.css",
+    "web/vendor/leaflet-heat/leaflet-heat.js",
+  ];
+  if (verNum >= 50) {
+    assert(!indexHtml.includes("unpkg.com"), "web/index.html must not reference unpkg.com in v50+");
+    for (const v of requiredVendorAssets) {
+      const full = path.join(ROOT, v);
+      assert(fs.existsSync(full) && fs.statSync(full).size > 200, `Missing or tiny vendor asset: ${v}`);
+      const swRef = "./" + v.replace(/^web\//, "");
+      assert(swSrc.includes(swRef), `Vendor asset ${swRef} missing from web/sw.js CORE_ASSETS`);
+    }
+  }
+
+  // Changelog check
+  const changelog = extractChangelog(mainScript);
+  assert(Array.isArray(changelog) && changelog.length > 0, "CHANGELOG_ITEMS is empty");
+  assert(changelog[0].v === verTag, `CHANGELOG_ITEMS[0].v is ${changelog[0].v}, expected ${verTag}`);
+  for (const langKey of ["zh", "en", "ja", "ko", "zh-CN"]) {
+    assert(typeof changelog[0][langKey] === "string" && changelog[0][langKey].trim().length > 10, `CHANGELOG_ITEMS[0].${langKey} missing/empty`);
+  }
+
+  // ============================================================
+  // B. Full Unmodified App Node VM Boot & Stress Test
+  // ============================================================
+  const elements = new Map();
+  const getOrCreateEl = id => {
+    const k = String(id || "");
+    if (!elements.has(k)) elements.set(k, createElementStub("div", k));
+    return elements.get(k);
+  };
+
+  let fetchCallCount = 0;
+  const docStub = {
+    body: createElementStub("body", "body"),
+    documentElement: createElementStub("html", "html"),
+    head: createElementStub("head", "head"),
+    visibilityState: "visible",
+    readyState: "complete",
+    title: "",
+    activeElement: null,
+    getElementById: id => getOrCreateEl(id),
+    querySelector: () => createElementStub("div"),
+    querySelectorAll: () => [],
+    getElementsByTagName: () => [],
+    createElement: tag => createElementStub(tag),
+    createTextNode: txt => ({ textContent: String(txt || "") }),
+    createDocumentFragment: () => createElementStub("fragment"),
+    addEventListener() {},
+    removeEventListener() {},
+    dispatchEvent() { return true; },
+    execCommand: () => true,
+  };
+
+  const windowListeners = new Map();
+  const ctx = {
+    console,
+    Math, Date, JSON, Object, Array, String, Number, Boolean, RegExp, Error, TypeError,
+    Map, Set, WeakMap, WeakSet, Promise, Symbol, Proxy, Reflect,
+    parseInt, parseFloat, isNaN, isFinite,
+    encodeURIComponent, decodeURIComponent, encodeURI, decodeURI,
+    escape, unescape, atob, btoa,
+    setTimeout, clearTimeout, setInterval, clearInterval,
+    queueMicrotask,
+    TextEncoder, TextDecoder, URL, URLSearchParams, Blob,
+    AbortController: globalThis.AbortController,
+    document: docStub,
+    localStorage: makeStorage(),
+    sessionStorage: makeStorage(),
+    history: { replaceState() {}, pushState() {} },
+    location: {
+      href: "vm://jpgo-test/",
+      origin: "vm://jpgo-test",
+      protocol: "vm:",
+      hostname: "jpgo-test",
+      pathname: "/",
+      search: "",
+      hash: "",
+      reload() {},
+    },
+    navigator: {
+      language: "zh-TW",
+      languages: ["zh-TW", "zh", "en"],
+      userAgent: "node-verify-all",
+      onLine: true,
+      clipboard: { writeText: async () => {} },
+      share: undefined,
+      canShare: undefined,
+      serviceWorker: undefined,
+      geolocation: undefined,
+    },
+    matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }),
+    requestAnimationFrame: () => 0,
+    cancelAnimationFrame: () => {},
+    requestIdleCallback: () => 0,
+    cancelIdleCallback: () => {},
+    innerWidth: 1280,
+    innerHeight: 800,
+    devicePixelRatio: 1,
+    Image: class { set src(_v) {} },
+    Audio: class { play() { return Promise.resolve(); } pause() {} addEventListener() {} },
+    AudioContext: undefined,
+    webkitAudioContext: undefined,
+    speechSynthesis: { cancel() {}, speak() {}, getVoices: () => [] },
+    SpeechSynthesisUtterance: class { constructor(t) { this.text = t; } },
+    Event: class { constructor(t) { this.type = t; } },
+    CustomEvent: class { constructor(t, o) { this.type = t; this.detail = o?.detail; } },
+    fetch: () => { fetchCallCount++; return Promise.reject(new Error("offline-test")); },
+    addEventListener: (type, fn) => {
+      if (!windowListeners.has(type)) windowListeners.set(type, []);
+      windowListeners.get(type).push(fn);
+    },
+    removeEventListener: () => {},
+    dispatchEvent: (ev) => {
+      const arr = windowListeners.get(ev?.type) || [];
+      arr.forEach(fn => { try { fn(ev); } catch {} });
+      return true;
+    },
+    open: () => null,
+    alert: () => {},
+    confirm: () => true,
+    prompt: () => null,
+    scrollTo: () => {},
+    getComputedStyle: () => ({ getPropertyValue: () => "" }),
+    L: createNoopChain(),
+    crypto: globalThis.crypto,
+    performance: { now: () => Date.now() },
+    MutationObserver: class { observe() {} disconnect() {} },
+    ResizeObserver: class { observe() {} disconnect() {} },
+    IntersectionObserver: class { observe() {} disconnect() {} },
+  };
+  ctx.window = ctx;
+  ctx.self = ctx;
+  ctx.globalThis = ctx;
+
+  vm.createContext(ctx);
+
+  // Load scripts in exact index.html order (skip vendor scripts)
+  const localScripts = extractScriptSrcs(indexHtml).filter(s => !s.startsWith("vendor/"));
+  assert(localScripts.length === expectedVersionedCount, `Unexpected local script count in index.html: ${localScripts.length}`);
+  for (const s of localScripts) {
+    const cleanRel = "web/" + s.split("?")[0];
+    vm.runInContext(readUtf8(cleanRel), ctx, { filename: cleanRel });
+  }
+  vm.runInContext(mainScript, ctx, { filename: "web/index.html<inline>" });
+
+  const app = ctx.JPGO_APP;
+  assert(app && Array.isArray(app.PLACES), "JPGO_APP not initialized");
+  assert(app.PLACES.length === 3714, `Expected 3714 places, got ${app.PLACES.length}`);
+
+  // 5-way I18N key parity
+  const i18nObj = vm.runInContext("I18N", ctx);
+  const langs = ["zh", "zh-CN", "en", "ja", "ko"];
+  const zhKeys = Object.keys(i18nObj.zh).sort();
+  for (const lk of langs) {
+    assert(i18nObj[lk], `Missing I18N.${lk}`);
+    const k = Object.keys(i18nObj[lk]).sort();
+    const missing = zhKeys.filter(x => !(x in i18nObj[lk]));
+    const extra = k.filter(x => !(x in i18nObj.zh));
+    assert(missing.length === 0, `I18N.${lk} missing keys: ${missing.join(", ")}`);
+    assert(extra.length === 0, `I18N.${lk} extra keys: ${extra.join(", ")}`);
+  }
+
+  // Stress test: 5 languages × paces × days × modes
+  const paces = [1, 2, 4, 6, 8, 10, 15, 20, 30];
+  const dayCounts = [1, 3, 15];
+  const modes = ["drive", "pass"];
+  let comboCount = 0;
+
+  getOrCreateEl("planAreaSelect").value = "pref:京都府";
+  getOrCreateEl("planStyleSelect").value = "sights_food";
+  getOrCreateEl("planRouteModeSelect").value = "driving";
+  getOrCreateEl("planArriveAirportSelect").value = "auto";
+  getOrCreateEl("planDepartAirportSelect").value = "same";
+
+  for (const lk of langs) {
+    vm.runInContext(`applyLanguage(${JSON.stringify(lk)}, false, false, false)`, ctx);
+    for (const mode of modes) {
+      app.state.planTravelMode = mode;
+      app.state.planSource = "area";
+      for (const days of dayCounts) {
+        getOrCreateEl("planDaysSelect").value = String(days);
+        for (const pace of paces) {
+          getOrCreateEl("planPaceSelect").value = String(pace);
+          const ok = app.generateTripPlan();
+          assert(ok === true, `generateTripPlan failed for lang=${lk}, mode=${mode}, days=${days}, pace=${pace}`);
+          assert(app.state.plan && app.state.plan.days.length >= 1, "Empty plan days");
+          const html = getOrCreateEl("planDaysContainer").innerHTML;
+          assert(html.includes("plan-day-card"), `Missing plan-day-card for lang=${lk}, mode=${mode}, days=${days}, pace=${pace}`);
+          comboCount++;
+        }
+      }
+    }
+  }
+
+  // Check hotel & ramen detail sheets + renderPlanUI
+  vm.runInContext(`applyLanguage("zh", false, false, false)`, ctx);
+  const hotel = app.PLACES.find(p => p.cat === "溫泉・住宿飯店") || app.PLACES[0];
+  const ramen = app.PLACES.find(p => p.cat === "拉麵・麵類") || app.PLACES[1];
+  assert(hotel && ramen, "Could not find hotel/ramen sample places");
+  ctx.focusPlaceById(hotel.id);
+  ctx.focusPlaceById(ramen.id);
+  app.renderPlanUI();
+
+  // ============================================================
+  // C. v50+ Feature & Worker Route Checks
+  // ============================================================
+  let v50Stats = null;
+  if (verNum >= 50) {
+    // Error beacon must NOT call fetch under vm: protocol
+    const fetchesBeforeBeacon = fetchCallCount;
+    windowListeners.get("error")?.forEach(fn => fn({ message: "test-vm-err", filename: "test.js", lineno: 1, colno: 1 }));
+    assert(fetchCallCount === fetchesBeforeBeacon, "JpgoErrorBeacon must not call fetch when protocol is not http/https");
+
+    // Generate 3-day Kyoto plan with airport anchor and late arrival
+    getOrCreateEl("planAreaSelect").value = "pref:京都府";
+    getOrCreateEl("planDaysSelect").value = "3";
+    getOrCreateEl("planPaceSelect").value = "6";
+    getOrCreateEl("planArriveAirportSelect").value = "KIX";
+    getOrCreateEl("planDepartAirportSelect").value = "same";
+    app.state.planTravelMode = "pass";
+    app.state.planArriveTime = "16:00";
+    app.state.planDepartTime = "18:00";
+    app.generateTripPlan();
+
+    // JpgoHealth checks
+    assert(ctx.JpgoHealth && typeof ctx.JpgoHealth.analyze === "function", "JpgoHealth missing");
+    const hReport = ctx.JpgoHealth.analyze();
+    assert(Number.isFinite(hReport.score) && hReport.score >= 0 && hReport.score <= 100, `Bad health score: ${hReport.score}`);
+    assert(Array.isArray(hReport.issues), "Health issues not array");
+    ctx.JpgoHealth.openModal();
+    for (let i = 0; i < hReport.issues.length; i++) {
+      if (hReport.issues[i].fixable && hReport.issues[i].fix?.type !== "editTime") {
+        // Re-analyze first so index stays valid
+        const fresh = ctx.JpgoHealth.analyze();
+        const fixIdx = fresh.issues.findIndex(x => x.fixable && x.fix?.type !== "editTime");
+        if (fixIdx >= 0) ctx.JpgoHealth.fix(fixIdx);
+      }
+    }
+    ctx.JpgoHealth.fixAll();
+
+    // Re-generate fresh 3-day plan for smart swap test
+    app.generateTripPlan();
+    assert(ctx.JpgoSmartSwap && typeof ctx.JpgoSmartSwap.getCandidates === "function", "JpgoSmartSwap missing");
+    const usedBefore = new Set(app.state.plan.days.flat());
+    const oldFirstId = app.state.plan.days[0][0];
+    const cands = ctx.JpgoSmartSwap.getCandidates(0, 0);
+    assert(Array.isArray(cands) && cands.length > 0 && cands.length <= 5, `Bad swap candidate count: ${cands.length}`);
+    const candIds = new Set();
+    for (const c of cands) {
+      assert(!usedBefore.has(c.place.id), `Swap candidate ${c.place.id} already in plan`);
+      assert(!candIds.has(c.place.id), `Duplicate swap candidate ${c.place.id}`);
+      candIds.add(c.place.id);
+    }
+    ctx.JpgoSmartSwap.open(0, 0);
+    ctx.planReplaceStop(0, 0, cands[0].place.id);
+    assert(app.state.plan.days[0][0] === cands[0].place.id && app.state.plan.days[0][0] !== oldFirstId, "planReplaceStop did not update stop");
+
+    // JpgoLuggage checks
+    assert(ctx.JpgoLuggage && typeof ctx.JpgoLuggage.buildDayLuggageHtml === "function", "JpgoLuggage missing");
+    const stops0 = app.state.plan.days[0].map(id => app.placeById.get(id)).filter(Boolean);
+    const anchors0 = app.getDayStartEndAnchors(app.state.plan, 0);
+    const lugArriveHtml = ctx.JpgoLuggage.buildDayLuggageHtml({
+      dayIdx: 0, nDays: 3, stops: stops0,
+      startAnchor: anchors0.startAnchor || { kind: "airport", name: "KIX", lat: 34.4347, lng: 135.244 },
+      endAnchor: anchors0.endAnchor,
+    });
+    assert(lugArriveHtml.includes("luggage-gap-card"), "JpgoLuggage arrival card missing");
+    const lugMidHtml = ctx.JpgoLuggage.buildDayLuggageHtml({ dayIdx: 1, nDays: 3, stops: stops0, startAnchor: { kind: "stay" }, endAnchor: { kind: "stay" } });
+    assert(lugMidHtml === "", "JpgoLuggage should return empty on middle stay day");
+
+    // Live HUD localized 14 phrase cards across 5 languages
+    assert(ctx.JpgoLiveHud, "JpgoLiveHud missing");
+    for (const lk of langs) {
+      vm.runInContext(`applyLanguage(${JSON.stringify(lk)}, false, false, false)`, ctx);
+      ctx.JpgoLiveHud.open();
+      ctx.JpgoLiveHud.setTab("phrase");
+      const bodyHtml = getOrCreateEl("jpgoFeatureModalBody").innerHTML;
+      assert(bodyHtml.includes("hud-phrase-pills"), `Phrase pills missing in ${lk}`);
+      const pillCount = (bodyHtml.match(/pickPhrase\(\d+\)/g) || []).length;
+      assert(pillCount === 14, `Expected 14 phrase cards in ${lk}, got ${pillCount}`);
+      if (lk === "en") assert(bodyHtml.includes("Restroom") || bodyHtml.includes("Wait"), "EN phrase card labels not localized");
+      if (lk === "ko") assert(bodyHtml.includes("화장실") || bodyHtml.includes("대기"), "KO phrase card labels not localized");
+    }
+
+    // Worker direct import check
+    const workerMod = await import(pathToFileURL(path.join(ROOT, "src/worker.js")).href);
+    const worker = workerMod.default;
+    const mockEnv = { ASSETS: { fetch: async () => new Response("ok", { status: 200 }) } };
+
+    const healthRes = await worker.fetch(new Request("https://jpgo.test/api/health"), mockEnv, {});
+    const healthJson = await healthRes.json();
+    assert(healthRes.status === 200 && healthJson.version === verTag, `Worker health failed: ${JSON.stringify(healthJson)}`);
+    assert(Array.isArray(healthJson.endpoints) && healthJson.endpoints.includes("/api/client-error"), "Worker endpoints missing /api/client-error");
+
+    const optRes = await worker.fetch(new Request("https://jpgo.test/api/client-error", { method: "OPTIONS" }), mockEnv, {});
+    assert(optRes.status === 204, `OPTIONS /api/client-error returned ${optRes.status}`);
+
+    const origErr = console.error;
+    let loggedErr = false;
+    console.error = (...args) => { if (String(args[0] || "").includes("JPGO_CLIENT_ERROR")) loggedErr = true; };
+    const errRes = await worker.fetch(new Request("https://jpgo.test/api/client-error", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "CF-Connecting-IP": "127.0.0.1" },
+      body: JSON.stringify({ v: verTag, kind: "error", msg: "verify test", src: "test.js", line: 42, col: 7, lang: "zh", path: "/", ua: "node" }),
+    }), mockEnv, {});
+    console.error = origErr;
+    const errJson = await errRes.json();
+    assert(errRes.status === 200 && errJson.ok === true && loggedErr, "POST /api/client-error failed");
+
+    v50Stats = {
+      healthScoreBefore: hReport.score,
+      healthIssueCount: hReport.issues.length,
+      swapCandidates: cands.length,
+      phraseCards: 14,
+      workerClientErrorOk: true,
+    };
+  }
+
+  assert(fatalErrors.length === 0, `Fatal async errors:\n${fatalErrors.join("\n")}`);
+
+  const summary = {
+    version: verTag,
+    places: app.PLACES.length,
+    features: featureFiles.length,
+    i18nKeys: zhKeys.length,
+    i18nLangs: langs.length,
+    combosTested: comboCount,
+    v50: v50Stats,
+  };
+  console.log("VERIFY_ALL_PASSED " + JSON.stringify(summary));
+  process.exit(0);
+}
+
+run().catch(err => {
+  console.error("VERIFY_ALL_FAILED:", err?.stack || err);
+  process.exit(1);
+});

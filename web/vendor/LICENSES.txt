@@ -1,0 +1,16 @@
+Self-hosted third-party libraries for JPGO (offline-first PWA reliability)
+
+1. Leaflet 1.9.4
+   Source: https://unpkg.com/leaflet@1.9.4/dist/
+   License: BSD-2-Clause
+   Repository: https://github.com/Leaflet/Leaflet
+
+2. Leaflet.markercluster 1.5.3
+   Source: https://unpkg.com/leaflet.markercluster@1.5.3/dist/
+   License: MIT
+   Repository: https://github.com/Leaflet/Leaflet.markercluster
+
+3. Leaflet.heat 0.2.0
+   Source: https://unpkg.com/leaflet.heat@0.2.0/dist/
+   License: MIT
+   Repository: https://github.com/Leaflet/Leaflet.heat

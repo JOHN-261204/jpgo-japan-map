@@ -4,7 +4,7 @@ import { SEO_PREFS, SEO_CATS, SEO_COMBOS, SEO_TOTAL_PLACES } from "./seo_catalog
 // - KV namespace binding "JPGO_KV" (#23 webcal:// live calendar subscription feed)
 // - Worker secret "GITHUB_REPORT_TOKEN" (#39 automatic GitHub Issue creation for spot reports)
 // - Optional var "GITHUB_REPO" (default: "JOHN-261204/jpgo-japan-map")
-const CACHE_VERSION = "v49";
+const CACHE_VERSION = "v50";
 const MAX_BODY_BYTES = 20000;
 const MAX_CAL_BODY_BYTES = 65536;
 const DEFAULT_GITHUB_REPO = "JOHN-261204/jpgo-japan-map";
@@ -1224,6 +1224,27 @@ function handleSeoRoute(pathname, origin) {
   return null;
 }
 
+async function handleClientError(src, env, _ctx, request) {
+  const rl = await checkRateLimit(request, env, "client-error", 10, 30);
+  if (!rl.ok) {
+    return { ok: false, rateLimited: true, _status: 429 };
+  }
+  const clean = {
+    v: sanitizeText(src?.v, 8),
+    kind: sanitizeText(src?.kind, 16) || "error",
+    msg: sanitizeText(src?.msg, 200),
+    src: sanitizeText(src?.src, 80),
+    line: Number.isFinite(Number(src?.line)) ? Math.max(0, Math.round(Number(src.line))) : 0,
+    col: Number.isFinite(Number(src?.col)) ? Math.max(0, Math.round(Number(src.col))) : 0,
+    lang: sanitizeText(src?.lang, 8),
+    path: sanitizeText(src?.path, 80),
+    ua: sanitizeText(src?.ua, 120),
+    ts: Date.now(),
+  };
+  console.error("[JPGO_CLIENT_ERROR]", JSON.stringify(clean));
+  return { ok: true };
+}
+
 const POST_ROUTES = {
   "/api/trip-summary": handleTripSummary,
   "/api/place-tip": handlePlaceTip,
@@ -1238,6 +1259,7 @@ const POST_ROUTES = {
   "/api/submit-spot": handleSubmitSpot,
   "/api/plaza": handlePlazaPublish,
   "/api/plaza-vote": handlePlazaVote,
+  "/api/client-error": handleClientError,
 };
 
 export default {

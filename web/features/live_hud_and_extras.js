@@ -265,12 +265,132 @@
   // 🚨 #4 Live Japan Tactical HUD (GPS + Queue Swap + Rain Rescue + Voice Phrase Card)
   // ============================================================
   const SURVIVAL_PHRASES = [
-    { key: "wait", label: "候位人數", ja: "2名です。待ち時間はどのくらいですか？", romaji: "Ni-mei desu. Machi-jikan wa dono kurai desu ka?", zh: "我們兩位，請問大概要等多久？" },
-    { key: "allergy", label: "不吃生食／過敏", ja: "生ものが食べられません。火を通したものをお願いします。", romaji: "Namamono ga taberaremasen. Hi o tōshita mono o onegaishimasu.", zh: "我不吃生食，請幫忙做成全熟的。" },
-    { key: "luggage", label: "寄放行李", ja: "チェックイン前に荷物を預かってもらえますか？", romaji: "Chekku-in mae ni nimotsu o azukatte moraemasu ka?", zh: "請問入住前可以先寄放行李嗎？" },
-    { key: "split", label: "分開結帳", ja: "別々にお会計をお願いします。", romaji: "Betsubetsu ni okaikei o onegaishimasu.", zh: "不好意思，我們想分開結帳。" },
-    { key: "taxfree", label: "免稅退稅", ja: "免税手続きはできますか？パスポートを持っています。", romaji: "Menzei tetsuzuki wa dekimasu ka? Pasupōto o motte imasu.", zh: "請問可以辦免稅嗎？我有帶護照。" },
-    { key: "recommend", label: "推薦招牌", ja: "一番おすすめのメニューは何ですか？", romaji: "Ichiban osusume no menyū wa nan desu ka?", zh: "請問店裡最推薦哪一道招牌？" },
+    {
+      key: "wait",
+      label: "候位人數",
+      labels: { zh: "候位人數", "zh-CN": "候位人数", en: "Wait time", ja: "待ち時間", ko: "대기 시간" },
+      ja: "2名です。待ち時間はどのくらいですか？",
+      romaji: "Ni-mei desu. Machi-jikan wa dono kurai desu ka?",
+      zh: "我們兩位，請問大概要等多久？",
+      tr: { zh: "我們兩位，請問大概要等多久？", "zh-CN": "我们两位，请问大概要等多久？", en: "Party of two. How long is the wait?", ko: "2명입니다. 대기 시간이 얼마나 걸릴까요?" },
+    },
+    {
+      key: "allergy",
+      label: "不吃生食／過敏",
+      labels: { zh: "不吃生食／過敏", "zh-CN": "不吃生食／过敏", en: "No raw food", ja: "生ものNG", ko: "날것 불가" },
+      ja: "生ものが食べられません。火を通したものをお願いします。",
+      romaji: "Namamono ga taberaremasen. Hi o tōshita mono o onegaishimasu.",
+      zh: "我不吃生食，請幫忙做成全熟的。",
+      tr: { zh: "我不吃生食，請幫忙做成全熟的。", "zh-CN": "我不吃生食，请帮忙做成全熟的。", en: "I cannot eat raw food. Could you please cook it thoroughly?", ko: "날것을 못 먹습니다. 익힌 것으로 부탁드립니다." },
+    },
+    {
+      key: "luggage",
+      label: "寄放行李",
+      labels: { zh: "寄放行李", "zh-CN": "寄存行李", en: "Store luggage", ja: "荷物預かり", ko: "짐 보관" },
+      ja: "チェックイン前に荷物を預かってもらえますか？",
+      romaji: "Chekku-in mae ni nimotsu o azukatte moraemasu ka?",
+      zh: "請問入住前可以先寄放行李嗎？",
+      tr: { zh: "請問入住前可以先寄放行李嗎？", "zh-CN": "请问入住前可以先寄存行李吗？", en: "Could I store my luggage before check-in?", ko: "체크인 전에 짐을 맡길 수 있을까요?" },
+    },
+    {
+      key: "split",
+      label: "分開結帳",
+      labels: { zh: "分開結帳", "zh-CN": "分开结账", en: "Split bill", ja: "別会計", ko: "따로 계산" },
+      ja: "別々にお会計をお願いします。",
+      romaji: "Betsubetsu ni okaikei o onegaishimasu.",
+      zh: "不好意思，我們想分開結帳。",
+      tr: { zh: "不好意思，我們想分開結帳。", "zh-CN": "不好意思，我们想分开结账。", en: "Could we pay separately, please?", ko: "따로 계산해 주세요." },
+    },
+    {
+      key: "taxfree",
+      label: "免稅退稅",
+      labels: { zh: "免稅退稅", "zh-CN": "免税退税", en: "Tax-free", ja: "免税手続き", ko: "면세 신청" },
+      ja: "免税手続きはできますか？パスポートを持っています。",
+      romaji: "Menzei tetsuzuki wa dekimasu ka? Pasupōto o motte imasu.",
+      zh: "請問可以辦免稅嗎？我有帶護照。",
+      tr: { zh: "請問可以辦免稅嗎？我有帶護照。", "zh-CN": "请问可以办免税吗？我有带护照。", en: "Is tax-free available? I have my passport.", ko: "면세 처리가 가능한가요? 여권 가지고 있습니다." },
+    },
+    {
+      key: "recommend",
+      label: "推薦招牌",
+      labels: { zh: "推薦招牌", "zh-CN": "推荐招牌", en: "Recommend", ja: "おすすめ", ko: "메뉴 추천" },
+      ja: "一番おすすめのメニューは何ですか？",
+      romaji: "Ichiban osusume no menyū wa nan desu ka?",
+      zh: "請問店裡最推薦哪一道招牌？",
+      tr: { zh: "請問店裡最推薦哪一道招牌？", "zh-CN": "请问店里最推荐哪一道招牌？", en: "What is your most recommended dish?", ko: "가장 추천하는 메뉴가 무엇인가요?" },
+    },
+    {
+      key: "toilet",
+      label: "洗手間在哪",
+      labels: { zh: "洗手間在哪", "zh-CN": "洗手间在哪", en: "Restroom", ja: "トイレ", ko: "화장실 위치" },
+      ja: "トイレはどこですか？",
+      romaji: "Toire wa doko desu ka?",
+      zh: "請問洗手間在哪裡？",
+      tr: { zh: "請問洗手間在哪裡？", "zh-CN": "请问洗手间在哪里？", en: "Excuse me, where is the restroom?", ko: "화장실이 어디에 있나요?" },
+    },
+    {
+      key: "photo",
+      label: "幫忙拍照",
+      labels: { zh: "幫忙拍照", "zh-CN": "帮忙拍照", en: "Take a photo", ja: "写真撮影", ko: "사진 부탁" },
+      ja: "写真を撮っていただけますか？",
+      romaji: "Shashin o totte itadakemasu ka?",
+      zh: "不好意思，可以幫我們拍張照嗎？",
+      tr: { zh: "不好意思，可以幫我們拍張照嗎？", "zh-CN": "不好意思，可以帮我们拍张照吗？", en: "Could you please take a photo for us?", ko: "죄송하지만 사진 한 장 찍어 주실 수 있나요?" },
+    },
+    {
+      key: "card",
+      label: "可以刷卡嗎",
+      labels: { zh: "可以刷卡嗎", "zh-CN": "可以刷卡吗", en: "Credit card?", ja: "カード払い", ko: "카드 결제" },
+      ja: "カードで払えますか？",
+      romaji: "Kādo de haraemasu ka?",
+      zh: "請問可以刷信用卡嗎？",
+      tr: { zh: "請問可以刷信用卡嗎？", "zh-CN": "请问可以刷信用卡吗？", en: "Can I pay by credit card?", ko: "카드로 결제할 수 있나요?" },
+    },
+    {
+      key: "locker",
+      label: "附近置物櫃",
+      labels: { zh: "附近置物櫃", "zh-CN": "附近储物柜", en: "Coin locker", ja: "ロッカー", ko: "물품보관함" },
+      ja: "近くにコインロッカーはありますか？",
+      romaji: "Chikaku ni koin rokkā wa arimasu ka?",
+      zh: "請問附近有投幣式置物櫃嗎？",
+      tr: { zh: "請問附近有投幣式置物櫃嗎？", "zh-CN": "请问附近有投币式储物柜吗？", en: "Are there any coin lockers nearby?", ko: "근처에 코인락커가 있나요?" },
+    },
+    {
+      key: "taxi",
+      label: "計程車地址",
+      labels: { zh: "計程車地址", "zh-CN": "出租车地址", en: "Taxi address", ja: "タクシー", ko: "택시 주소" },
+      ja: "この住所までお願いします。",
+      romaji: "Kono jūsho made onegaishimasu.",
+      zh: "麻煩載我到這個地址。",
+      tr: { zh: "麻煩載我到這個地址。", "zh-CN": "麻烦载我到这个地址。", en: "Please take me to this address.", ko: "이 주소로 가 주세요." },
+    },
+    {
+      key: "lastTrain",
+      label: "末班車時間",
+      labels: { zh: "末班車時間", "zh-CN": "末班车时间", en: "Last train", ja: "終電時刻", ko: "막차 시간" },
+      ja: "終電は何時ですか？",
+      romaji: "Shūden wa nanji desu ka?",
+      zh: "請問末班車是幾點？",
+      tr: { zh: "請問末班車是幾點？", "zh-CN": "请问末班车是几点？", en: "What time is the last train?", ko: "막차가 몇 시인가요?" },
+    },
+    {
+      key: "lost",
+      label: "遺失物／交番",
+      labels: { zh: "遺失物／交番", "zh-CN": "遗失物／警亭", en: "Lost item", ja: "落とし物", ko: "분실물/파출소" },
+      ja: "落とし物をしました。交番はどこですか？",
+      romaji: "Otoshimono o shimashita. Kōban wa doko desu ka?",
+      zh: "我弄丟東西了，請問派出所（交番）在哪裡？",
+      tr: { zh: "我弄丟東西了，請問派出所（交番）在哪裡？", "zh-CN": "我弄丢东西了，请问派出所（交番）在哪里？", en: "I lost something. Where is the nearest police box (koban)?", ko: "물건을 잃어버렸습니다. 파출소(고반)가 어디인가요?" },
+    },
+    {
+      key: "receipt",
+      label: "索取收據",
+      labels: { zh: "索取收據", "zh-CN": "索取收据", en: "Receipt", ja: "領収書", ko: "영수증 요청" },
+      ja: "領収書をお願いします。",
+      romaji: "Ryōshūsho o onegaishimasu.",
+      zh: "麻煩給我收據。",
+      tr: { zh: "麻煩給我收據。", "zh-CN": "麻烦给我收据。", en: "Could I have a receipt, please?", ko: "영수증 부탁드립니다." },
+    },
   ];
 
   const hudState = { tab: "radar", gpsLat: null, gpsLng: null, isSimulated: true, phraseIdx: 0 };
@@ -387,17 +507,19 @@
           </div>
         </div>`).join("") || `<div class="hud-next-meta">附近 6km 暫無室內點</div>`}</div>`;
     } else if (hudState.tab === "phrase") {
+      const lang = app.getCurrentLang?.() || "zh";
       const ph = SURVIVAL_PHRASES[hudState.phraseIdx] || SURVIVAL_PHRASES[0];
+      const phTrans = lang === "ja" ? "" : (ph.tr?.[lang] || ph.zh);
       bodyHtml = `
         <div class="hud-phrase-pills">
-          ${SURVIVAL_PHRASES.map((x, idx) => `<button class="mini-btn ${idx === hudState.phraseIdx ? "on-starred" : ""}" type="button" onclick="window.JpgoLiveHud.pickPhrase(${idx})">${esc(x.label)}</button>`).join("")}
+          ${SURVIVAL_PHRASES.map((x, idx) => `<button class="mini-btn ${idx === hudState.phraseIdx ? "on-starred" : ""}" type="button" onclick="window.JpgoLiveHud.pickPhrase(${idx})">${esc(x.labels?.[lang] || x.label)}</button>`).join("")}
         </div>
         <div class="phrase-giant-card">
           <div class="phrase-giant-ja">${esc(ph.ja)}</div>
           <div class="phrase-giant-romaji">${esc(ph.romaji)}</div>
-          <div class="phrase-giant-zh">${esc(ph.zh)}</div>
-          <button class="btn btn-primary" type="button" style="width:100%;min-height:46px;font-size:15px;font-weight:900;margin-top:10px;" onclick="window.JpgoLiveHud.speak(${hudState.phraseIdx})">🔊 日語語音朗讀給店員聽</button>
-          <button class="btn" type="button" style="width:100%;margin-top:6px;" onclick="window.JpgoAccessDiet?.openModal?.('card')">🥗 切換過敏／飲食／無障礙日文卡 →</button>
+          ${phTrans ? `<div class="phrase-giant-zh">${esc(phTrans)}</div>` : ""}
+          <button class="btn btn-primary" type="button" style="width:100%;min-height:46px;font-size:15px;font-weight:900;margin-top:10px;" onclick="window.JpgoLiveHud.speak(${hudState.phraseIdx})">${esc(app.t?.("hudSpeakBtn") || "🔊 日語語音朗讀給店員聽")}</button>
+          <button class="btn" type="button" style="width:100%;margin-top:6px;" onclick="window.JpgoAccessDiet?.openModal?.('card')">${esc(app.t?.("hudAllergyCardBtn") || "🥗 切換過敏／飲食／無障礙日文卡 →")}</button>
         </div>
       `;
     } else if (hudState.tab === "emergency") {
@@ -418,7 +540,7 @@
           <button class="btn ${hudState.tab === "radar" ? "btn-primary" : ""}" type="button" onclick="window.JpgoLiveHud.setTab('radar')">🎯 下一站</button>
           <button class="btn ${hudState.tab === "queue" ? "btn-primary" : ""}" type="button" onclick="window.JpgoLiveHud.setTab('queue')">😵 排隊平替</button>
           <button class="btn ${hudState.tab === "rain" ? "btn-primary" : ""}" type="button" onclick="window.JpgoLiveHud.setTab('rain')">☔ 下雨避雨</button>
-          <button class="btn ${hudState.tab === "phrase" ? "btn-primary" : ""}" type="button" onclick="window.JpgoLiveHud.setTab('phrase')">🗣️ 日文救命卡</button>
+          <button class="btn ${hudState.tab === "phrase" ? "btn-primary" : ""}" type="button" onclick="window.JpgoLiveHud.setTab('phrase')">${esc(app.t?.("hudTabPhrase") || "🗣️ 日文救命卡")}</button>
           <button class="btn ${hudState.tab === "emergency" ? "btn-primary" : ""}" type="button" onclick="window.JpgoLiveHud.setTab('emergency')">🆘 緊急求助</button>
           <button class="btn" type="button" onclick="window.JpgoTaxFx?.openModal?.()">💴 退稅匯率</button>
         </div>

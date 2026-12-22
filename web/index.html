@@ -15,15 +15,14 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="JPGO地圖" />
   <meta name="theme-color" id="metaThemeColor" content="#f8fafc" />
-  <link rel="preconnect" href="https://unpkg.com" crossorigin />
   <link rel="preconnect" href="https://tile.openstreetmap.org" crossorigin />
   <link rel="preconnect" href="https://a.basemaps.cartocdn.com" crossorigin />
   <link rel="dns-prefetch" href="https://router.project-osrm.org" />
   <link rel="dns-prefetch" href="https://api.open-meteo.com" />
   <link rel="dns-prefetch" href="https://api.p2pquake.net" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+  <link rel="stylesheet" href="./vendor/leaflet/leaflet.css" />
+  <link rel="stylesheet" href="./vendor/markercluster/MarkerCluster.css" />
+  <link rel="stylesheet" href="./vendor/markercluster/MarkerCluster.Default.css" />
   <style>
     :root {
       --bg: #f1f5f9;
@@ -3310,6 +3309,82 @@
       margin-bottom: 6px;
     }
     [data-theme="dark"] .flight-note-banner { color: #7dd3fc; }
+    .luggage-gap-card {
+      padding: 6px 9px;
+      border-radius: 8px;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      font-size: 11px;
+      color: #92400e;
+      margin-bottom: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    [data-theme="dark"] .luggage-gap-card { color: #fcd34d; }
+    .luggage-gap-title { font-weight: 800; font-size: 11.5px; }
+    .luggage-gap-sec { display: flex; flex-direction: column; gap: 4px; }
+    .luggage-gap-text { line-height: 1.4; }
+    .luggage-gap-links { display: flex; flex-wrap: wrap; gap: 5px; }
+    .health-score-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .health-score-num { font-size: 36px; font-weight: 900; line-height: 1; }
+    .health-score-meta { flex: 1; min-width: 110px; }
+    .health-score-lbl { font-size: 13px; font-weight: 800; }
+    .health-score-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .health-day-group { display: flex; flex-direction: column; gap: 6px; }
+    .health-day-title { font-size: 12px; font-weight: 800; color: var(--text-muted); padding: 2px 2px 0; }
+    .health-issue-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 12px;
+    }
+    .health-issue-row.sev-high { border-left: 4px solid #ef4444; }
+    .health-issue-row.sev-med { border-left: 4px solid #f59e0b; }
+    .health-issue-row.sev-low { border-left: 4px solid #3b82f6; }
+    .health-issue-text { flex: 1; line-height: 1.4; }
+    .health-fix-btn { flex-shrink: 0; font-weight: 800; }
+    .health-empty-ok {
+      padding: 14px;
+      border-radius: 10px;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #065f46;
+      font-weight: 700;
+      font-size: 12.5px;
+      text-align: center;
+    }
+    [data-theme="dark"] .health-empty-ok { color: #6ee7b7; }
+    .swap-cand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .swap-cand-main { flex: 1; min-width: 0; }
+    .swap-cand-name { font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .swap-cand-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; line-height: 1.35; }
+    .swap-hrs-ok { color: #059669; font-weight: 700; }
+    [data-theme="dark"] .swap-hrs-ok { color: #34d399; }
+    .swap-hrs-unk { color: var(--text-muted); }
     .import-tab-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     .import-results-box { padding: 10px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 7px; }
     .import-res-item { display: flex; justify-content: space-between; font-size: 12px; padding: 3px 0; border-bottom: 1px dashed var(--border); }
@@ -3970,6 +4045,7 @@
               <button class="btn" id="btnClearPlan" type="button" data-i18n="btnClearPlan">🗑️ 清除</button>
             </div>
             <div class="plan-toolkit-bar" id="planToolkitBar">
+              <button class="mini-btn" id="btnOpenHealthCheck" type="button" data-i18n="btnOpenHealthCheck">🩺 行程健檢</button>
               <button class="mini-btn" id="btnOpenPacking" type="button" data-i18n="btnOpenPacking">🧳 行李清單</button>
               <button class="mini-btn" id="btnOpenPrintOffline" type="button" data-i18n="btnOpenPrintOffline">📄 列印/離線檔</button>
               <button class="mini-btn" id="btnOpenBudget" type="button" data-i18n="btnOpenBudget">💰 預算試算</button>
@@ -4144,26 +4220,27 @@
   <!-- v42 Printable A4 Booklet Mount -->
   <div id="jpgoPrintRoot" class="jpgo-print-root" aria-hidden="true"></div>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
-  <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
-  <script src="./places_data.js?v=49"></script>
-  <script src="./pilgrimage_data.js?v=49"></script>
-  <script src="./features/jp_pref_svg.js?v=49"></script>
-  <script src="./features/osm_hours_pass_roi.js?v=49"></script>
-  <script src="./features/poster_qr.js?v=49"></script>
-  <script src="./features/live_hud_and_extras.js?v=49"></script>
-  <script src="./features/quiz_wrapped.js?v=49"></script>
-  <script src="./features/season_astro_dice.js?v=49"></script>
-  <script src="./features/flight_hp_multiday.js?v=49"></script>
-  <script src="./features/import_templates.js?v=49"></script>
-  <script src="./features/weather_quake_safety.js?v=49"></script>
-  <script src="./features/packing_print_budget.js?v=49"></script>
-  <script src="./features/photo_replay_badges.js?v=49"></script>
-  <script src="./features/group_diet_access.js?v=49"></script>
-  <script src="./features/i18n_ko_zhcn.js?v=49"></script>
-  <script src="./features/embed_integrations.js?v=49"></script>
-  <script src="./features/community_submit.js?v=49"></script>
+  <script src="./vendor/leaflet/leaflet.js"></script>
+  <script src="./vendor/markercluster/leaflet.markercluster.js"></script>
+  <script src="./vendor/leaflet-heat/leaflet-heat.js"></script>
+  <script src="./places_data.js?v=50"></script>
+  <script src="./pilgrimage_data.js?v=50"></script>
+  <script src="./features/trip_doctor.js?v=50"></script>
+  <script src="./features/jp_pref_svg.js?v=50"></script>
+  <script src="./features/osm_hours_pass_roi.js?v=50"></script>
+  <script src="./features/poster_qr.js?v=50"></script>
+  <script src="./features/live_hud_and_extras.js?v=50"></script>
+  <script src="./features/quiz_wrapped.js?v=50"></script>
+  <script src="./features/season_astro_dice.js?v=50"></script>
+  <script src="./features/flight_hp_multiday.js?v=50"></script>
+  <script src="./features/import_templates.js?v=50"></script>
+  <script src="./features/weather_quake_safety.js?v=50"></script>
+  <script src="./features/packing_print_budget.js?v=50"></script>
+  <script src="./features/photo_replay_badges.js?v=50"></script>
+  <script src="./features/group_diet_access.js?v=50"></script>
+  <script src="./features/i18n_ko_zhcn.js?v=50"></script>
+  <script src="./features/embed_integrations.js?v=50"></script>
+  <script src="./features/community_submit.js?v=50"></script>
   <script>
     // ============================================================
     // ✨ 網站基本設定（在 GitHub 網頁版直接編輯這裡，存檔即自動更新網站）
@@ -4221,6 +4298,7 @@
     // 📝 版本更新日誌（精簡紀錄 v1 ~ 最新版，每次更新新增一行即可）
     // ============================================================
     const CHANGELOG_ITEMS = [
+      { v: "v50", zh: "🛠️ 零成本防雷＋現場求生大進化（維護者爆肝打造 7 大硬核升級）：① 🩺 全新「行程健檢報告」（自動掃描 6 大地雷：公休／非營業時間衝突、沒排午餐、路線折返、單日過載、Day 1 晚到塞太滿、末班車風險，紅黃綠燈 0–100 分評級＋單項一鍵修復與「全部修好」）；② 🔀 智慧「附近備胎挑選器」（每站 🔀 升級成半徑漸進擴大搜尋，排除已用點與非營業衝突、顯示步行分鐘與分類權重，仍保留隨機換一個）；③ 🧳 頭尾日「行李空窗決策卡」（機場進出日自動顯示置物櫃搜尋與 ecbo cloak 連結）；④ 🗣️ Live HUD 日文救命卡從 6 句暴增至 14 句並補齊 5 大語系翻譯（繁／簡／英／日／韓，新增廁所、拍照、刷卡、置物櫃、計程車、末班車、遺失物、收據）；⑤ 📡 自建免金鑰前端錯誤回報信標（POST /api/client-error，去重限流、零個資，第一時間抓出靜默崩潰）；⑥ 📴 Leaflet／MarkerCluster／Leaflet-Heat 全面自託管至 web/vendor/，告別外部 CDN 斷線、實現真離線開圖；⑦ 🧪 新增常駐自動化回歸測試 scripts/verify_all.mjs（語法＋版本同步＋5 語系對齊＋270 組全站無修改 VM 壓測＋Worker 路由實測），守護每次上線零翻車！", en: "🛠️ v50 Zero-Cost Reliability & Field Survival Upgrade (7 Major Additions): (1) 🩺 Trip Health Check (6 rules: opening-hours conflicts, missing lunch, route zigzag, day overload, late Day 1 arrival & last-train risk; 0–100 traffic-light score with 1-tap & Fix-All); (2) 🔀 Smart Nearby Swap Picker (progressive radius search, excludes used/closed spots, shows walk minutes, plus random fallback); (3) 🧳 Arrival/Departure Luggage Gap Cards (coin locker map search & ecbo cloak links); (4) 🗣️ Expanded Live HUD Japanese phrase cards from 6 → 14 with full 5-language localization; (5) 📡 Keyless Client Error Beacon (POST /api/client-error, deduped, rate-limited, zero PII); (6) 📴 Self-hosted Leaflet, MarkerCluster & Leaflet-Heat in web/vendor/ for true offline resilience; (7) 🧪 Permanent zero-dep scripts/verify_all.mjs regression suite (syntax, version parity, 5-lang I18N parity, 270 full-app VM combos & Worker route checks)!", ja: "🛠️ v50 ゼロコスト信頼性＆現地サバイバル強化（7大アップデート）：① 🩺 行程ヘルスチェック（定休日・営業時間外・昼食抜け・折返し動線・過密・遅い到着・終電リスクの6項目を0〜100点採点＆ワンタップ修復／一括修復）；② 🔀 近隣代替スポット選択ピッカー（距離順＆徒歩分数・営業時間チェック・ランダム変更対応）；③ 🧳 初日・最終日の荷物預かり空白アドバイスカード（コインロッカー検索＆ecbo cloak導線）；④ 🗣️ 現地HUDの日本語指差しカードを6→14文へ倍増＆5言語完全対応；⑤ 📡 キー不要クライアントエラー通知（POST /api/client-error・個人情報ゼロ）；⑥ 📴 Leaflet／MarkerCluster／Leaflet-Heat を web/vendor/ に完全セルフホスト化して真のオフライン起動を実現；⑦ 🧪 常設回帰テスト scripts/verify_all.mjs を追加し270パターンのフルVM検証を自動化！", ko: "🛠️ v50 무비용 안정성 & 현지 생존 업그레이드 (7대 핵심 개선): ① 🩺 일정 건강 진단 (휴무/영업시간 충돌·점심 누락·동선 우회·과밀·늦은 도착·막차 위험 6종 규칙 0–100점 채점 및 원클릭/일괄 수정); ② 🔀 주변 대체 장소 선택기 (거리순·도보 시간·영업 확인 및 랜덤 교체 지원); ③ 🧳 입·출국일 짐 보관 공백 팁 카드 (코인락커 검색 및 ecbo cloak 링크); ④ 🗣️ 현지 HUD 일본어 구조 카드 6→14문장 확장 및 5개 국어 현지화; ⑤ 📡 무료 클라이언트 오류 비콘(POST /api/client-error, 개인정보 없음); ⑥ 📴 Leaflet·MarkerCluster·Leaflet-Heat 자체 호스팅(web/vendor/)으로 완전 오프라인 지도 보장; ⑦ 🧪 상시 회귀 테스트 scripts/verify_all.mjs 도입 (270개 조합 전체 VM 스트레스 테스트 자동화)!", "zh-CN": "🛠️ 零成本防雷＋现场求生大进化（维护者爆肝打造 7 大硬核升级）：① 🩺 全新「行程健检报告」（自动扫描 6 大地雷：公休／非营业时间冲突、没排午餐、路线折返、单日过载、Day 1 晚到塞太满、末班车风险，红黄绿灯 0–100 分评级＋单项一键修复与「全部修好」）；② 🔀 智慧「附近备胎挑选器」（每站 🔀 升级成半径渐进扩大搜索，排除已用点与非营业冲突、显示步行分钟与分类权重，仍保留随机换一个）；③ 🧳 头尾日「行李空窗决策卡」（机场进出日自动显示储物柜搜索与 ecbo cloak 链接）；④ 🗣️ Live HUD 日文救命卡从 6 句暴增至 14 句并补齐 5 大语系翻译（繁／简／英／日／韩）；⑤ 📡 自建免密钥前端错误回报信标（POST /api/client-error，去重限流、零隐私）；⑥ 📴 Leaflet／MarkerCluster／Leaflet-Heat 全面自托管至 web/vendor/，告别外部 CDN 断线；⑦ 🧪 新增常驻自动化回归测试 scripts/verify_all.mjs（270 组全站无修改 VM 压测＋Worker 路由实测）！" },
       { v: "v49", zh: "🚨 緊急修復「自動生成分天順路行程」中斷錯誤：修復 `v47` 訂房比價抽屜呼叫多語函式 `t(key, null)` 引發 `Object.entries(null)` `TypeError` 的問題（連帶修復飯店詳情頁與已設定住宿區顯示），並替核心 `t()` 與 `embed_integrations.js` 加上防禦性 `null` 保護，全面通過真實全站 VM 壓力測試（涵蓋 1～30 站、15 天、自駕／套票與 5 大語系）！", en: "🚨 Hotfix for auto-plan route generation crash: fixed `TypeError: Object.entries(null)` triggered when the v47 hotel comparison drawer called `t(key, null)` (also fixing hotel detail sheets and the active stay panel), and added defensive guards in both `t()` and `embed_integrations.js`, verified across full-app VM stress tests (all paces 1–30, 15d, drive/pass & 5 languages)!", ja: "🚨 自動ルート生成クラッシュの緊急修正：v47 ホテル比較ドロワーが `t(key, null)` を呼び出した際に発生していた `Object.entries(null)` エラーを解消（ホテル詳細・宿泊設定パネルも同時修正）し、コア `t()` と `embed_integrations.js` に防御ガードを追加！", ko: "🚨 자동 일정 생성 오류 긴급 수정: v47 숙소 가격 비교 드로어에서 `t(key, null)` 호출 시 발생하던 `Object.entries(null)` 오류를 해결(숙소 상세 및 숙소 패널 포함)하고 핵심 `t()` 및 `embed_integrations.js`에 방어 가드를 추가했습니다!", "zh-CN": "🚨 紧急修复「自动生成分天顺路行程」中断错误：修复 `v47` 订房比价抽屉调用多语函数 `t(key, null)` 引发 `Object.entries(null)` `TypeError` 的问题（连带修复酒店详情页与已设置住宿区显示），并为 `t()` 与 `embed_integrations.js` 增加防御性保护！" },
       { v: "v48", zh: "調整首頁「✨ 點我一鍵自動規劃日本行程」副標換行（「（套票／自駕皆支援）」置中獨立一行，五語系同步）；並一次上線免登入社群共創架構：① 📍 第一階段「審核制私房景點投稿」（探索頁 `📍 投稿景點` ＋每個自訂點一鍵 `🌍 推薦給全站`），內建日本座標檢核、50 公尺重複點偵測、後端 IP 限流與共用 `GITHUB_REPORT_TOKEN`（未設金鑰自動降級 GitHub 預填單），同步新增第 17 枚成就徽章「🗺️ 秘境開拓者」與一鍵合併腳本 `scripts/merge_submissions.mjs`；② 🌍 第二階段「旅人公開行程廣場」前後端介面（`GET/POST /api/plaza`、`POST /api/plaza-vote`，支援選配 Turnstile 與 3 次檢舉自動下架，未綁 KV 時自動提供分享連結／投稿／達人模板三合一降級引導）！", en: "Cleanly wrapped the hero auto-plan CTA subtitle onto 2 centered lines across 5 languages, and shipped the zero-key-ready Community Submission & Plaza suite: (1) Phase 1 Spot Submission (`📍 Submit Spot` + 1-tap `🌍` on custom stops) with Japan bounds check, 50m duplicate guard, IP rate limiting, shared `GITHUB_REPORT_TOKEN` (prefill fallback), 17th badge `🗺️ Hidden Gem Pioneer`, and `scripts/merge_submissions.mjs`; (2) Phase 2 KV-ready Public Itinerary Plaza (`GET/POST /api/plaza` & `/api/plaza-vote` with optional Turnstile & auto-hide at 3 reports, graceful fallback without KV)!", ja: "トップ自動プランボタン副文を2行中央揃えに調整（5言語対応）し、コミュニティ投稿＆広場を実装：① 📍 第1弾「審査制スポット投稿」（`📍 投稿`＋独自スポットからワンタップ推薦、日本国内座標検証・50m重複検知・IP制限・`GITHUB_REPORT_TOKEN`共有＋事前入力フォールバック、第17バッジ「🗺️ 秘境開拓者」＆`scripts/merge_submissions.mjs`）；② 🌍 第2弾「公開プラン広場」API＆UI（KV未設定時は共有リンク／投稿／テンプレート誘導へ自動切替）！", ko: "홈 자동 일정 버튼 부제 줄바꿈 정리(5개 국어) 및 커뮤니티 제보·광장 구축: ① 📍 1단계 심사제 숨은 명소 제보(일본 좌표 검증·50m 중복 감지·IP 제한·`GITHUB_REPORT_TOKEN` 공유 및 사전입력 폴백·17번째 배지 `🗺️ 숨은 명소 개척자`·병합 스크립트); ② 🌍 2단계 KV 대응 공개 일정 광장 UI/API(KV 미연동 시 공유링크/제보/템플릿 안내로 자동 전환)!", "zh-CN": "调整首页「✨ 点我一键自动规划日本行程」副标换行（「（套票／自驾皆支持）」居中独立一行，五语系同步）；并上线免登录社群共创架构：① 📍 第一阶段「审核制私房景点投稿」（探索页投稿＋自订点一键推荐），内置日本坐标校验、50 米重复点检测、IP 限流与共用 `GITHUB_REPORT_TOKEN`（无密钥自动降级 GitHub 预填单），新增第 17 枚徽章「🗺️ 秘境开拓者」与合并脚本；② 🌍 第二阶段 KV 就绪「旅人公开行程广场」前后端接口！" },
       { v: "v47", zh: "🏨 新增 6 大訂房平台「帶日期智慧比價」收納抽屜（方案 A，預設純比價零追蹤）：① 支援 Google Hotels、Booking.com、Agoda、樂天旅遊（Rakuten Travel，UTF-8 免亂碼）、じゃらん Jalan（47 都道府縣對應）與 Trip.com 一鍵跳轉，自動帶入住宿名稱、入住／退房日期與人數；② 內嵌於三大位置：每天行程「住宿點」下方、溫泉／飯店詳情頁、以及規劃面板「已設定住宿」區，並可直接在抽屜內微調日期與人數即時重組連結（含一鍵複製名稱方便 Jalan 搜尋）；③ 同步擴充 47 縣完整 OTA 對應表與五語系（繁／簡／英／日／韓）對齊，未來填入聯盟 ID 即可無縫啟用誠實分潤！", en: "🏨 v47 6-OTA Date-Aware Hotel Price Comparison Drawers (Zero-Tracking Default): (1) Instant deep-links to Google Hotels, Booking.com, Agoda, Rakuten Travel (UTF-8), Jalan (all 47 prefectures mapped), and Trip.com prefilled with stay name, check-in/out dates & guest count; (2) Embedded cleanly as collapsed drawers on each day's nightly stay row, hotel/onsen place details, and the planner's active stay panel, with live in-drawer date/guest editing & 1-tap name copy for Jalan; (3) Full 5-language parity (TC/SC/EN/JA/KO) and ready-to-enable honest affiliate config (`bookingAid`, `agodaCid`, `tripAllianceId`, `rakutenAffId`)!", ja: "🏨 v47 6大予約サイト「日付自動入力」ホテル価格比較ドロワー追加（初期設定は追跡ゼロ）：① Google ホテル・Booking.com・Agoda・楽天トラベル（UTF-8文字化け対策済）・じゃらん（47都道府県対応）・Trip.com へ宿泊先名・チェックイン/アウト日・人数を自動入力してワンタップ移動；② 日別プランの宿泊行・温泉/ホテル詳細シート・宿泊設定パネルの3か所にスッキリ格納式で実装（その場で日付・人数変更＆宿名コピー対応）；③ 5言語完全一致＆将来用アフィリエイト設定枠も整備！", ko: "🏨 v47 6대 숙소 예약 플랫폼 '날짜 자동입력' 가격 비교 드로어 추가 (기본 추적 없음): ① Google 호텔·Booking.com·Agoda·라쿠텐 트래블(UTF-8)·자란 Jalan(47도도부현 매핑)·Trip.com에 숙소명·체크인/아웃·인원을 자동 전달; ② 일정표 숙소 행·온천/호텔 상세·플래너 숙소 패널 3곳에 접이식 드로어로 배치(내부 날짜/인원 즉시 수정 및 이름 복사 지원); ③ 5개 국어 100% 일치 및 향후 제휴 ID 설정 필드 확장!", "zh-CN": "🏨 新增 6 大订房平台「带日期智能比价」收纳抽屉（方案 A，默认纯比价零追踪）：① 支持 Google Hotels、Booking.com、Agoda、乐天旅游（Rakuten Travel，UTF-8 免乱码）、じゃらん Jalan（47 都道府县对应）与 Trip.com 一键跳转，自动带入住宿名称、入住／退房日期与人数；② 内嵌于三大位置：每天行程「住宿点」下方、温泉／酒店详情页以及规划面板「已设置住宿」区，并可直接在抽屉内微调日期与人数即时重组链接（含一键复制名称方便 Jalan 搜索）；③ 同步扩充 47 县完整 OTA 对应表与五语系对齐！" },
@@ -4597,6 +4675,36 @@
         btnSubmitSpot: "📍 投稿景點",
         btnRecommendCustomStop: "🌍 推薦此私房點給全站",
         btnOpenPlaza: "🌍 行程廣場",
+        btnOpenHealthCheck: "🩺 行程健檢",
+        healthModalTitle: "🩺 行程健檢報告",
+        healthScoreLabel: "健檢分數",
+        healthAllGood: "行程結構非常健康，沒有發現明顯地雷！",
+        healthFixBtn: "一鍵修復",
+        healthFixAllBtn: "全部可修復一鍵修好",
+        healthIssueClosedDay: "Day {d}「{name}」當天公休",
+        healthIssueOutsideHours: "Day {d}「{name}」排在非營業時間",
+        healthIssueNoLunch: "Day {d} 午餐時段（11:00–14:30）沒有排餐廳",
+        healthIssueZigzag: "Day {d} 路線折返明顯，重排可省約 {km} km",
+        healthIssueOverload: "Day {d} 排到 {time}，強度偏滿",
+        healthIssueLateArrival: "Day {d} 傍晚後才抵達，建議減少至 4 站內（目前 {n} 站）",
+        healthIssueLateReturn: "Day {d} 末站距住宿/機場 {km} km，請留意末班車",
+        healthFixedToast: "已完成一鍵健檢修復",
+        healthNoPlanToast: "請先自動生成行程再進行健檢！",
+        swapModalTitle: "附近備胎挑選：{name}",
+        swapReplaceBtn: "替換",
+        swapRandomBtn: "🎲 隨機換一個",
+        swapWalkMin: "步行約 {m} 分",
+        swapOpenOk: "此時段營業",
+        swapHoursUnknown: "營業時間未登錄",
+        swapNoneNearby: "附近暫無其他合適備胎景點，可試試隨機換一個。",
+        luggageGapTitle: "🧳 行李空窗建議",
+        luggageArriveTip: "飯店多半 15:00 後才能入住，建議用機場宅急便寄到當晚飯店，或使用首站附近大型置物櫃（約 ¥700–1,000）。",
+        luggageDepartTip: "退房後通常可免費寄放飯店櫃台，或改用往機場路線上的車站置物櫃，輕鬆玩到去機場前！",
+        luggageLockerLink: "🔒 搜附近置物櫃",
+        luggageEcboLink: "🧳 ecbo cloak 寄放",
+        hudTabPhrase: "🗣️ 日文救命卡",
+        hudSpeakBtn: "🔊 日語語音朗讀給店員聽",
+        hudAllergyCardBtn: "🥗 切換過敏／飲食／無障礙日文卡 →",
         spotSubmitModalTitle: "投稿私房景點（審核制公開收錄）",
         plazaModalTitle: "旅人公開行程廣場",
         spotContributorBadge: "旅人 {by} 推薦",
@@ -5144,6 +5252,36 @@
         btnSubmitSpot: "📍 Submit Spot",
         btnRecommendCustomStop: "🌍 Recommend to All",
         btnOpenPlaza: "🌍 Trip Plaza",
+        btnOpenHealthCheck: "🩺 Health Check",
+        healthModalTitle: "🩺 Trip Health Report",
+        healthScoreLabel: "Health Score",
+        healthAllGood: "Your itinerary looks super healthy—no major issues detected!",
+        healthFixBtn: "1-Tap Fix",
+        healthFixAllBtn: "Fix All Auto-Fixable",
+        healthIssueClosedDay: "Day {d} \"{name}\" is closed on this day",
+        healthIssueOutsideHours: "Day {d} \"{name}\" is outside opening hours",
+        healthIssueNoLunch: "Day {d} has no lunch spot between 11:00–14:30",
+        healthIssueZigzag: "Day {d} route zigzags; reordering saves ~{km} km",
+        healthIssueOverload: "Day {d} ends late at {time} and looks overloaded",
+        healthIssueLateArrival: "Day {d} arrives late; ≤4 stops recommended (currently {n})",
+        healthIssueLateReturn: "Day {d} last stop is {km} km from stay/airport—watch the last train",
+        healthFixedToast: "Health check fix applied",
+        healthNoPlanToast: "Generate an itinerary first before running Health Check!",
+        swapModalTitle: "Nearby Swaps: {name}",
+        swapReplaceBtn: "Replace",
+        swapRandomBtn: "🎲 Pick a random spot",
+        swapWalkMin: "~{m} min walk",
+        swapOpenOk: "Open in slot",
+        swapHoursUnknown: "Hours unknown",
+        swapNoneNearby: "No nearby backup spots found—try a random swap.",
+        luggageGapTitle: "🧳 Luggage Gap Tips",
+        luggageArriveTip: "Most hotels check in after 15:00. Ship bags from the airport or use large coin lockers near your first stop (~¥700–1,000).",
+        luggageDepartTip: "After checkout, leave bags free at the front desk or use station lockers along the way to the airport.",
+        luggageLockerLink: "🔒 Find Nearby Lockers",
+        luggageEcboLink: "🧳 ecbo cloak Storage",
+        hudTabPhrase: "🗣️ JP Phrase Cards",
+        hudSpeakBtn: "🔊 Speak Japanese to Staff",
+        hudAllergyCardBtn: "🥗 Switch to Allergy / Diet Card →",
         spotSubmitModalTitle: "Submit a Hidden Gem Spot (Reviewed)",
         plazaModalTitle: "Public Traveler Itinerary Plaza",
         spotContributorBadge: "Recommended by {by}",
@@ -5691,6 +5829,36 @@
         btnSubmitSpot: "📍 スポット投稿",
         btnRecommendCustomStop: "🌍 みんなに推薦する",
         btnOpenPlaza: "🌍 プラン広場",
+        btnOpenHealthCheck: "🩺 行程診断",
+        healthModalTitle: "🩺 行程ヘルスチェック",
+        healthScoreLabel: "健康スコア",
+        healthAllGood: "とてもバランスの良い行程です！大きな問題はありません。",
+        healthFixBtn: "ワンタップ修復",
+        healthFixAllBtn: "修復可能をすべて直す",
+        healthIssueClosedDay: "Day {d}「{name}」は定休日です",
+        healthIssueOutsideHours: "Day {d}「{name}」が営業時間外です",
+        healthIssueNoLunch: "Day {d} の昼食帯（11:00–14:30）に食事処がありません",
+        healthIssueZigzag: "Day {d} に折返しあり。並べ替えで約 {km} km 短縮可能",
+        healthIssueOverload: "Day {d} は終了 {time} とやや過密です",
+        healthIssueLateArrival: "Day {d} は到着が遅めのため4件以内推奨（現在 {n} 件）",
+        healthIssueLateReturn: "Day {d} 最終地点が宿・空港から {km} km。終電にご注意ください",
+        healthFixedToast: "ヘルスチェック修復を適用しました",
+        healthNoPlanToast: "先にプランを自動生成してから診断してください",
+        swapModalTitle: "近くの代替スポット：{name}",
+        swapReplaceBtn: "入替",
+        swapRandomBtn: "🎲 ランダムに変更",
+        swapWalkMin: "徒歩約 {m} 分",
+        swapOpenOk: "時間帯営業中",
+        swapHoursUnknown: "営業時間未登録",
+        swapNoneNearby: "近くに代替候補がありません。ランダム変更をお試しください。",
+        luggageGapTitle: "🧳 荷物お預かりヒント",
+        luggageArriveTip: "チェックインは15:00以降が一般的です。空港宅急便や最初のスポット近くの大型コインロッカー（約¥700–1,000）が便利です。",
+        luggageDepartTip: "チェックアウト後はフロント無料預かりや空港導線上の駅ロッカーを活用すると身軽に観光できます。",
+        luggageLockerLink: "🔒 近くのロッカー検索",
+        luggageEcboLink: "🧳 ecbo cloak で預ける",
+        hudTabPhrase: "🗣️ 指差し日本語カード",
+        hudSpeakBtn: "🔊 店員さんに日本語で読み上げる",
+        hudAllergyCardBtn: "🥗 アレルギー・食事・バリアフリーカード →",
         spotSubmitModalTitle: "穴場スポットを投稿（審査制）",
         plazaModalTitle: "公開プラン広場",
         spotContributorBadge: "旅人 {by} おすすめ",
@@ -9008,6 +9176,11 @@
         const hpHtml = window.JpgoFlightHp?.renderDayHpHtml?.(dayIdx, kneeReport.days[dayIdx]) || "";
         const dayPaceHtml = window.JpgoFlightHp?.renderDayPaceSelectHtml?.(dayIdx) || "";
         const flightNoteHtml = sched.flightNote ? `<div class="flight-note-banner">${escapeHtml(sched.flightNote)}</div>` : "";
+        const luggageHtml = (() => {
+          try {
+            return window.JpgoLuggage?.buildDayLuggageHtml?.({ dayIdx, nDays, stops, startAnchor, endAnchor }) || "";
+          } catch { return ""; }
+        })();
         const daySunsetMin = (stops.length > 0 && window.JpgoSeasonAstro?.computeSunsetMinutesJst)
           ? window.JpgoSeasonAstro.computeSunsetMinutesJst(stops[0].lat, stops[0].lng, dayDateInfo.iso)
           : null;
@@ -9217,6 +9390,7 @@
               </div>
             </div>
             ${flightNoteHtml}
+            ${luggageHtml}
             <div class="plan-day-weather-slot" id="planDayWeather_${dayIdx}"></div>
             ${hpHtml}
             ${transitBoxHtml}
@@ -10873,7 +11047,27 @@
         }
       });
     }
-    window.planSwapStop = function(dayIdx, stopIdx) {
+    window.planCommitEdit = function(toastMsg) {
+      if (!state.plan) return;
+      try { recomputePlanContinuity(state.plan); } catch {}
+      savePlanDraft();
+      renderPlanUI();
+      renderPlanMapAndRoutes(false);
+      renderTripConceptCard(false);
+      updateSheetHandleLabel();
+      if (toastMsg) showToast(toastMsg);
+    };
+    window.planReplaceStop = function(dayIdx, stopIdx, newId) {
+      if (!state.plan?.days?.[dayIdx] || !placeById.get(newId)) return;
+      state.plan.days[dayIdx][stopIdx] = newId;
+      window.JPGO_APP?.closeFeatureModal?.();
+      window.planCommitEdit(t("planSwappedToast", { title: displayPlaceTitle(placeById.get(newId)) }));
+    };
+    window.planSwapStop = function(dayIdx, stopIdx, forceRandom) {
+      if (!forceRandom && window.JpgoSmartSwap?.open) {
+        window.JpgoSmartSwap.open(dayIdx, stopIdx);
+        return;
+      }
       if (!state.plan || !state.plan.days[dayIdx]) return;
       const cur = placeById.get(state.plan.days[dayIdx][stopIdx]);
       if (!cur) return;
@@ -10888,6 +11082,7 @@
       }
       const chosen = candidates[Math.floor(Math.random() * candidates.length)].p;
       state.plan.days[dayIdx][stopIdx] = chosen.id;
+      savePlanDraft();
       renderPlanMapAndRoutes(false);
       renderTripConceptCard(false);
       showToast(t("planSwappedToast", { title: chosen.title }));
@@ -13792,6 +13987,7 @@
       encodePlanDays,
       buildShareTripUrl,
       buildPlanIcsContent,
+      scheduleDayEvents,
       syncPlanPaceStyle,
       generateTripPlan,
       focusPlaceById,
@@ -13866,6 +14062,8 @@
         if (state.plan) renderPlanDaysOnly();
       };
     }
+    const btnOpenHealthCheck = document.getElementById("btnOpenHealthCheck");
+    if (btnOpenHealthCheck) btnOpenHealthCheck.onclick = () => window.JpgoHealth?.openModal?.();
     const btnOpenPacking = document.getElementById("btnOpenPacking");
     if (btnOpenPacking) btnOpenPacking.onclick = () => window.JpgoPacking?.openModal?.();
     const btnOpenPrintOffline = document.getElementById("btnOpenPrintOffline");
