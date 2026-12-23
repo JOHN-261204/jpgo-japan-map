@@ -274,6 +274,10 @@ async function run() {
     try { fs.unlinkSync(tmpMain); } catch {}
   }
 
+  // No CARTO API-key-locked tile URLs (basemaps.cartocdn.com returns HTTP 200 watermark PNGs)
+  assert(!readUtf8("web/features/poster_qr.js").includes("cartocdn.com"), "Forbidden cartocdn.com reference found in web/features/poster_qr.js");
+  assert(!indexHtml.includes("cartocdn.com"), "Forbidden cartocdn.com reference found in web/index.html");
+
   // Version parity across worker.js, index.html, sw.js
   const versionedScriptMatches = indexHtml.match(new RegExp(`<script\\s+src="\\./[^"]*\\?v=${verNum}"`, "g")) || [];
   const expectedTotalSwCount = featureFiles.length + 2;
@@ -623,7 +627,7 @@ async function run() {
     }
     ctx.JpgoSmartSwap.open(0, 0);
     ctx.planReplaceStop(0, 0, cands[0].place.id);
-    assert(app.state.plan.days[0][0] === cands[0].place.id && app.state.plan.days[0][0] !== oldFirstId, "planReplaceStop did not update stop");
+    assert(app.state.plan.days[0].includes(cands[0].place.id) && !app.state.plan.days[0].includes(oldFirstId), "planReplaceStop did not update stop");
 
     // JpgoLuggage checks
     assert(ctx.JpgoLuggage && typeof ctx.JpgoLuggage.buildDayLuggageHtml === "function", "JpgoLuggage missing");

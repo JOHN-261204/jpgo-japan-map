@@ -173,9 +173,14 @@
     const app = getApp();
     const prev = rainSwapBackups.get(dayIdx);
     if (!prev || !app.state?.plan?.days?.[dayIdx]) return false;
-    app.state.plan.days[dayIdx] = prev.slice();
+    const prevIds = Array.isArray(prev) ? prev : prev.ids;
+    if (!Array.isArray(prevIds)) return false;
+    app.state.plan.days[dayIdx] = prevIds.slice();
+    if (!Array.isArray(prev)) {
+      if (prev.nightStays) app.state.plan.nightStays = { ...prev.nightStays };
+      if ("stay" in prev) app.state.plan.stay = prev.stay;
+    }
     rainSwapBackups.delete(dayIdx);
-    app.recomputePlanContinuity?.(app.state.plan);
     app.savePlanDraft?.();
     app.renderPlanUI?.();
     app.renderPlanMapAndRoutes?.(false);
@@ -207,7 +212,11 @@
     });
 
     if (swapped > 0) {
-      rainSwapBackups.set(dayIdx, prevIds);
+      rainSwapBackups.set(dayIdx, {
+        ids: prevIds,
+        nightStays: app.state.plan.nightStays ? { ...app.state.plan.nightStays } : null,
+        stay: app.state.plan.stay || null,
+      });
       app.state.plan.days[dayIdx] = nextIds;
       const msg = `☔ 已將 Day ${dayIdx + 1} 共 ${swapped} 個戶外站替換為附近室內避雨點！（可點 ↩️ 復原）`;
       if (typeof window.planCommitEdit === "function") {

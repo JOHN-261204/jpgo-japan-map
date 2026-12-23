@@ -389,27 +389,25 @@
   const TILE_STYLES = {
     voyager: {
       label: "彩色地圖",
-      attr: "© OpenStreetMap · © CARTO",
-      url: (z, x, y) => {
-        const s = ["a", "b", "c", "d"][Math.abs(x + y) % 4];
-        return `https://${s}.basemaps.cartocdn.com/rastertiles/voyager/${z}/${x}/${y}.png`;
-      },
-      tint: "rgba(15, 23, 42, 0.14)",
+      attr: "© Esri · Japan Street Map",
+      url: (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${z}/${y}/${x}`,
+      fallbackUrl: (z, x, y) => `https://cyberjapandata.gsi.go.jp/xyz/std/${z}/${x}/${y}.png`,
+      tint: "rgba(15, 23, 42, 0.08)",
     },
     dark: {
       label: "暗黑地圖",
-      attr: "© OpenStreetMap · © CARTO",
-      url: (z, x, y) => {
-        const s = ["a", "b", "c", "d"][Math.abs(x + y) % 4];
-        return `https://${s}.basemaps.cartocdn.com/dark_all/${z}/${x}/${y}.png`;
-      },
-      tint: "rgba(2, 6, 23, 0.16)",
+      attr: "© Esri · Dark Canvas",
+      url: (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/${z}/${y}/${x}`,
+      overlayUrl: (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/${z}/${y}/${x}`,
+      fallbackUrl: (z, x, y) => `https://cyberjapandata.gsi.go.jp/xyz/pale/${z}/${x}/${y}.png`,
+      tint: "rgba(2, 6, 23, 0.10)",
     },
     gsi: {
       label: "日本國土地理院",
       attr: "© 國土地理院 GSI",
       url: (z, x, y) => `https://cyberjapandata.gsi.go.jp/xyz/pale/${z}/${x}/${y}.png`,
-      tint: "rgba(15, 23, 42, 0.12)",
+      fallbackUrl: (z, x, y) => `https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${z}/${y}/${x}`,
+      tint: "rgba(15, 23, 42, 0.08)",
     },
   };
   const tileImgCache = new Map();
@@ -508,12 +506,20 @@
         const wrappedX = ((tx % (maxIdx + 1)) + (maxIdx + 1)) % (maxIdx + 1);
         const key = `${style}:${vp.zoom}:${wrappedX}:${ty}`;
         const primaryUrl = cfg.url(vp.zoom, wrappedX, ty);
+        const overlayPromise = cfg.overlayUrl
+          ? loadSingleTile(cfg.overlayUrl(vp.zoom, wrappedX, ty), `${style}-ov:${vp.zoom}:${wrappedX}:${ty}`)
+          : Promise.resolve(null);
         reqs.push(
-          loadSingleTile(primaryUrl, key).then(async img => {
-            if (img) return { img, tx, ty };
-            const fbUrl = `https://tile.openstreetmap.org/${vp.zoom}/${wrappedX}/${ty}.png`;
-            const fbImg = await loadSingleTile(fbUrl, `osm:${vp.zoom}:${wrappedX}:${ty}`);
-            return fbImg ? { img: fbImg, tx, ty } : null;
+          Promise.all([loadSingleTile(primaryUrl, key), overlayPromise]).then(async ([img, overlayImg]) => {
+            if (img) return { img, overlayImg, tx, ty };
+            if (cfg.fallbackUrl) {
+              const fbUrl = cfg.fallbackUrl(vp.zoom, wrappedX, ty);
+              const fbImg = await loadSingleTile(fbUrl, `${style}-fb:${vp.zoom}:${wrappedX}:${ty}`);
+              if (fbImg) return { img: fbImg, overlayImg: null, tx, ty };
+            }
+            const osmUrl = `https://tile.openstreetmap.org/${vp.zoom}/${wrappedX}/${ty}.png`;
+            const osmImg = await loadSingleTile(osmUrl, `osm:${vp.zoom}:${wrappedX}:${ty}`);
+            return osmImg ? { img: osmImg, overlayImg: null, tx, ty } : null;
           })
         );
       }
@@ -537,6 +543,7 @@
       const dx = Math.floor(boxX + t.tx * 256 - vp.originX);
       const dy = Math.floor(boxY + t.ty * 256 - vp.originY);
       ctx.drawImage(t.img, dx, dy, 257, 257);
+      if (t.overlayImg) ctx.drawImage(t.overlayImg, dx, dy, 257, 257);
     });
     if (opts.tintColor) {
       ctx.fillStyle = opts.tintColor;
