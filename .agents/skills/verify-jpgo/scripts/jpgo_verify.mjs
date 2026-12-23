@@ -300,7 +300,7 @@ async function cmdDoctor(args) {
   try {
     const pRes = await fetchWithTimeout(`${target.url}/places_data.js`);
     const buf = Buffer.from(await pRes.arrayBuffer());
-    const textHead = buf.subarray(0, 128).toString("utf8");
+    const textHead = buf.toString("utf8");
     addCheck(
       "places_data_ready",
       pRes.status === 200 && buf.byteLength > 100000 && textHead.includes("window.JAPAN_PLACES"),
