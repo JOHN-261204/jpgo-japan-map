@@ -8,7 +8,7 @@ description: Formal invariant and exhaustive property verification for JPGO (fli
 Zero-dependency formal invariant & exhaustive property checker for JPGO (`D:\Projects\japan-map`). It executes **real production code** inside a Node.js VM (plus direct ESM import of `src/worker.js`) with real `web/places_data.js` (3,714 places).
 
 - **Tooling rationale**: No external solver/model-checker binaries (`z3`, `tlc`, `java`, `lean`, `dafny`, `cbmc`, `alloy`, `spin`, Python `z3`/`hypothesis`) are installed in this environment. Rather than duplicating specs in toy pseudocode that drifts, `formal_check.mjs` directly falsifies the real JS modules with exhaustive domains (all 1,440 minutes, multi-day flight grids) and deterministic seeded property trials.
-- **Sync commit**: `2bd0e5b`
+- **Sync commit**: `4d77ba7`
 - **Maintenance**: After modifying any covered module, rerun this skill or invoke `/maintain-formal-verification-skill` to keep invariants and coverage aligned.
 
 ## Rerun Command
@@ -23,7 +23,7 @@ node .agents/skills/verify-invariants-jpgo/scripts/formal_check.mjs --only P1,P2
 
 Exit code `0` means all selected invariants passed; `1` means at least one property failed with concrete counterexamples printed.
 
-## Invariants (`P1`–`P7`)
+## Invariants (`P1`–`P10`)
 
 | ID | Plain-sentence property | Harm prevented | Cases |
 | --- | --- | --- | --- |
@@ -33,16 +33,21 @@ Exit code `0` means all selected invariants passed; `1` means at least one prope
 | `P4` | Across pace/flight/anchor combinations on feasible calendar windows, `scheduleDayEvents` outputs strictly monotonic `0 <= startMin < endMin <= 1439` events, non-overlapping stops, and finishes stops at or before `endEvent.startMin` whenever `departAirportByMin >= 660`. | Stops piling up/overlapping at `23:15–23:30` or running past mandatory airport check-in deadlines. | 639 |
 | `P5` | Across transit on/off, capped edge flights, and special characters (`; , \ \n`), `buildPlanIcsContent` emits RFC 5545 strict `\r\n`, balanced `VCALENDAR`/`VEVENT`/`VALARM`, unique UIDs, matching event counts, and `DTSTART < DTEND` in `Asia/Tokyo`. | Corrupted `.ics` files rejected by Apple Calendar or Google Calendar. | 40 |
 | `P6` | Across 150 randomized arrays (`n = 1..30`, anchors on/off, `subwayAware` on/off), `optimizeDayOrder` returns an exact permutation with total route cost `<= inputCost + 1e-6`. | Lost/duplicated stops or 2-opt optimization making a route worse than its input. | 150 |
-| `P7` | `POST /api/resolve-stay-url` rejects 27 SSRF/URL-confusion payloads (including `user:pass@`, non-443 ports, IP literals, metadata hosts, and non-HTTPS schemes) with `ok: false` and `0` outbound fetches; `POST /api/client-error` handles 2,500 distinct IPs without throwing (bounded map eviction) and enforces HTTP `429` on repeat bursts. | SSRF/URL-confusion bypasses and unbounded memory growth / flooding on the Worker. | 2,538 |
+| `P7` | `POST /api/resolve-stay-url` rejects 27 SSRF/URL-confusion payloads (including `user:pass@`, non-443 ports, IP literals, metadata hosts, and non-HTTPS schemes) with `ok: false` and `0` outbound fetches; `POST /api/translate-menu` rejects unsafe MIME types (`svg+xml`, `text/html`), remote URLs, and empty bodies with HTTP `400` and `0` outbound fetches; `POST /api/client-error` handles 2,500 distinct IPs without throwing (bounded map eviction) and enforces HTTP `429` on repeat bursts. | SSRF/URL-confusion bypasses, unsafe image MIME inputs, and unbounded memory growth / flooding on the Worker. | 2,543 |
+| `P8` | Across 80 randomized real-place multi-day plans (`1..4d × 4..20` stops across all 10 metro cities), `JpgoVrptw.optimizePlan` preserves day count and every day's exact stop count, returns a bijection over input IDs, and never increases opening-hours conflicts (`conflictsAfter <= conflictsBefore`). | Dropped/duplicated stops, broken flight-day caps, or VRPTW local search introducing new closed-day/hours conflicts. | 80 |
+| `P9` | Across 200 random pairs spanning all 10 metro prefectures, `JpgoSubway.findSubwayPath` yields finite non-negative symmetric costs (`|c(a,b) - c(b,a)| <= 1e-6`), non-negative `estMin`/`transfers`, and valid `>=2`-coordinate overlay polylines. | Asymmetric route pricing, NaN/negative transit times, or broken Leaflet polylines. | 200 |
+| `P10` | Across 100 randomized `1..15d × 1..15` stop plans, compact `?p2=` sync (`b.`) and async `deflate-raw` (`z.`) encoders round-trip losslessly (and `<=` legacy `?plan=` for `>=12` stops); `JpgoTodayMode.delayToday(+30)` preserves non-overlap and `0..1439` bounds, and `undoReopt` restores exact snapshot identity after both delay and `skipAndReopt`. | Corrupted shared links, overlapping shifted stops, or broken undo state during live travel. | 103 |
 
 ## Coverage Map
 
 | File | Functions covered | Properties |
 | --- | --- | --- |
 | `web/features/flight_hp_multiday.js` | `computeDayStopCap`, `applyFlightCapsToBuckets`, `adjustScheduleForFlights` | `P1`, `P2`, `P5` |
-| `web/features/subway_corridor.js` | `isSubwayContext`, `snapPlace`, `clusterByCorridors`, `transitCostKm` | `P3`, `P6` |
-| `web/index.html` (inline script) | `formatIcsDateTime`, `scheduleDayEvents`, `buildPlanIcsContent`, `optimizeDayOrder` | `P4`, `P5`, `P6` |
-| `src/worker.js` | `isAllowedGoogleMapsHost`, `handleResolveStayUrl`, `checkRateLimit`, `handleClientError` | `P7` |
+| `web/features/subway_corridor.js` | `isSubwayContext`, `snapPlace`, `clusterByCorridors`, `findSubwayPath`, `getDayOverlayPolylines`, `transitCostKm` | `P3`, `P6`, `P9` |
+| `web/features/vrptw_solver.js` | `estimateDaySlots`, `scoreDayOrder`, `optimizeDayWithWindows`, `resolveClosedDays`, `optimizePlan` | `P8` |
+| `web/features/today_shop_tools.js` | `delayToday` / `shiftRemainingDay`, `skipAndReopt`, `undoReopt` | `P10` |
+| `web/index.html` (inline script) | `formatIcsDateTime`, `scheduleDayEvents`, `buildPlanIcsContent`, `optimizeDayOrder`, `encodePlanCompactSync/Async`, `decodePlanCompactSync/Async` | `P4`, `P5`, `P6`, `P10` |
+| `src/worker.js` | `isAllowedGoogleMapsHost`, `handleResolveStayUrl`, `handleTranslateMenu`, `checkRateLimit`, `handleClientError` | `P7` |
 
 ## Bounds & Non-Coverage
 
@@ -57,3 +62,4 @@ Exit code `0` means all selected invariants passed; `1` means at least one prope
 - **`v54` baseline** (`.verify-runs/fv-baseline-v54/evidence/fv-v54.json`): caught real counterexamples on `P1` (`41` failures: `dep=00:00` → `0 == 0`, `arr=23:20..23:59` → `endMin <= startMin`), `P2` (`513` failures: 1-day intersection window mismatch & 2-day departure overflow), `P4` (`422` failures: stops running past departure check-in), `P5` (`10` failures: `DTEND <= DTSTART` inherited from `P1`), and `P7` (`2` failures: `https://google.com:8443/` & `https://user:pass@maps.google.com/` accepted).
 - **`v55` pass** (`.verify-runs/fv-v55/evidence/fv-pass.json`): `7/7 PASS` (`8,367` total cases in ~`1.0 s`).
 - **`v56` pass** (`.verify-runs/fv-v56/evidence/fv-pass.json`): `7/7 PASS` (`11,325` total cases in `1,094 ms`; `P2` strengthened for pace-aware caps + area-mode middle-day bound + mutation proof catching `1,248` failures).
+- **`v57` pass** (`.verify-runs/fv-v57/evidence/fv-pass.json`): `10/10 PASS` (`11,713` total cases in `3,668 ms`; `P10` caught real `undoReopt()` calling `recomputePlanContinuity()` re-sort bug before fixing; `P8` mutation proof caught `2` `conflicts_increased` regressions).
