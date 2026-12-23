@@ -13,3 +13,6 @@ desktop.ini
 .dev.vars
 .dev.vars.*
 
+# Local verification runs
+.verify-runs/
+

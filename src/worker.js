@@ -4,7 +4,7 @@ import { SEO_PREFS, SEO_CATS, SEO_COMBOS, SEO_ANIME, SEO_PASSES, SEO_TOTAL_PLACE
 // - KV namespace binding "JPGO_KV" (#23 webcal:// live calendar subscription feed)
 // - Worker secret "GITHUB_REPORT_TOKEN" (#39 automatic GitHub Issue creation for spot reports)
 // - Optional var "GITHUB_REPO" (default: "JOHN-261204/jpgo-japan-map")
-const CACHE_VERSION = "v53";
+const CACHE_VERSION = "v54";
 const MAX_BODY_BYTES = 20000;
 const MAX_CAL_BODY_BYTES = 65536;
 const DEFAULT_GITHUB_REPO = "JOHN-261204/jpgo-japan-map";
@@ -737,9 +737,6 @@ async function handleCalendarFeed(src, env, _ctx, request) {
   return { ok: true, mode: "kv", kvConfigured: true, id, feedUrl, webcalUrl };
 }
 
-// ============================================================
-// #39 Spot Error Report (GitHub Token-ready + Prefill Fallback)
-// ============================================================
 const VALID_REPORT_REASONS = {
   closed: "已歇業／永久關閉",
   hours: "營業時間有誤",
@@ -748,8 +745,47 @@ const VALID_REPORT_REASONS = {
   other: "其他問題",
 };
 
+async function createGitHubIssueOrPrefill({ env, repo, title, body, label, prefillUrl, logEvent }) {
+  if (env?.GITHUB_REPORT_TOKEN) {
+    try {
+      const res = await fetch(`https://api.github.com/repos/${repo}/issues`, {
+        method: "POST",
+        headers: {
+          "User-Agent": `JPGO-Japan-Map/${CACHE_VERSION}`,
+          Authorization: `Bearer ${env.GITHUB_REPORT_TOKEN}`,
+          Accept: "application/vnd.github+json",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ title, body, labels: [label] }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        return {
+          ok: true,
+          mode: "github_api",
+          tokenConfigured: true,
+          issueUrl: data?.html_url || prefillUrl,
+          issueNumber: data?.number || null,
+        };
+      }
+      console.error(JSON.stringify({ event: logEvent, status: res.status }));
+    } catch (err) {
+      console.error(JSON.stringify({ event: logEvent, error: String(err?.message || err) }));
+    }
+  }
+
+  return {
+    ok: true,
+    mode: "github_prefill",
+    tokenConfigured: Boolean(env?.GITHUB_REPORT_TOKEN),
+    issueUrl: prefillUrl,
+    issueTitle: title,
+    issueBody: body,
+  };
+}
+
 async function handleReportSpot(src, env) {
-  if (src?.website_hp) return { ok: true, mode: "ignored", tokenConfigured: false }; // Honeypot
+  if (src?.website_hp) return { ok: true, mode: "ignored", tokenConfigured: false };
   const placeId = Number(src?.placeId) || 0;
   const placeTitle = sanitizeText(src?.placeTitle, 80);
   const pref = sanitizeText(src?.pref, 24);
@@ -774,47 +810,17 @@ async function handleReportSpot(src, env) {
 
   const prefillUrl = `https://github.com/${repo}/issues/new?title=${encodeURIComponent(issueTitle)}&body=${encodeURIComponent(issueBody)}`;
 
-  if (env?.GITHUB_REPORT_TOKEN) {
-    try {
-      const res = await fetch(`https://api.github.com/repos/${repo}/issues`, {
-        method: "POST",
-        headers: {
-          "User-Agent": "JPGO-Japan-Map/v44",
-          Authorization: `Bearer ${env.GITHUB_REPORT_TOKEN}`,
-          Accept: "application/vnd.github+json",
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ title: issueTitle, body: issueBody, labels: ["spot-report"] }),
-      });
-      if (res.ok) {
-        const data = await res.json();
-        return {
-          ok: true,
-          mode: "github_api",
-          tokenConfigured: true,
-          issueUrl: data?.html_url || prefillUrl,
-          issueNumber: data?.number || null,
-        };
-      }
-      console.error(JSON.stringify({ event: "report_spot_github_err", status: res.status }));
-    } catch (err) {
-      console.error(JSON.stringify({ event: "report_spot_github_err", error: String(err?.message || err) }));
-    }
-  }
-
-  return {
-    ok: true,
-    mode: "github_prefill",
-    tokenConfigured: Boolean(env?.GITHUB_REPORT_TOKEN),
-    issueUrl: prefillUrl,
-    issueTitle,
-    issueBody,
-  };
+  return createGitHubIssueOrPrefill({
+    env,
+    repo,
+    title: issueTitle,
+    body: issueBody,
+    label: "spot-report",
+    prefillUrl,
+    logEvent: "report_spot_github_err",
+  });
 }
 
-// ============================================================
-// 🛡️ Sliding-Window IP Rate Limiter & Optional Turnstile Guard (v48)
-// ============================================================
 const RATE_LIMIT_MAP = new Map();
 const RATE_LIMIT_MAX_KEYS = 2000;
 
@@ -938,47 +944,17 @@ async function handleSubmitSpot(src, env, _ctx, request) {
 
   const prefillUrl = `https://github.com/${repo}/issues/new?title=${encodeURIComponent(issueTitle)}&body=${encodeURIComponent(issueBody)}&labels=spot-submission`;
 
-  if (env?.GITHUB_REPORT_TOKEN) {
-    try {
-      const res = await fetch(`https://api.github.com/repos/${repo}/issues`, {
-        method: "POST",
-        headers: {
-          "User-Agent": "JPGO-Japan-Map/v48",
-          Authorization: `Bearer ${env.GITHUB_REPORT_TOKEN}`,
-          Accept: "application/vnd.github+json",
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ title: issueTitle, body: issueBody, labels: ["spot-submission"] }),
-      });
-      if (res.ok) {
-        const data = await res.json();
-        return {
-          ok: true,
-          mode: "github_api",
-          tokenConfigured: true,
-          issueUrl: data?.html_url || prefillUrl,
-          issueNumber: data?.number || null,
-        };
-      }
-      console.error(JSON.stringify({ event: "submit_spot_github_err", status: res.status }));
-    } catch (err) {
-      console.error(JSON.stringify({ event: "submit_spot_github_err", error: String(err?.message || err) }));
-    }
-  }
-
-  return {
-    ok: true,
-    mode: "github_prefill",
-    tokenConfigured: Boolean(env?.GITHUB_REPORT_TOKEN),
-    issueUrl: prefillUrl,
-    issueTitle,
-    issueBody,
-  };
+  return createGitHubIssueOrPrefill({
+    env,
+    repo,
+    title: issueTitle,
+    body: issueBody,
+    label: "spot-submission",
+    prefillUrl,
+    logEvent: "submit_spot_github_err",
+  });
 }
 
-// ============================================================
-// 🌍 Phase 2: KV-Ready Public Itinerary Plaza (Zero-Key Graceful Fallback)
-// ============================================================
 async function readPlazaIndex(env) {
   if (!env?.JPGO_KV || typeof env.JPGO_KV.get !== "function") return null;
   try {
@@ -1116,6 +1092,17 @@ function renderSeoSpotCards(spots) {
   }).join("")}</div>`;
 }
 
+function seoHtmlResponse(html) {
+  return new Response(html, {
+    status: 200,
+    headers: {
+      "Content-Type": "text/html; charset=utf-8",
+      "Cache-Control": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400",
+      "Vary": "Accept-Encoding",
+    },
+  });
+}
+
 function handleSeoRoute(pathname, origin) {
   const clean = pathname.replace(/\/+$/, "") || "/";
   if (clean === "/robots.txt") {
@@ -1156,10 +1143,7 @@ function handleSeoRoute(pathname, origin) {
       jsonLd: { "@context": "https://schema.org", "@type": "CollectionPage", name: "JPGO Japan 47 Prefectures, Anime & Passes Guide", url: `${origin}/guide` },
       bodyHtml: `<header><div class="wrap"><div class="crumb"><a href="/">JPGO 日本玩爆地圖</a> / 全日本攻略索引</div><h1>🇯🇵 全日本 47 都道府縣攻略索引</h1><p>收錄 ${SEO_TOTAL_PLACES.toLocaleString()} 個精選景點美食、${Object.keys(SEO_COMBOS).length} 個主題專頁、${Object.keys(SEO_ANIME).length} 部動漫聖地與 ${Object.keys(SEO_PASSES).length} 款交通套票，免登入一鍵排行程。</p><a class="cta" href="/">🗺️ 開啟互動地圖 →</a></div></header><main><h2>🔥 熱門主題直達</h2><div class="pills">${popularCombos}</div><h2>🗾 依都道府縣瀏覽</h2><div class="pills">${prefLinks}</div><h2>🎌 ${Object.keys(SEO_ANIME).length} 部動漫聖地巡禮專頁</h2><div class="pills">${animeLinks}</div><h2>🎫 ${Object.keys(SEO_PASSES).length} 款日本交通套票攻略專頁</h2><div class="pills">${passLinks}</div><footer>JPGO｜日本玩爆地圖 · 資料來源：© OpenStreetMap contributors / Wikimedia Commons</footer></main>`,
     });
-    return new Response(html, {
-      status: 200,
-      headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400", "Vary": "Accept-Encoding" },
-    });
+    return seoHtmlResponse(html);
   }
 
   const parts = clean.slice(1).split("/");
@@ -1185,10 +1169,7 @@ function handleSeoRoute(pathname, origin) {
       },
       bodyHtml: `<header><div class="wrap"><div class="crumb"><a href="/">JPGO</a> / <a href="/guide">攻略索引</a> / 動漫聖地 / ${escHtml(w.title)}</div><h1>🎌 《${escHtml(w.title)}》聖地巡禮攻略 (${w.points.length} 處)</h1><p>${escHtml(w.jp)} · 取景區域：${escHtml(w.area)} — 免登入一鍵在地圖疊加聖地與順路美食。</p><a class="cta" href="/?anime=${encodeURIComponent(String(w.id))}">🗺️ 在 JPGO 開啟聖地並自動排程 →</a></div></header><main><h2>📍 劇中取景地清單</h2>${cardsHtml}<h2>🔎 其他熱門動漫聖地</h2><div class="pills">${otherAnime}</div><footer><a href="/guide">← 返回攻略總索引</a></footer></main>`,
     });
-    return new Response(html, {
-      status: 200,
-      headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400", "Vary": "Accept-Encoding" },
-    });
+    return seoHtmlResponse(html);
   }
 
   if (parts.length === 3 && parts[0] === "guide" && parts[1] === "pass" && SEO_PASSES[parts[2]]) {
@@ -1214,10 +1195,7 @@ function handleSeoRoute(pathname, origin) {
       },
       bodyHtml: `<header><div class="wrap"><div class="crumb"><a href="/">JPGO</a> / <a href="/guide">攻略索引</a> / 交通套票 / ${escHtml(ps.nameZh)}</div><h1>🎫 ${escHtml(ps.nameZh)}</h1><p>${escHtml(ps.nameEn)} · ${escHtml(ps.nameJa)}</p><p>${escHtml(ps.noteZh)}</p><a class="cta" href="/?pass=${encodeURIComponent(ps.id)}">✨ 套用此券自動排行程 →</a>${ps.url ? ` <a class="cta" style="margin-left:8px;background:rgba(255,255,255,.18);color:#fff;" href="${escHtml(ps.url)}" target="_blank" rel="noopener noreferrer">官方詳情 ↗</a>` : ""}</div></header><main>${priceItems ? `<h2>💴 成人官方票價級距</h2><div class="pills">${priceItems}</div>` : ""}${prefPills ? `<h2>🗾 適用都道府縣</h2><div class="pills">${prefPills}</div>` : ""}<h2>⭐ 適用範圍精選代表景點</h2>${renderSeoSpotCards(ps.spots || [])}<h2>🔎 其他日本交通套票</h2><div class="pills">${otherPasses}</div><footer><a href="/guide">← 返回攻略總索引</a></footer></main>`,
     });
-    return new Response(html, {
-      status: 200,
-      headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400", "Vary": "Accept-Encoding" },
-    });
+    return seoHtmlResponse(html);
   }
 
   if (parts.length === 1 && SEO_PREFS[parts[0]]) {
@@ -1241,10 +1219,7 @@ function handleSeoRoute(pathname, origin) {
       },
       bodyHtml: `<header><div class="wrap"><div class="crumb"><a href="/">JPGO</a> / <a href="/guide">攻略索引</a> / ${escHtml(pr.zh)}</div><h1>${escHtml(pr.zh)}｜精選景點美食推薦 (${pr.count} 處)</h1><p>${escHtml(pr.en)} · ${escHtml(pr.ja)} · ${escHtml(pr.ko)} — 免登入一鍵開啟互動地圖、自動排行程與匯出 .ics 行事曆。</p><a class="cta" href="${escHtml(mapHref)}">🗺️ 在 JPGO 互動地圖開啟並自動排程 →</a></div></header><main>${catLinks ? `<h2>🏷️ ${escHtml(pr.zh)}主題分類</h2><div class="pills">${catLinks}</div>` : ""}<h2>⭐ 精選代表地標</h2>${renderSeoSpotCards(pr.topSpots)}<footer><a href="/guide">← 返回全部 47 都道府縣攻略索引</a></footer></main>`,
     });
-    return new Response(html, {
-      status: 200,
-      headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400", "Vary": "Accept-Encoding" },
-    });
+    return seoHtmlResponse(html);
   }
 
   if (parts.length === 2 && SEO_PREFS[parts[0]] && SEO_CATS[parts[1]] && SEO_COMBOS[`${parts[0]}/${parts[1]}`]) {
@@ -1282,10 +1257,7 @@ function handleSeoRoute(pathname, origin) {
       },
       bodyHtml: `<header><div class="wrap"><div class="crumb"><a href="/">JPGO</a> / <a href="/guide">攻略索引</a> / <a href="/${pr.slug}">${escHtml(pr.zh)}</a> / ${escHtml(cat.zh)}</div><h1>${cat.icon} ${escHtml(pr.zh)}・${escHtml(cat.zh)}推薦 (${combo.count} 處)</h1><p>${escHtml(pr.en)} ${escHtml(cat.en)} · ${escHtml(pr.ja)} ${escHtml(cat.ja)} · ${escHtml(pr.ko)} ${escHtml(cat.ko)}</p><a class="cta" href="${escHtml(mapHref)}">🗺️ 在 JPGO 地圖篩選「${escHtml(pr.zh)} × ${escHtml(cat.zh)}」→</a></div></header><main><h2>⭐ 精選清單</h2>${renderSeoSpotCards(combo.spots)}${otherCats ? `<h2>🔎 瀏覽${escHtml(pr.zh)}其他分類</h2><div class="pills">${otherCats}</div>` : ""}<footer><a href="/${pr.slug}">← 返回${escHtml(pr.zh)}總覽</a> · <a href="/guide">全日本 47 縣索引</a></footer></main>`,
     });
-    return new Response(html, {
-      status: 200,
-      headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400", "Vary": "Accept-Encoding" },
-    });
+    return seoHtmlResponse(html);
   }
 
   return null;
