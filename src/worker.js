@@ -4,7 +4,7 @@ import { SEO_PREFS, SEO_CATS, SEO_COMBOS, SEO_ANIME, SEO_PASSES, SEO_TOTAL_PLACE
 // - KV namespace binding "JPGO_KV" (#23 webcal:// live calendar subscription feed)
 // - Worker secret "GITHUB_REPORT_TOKEN" (#39 automatic GitHub Issue creation for spot reports)
 // - Optional var "GITHUB_REPO" (default: "JOHN-261204/jpgo-japan-map")
-const CACHE_VERSION = "v54";
+const CACHE_VERSION = "v55";
 const MAX_BODY_BYTES = 20000;
 const MAX_CAL_BODY_BYTES = 65536;
 const DEFAULT_GITHUB_REPO = "JOHN-261204/jpgo-japan-map";
@@ -628,7 +628,13 @@ async function handleResolveStayUrl(src) {
   } catch {
     return { ok: false, error: "Invalid url" };
   }
-  if (currentUrl.protocol !== "https:" || !isAllowedGoogleMapsHost(currentUrl.hostname)) {
+  if (
+    currentUrl.protocol !== "https:" ||
+    currentUrl.username ||
+    currentUrl.password ||
+    (currentUrl.port && currentUrl.port !== "443") ||
+    !isAllowedGoogleMapsHost(currentUrl.hostname)
+  ) {
     return { ok: false, error: "Host not allowed" };
   }
 
@@ -650,7 +656,13 @@ async function handleResolveStayUrl(src) {
       const loc = res.headers?.get?.("location");
       if (res.status >= 300 && res.status < 400 && loc) {
         const nextUrl = new URL(loc, currentUrl.href);
-        if (nextUrl.protocol !== "https:" || !isAllowedGoogleMapsHost(nextUrl.hostname)) {
+        if (
+          nextUrl.protocol !== "https:" ||
+          nextUrl.username ||
+          nextUrl.password ||
+          (nextUrl.port && nextUrl.port !== "443") ||
+          !isAllowedGoogleMapsHost(nextUrl.hostname)
+        ) {
           return { ok: false, error: "Redirect host not allowed" };
         }
         const hit = extractCoordsFromMapsUrl(nextUrl.href);

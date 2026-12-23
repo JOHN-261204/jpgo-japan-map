@@ -2,7 +2,7 @@
 (() => {
   "use strict";
 
-  const APP_VERSION = "v54";
+  const APP_VERSION = "v55";
 
   function getApp() {
     return window.JPGO_APP || {};
@@ -38,15 +38,23 @@
     return 6371 * 2 * Math.atan2(Math.sqrt(s), Math.sqrt(1 - s));
   }
 
-  function calcRouteKm(stops, startAnchor, endAnchor) {
-    const pts = [];
-    if (startAnchor && Number.isFinite(startAnchor.lat) && Number.isFinite(startAnchor.lng)) pts.push(startAnchor);
-    for (const p of stops) {
-      if (p && Number.isFinite(p.lat) && Number.isFinite(p.lng)) pts.push(p);
-    }
-    if (endAnchor && Number.isFinite(endAnchor.lat) && Number.isFinite(endAnchor.lng)) pts.push(endAnchor);
+  function calcRouteKm(stops, startAnchor, endAnchor, costFn = distKm) {
     let total = 0;
-    for (let i = 1; i < pts.length; i++) total += distKm(pts[i - 1], pts[i]);
+    if (stops.length === 0) {
+      if (startAnchor && endAnchor && Number.isFinite(startAnchor.lat) && Number.isFinite(endAnchor.lat)) {
+        total += distKm(startAnchor, endAnchor);
+      }
+      return total;
+    }
+    if (startAnchor && Number.isFinite(startAnchor.lat) && Number.isFinite(startAnchor.lng)) {
+      total += distKm(startAnchor, stops[0]);
+    }
+    for (let i = 1; i < stops.length; i++) {
+      total += costFn(stops[i - 1], stops[i]);
+    }
+    if (endAnchor && Number.isFinite(endAnchor.lat) && Number.isFinite(endAnchor.lng)) {
+      total += distKm(stops[stops.length - 1], endAnchor);
+    }
     return total;
   }
 
@@ -257,9 +265,11 @@
 
       // Rule 3: Route zigzag (> 1.25× optimized AND > 3 km extra)
       if (stops.length >= 3 && typeof app.optimizeDayOrder === "function") {
-        const curKm = calcRouteKm(stops, startAnchor, endAnchor);
-        const optStops = app.optimizeDayOrder(stops.slice(), startAnchor, endAnchor);
-        const optKm = calcRouteKm(optStops, startAnchor, endAnchor);
+        const subwayAware = Boolean(window.JpgoSubway?.isSubwayContext?.(stops, { travelMode: activeMode, passIds: plan.passIds }));
+        const legCost = (subwayAware && window.JpgoSubway?.transitCostKm) ? window.JpgoSubway.transitCostKm : distKm;
+        const curKm = calcRouteKm(stops, startAnchor, endAnchor, legCost);
+        const optStops = app.optimizeDayOrder(stops.slice(), startAnchor, endAnchor, { subwayAware });
+        const optKm = calcRouteKm(optStops, startAnchor, endAnchor, legCost);
         const extraKm = curKm - optKm;
         if (optKm > 0 && curKm > optKm * 1.25 && extraKm > 3) {
           issues.push({

@@ -25,24 +25,27 @@
 
   function computeDayStopCap(dayIdx, totalDays, basePace, arriveTimeStr, departTimeStr) {
     const base = Math.max(1, Number(basePace) || 10);
+    const arr = parseHHMM(arriveTimeStr);
+    const dep = parseHHMM(departTimeStr);
     let cap = base;
-    if (dayIdx === 0) {
-      const arr = parseHHMM(arriveTimeStr);
-      if (arr != null) {
-        const effStart = arr + 60; // +60m immigration & baggage
-        const availMin = Math.max(0, 22 * 60 - effStart);
-        const byTime = Math.floor(availMin / 75);
-        cap = Math.min(cap, Math.max(availMin >= 60 ? 1 : 0, byTime));
-      }
+    if (totalDays === 1 && dayIdx === 0 && arr != null && dep != null) {
+      const effStart = arr + 60;
+      const airportBy = dep - 150;
+      const availMin = Math.max(0, airportBy - effStart);
+      const byTime = Math.floor(availMin / 75);
+      return Math.min(cap, availMin >= 55 ? Math.max(1, byTime) : 0);
     }
-    if (dayIdx === totalDays - 1) {
-      const dep = parseHHMM(departTimeStr);
-      if (dep != null) {
-        const airportBy = dep - 150; // 2.5h pre-flight check-in buffer
-        const availMin = Math.max(0, airportBy - (8 * 60 + 30));
-        const byTime = Math.floor(availMin / 75);
-        cap = Math.min(cap, Math.max(availMin >= 55 ? 1 : 0, byTime));
-      }
+    if (dayIdx === 0 && arr != null) {
+      const effStart = arr + 60;
+      const availMin = Math.max(0, 22 * 60 - effStart);
+      const byTime = Math.floor(availMin / 75);
+      cap = Math.min(cap, Math.max(availMin >= 60 ? 1 : 0, byTime));
+    }
+    if (dayIdx === totalDays - 1 && dep != null) {
+      const airportBy = dep - 150;
+      const availMin = Math.max(0, airportBy - (8 * 60 + 30));
+      const byTime = Math.floor(availMin / 75);
+      cap = Math.min(cap, Math.max(availMin >= 55 ? 1 : 0, byTime));
     }
     return cap;
   }
@@ -56,38 +59,42 @@
     const out = buckets.map(b => b.slice());
     const n = out.length;
     const basePace = Math.max(...out.map(b => b.length), 1);
+
+    if (n === 1) {
+      const cap0 = computeDayStopCap(0, 1, basePace, arriveTimeStr, departTimeStr);
+      out[0] = out[0].slice(0, cap0);
+      return out;
+    }
+
     const overflow = [];
+    const cap0 = arr != null ? computeDayStopCap(0, n, basePace, arriveTimeStr, departTimeStr) : basePace;
+    const capLast = dep != null ? computeDayStopCap(n - 1, n, basePace, arriveTimeStr, departTimeStr) : basePace;
 
-    // Cap Day 1 arrival
-    if (arr != null && out[0].length > 0) {
-      const cap0 = computeDayStopCap(0, n, basePace, arriveTimeStr, departTimeStr);
-      if (out[0].length > cap0) {
-        const kept = out[0].slice(0, Math.max(n === 1 ? 1 : 0, cap0));
-        overflow.push(...out[0].slice(kept.length));
-        out[0] = kept;
-      }
+    if (arr != null && out[0].length > cap0) {
+      overflow.push(...out[0].slice(cap0));
+      out[0] = out[0].slice(0, cap0);
     }
 
-    // Cap Final Day departure
-    if (dep != null && out[n - 1].length > 0 && (n > 1 || arr == null)) {
-      const capLast = computeDayStopCap(n - 1, n, basePace, arriveTimeStr, departTimeStr);
-      if (out[n - 1].length > capLast) {
-        const kept = out[n - 1].slice(0, Math.max(n === 1 ? 1 : 0, capLast));
-        overflow.push(...out[n - 1].slice(kept.length));
-        out[n - 1] = kept;
-      }
+    if (dep != null && out[n - 1].length > capLast) {
+      overflow.push(...out[n - 1].slice(capLast));
+      out[n - 1] = out[n - 1].slice(0, capLast);
     }
 
-    // Redistribute overflow into middle days when available
-    if (overflow.length > 0 && n >= 2) {
-      const targetDays = n >= 3
-        ? Array.from({ length: n - 2 }, (_, i) => i + 1)
-        : [arr == null ? 0 : 1];
-      let ptr = 0;
-      for (const item of overflow) {
-        const dIdx = targetDays[ptr % targetDays.length];
-        out[dIdx].push(item);
-        ptr++;
+    if (overflow.length > 0) {
+      if (n >= 3) {
+        const targetDays = Array.from({ length: n - 2 }, (_, i) => i + 1);
+        let ptr = 0;
+        for (const item of overflow) {
+          out[targetDays[ptr % targetDays.length]].push(item);
+          ptr++;
+        }
+      } else {
+        for (const item of overflow) {
+          if (arr == null && out[0].length < cap0) out[0].push(item);
+          else if (dep == null && out[1].length < capLast) out[1].push(item);
+          else if (out[0].length < cap0) out[0].push(item);
+          else if (out[1].length < capLast) out[1].push(item);
+        }
       }
     }
     return out;
@@ -98,16 +105,16 @@
     if (dayIdx === 0 && startAnchor?.kind === "airport") {
       const arr = parseHHMM(arriveTimeStr);
       if (arr != null) {
-        out.arriveStartMin = arr;
-        out.arriveEndMin = Math.min(23 * 60 + 20, arr + 60);
+        out.arriveStartMin = Math.min(1438, arr);
+        out.arriveEndMin = Math.min(1439, Math.max(out.arriveStartMin + 1, arr + 60));
         out.flightNote = `✈️ 航班 ${formatHHMM(arr)} 落地（預留 60m 通關領行李，${formatHHMM(out.arriveEndMin)} 出發）`;
       }
     }
     if (dayIdx === totalDays - 1 && endAnchor?.kind === "airport") {
       const dep = parseHHMM(departTimeStr);
       if (dep != null) {
-        out.departFlightMin = dep;
-        out.departAirportByMin = Math.max(0, dep - 150); // 2.5h pre-flight check-in buffer
+        out.departFlightMin = Math.min(1439, Math.max(1, dep));
+        out.departAirportByMin = Math.max(0, Math.min(out.departFlightMin - 1, dep - 150));
         const note2 = `🛫 航班 ${formatHHMM(dep)} 起飛（強制於 ${formatHHMM(out.departAirportByMin)} 前抵達機場報到）`;
         out.flightNote = out.flightNote ? `${out.flightNote} · ${note2}` : note2;
       }
