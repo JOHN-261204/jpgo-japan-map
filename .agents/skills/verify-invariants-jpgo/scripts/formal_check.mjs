@@ -345,9 +345,34 @@ function checkP2(ctx) {
   const failures = [];
   let cases = 0;
   const dayCounts = [1, 2, 3, 5, 7];
-  const sizes = [1, 2, 4, 6, 8, 10, 12, 15];
+  const sizes = [1, 2, 4, 6, 8, 10, 12, 15, 20, 30];
   const arrTimes = ["", "00:15", "07:00", "14:00", "18:00", "21:30", "23:45"];
   const depTimes = ["", "01:00", "08:00", "11:00", "13:00", "16:00", "23:30"];
+  const windowSpec = base => {
+    if (base >= 24) return { dayStart: 5 * 60 + 45, dayEnd: 23 * 60 + 30 };
+    if (base >= 18) return { dayStart: 6 * 60 + 45, dayEnd: 23 * 60 + 30 };
+    if (base >= 12) return { dayStart: 7 * 60 + 30, dayEnd: 23 * 60 };
+    return { dayStart: 8 * 60 + 30, dayEnd: 22 * 60 };
+  };
+
+  // Pace-awareness monotonicity & strict scaling check
+  const paceTiers = [1, 2, 4, 6, 8, 10, 15, 20, 30];
+  for (const arrCheck of ["10:00", "18:00"]) {
+    let prev = -1;
+    const caps = {};
+    for (const p of paceTiers) {
+      cases++;
+      const c = fh.computeDayStopCap(0, 3, p, arrCheck, "");
+      caps[p] = c;
+      if (c < prev) {
+        failures.push({ reason: "cap_decreased_with_higher_pace", arrCheck, pace: p, cap: c, prev });
+      }
+      prev = c;
+    }
+    if (!(caps[20] > caps[6] && caps[30] > caps[6])) {
+      failures.push({ reason: "pace_20_30_not_strictly_larger_than_6", arrCheck, caps });
+    }
+  }
 
   for (const n of dayCounts) {
     for (const sz of sizes) {
@@ -363,55 +388,81 @@ function checkP2(ctx) {
 
       for (const arr of arrTimes) {
         for (const dep of depTimes) {
+          // 1) preserveAll: true (starred mode)
           cases++;
-          const out = fh.applyFlightCapsToBuckets(buckets, arr, dep);
-          if (!Array.isArray(out) || out.length !== n) {
-            failures.push({ n, sz, arr, dep, reason: "bucket_count_changed", got: out?.length });
+          const outStar = fh.applyFlightCapsToBuckets(buckets, arr, dep, { preserveAll: true, basePace: sz });
+          if (!Array.isArray(outStar) || outStar.length !== n) {
+            failures.push({ n, sz, arr, dep, mode: "starred", reason: "bucket_count_changed", got: outStar?.length });
             continue;
           }
-          const flat = out.flat();
-          const outSet = new Set(flat);
-          // Uniqueness & validity
-          if (flat.length !== outSet.size || flat.some(x => !origSet.has(x))) {
-            failures.push({ n, sz, arr, dep, reason: "duplicate_or_unknown_id", flatLen: flat.length, uniqueLen: outSet.size });
+          const flatStar = outStar.flat();
+          const setStar = new Set(flatStar);
+          if (flatStar.length !== setStar.size || flatStar.some(x => !origSet.has(x))) {
+            failures.push({ n, sz, arr, dep, mode: "starred", reason: "duplicate_or_unknown_id" });
             continue;
           }
-          // Strict conservation for n >= 3
-          if (n >= 3 && flat.length !== origIds.length) {
-            failures.push({ n, sz, arr, dep, reason: "stop_count_not_conserved", expected: origIds.length, got: flat.length });
+          if (!arr && !dep && outStar.some(b => b.length !== sz)) {
+            failures.push({ n, sz, arr, dep, mode: "starred", reason: "empty_flight_times_changed_count", lens: outStar.map(b => b.length) });
             continue;
           }
-          const basePace = sz;
-          // For n === 1 with both arr & dep: must respect intersection window [arr+60, dep-150]
+          if (n >= 3 && flatStar.length !== origIds.length) {
+            failures.push({ n, sz, arr, dep, mode: "starred", reason: "stop_count_not_conserved", expected: origIds.length, got: flatStar.length });
+            continue;
+          }
+
+          // 2) preserveAll: false (area mode: middle days NEVER exceed basePace)
+          cases++;
+          const outArea = fh.applyFlightCapsToBuckets(buckets, arr, dep, { preserveAll: false, basePace: sz });
+          if (!Array.isArray(outArea) || outArea.length !== n) {
+            failures.push({ n, sz, arr, dep, mode: "area", reason: "bucket_count_changed", got: outArea?.length });
+            continue;
+          }
+          const flatArea = outArea.flat();
+          const setArea = new Set(flatArea);
+          if (flatArea.length !== setArea.size || flatArea.some(x => !origSet.has(x))) {
+            failures.push({ n, sz, arr, dep, mode: "area", reason: "duplicate_or_unknown_id" });
+            continue;
+          }
+          if (!arr && !dep && outArea.some(b => b.length !== sz)) {
+            failures.push({ n, sz, arr, dep, mode: "area", reason: "empty_flight_times_changed_count", lens: outArea.map(b => b.length) });
+            continue;
+          }
+          if (n >= 3) {
+            for (let mid = 1; mid <= n - 2; mid++) {
+              if (outArea[mid].length > sz) {
+                failures.push({ n, sz, arr, dep, mode: "area", mid, reason: "middle_day_exceeds_base_pace", actualLen: outArea[mid].length, basePace: sz });
+                break;
+              }
+            }
+          }
           if (n === 1 && arr && dep) {
             const parseM = s => { const [h, m] = s.split(":").map(Number); return h * 60 + m; };
-            const effStart = parseM(arr) + 60;
-            const airportBy = parseM(dep) - 150;
-            const avail = Math.max(0, airportBy - effStart);
-            const expectedCap = Math.min(basePace, avail >= 55 ? Math.max(1, Math.floor(avail / 75)) : 0);
-            const gotCap = fh.computeDayStopCap(0, 1, basePace, arr, dep);
+            const { dayStart, dayEnd } = windowSpec(sz);
+            const minPerStop = Math.max(20, Math.min(75, Math.floor((dayEnd - dayStart) / sz)));
+            const minSingle = Math.min(55, minPerStop);
+            const avail = Math.max(0, (parseM(dep) - 150) - (parseM(arr) + 60));
+            const expectedCap = Math.min(sz, avail >= minSingle ? Math.max(1, Math.floor(avail / minPerStop)) : 0);
+            const gotCap = fh.computeDayStopCap(0, 1, sz, arr, dep);
             if (gotCap !== expectedCap) {
-              failures.push({ n, sz, arr, dep, reason: "day1_intersection_cap_mismatch", expectedCap, gotCap, effStart, airportBy });
+              failures.push({ n, sz, arr, dep, reason: "day1_intersection_cap_mismatch", expectedCap, gotCap });
               continue;
             }
-            if (out[0].length > Math.max(expectedCap, 0)) {
-              failures.push({ n, sz, arr, dep, reason: "day1_exceeds_intersection_cap", expectedCap, actualLen: out[0].length });
+            if (outArea[0].length > expectedCap) {
+              failures.push({ n, sz, arr, dep, reason: "day1_exceeds_intersection_cap", expectedCap, actualLen: outArea[0].length });
               continue;
             }
           }
-          // For n === 2: departure day must never exceed capLast
           if (n === 2 && dep) {
-            const capLast = fh.computeDayStopCap(1, 2, basePace, arr, dep);
-            if (out[1].length > capLast) {
-              failures.push({ n, sz, arr, dep, reason: "n2_depart_day_exceeds_cap", capLast, actualLastLen: out[1].length, actualFirstLen: out[0].length });
+            const capLast = fh.computeDayStopCap(1, 2, sz, arr, dep);
+            if (outArea[1].length > capLast) {
+              failures.push({ n, sz, arr, dep, reason: "n2_depart_day_exceeds_cap", capLast, actualLastLen: outArea[1].length });
               continue;
             }
           }
-          // For n === 2: arrival day must never exceed capFirst (unless dep forced spare redistribution on day 0 when day 0 still had room)
           if (n === 2 && arr && !dep) {
-            const cap0 = fh.computeDayStopCap(0, 2, basePace, arr, dep);
-            if (out[0].length > cap0) {
-              failures.push({ n, sz, arr, dep, reason: "n2_arrive_day_exceeds_cap", cap0, actualFirstLen: out[0].length });
+            const cap0 = fh.computeDayStopCap(0, 2, sz, arr, dep);
+            if (outArea[0].length > cap0) {
+              failures.push({ n, sz, arr, dep, reason: "n2_arrive_day_exceeds_cap", cap0, actualFirstLen: outArea[0].length });
               continue;
             }
           }
@@ -419,7 +470,7 @@ function checkP2(ctx) {
       }
     }
   }
-  return recordResult("P2", "Flight day-cap conservation & 1d/2d bounds", cases, failures, Date.now() - t0);
+  return recordResult("P2", "Flight pace-aware caps, middle-day bound & starred conservation", cases, failures, Date.now() - t0);
 }
 
 function checkP3(ctx, app) {

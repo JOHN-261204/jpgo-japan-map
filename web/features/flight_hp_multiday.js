@@ -23,34 +23,45 @@
     return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
   }
 
+  function getPaceWindowSpec(basePace) {
+    const base = Math.max(1, Number(basePace) || 10);
+    if (base >= 24) return { dayStart: 5 * 60 + 45, dayEnd: 23 * 60 + 30 };
+    if (base >= 18) return { dayStart: 6 * 60 + 45, dayEnd: 23 * 60 + 30 };
+    if (base >= 12) return { dayStart: 7 * 60 + 30, dayEnd: 23 * 60 };
+    return { dayStart: 8 * 60 + 30, dayEnd: 22 * 60 };
+  }
+
   function computeDayStopCap(dayIdx, totalDays, basePace, arriveTimeStr, departTimeStr) {
     const base = Math.max(1, Number(basePace) || 10);
     const arr = parseHHMM(arriveTimeStr);
     const dep = parseHHMM(departTimeStr);
+    const { dayStart, dayEnd } = getPaceWindowSpec(base);
+    const minPerStop = Math.max(20, Math.min(75, Math.floor((dayEnd - dayStart) / base)));
+    const minSingleStop = Math.min(55, minPerStop);
     let cap = base;
     if (totalDays === 1 && dayIdx === 0 && arr != null && dep != null) {
       const effStart = arr + 60;
       const airportBy = dep - 150;
       const availMin = Math.max(0, airportBy - effStart);
-      const byTime = Math.floor(availMin / 75);
-      return Math.min(cap, availMin >= 55 ? Math.max(1, byTime) : 0);
+      const byTime = Math.floor(availMin / minPerStop);
+      return Math.min(base, availMin >= minSingleStop ? Math.max(1, byTime) : 0);
     }
     if (dayIdx === 0 && arr != null) {
       const effStart = arr + 60;
-      const availMin = Math.max(0, 22 * 60 - effStart);
-      const byTime = Math.floor(availMin / 75);
-      cap = Math.min(cap, Math.max(availMin >= 60 ? 1 : 0, byTime));
+      const availMin = Math.max(0, dayEnd - effStart);
+      const byTime = Math.floor(availMin / minPerStop);
+      cap = Math.min(cap, availMin >= minSingleStop ? Math.max(1, byTime) : 0);
     }
     if (dayIdx === totalDays - 1 && dep != null) {
       const airportBy = dep - 150;
-      const availMin = Math.max(0, airportBy - (8 * 60 + 30));
-      const byTime = Math.floor(availMin / 75);
-      cap = Math.min(cap, Math.max(availMin >= 55 ? 1 : 0, byTime));
+      const availMin = Math.max(0, airportBy - dayStart);
+      const byTime = Math.floor(availMin / minPerStop);
+      cap = Math.min(cap, availMin >= minSingleStop ? Math.max(1, byTime) : 0);
     }
     return cap;
   }
 
-  function applyFlightCapsToBuckets(buckets, arriveTimeStr, departTimeStr) {
+  function applyFlightCapsToBuckets(buckets, arriveTimeStr, departTimeStr, opts = {}) {
     if (!Array.isArray(buckets) || buckets.length === 0) return buckets;
     const arr = parseHHMM(arriveTimeStr);
     const dep = parseHHMM(departTimeStr);
@@ -58,7 +69,8 @@
 
     const out = buckets.map(b => b.slice());
     const n = out.length;
-    const basePace = Math.max(...out.map(b => b.length), 1);
+    const basePace = Math.max(1, Number(opts?.basePace) || Math.max(...out.map(b => b.length), 1));
+    const preserveAll = Boolean(opts?.preserveAll);
 
     if (n === 1) {
       const cap0 = computeDayStopCap(0, 1, basePace, arriveTimeStr, departTimeStr);
@@ -85,8 +97,22 @@
         const targetDays = Array.from({ length: n - 2 }, (_, i) => i + 1);
         let ptr = 0;
         for (const item of overflow) {
-          out[targetDays[ptr % targetDays.length]].push(item);
-          ptr++;
+          if (preserveAll) {
+            out[targetDays[ptr % targetDays.length]].push(item);
+            ptr++;
+          } else {
+            let placed = false;
+            for (let t = 0; t < targetDays.length; t++) {
+              const dIdx = targetDays[(ptr + t) % targetDays.length];
+              if (out[dIdx].length < basePace) {
+                out[dIdx].push(item);
+                ptr = (ptr + t + 1) % targetDays.length;
+                placed = true;
+                break;
+              }
+            }
+            if (!placed) break;
+          }
         }
       } else {
         for (const item of overflow) {
