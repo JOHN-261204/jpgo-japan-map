@@ -2,15 +2,44 @@ import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
 
+const MASTER_JSON = path.resolve("D:/Projects/japan-map/data/places_master.json");
 const PLACES_JS = path.resolve("D:/Projects/japan-map/web/places_data.js");
+const SHARDS_DIR = path.resolve("D:/Projects/japan-map/web/data");
 const PILGRIMAGE_JS = path.resolve("D:/Projects/japan-map/web/pilgrimage_data.js");
 const INDEX_HTML = path.resolve("D:/Projects/japan-map/web/index.html");
 const PASS_ROI_JS = path.resolve("D:/Projects/japan-map/web/features/osm_hours_pass_roi.js");
 const OUT_JS = path.resolve("D:/Projects/japan-map/src/seo_catalog.js");
 
-const raw = fs.readFileSync(PLACES_JS, "utf8");
-const jsonStr = raw.replace(/^window\.JAPAN_PLACES\s*=\s*/, "").replace(/;\s*$/, "");
-const places = JSON.parse(jsonStr);
+let places;
+if (fs.existsSync(MASTER_JSON)) {
+  places = JSON.parse(fs.readFileSync(MASTER_JSON, "utf8"));
+} else {
+  const ctx = { window: {}, encodeURIComponent, BigInt };
+  ctx.globalThis = ctx;
+  vm.createContext(ctx);
+  vm.runInContext(fs.readFileSync(PLACES_JS, "utf8"), ctx, { filename: "web/places_data.js" });
+  const regions = ctx.window.JPGO_SHARD_META?.regions || [];
+  for (let i = 0; i < regions.length; i++) {
+    const sp = path.join(SHARDS_DIR, `shard_${i}.js`);
+    if (fs.existsSync(sp)) vm.runInContext(fs.readFileSync(sp, "utf8"), ctx, { filename: `web/data/shard_${i}.js` });
+  }
+  const meta = ctx.window.JPGO_SHARD_META;
+  const sd = ctx.window.__JPGO_SHARD_DATA || {};
+  places = (ctx.window.JAPAN_PLACES || []).map(u => {
+    const rawEnt = sd[u._ri]?.[u.id];
+    const ent = typeof rawEnt === "string" ? [rawEnt] : (Array.isArray(rawEnt) ? rawEnt : []);
+    return {
+      ...u,
+      u: meta ? meta.unpackUrl(u.t, ent[0] || "") : u.u,
+      n: ent[1] || u.n || "",
+      im: meta ? meta.unpackIm(ent[2] || "") : (u.im || ""),
+      cu: ent[3] || u.cu || "",
+      ph: ent[4] || u.ph || "",
+      ws: ent[5] || u.ws || "",
+      by: ent[6] || u.by || "",
+    };
+  });
+}
 
 const PREF_META = [
   ["tokyo", "東京都", "Tokyo", "東京都", "도쿄도", "东京都", "關東"],

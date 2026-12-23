@@ -3936,6 +3936,140 @@
       color: var(--muted);
       text-align: right;
     }
+    /* v57 SpaceX zero-cost architecture upgrades */
+    .today-mode-reopt-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border-strong);
+    }
+    .today-reopt-alerts {
+      margin-top: 8px;
+      padding: 8px;
+      border-radius: 9px;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.10);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .today-reopt-alert-head {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #b45309;
+    }
+    .today-reopt-risk-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+    }
+    .today-reopt-risk-main {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .today-reopt-risk-main span {
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+    .today-reopt-risk-btns {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .plan-stop-wc-badge {
+      display: inline-block;
+      margin-left: 4px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: rgba(14, 165, 233, 0.14);
+      color: #0369a1;
+      font-size: 10.5px;
+      font-weight: 800;
+      vertical-align: middle;
+    }
+    .hud-menu-card {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-solid);
+    }
+    .hud-menu-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 5px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .hud-menu-item:last-child { border-bottom: none; }
+    .hud-menu-price {
+      display: inline-block;
+      margin-left: 4px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.15);
+      color: #047857;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .hud-menu-allergen {
+      display: inline-block;
+      margin-left: 4px;
+      padding: 0 5px;
+      border-radius: 6px;
+      background: rgba(239, 68, 68, 0.14);
+      color: #b91c1c;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+    .hud-menu-glossary {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 5px;
+      max-height: 210px;
+      overflow-y: auto;
+    }
+    .hud-menu-chip {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      gap: 1px;
+      padding: 5px 7px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 11px;
+    }
+    .hud-menu-chip strong { font-size: 12px; color: var(--accent); }
+    .hud-menu-chip span { color: var(--muted); font-size: 10.5px; }
+    .budget-cash-card {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.08);
+    }
+    .budget-cash-badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: rgba(16, 185, 129, 0.16);
+      color: #047857;
+    }
+    .budget-cash-badge.is-med { background: rgba(245, 158, 11, 0.2); color: #b45309; }
+    .budget-cash-badge.is-high { background: rgba(239, 68, 68, 0.16); color: #b91c1c; }
   </style>
 </head>
 <body>
@@ -4559,21 +4693,22 @@
   <script src="./vendor/leaflet/leaflet.js"></script>
   <script src="./vendor/markercluster/leaflet.markercluster.js"></script>
   <script src="./vendor/leaflet-heat/leaflet-heat.js"></script>
-  <script src="./places_data.js?v=56"></script>
-  <script src="./pilgrimage_data.js?v=56"></script>
-  <script src="./features/subway_corridor.js?v=56"></script>
-  <script src="./features/trip_doctor.js?v=56"></script>
-  <script src="./features/today_shop_tools.js?v=56"></script>
-  <script src="./features/osm_hours_pass_roi.js?v=56"></script>
-  <script src="./features/live_hud_and_extras.js?v=56"></script>
-  <script src="./features/season_astro_dice.js?v=56"></script>
-  <script src="./features/flight_hp_multiday.js?v=56"></script>
-  <script src="./features/import_templates.js?v=56"></script>
-  <script src="./features/weather_quake_safety.js?v=56"></script>
-  <script src="./features/group_diet_access.js?v=56"></script>
-  <script src="./features/embed_integrations.js?v=56"></script>
+  <script src="./places_data.js?v=57"></script>
+  <script src="./pilgrimage_data.js?v=57"></script>
+  <script src="./features/subway_corridor.js?v=57"></script>
+  <script src="./features/vrptw_solver.js?v=57"></script>
+  <script src="./features/trip_doctor.js?v=57"></script>
+  <script src="./features/today_shop_tools.js?v=57"></script>
+  <script src="./features/osm_hours_pass_roi.js?v=57"></script>
+  <script src="./features/live_hud_and_extras.js?v=57"></script>
+  <script src="./features/season_astro_dice.js?v=57"></script>
+  <script src="./features/flight_hp_multiday.js?v=57"></script>
+  <script src="./features/import_templates.js?v=57"></script>
+  <script src="./features/weather_quake_safety.js?v=57"></script>
+  <script src="./features/group_diet_access.js?v=57"></script>
+  <script src="./features/embed_integrations.js?v=57"></script>
   <script>
-    const APP_VERSION_NUM = 56;
+    const APP_VERSION_NUM = 57;
     const APP_VERSION_TAG = `v${APP_VERSION_NUM}`;
     const LAZY_FEATURE_FILES = [
       "jp_pref_svg.js",
@@ -4664,6 +4799,7 @@
     // 📝 版本更新日誌（精簡紀錄 v1 ~ 最新版，每次更新新增一行即可）
     // ============================================================
     const CHANGELOG_ITEMS = [
+      { v: "v57", zh: "🚀 SpaceX 第一性原理架構大升級（全零成本上線 8 大硬核進化）：① 📦 `places_data.js` 空間分片＋無損打包（首屏從 `1.17 MB` 暴瘦至 **`268 KB`** / Brotli **`101 KB`**，`-77.1%` 原始體積，8 大區域明細按需懶載並自動回填圖片／電話／備註，3,714 點 0 欄位誤差）；② 🧠 全新 `vrptw_solver.js` 營業時間窗 × 順線聯合求解器＋日本黃金時段節奏曲線（排程當下自動跨日對調公休點、對齊午餐／神社避人潮／日落展望台／晚餐居酒屋，10 城平均健檢分大幅飆升、營業衝突劇降）；③ 🚇 地鐵引擎升級為真實加權轉乘圖 **Dijkstra**（含站間車程＋轉乘懲罰）並在地圖疊上各路線真實彩色 Polyline 走廊（自駕模式嚴格隔離）；④ ⏱️ 今日模式閉環即時重算（「`⏱️ 我晚了 30 分`」順延並標記恐打烊站點＋附近有開備胎／移到明天、「`⏭️ 跳過這站重算`」與「`↩️ 復原重算`」）；⑤ 🔗 免 KV 超短壓縮分享連結（`?p2=` 二進位＋`CompressionStream('deflate-raw')`，相容舊版 `?plan=`）；⑥ 📷 Live HUD 新增「菜單／食券機翻譯」分頁（內建 40 詞離線速查＋雲端免費 Workers AI 視覺辨識 `POST /api/translate-menu`）；⑦ 💴 預算儀表板新增「現金攜帶建議 & 只收現金風險」＋ 輪椅模式（`pace=2`）優先挑 OSM 無障礙景點並標記 `♿` 徽章；⑧ 📊 強化自動化回歸與 `P8`～`P10` 形式不變量驗證並輸出遙測基準！", en: "🚀 v57 First-Principles Zero-Cost Architecture Upgrade (8 Major Upgrades): (1) 📦 Spatial sharding & lossless packing for `places_data.js` (cold boot slashed from `1.17 MB` → **`268 KB`** raw / **`101 KB`** brotli, `-77.1%`, 8 lazy regional detail shards with 0 lossless diffs across all 3,714 places); (2) 🧠 New `vrptw_solver.js` joint opening-hours × corridor × Japan golden-hour rhythm solver (cross-day closed-day swap + lunch/shrine/sunset/izakaya curves, slashing opening-hours conflicts); (3) 🚇 Upgraded `subway_corridor.js` to weighted station-graph **Dijkstra** + colored Metro polyline overlay on the map (strictly disabled in self-drive mode); (4) ⏱️ Today-Mode live closed-loop re-optimizer (`I'm 30m late`, `Skip & re-optimize`, `Undo`, plus at-risk backup swap / defer to tomorrow); (5) 🔗 Zero-KV compact `?p2=` binary + `deflate-raw` short share URLs (backward compatible with `?plan=`); (6) 📷 Live HUD Menu / Ticket-Machine Translator tab (40-term offline glossary + free Workers AI vision endpoint `POST /api/translate-menu`); (7) 💴 Budget Cash-Only Risk & recommended JPY cash buffer + wheelchair-mode OSM `wc=yes` boost & `♿` badges; (8) 📊 Automated telemetry benchmarks & formal invariants `P8–P10`!", ja: "🚀 v57 ゼロコスト基盤アーキテクチャ刷新（8大強化）：① 📦 `places_data.js` 地域シャーディング＆可逆圧縮（初期読込 `1.17 MB` → **`268 KB`** / Brotli **`101 KB`**、`-77.1%`、全3,714件誤差0）；② 🧠 `vrptw_solver.js` 営業時間×ルート×日本時間リズム統合ソルバー（定休日自動入替＆昼食／神社／夕景／居酒屋最適化）；③ 🚇 地下鉄エンジンを重み付き **Dijkstra** 乗換グラフへ進化＋路線別カラーPolylineを重ね表示（車モードでは無効）；④ ⏱️ 今日モード即時再計算（`30分遅れ`・`スキップして再計算`・`元に戻す`・閉店リスク代替提案）；⑤ 🔗 KV不要の短縮共有URL（`?p2=` バイナリ＋`deflate-raw`、旧 `?plan=` 互換）；⑥ 📷 現地HUD「メニュー・券売機翻訳」タブ（オフライン40語辞書＋無料 Workers AI `POST /api/translate-menu`）；⑦ 💴 予算画面に「現金のみリスク＆推奨現金目安」＋車椅子モードのOSMバリアフリー優先＆`♿`表示；⑧ 📊 ベンチマーク自動計測＆形式不変量 `P8〜P10` 追加！", ko: "🚀 v57 무비용 아키텍처 대진화 (8대 핵심 업그레이드): ① 📦 `places_data.js` 지역 샤딩 및 무손실 압축(초기 로딩 `1.17 MB` → **`268 KB`** / Brotli **`101 KB`**, `-77.1%`, 3,714곳 오차 0); ② 🧠 `vrptw_solver.js` 영업시간×동선×일본 시간대 리듬 통합 솔버(휴무일 자동 교체·점심/신사/노을/이자카야 최적화); ③ 🚇 지하철 엔진 가중치 **Dijkstra** 환승 그래프 업그레이드 및 노선 색상 Polyline 지도 오버레이(자가용 모드 비활성); ④ ⏱️ 오늘 모드 실시간 재계산(`30분 지연`·`건너뛰고 재계산`·`실행 취소` 및 마감 위험 대체 추천); ⑤ 🔗 KV 없는 초단축 공유 URL(`?p2=` 바이너리+`deflate-raw`, 기존 `?plan=` 호환); ⑥ 📷 현지 HUD 메뉴·식권기 번역 탭(오프라인 40단어 사전+무료 Workers AI `POST /api/translate-menu`); ⑦ 💴 예산 화면 현금 전용 위험도·권장 엔화 현금 및 휠체어 모드 OSM `wc=yes` 우선 배정·`♿` 배지; ⑧ 📊 자동 텔레메트리 벤치마크 및 형식 불변식 `P8–P10` 추가!", "zh-CN": "🚀 SpaceX 第一性原理架构大升级（全零成本上线 8 大硬核进化）：① 📦 `places_data.js` 空间分片＋无损打包（首屏从 `1.17 MB` 暴瘦至 **`268 KB`** / Brotli **`101 KB`**，`-77.1%`，8 大区域按需懒载，3,714 点 0 误差）；② 🧠 全新 `vrptw_solver.js` 营业时间窗 × 顺线联合求解器＋日本黄金时段节奏曲线（跨日对调公休点，大幅降低营业冲突）；③ 🚇 地铁引擎升级为加权换乘图 **Dijkstra** 并在地图叠加彩色 Polyline 走廊（自驾模式严格隔离）；④ ⏱️ 今日模式闭环实时重算（「我晚了 30 分」「跳过这站重算」「复原重算」及打烊风险替代）；⑤ 🔗 免 KV 超短压缩分享链接（`?p2=` 二进制＋`deflate-raw`，兼容旧 `?plan=`）；⑥ 📷 Live HUD 新增「菜单／食券机翻译」分页（40 词离线速查＋免费 Workers AI `POST /api/translate-menu`）；⑦ 💴 预算仪表板新增「现金携带建议 & 只收现金风险」＋轮椅模式优先 OSM 无障碍景点并标记 `♿`；⑧ 📊 强化遥测基准与 `P8`～`P10` 形式不变量验证！" },
       { v: "v56", zh: "🛠️ 緊急修復「無論每日站數設多少，自動排程結果都不對」四大根因：① ✈️ 修復 `flight_hp_multiday.js` 的 `computeDayStopCap()` 原本寫死 `75 分鐘/站` 且不看強度（導致填了 `18:00/13:00` 航班時間時，`2～30` 站全部被壓成 `[2, 1]` 甚至單日 `0` 站），現改為依強度自動切換時段與每站分鐘預算（`pace=20/30` 會真實提高首尾日容量）；② 📊 修復 `applyFlightCapsToBuckets()` 原本把首尾日溢出的景點無上限全部倒進中間日（導致 3 天 `10` 站變成 `[2, 27, 1]`），地區自動挑點模式現嚴格保證中間日絕不超過 `planPace`（收藏模式仍保留全部景點）；③ 🧭 規劃面板新增醒目「✈️ 已套用航班時間」提示條與一鍵「`✕ 清除航班時間`」按鈕、收藏模式補充站數提示，`generateTripPlan()` 直接讀取畫面航班輸入框並加上單日時間重疊防空值保護；④ 💾 `restorePlanDraftIfAny()` 補回還原 `planPace`、`selectStarterPaceMode()` 切換模式時自動切回地區挑點！", en: "🛠️ v56 Critical Fix for Auto-Plan Stop-Count Mismatches (4 Root Causes): (1) ✈️ Made `computeDayStopCap()` pace-aware instead of hardcoding `75 min/stop` in `08:30–22:00` (previously setting `18:00/13:00` crushed every pace `2–30` down to `[2, 1]` or empty `[0]` on 1-day trips); (2) 📊 Fixed `applyFlightCapsToBuckets()` so overflow no longer floods middle days past `basePace` in area auto-plan mode (`3d × 10` previously turned into `[2, 27, 1]`), while preserving all stops in starred mode; (3) 🧭 Added a visible amber active-flight notice with 1-tap `✕ Clear flight times` button, a starred-mode pace hint, live input syncing inside `generateTripPlan()`, and overlap fallback to prevent 0-stop plans; (4) 💾 Restored `planPace` in `restorePlanDraftIfAny()` and reset `planSource = 'area'` in `selectStarterPaceMode()`!", ja: "🛠️ v56 自動プラン「毎日のスポット数が合わない」4大原因を緊急修正：① ✈️ `computeDayStopCap()` の `75分/件` 固定を廃止し、強度に応じた時間帯・滞在予算へ変更（`18:00/13:00` 設定時に `2〜30` 件すべて `[2, 1]` になっていた不具合を解消）；② 📊 `applyFlightCapsToBuckets()` で地域自動選択時に中日へ上限なしで溢れさせていた問題（例：3日10件→`[2,27,1]`）を修正；③ 🧭 「✈️ フライト時刻適用中」バナー＋「`✕ クリア`」ボタン・お気に入りモード時の注意書きを追加し、生成時の入力直接読取・重複時の0件防止フォールバックを実装；④ 💾 下書き復元時の `planPace` 復元＆モード選択時の `planSource='area'` リセットに対応！", ko: "🛠️ v56 자동 일정 「일일 방문 수가 계속 잘못 나오는」 4대 원인 긴급 수정: ① ✈️ `computeDayStopCap()`의 고정 `75분/곳` 계산을 강도별 시간창·예산으로 개선(`18:00/13:00` 입력 시 `2~30` 모두 `[2,1]`이 되던 버그 해결); ② 📊 지역 자동 추천 모드에서 중간 날이 `basePace`를 초과하지 않도록 `applyFlightCapsToBuckets()` 수정(3일 10곳→`[2,27,1]` 방지); ③ 🧭 항공편 시간 적용 배너＋원클릭 지우기 버튼·내 일정 모드 안내 추가 및 생성 시 입력값 직접 읽기·0곳 방지 폴백 적용; ④ 💾 초안 복원 시 `planPace` 복원 및 모드 선택 시 `planSource='area'` 초기화!", "zh-CN": "🛠️ 紧急修复「无论每日站数设多少，自动排程结果都不对」四大根因：① ✈️ 修复 `computeDayStopCap()` 写死 `75 分钟/站` 且不看强度的缺陷（填了航班时间后 `2～30` 站全被压成 `[2, 1]` 甚至 `0` 站），现按强度动态切换时段与预算；② 📊 修复 `applyFlightCapsToBuckets()` 将首尾日溢出无上限倒进中间日的问题（避免 3 天 10 站变成 `[2, 27, 1]`），地区自动挑点模式严格保证中间日不超 `planPace`；③ 🧭 新增「✈️ 已套用航班时间」醒目提示条与一键清除按钮、收藏模式说明，并在 `generateTripPlan()` 直接读取输入框及加入 0 站保护；④ 💾 草稿恢复补回 `planPace`、模式选择自动切回地区挑点！" },
       { v: "v55", zh: "🛡️ 形式不變量驗證套件（verify-invariants-jpgo）＋ 航班／排程／健檢／SSRF 五大底層缺陷修復：① 🛡️ 新增零依賴形式化性質檢查器 `formal_check.mjs`（直接載入真實生產程式，覆蓋 `P1`～`P7` 共 7,600+ 組邊界測試與突變反證）；② ✈️ 修復 `flight_hp_multiday.js` 深夜抵達（`23:20..23:59`）與午夜起飛（`00:00`）時間反轉、單日進出交集視窗誤算、雙日行程超塞離境日三大邊界錯誤；③ ⏱️ 重寫 `scheduleDayEvents` 動態時間窗壓縮（提前計算離境交通間隔 `tailGap`、必要時自動提前開場與等比壓縮停留／移動時間），確保景點絕不重疊堆積於 `23:15–23:30` 或衝過機場強制報到時間，並將 `.ics`／Google 日曆分鐘上限升至 `23:59`；④ 🩺 修復 `trip_doctor.js` 折返健檢未同步傳入 `{ subwayAware }` 的問題（避免一鍵修正打亂東京／京都地鐵順線排程）；⑤ 🔒 加強 `src/worker.js` `/api/resolve-stay-url` 嚴格阻擋含帳密（`user:pass@`）與非 443 埠號的 URL 混淆風險！", en: "🛡️ v55 Formal Invariant Verification Suite & 5 Core Edge-Case Fixes: (1) 🛡️ Added zero-dep `formal_check.mjs` (`verify-invariants-jpgo`) proving 7 core invariants `P1–P7` directly against real production code with 7,600+ exhaustive/property cases & mutation proof; (2) ✈️ Fixed `flight_hp_multiday.js` late-night arrival (`23:20..23:59`) & midnight departure (`00:00`) inversions, 1-day `[arr+60, dep-150]` intersection window calculation, and 2-day departure-day overflow; (3) ⏱️ Rewrote `scheduleDayEvents` with dynamic window compression (precomputed `tailGap`, earlier pull-in on tight departure mornings, proportional gap/stay compression so stops never overlap or run past mandatory airport check-in), and raised `.ics`/Google Cal clamp to `23:59`; (4) 🩺 Fixed `trip_doctor.js` Rule 3 zigzag check to pass `{ subwayAware }` so 1-tap fixes preserve v54 subway corridors; (5) 🔒 Hardened `/api/resolve-stay-url` to reject credentials (`user:pass@`) and non-443 ports!", ja: "🛡️ v55 形式不変量検証スイート＆5大エッジケース修正：① 🛡️ 本番コードを直接検証するゼロ依存 `formal_check.mjs`（`verify-invariants-jpgo`・`P1〜P7` 7,600件超＋ミューテーション検証）を追加；② ✈️ 深夜着（`23:20..23:59`）・深夜0時発の時間逆転、日帰り往路復路の交差計算ミス、2日間プランでの帰国日オーバーフローを修正；③ ⏱️ `scheduleDayEvents` に動的圧縮（`tailGap` 事前計算・帰国朝の自動前倒し・均等圧縮）を実装し重複やチェックイン時刻超過を解消、`.ics` 上限を `23:59` に拡張；④ 🩺 行程診断の折返しチェックで `{ subwayAware }` を引き継ぎ地下鉄ルートを保護；⑤ 🔒 `/api/resolve-stay-url` で認証情報付きURL・非443ポートを拒否するよう強化！", ko: "🛡️ v55 형식 불변식 검증 스위트 & 5대 핵심 버그 수정: ① 🛡️ 실제 프로덕션 코드 대상 제로 의존 `formal_check.mjs`(`verify-invariants-jpgo`, `P1–P7` 7,600+ 케이스 및 뮤테이션 검증) 도입; ② ✈️ 심야 도착(`23:20..23:59`)·자정 출발(`00:00`) 시간 역전, 당일치기 교집합 계산, 2일 일정 귀국일 초과 배정 수정; ③ ⏱️ `scheduleDayEvents` 동적 시간창 압축(`tailGap` 선계산·귀국일 자동 앞당김·비례 압축)으로 일정 겹침 및 공항 마감 초과 차단, `.ics` 상한 `23:59` 상향; ④ 🩺 일정 진단 우회 검사에 `{ subwayAware }` 연동으로 지하철 노선 유지; ⑤ 🔒 `/api/resolve-stay-url`에서 자격증명 포함 URL 및 비-443 포트 차단 강화!", "zh-CN": "🛡️ 形式不变量验证套件（verify-invariants-jpgo）＋ 航班／排程／健检／SSRF 五大底层缺陷修复：① 🛡️ 新增零依赖形式化性质检查器 `formal_check.mjs`（直接加载真实生产代码，覆盖 `P1`～`P7` 共 7,600+ 组边界测试与突变反证）；② ✈️ 修复深夜抵达（`23:20..23:59`）与午夜起飞（`00:00`）时间反转、单日进出交集误算、双日行程超塞离境日三大边界错误；③ ⏱️ 重写 `scheduleDayEvents` 动态时间窗压缩（提前计算离境交通间隔 `tailGap`、必要时提前开场并等比压缩停留／移动时间），确保景点绝不重叠堆积或超过机场报到时间，并将 `.ics`／Google 日历上限升至 `23:59`；④ 🩺 修复 `trip_doctor.js` 折返健检未传入 `{ subwayAware }` 的问题；⑤ 🔒 加强 `/api/resolve-stay-url` 阻挡含账密（`user:pass@`）与非 443 端口的 URL 混淆风险！" },
       { v: "v54", zh: "🚇 地鐵順線排程引擎＋效能大瘦身與自動化驗收升級：① 🚇 新增 `subway_corridor.js` 支援日本 10 大都會圈 25 條真實地鐵／市電路線（東京 8 線、大阪 4 線、京都 3 線、名古屋 2 線、福岡 2 線、札幌 2 線、橫濱、神戶、仙台、那霸），套票／市區模式自動優先挑選近站點、依路線分群、以轉乘懲罰與沿線軌道距離排序，並在每日卡片顯示路線色點、站序與轉乘數、每站顯示最近站步行分鐘（自駕模式絕不觸發）；② ⚡ 修復 `renderStatsPane()` 在首屏偷載 `jp_pref_svg.js` 與 `photo_replay_badges.js` 的懶載入外洩（首屏省下 **72.6 KB** 非必要下載），同步移除無用 CSS、消除 `initFilters()` 重複建置 8 組 DOM、合併 `worker.js` 重複 GitHub/SEO helper（淨減 83 行）；③ 🧪 建立專案級 `.agents/skills/verify-jpgo/` 端對端驗證技能！", en: "🚇 v54 Subway-Corridor Routing, Cold-Boot Leak Fix & Verification Skill: (1) 🚇 Added `subway_corridor.js` covering 25 real metro/subway corridors across 10 Japanese cities (Tokyo, Osaka, Kyoto, Nagoya, Fukuoka, Sapporo, Yokohama, Kobe, Sendai, Naha); pass/city trips prefer station-adjacent spots, cluster days by corridor, penalize unnecessary line transfers during 2-opt ordering, and render line dots, station sequences, transfer counts & walk-minute tags (strictly disabled in self-drive mode); (2) ⚡ Fixed cold-boot lazy-load leak of `jp_pref_svg.js` & `photo_replay_badges.js` (`-72.6 KB` unnecessary boot JS), removed dead CSS, deduped `initFilters()`, single-passed `renderStatsPane()`, and consolidated `worker.js` GitHub/SEO helpers (`-83` net lines); (3) 🧪 Added project-local `verify-jpgo` verification skill!", ja: "🚇 v54 地下鉄ルート順プランニング＆初期読込高速化＆検証スキル：① 🚇 日本10都市25路線の地下鉄・都市鉄道コリドー（`subway_corridor.js`）に対応し、駅近スポット優先・路線別クラスタリング・乗換ペナルティ付き順序最適化・路線色＆駅順＆徒歩分数表示を実装（車移動モードでは無効）；② ⚡ 初期表示時に漏れていた `jp_pref_svg.js` / `photo_replay_badges.js` の遅延読込を修正（`-72.6 KB`）、不要CSS削除・`initFilters()`重複解消・`worker.js`共通化を実施；③ 🧪 検証スキル `verify-jpgo` を追加！", ko: "🚇 v54 지하철 노선순 일정 엔진·초기 로딩 최적화·검증 스킬: ① 🚇 일본 10대 도시 25개 지하철 노선(`subway_corridor.js`) 기반 역세권 우선 선정·노선별 일자 묶기·환승 최소화 정렬 및 노선 색상/역순/도보 시간 배지 표시(자가용 모드 비활성); ② ⚡ 초기 부팅에서 새어나가던 `jp_pref_svg.js`·`photo_replay_badges.js` 지연 로딩 수정(`-72.6 KB`), 미사용 CSS 삭제, `initFilters()` 중복 제거 및 `worker.js` helper 통합; ③ 🧪 `verify-jpgo` 검증 스킬 추가!", "zh-CN": "🚇 地铁顺线排程引擎＋性能大瘦身与自动化验收升级：① 🚇 新增 `subway_corridor.js` 支持日本 10 大都会圈 25 条真实地铁／市电线路，套票／市区模式自动优先挑选近站点、按线路分群、以换乘惩罚与沿线轨道距离排序，并在每日卡片显示线路色点、站序与换乘数及步行分钟（自驾模式绝不触发）；② ⚡ 修复首屏偷载 `jp_pref_svg.js` 与 `photo_replay_badges.js` 的懒加载外泄（首屏省下 **72.6 KB**），移除无用 CSS、消除 `initFilters()` 重复建置并合并 `worker.js` 重复 helper；③ 🧪 新增项目级 `verify-jpgo` 验证技能！" },
@@ -5079,6 +5215,24 @@
         luggageLockerLink: "🔒 搜附近置物櫃",
         luggageEcboLink: "🧳 ecbo cloak 寄放",
         hudTabPhrase: "🗣️ 日文救命卡",
+        hudTabMenu: "📷 菜單翻譯",
+        hudMenuTitle: "📷 拍日文菜單／食券機即時翻譯",
+        hudMenuPhotoBtn: "📸 拍照 / 選菜單",
+        hudMenuInputPh: "輸入日文菜名或貼菜單文字",
+        hudMenuLoading: "AI 辨識翻譯中…",
+        hudMenuFallbackMsg: "目前離線或 AI 額度忙碌中，已自動顯示離線常見詞彙速查！",
+        hudMenuGlossaryTitle: "📖 離線食券機／菜單 40 詞速查",
+        todayDelay30Btn: "⏱️ 我晚了 30 分",
+        todaySkipReoptBtn: "⏭️ 跳過這站重算",
+        todayUndoReoptBtn: "↩️ 復原重算",
+        todayReoptAlertTitle: "⚠️ 順延後有打烊風險的站點",
+        todayReoptRiskToast: "⏱️ 已順延剩餘 {n} 站（{d}分），發現 {r} 站恐打烊",
+        todayReoptOkToast: "✅ 已順延剩餘 {n} 站（{d}分），全部仍在營業時間內",
+        todaySkipReoptToast: "⏭️ 已跳過「{name}」，重算剩餘 {n} 站",
+        todaySwappedBackupToast: "🔄 已即時換成附近仍在營業的備胎！",
+        todayDeferredToast: "➡️ 已移至 Day {d}",
+        todayUndoReoptToast: "↩️ 已復原重算前的行程",
+        wcAccessibleBadge: "無障礙友善 (OSM)",
         hudSpeakBtn: "🔊 日語語音朗讀給店員聽",
         hudAllergyCardBtn: "🥗 切換過敏／飲食／無障礙日文卡 →",
         btnSharePlanLine: "💬 LINE 分享",
@@ -5718,6 +5872,24 @@
         luggageLockerLink: "🔒 Find Nearby Lockers",
         luggageEcboLink: "🧳 ecbo cloak Storage",
         hudTabPhrase: "🗣️ JP Phrase Cards",
+        hudTabMenu: "📷 Menu Lens",
+        hudMenuTitle: "📷 Japanese Menu / Ticket Machine Translator",
+        hudMenuPhotoBtn: "📸 Photo / Upload",
+        hudMenuInputPh: "Type or paste Japanese dish names",
+        hudMenuLoading: "Translating menu with AI…",
+        hudMenuFallbackMsg: "Offline or AI busy — showing instant offline menu glossary!",
+        hudMenuGlossaryTitle: "📖 Offline 40-Term Ticket Machine Glossary",
+        todayDelay30Btn: "⏱️ I'm 30m late",
+        todaySkipReoptBtn: "⏭️ Skip & re-opt",
+        todayUndoReoptBtn: "↩️ Undo",
+        todayReoptAlertTitle: "⚠️ Stops at risk of closing after delay",
+        todayReoptRiskToast: "⏱️ Shifted {n} stop(s) ({d}m); {r} may close soon",
+        todayReoptOkToast: "✅ Shifted {n} stop(s) ({d}m); all still open",
+        todaySkipReoptToast: "⏭️ Skipped \"{name}\" & re-optimized {n} left",
+        todaySwappedBackupToast: "🔄 Swapped to a nearby open backup!",
+        todayDeferredToast: "➡️ Deferred to Day {d}",
+        todayUndoReoptToast: "↩️ Reverted live re-optimization",
+        wcAccessibleBadge: "Wheelchair accessible (OSM)",
         hudSpeakBtn: "🔊 Speak Japanese to Staff",
         hudAllergyCardBtn: "🥗 Switch to Allergy / Diet Card →",
         btnSharePlanLine: "💬 LINE Share",
@@ -6357,6 +6529,24 @@
         luggageLockerLink: "🔒 近くのロッカー検索",
         luggageEcboLink: "🧳 ecbo cloak で預ける",
         hudTabPhrase: "🗣️ 指差し日本語カード",
+        hudTabMenu: "📷 メニュー翻訳",
+        hudMenuTitle: "📷 メニュー／券売機 即時翻訳",
+        hudMenuPhotoBtn: "📸 撮影 / 画像選択",
+        hudMenuInputPh: "日本語の料理名を入力・貼付",
+        hudMenuLoading: "AI 翻訳中…",
+        hudMenuFallbackMsg: "オフラインまたは混雑中のため、オフライン40語辞書を表示しています！",
+        hudMenuGlossaryTitle: "📖 オフライン券売機・メニュー40語辞書",
+        todayDelay30Btn: "⏱️ 30分遅れ",
+        todaySkipReoptBtn: "⏭️ スキップ再計算",
+        todayUndoReoptBtn: "↩️ 元に戻す",
+        todayReoptAlertTitle: "⚠️ 遅延後に閉店リスクがあるスポット",
+        todayReoptRiskToast: "⏱️ 残り{n}件を{d}分シフト（{r}件が閉店リスク）",
+        todayReoptOkToast: "✅ 残り{n}件を{d}分シフト（全て営業時間内）",
+        todaySkipReoptToast: "⏭️「{name}」をスキップし残り{n}件を再計算",
+        todaySwappedBackupToast: "🔄 営業中の近い代替スポットに入替ました！",
+        todayDeferredToast: "➡️ Day {d} へ移動しました",
+        todayUndoReoptToast: "↩️ 再計算前の状態に戻しました",
+        wcAccessibleBadge: "車椅子対応 (OSM)",
         hudSpeakBtn: "🔊 店員さんに日本語で読み上げる",
         hudAllergyCardBtn: "🥗 アレルギー・食事・バリアフリーカード →",
         btnSharePlanLine: "💬 LINE 共有",
@@ -6916,6 +7106,76 @@
       search: `${p.t} ${p.ja || ""} ${p.r} ${REGION_EN[p.r] || ""} ${REGION_JA[p.r] || ""} ${window.JPGO_I18N_EXTRA?.REGION_KO?.[p.r] || ""} ${p.p} ${PREF_EN[p.p] || ""} ${PREF_JA[p.p] || ""} ${window.JPGO_I18N_EXTRA?.PREF_KO?.[p.p] || ""} ${p.c} ${CAT_EN[p.c] || ""} ${CAT_JA[p.c] || ""} ${window.JPGO_I18N_EXTRA?.CAT_KO?.[p.c] || ""} ${p.cu || ""} ${p.oh || ""} ${p.n || ""}`.toLowerCase(),
     }));
     const placeById = new Map(PLACES.map(p => [p.id, p]));
+    const SHARD_PROMISES = new Map();
+    const HYDRATED_SHARDS = new Set();
+    function applyShardToPlaces(regionIdx, shardMap) {
+      const meta = window.JPGO_SHARD_META;
+      if (!meta || !shardMap || HYDRATED_SHARDS.has(regionIdx)) return 0;
+      HYDRATED_SHARDS.add(regionIdx);
+      let touched = 0;
+      let refreshActive = false;
+      for (const [idStr, rawEnt] of Object.entries(shardMap)) {
+        const p = placeById.get(Number(idStr));
+        if (!p) continue;
+        const ent = typeof rawEnt === "string" ? [rawEnt] : (Array.isArray(rawEnt) ? rawEnt : []);
+        const fullUrl = meta.unpackUrl(p.title, ent[0] || "");
+        if (fullUrl) p.url = fullUrl;
+        if (ent[1]) p.note = ent[1];
+        if (ent[2]) p.im = meta.unpackIm(ent[2]);
+        if (ent[3]) p.cu = ent[3];
+        if (ent[4]) p.ph = ent[4];
+        if (ent[5]) p.ws = ent[5];
+        if (ent[6]) p.by = ent[6];
+        p.hasOsm = Boolean(p.oh || p.ph || p.ws || p.cu || p.im);
+        if (p.cu || p.note) p.search += ` ${(p.cu || "").toLowerCase()} ${(p.note || "").toLowerCase()}`;
+        p._shardHydrated = true;
+        touched++;
+        if (state.activeDetail?.kind === "place" && state.activeDetail.id === p.id) refreshActive = true;
+      }
+      if (refreshActive && typeof openPlaceDetail === "function") {
+        const activeP = placeById.get(state.activeDetail.id);
+        if (activeP) openPlaceDetail(activeP, false);
+      }
+      return touched;
+    }
+    window.__jpgoOnShardRegistered = applyShardToPlaces;
+    if (window.__JPGO_SHARD_DATA) {
+      for (const [ri, sm] of Object.entries(window.__JPGO_SHARD_DATA)) {
+        applyShardToPlaces(Number(ri), sm);
+      }
+    }
+    function ensureRegionDetails(regionNameOrIdx) {
+      const regions = window.JPGO_SHARD_META?.regions || [];
+      const idx = typeof regionNameOrIdx === "number" ? regionNameOrIdx : regions.indexOf(regionNameOrIdx);
+      if (idx < 0 || HYDRATED_SHARDS.has(idx)) return Promise.resolve(true);
+      if (window.__JPGO_SHARD_DATA?.[idx]) {
+        applyShardToPlaces(idx, window.__JPGO_SHARD_DATA[idx]);
+        return Promise.resolve(true);
+      }
+      if (SHARD_PROMISES.has(idx)) return SHARD_PROMISES.get(idx);
+      const pr = new Promise(resolve => {
+        if (typeof location !== "undefined" && location.protocol === "vm:") { resolve(false); return; }
+        const s = document.createElement("script");
+        s.src = `./data/shard_${idx}.js?v=${APP_VERSION_NUM}`;
+        s.async = true;
+        s.onload = () => resolve(true);
+        s.onerror = () => { SHARD_PROMISES.delete(idx); resolve(false); };
+        document.head.appendChild(s);
+      });
+      SHARD_PROMISES.set(idx, pr);
+      return pr;
+    }
+    function hydrateRegionsForPlan(plan) {
+      if (!plan?.days) return;
+      const regs = new Set();
+      for (const dIds of plan.days) {
+        for (const id of dIds) {
+          const p = placeById.get(id);
+          if (p?.region) regs.add(p.region);
+        }
+      }
+      regs.forEach(r => { ensureRegionDetails(r); });
+    }
     try { window.JpgoCustomStops?.hydrateCustomPlaces?.(); } catch {}
 
     // ============================================================
@@ -7458,6 +7718,7 @@
 
     function openPlaceDetail(p, panMap = true) {
       state.activeDetail = { kind: "place", id: p.id };
+      if (!p._shardHydrated && p.region) ensureRegionDetails(p.region);
       highlightSelectedPin(p.lat, p.lng, CAT_COLORS[p.cat] || "#0284c7");
       if (panMap) {
         map.panTo([p.lat, p.lng], { animate: true });
@@ -8288,6 +8549,116 @@
       return out;
     }
 
+    function bytesToBase64Url(bytes) {
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function base64UrlToBytes(str) {
+      const b64 = String(str || "").replace(/-/g, "+").replace(/_/g, "/");
+      const pad = b64.length % 4 ? "=".repeat(4 - (b64.length % 4)) : "";
+      const bin = atob(b64 + pad);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    function packPlanDaysToBytes(days) {
+      const cleanDays = (days || [])
+        .filter(d => Array.isArray(d) && d.length > 0)
+        .slice(0, 15)
+        .map(d => d.map(Number).filter(n => Number.isInteger(n) && n > 0 && n <= 0xFFFFFFFF).slice(0, 60));
+      let totalBytes = 1;
+      for (const d of cleanDays) totalBytes += 1 + d.length * 4;
+      const buf = new Uint8Array(totalBytes);
+      const view = new DataView(buf.buffer);
+      let off = 0;
+      buf[off++] = cleanDays.length;
+      for (const d of cleanDays) {
+        buf[off++] = d.length;
+        for (const id of d) {
+          view.setUint32(off, id, false);
+          off += 4;
+        }
+      }
+      return buf;
+    }
+
+    function unpackPlanDaysFromBytes(bytes) {
+      if (!bytes || bytes.length < 1) return [];
+      const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+      let off = 0;
+      const dayCount = bytes[off++];
+      if (dayCount < 1 || dayCount > 15) return [];
+      const out = [];
+      for (let i = 0; i < dayCount; i++) {
+        if (off >= bytes.length) return [];
+        const len = bytes[off++];
+        if (len > 60 || off + len * 4 > bytes.length) return [];
+        const ids = [];
+        const seen = new Set();
+        for (let j = 0; j < len; j++) {
+          const id = view.getUint32(off, false);
+          off += 4;
+          if (id > 0 && placeById.has(id) && !seen.has(id)) {
+            seen.add(id);
+            ids.push(id);
+          }
+        }
+        if (ids.length > 0) out.push(ids);
+      }
+      return out;
+    }
+
+    function encodePlanCompactSync(days) {
+      return "b." + bytesToBase64Url(packPlanDaysToBytes(days));
+    }
+
+    function decodePlanCompactSync(str) {
+      if (!str || typeof str !== "string" || !str.startsWith("b.")) return [];
+      try {
+        return unpackPlanDaysFromBytes(base64UrlToBytes(str.slice(2)));
+      } catch {
+        return [];
+      }
+    }
+
+    async function encodePlanCompactAsync(days) {
+      const syncTok = encodePlanCompactSync(days);
+      if (typeof CompressionStream !== "function" || typeof Response !== "function" || typeof Blob !== "function") {
+        return syncTok;
+      }
+      try {
+        const rawBytes = packPlanDaysToBytes(days);
+        const cs = new CompressionStream("deflate-raw");
+        const stream = new Blob([rawBytes]).stream().pipeThrough(cs);
+        const ab = await new Response(stream).arrayBuffer();
+        const zTok = "z." + bytesToBase64Url(new Uint8Array(ab));
+        return zTok.length < syncTok.length ? zTok : syncTok;
+      } catch {
+        return syncTok;
+      }
+    }
+
+    async function decodePlanCompactAsync(str) {
+      if (!str || typeof str !== "string") return [];
+      if (str.startsWith("b.")) return decodePlanCompactSync(str);
+      if (!str.startsWith("z.")) return [];
+      if (typeof DecompressionStream !== "function" || typeof Response !== "function" || typeof Blob !== "function") {
+        return [];
+      }
+      try {
+        const compBytes = base64UrlToBytes(str.slice(2));
+        const ds = new DecompressionStream("deflate-raw");
+        const stream = new Blob([compBytes]).stream().pipeThrough(ds);
+        const ab = await new Response(stream).arrayBuffer();
+        return unpackPlanDaysFromBytes(new Uint8Array(ab));
+      } catch {
+        return [];
+      }
+    }
+
     function populatePlanAreaSelect() {
       const sel = document.getElementById("planAreaSelect");
       if (!sel) return;
@@ -8942,6 +9313,7 @@
         const w = (weights[p.cat] || 1.0)
           + modeScore
           + stayBonus
+          + (state.planPace === 2 ? (p.wc === "yes" ? 3.5 : (p.wc === "limited" ? 1.2 : 0)) : 0)
           + (window.JpgoSubway ? window.JpgoSubway.spotSelectionBonus(p, { travelMode, passObjs: refPasses, areaKey }) : 0)
           + (state.planSeasonBoost !== false && window.JpgoSeasonAstro ? window.JpgoSeasonAstro.computeSeasonalSpotBonus(p, state.planStartDate) : 0)
           + (state.dietAccessMode && window.JpgoAccessDiet ? window.JpgoAccessDiet.plannerBonus(p, state.dietAccessMode) : 0)
@@ -9534,6 +9906,7 @@
         return;
       }
       savePlanDraft();
+      hydrateRegionsForPlan(state.plan);
       state.planRoutesRendered = true;
 
       const visibleDayIndices = (state.planActiveDay >= 0 && state.plan.days[state.planActiveDay])
@@ -9600,6 +9973,24 @@
         const { startAnchor, endAnchor } = getDayStartEndAnchors(state.plan, dayIdx);
         const routePts = getDayRoutePoints(stops, startAnchor, endAnchor);
         planDayMetrics.set(dayIdx, estimateStraightMetrics(routePts));
+
+        const activeDayMode = (state.plan && state.plan.travelMode) || state.planTravelMode;
+        if (activeDayMode !== "drive" && window.JpgoSubway?.isSubwayContext?.(stops, { travelMode: activeDayMode, passIds: state.plan.resolvedPassIds || state.plan.passIds || [] }) && window.JpgoSubway?.getDayOverlayPolylines) {
+          const overlays = window.JpgoSubway.getDayOverlayPolylines(stops, currentLang);
+          for (const seg of overlays) {
+            if (!seg.coords || seg.coords.length < 2) continue;
+            const subLine = L.polyline(seg.coords, {
+              color: seg.color,
+              weight: 7,
+              opacity: 0.40,
+              lineCap: "round",
+              lineJoin: "round",
+            }).addTo(planLayerGroup);
+            if (typeof subLine.bindTooltip === "function") {
+              subLine.bindTooltip(escapeHtml(`🚇 ${seg.name}`), { sticky: true });
+            }
+          }
+        }
 
         stops.forEach((p, sIdx) => {
           allBounds.push([p.lat, p.lng]);
@@ -9906,6 +10297,7 @@
             stopEv.startMin <= daySunsetMin + 30 && stopEv.endMin >= daySunsetMin - 95
           );
           const goldenBadgeHtml = isGoldenHit ? `<span class="stop-sunset-pill">${escapeHtml(t("planGoldenHourBadge"))}</span>` : "";
+          const wcBadgeHtml = p.wc === "yes" ? `<span class="plan-stop-wc-badge" title="${escapeHtml(t("wcAccessibleBadge"))}">♿</span>` : "";
           const stationTagHtml = (activeMode === "pass" && window.JpgoSubway?.renderStopStationTagHtml)
             ? window.JpgoSubway.renderStopStationTagHtml(p)
             : "";
@@ -9914,7 +10306,7 @@
               <span class="plan-drag-handle" onclick="event.stopPropagation()" title="${escapeHtml(t("planDragHandleTitle"))}">⠿</span>
               <div class="plan-stop-num" style="background:${color};">${sIdx + 1}</div>
               <div class="plan-stop-main">
-                <div class="plan-stop-name">${escapeHtml(displayPlaceTitle(p))}${spotBadgeHtml}${goldenBadgeHtml}</div>
+                <div class="plan-stop-name">${escapeHtml(displayPlaceTitle(p))}${wcBadgeHtml}${spotBadgeHtml}${goldenBadgeHtml}</div>
                 <div class="plan-stop-sub">${timePillHtml}${escapeHtml(slot)} · ${escapeHtml(displayPref(p.pref))} · ${CAT_ICONS[p.cat] || "📍"} ${escapeHtml(displayCat(p.cat))}${p.oh ? ` · 🕒` : ""}${stationTagHtml}</div>
                 ${hoursWarnHtml}
               </div>
@@ -11449,20 +11841,21 @@
 
       state.plan = {
         title: defaultTitle,
-        days: loopBuckets.map((bucket, idx) => {
-          const ids = bucket.map(p => p.id);
-          if (window.JpgoSeasonAstro?.reorderStopsForGoldenHour) {
-            const iso = addDaysToIsoDate(state.planStartDate, idx).iso;
-            return window.JpgoSeasonAstro.reorderStopsForGoldenHour(ids, iso).daysOrder;
-          }
-          return ids;
-        }),
+        days: loopBuckets.map(bucket => bucket.map(p => p.id)),
         travelMode: state.planTravelMode,
         passIds: passObjs.map(p => p.id),
         resolvedPassIds: passObjs.map(p => p.id),
         drivePreset: drivePreset ? drivePreset.id : "",
       };
       recomputePlanContinuity(state.plan);
+      try {
+        window.JpgoVrptw?.optimizePlan?.(state.plan, state.planStartDate, {
+          subwayAware,
+          travelMode: state.planTravelMode,
+          passIds: state.plan.resolvedPassIds || state.plan.passIds || [],
+        });
+      } catch {}
+      hydrateRegionsForPlan(state.plan);
       state.planActiveDay = -1;
       state.planCustomTimes = {};
       state.editingStopTimeKey = null;
@@ -13279,17 +13672,32 @@
         try { populatePlanPassSelect(); } catch {}
         try { generateTripPlan(); } catch {}
       }
-      const rawPlan = params.get("plan");
-      if (rawPlan) {
-        const days = decodePlanParam(rawPlan);
-        if (days.length > 0) {
-          const rawName = (params.get("name") || "").trim();
-          state.plan = { title: rawName || t("subTabPlanner"), days };
-          state.planActiveDay = -1;
-          state.tripSubTab = "planner";
-          switchTab("trip");
-          renderPlanMapAndRoutes(true);
-          showToast(t("planLoadedSharedToast", { days: days.length }));
+      const rawP2 = params.get("p2");
+      const loadSharedPlanDays = days => {
+        if (!Array.isArray(days) || !days.length) return;
+        const rawName = (params.get("name") || "").trim();
+        state.plan = { title: rawName || t("subTabPlanner"), days };
+        state.planActiveDay = -1;
+        state.tripSubTab = "planner";
+        hydrateRegionsForPlan(state.plan);
+        switchTab("trip");
+        renderPlanMapAndRoutes(true);
+        showToast(t("planLoadedSharedToast", { days: days.length }));
+      };
+      if (rawP2) {
+        if (rawP2.startsWith("b.")) {
+          const days = decodePlanCompactSync(rawP2);
+          if (days.length > 0) loadSharedPlanDays(days);
+        } else if (rawP2.startsWith("z.")) {
+          decodePlanCompactAsync(rawP2).then(days => {
+            if (days.length > 0) loadSharedPlanDays(days);
+          }).catch(() => {});
+        }
+      } else {
+        const rawPlan = params.get("plan");
+        if (rawPlan) {
+          const days = decodePlanParam(rawPlan);
+          if (days.length > 0) loadSharedPlanDays(days);
         }
       }
       const rawTrip = params.get("trip");
@@ -14298,23 +14706,38 @@
     document.getElementById("btnResetPlanTimes").onclick = () => resetAllPlanCustomTimes();
     function buildPlanShareUrl() {
       if (!state.plan || !state.plan.days.length) return "";
-      const encoded = encodePlanDays(state.plan.days);
+      const legacy = encodePlanDays(state.plan.days);
+      const compact = encodePlanCompactSync(state.plan.days);
       const u = new URL(`${location.origin}${location.pathname}`);
-      u.searchParams.set("plan", encoded);
+      if (compact.length < legacy.length + 2) u.searchParams.set("p2", compact);
+      else u.searchParams.set("plan", legacy);
       const title = (document.getElementById("tripTitleInput")?.value || "").trim() || state.plan.title;
       if (title) u.searchParams.set("name", title);
       if (currentLang !== "zh") u.searchParams.set("lang", currentLang);
       return u.toString();
     }
-    document.getElementById("btnSharePlan").onclick = () => {
+    async function buildPlanShareUrlAsync() {
+      if (!state.plan || !state.plan.days.length) return "";
+      const legacy = encodePlanDays(state.plan.days);
+      const compact = await encodePlanCompactAsync(state.plan.days);
+      const u = new URL(`${location.origin}${location.pathname}`);
+      if (compact.length < legacy.length + 2) u.searchParams.set("p2", compact);
+      else u.searchParams.set("plan", legacy);
+      const title = (document.getElementById("tripTitleInput")?.value || "").trim() || state.plan.title;
+      if (title) u.searchParams.set("name", title);
+      if (currentLang !== "zh") u.searchParams.set("lang", currentLang);
+      return u.toString();
+    }
+    document.getElementById("btnSharePlan").onclick = async () => {
       if (!state.plan || !state.plan.days.length) return showToast(t("planNeedPlanErr"));
-      copyToClipboard(buildPlanShareUrl(), t("planShareCopied", { days: state.plan.days.length }));
+      const shareUrl = await buildPlanShareUrlAsync();
+      copyToClipboard(shareUrl, t("planShareCopied", { days: state.plan.days.length }));
     };
     const btnSharePlanLine = document.getElementById("btnSharePlanLine");
     if (btnSharePlanLine) {
-      btnSharePlanLine.onclick = () => {
+      btnSharePlanLine.onclick = async () => {
         if (!state.plan || !state.plan.days.length) return showToast(t("planNeedPlanErr"));
-        const shareUrl = buildPlanShareUrl();
+        const shareUrl = await buildPlanShareUrlAsync();
         const title = (document.getElementById("tripTitleInput")?.value || "").trim() || state.plan.title || "JPGO Trip";
         const msg = `🇯🇵 ${title}（${state.plan.days.length} 天）\n${shareUrl}`;
         try { window.open(`https://line.me/R/share?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer"); } catch {}
@@ -14792,8 +15215,14 @@
       clusterSpotsIntoDays,
       recomputePlanContinuity,
       encodePlanDays,
+      encodePlanCompactSync,
+      decodePlanCompactSync,
+      encodePlanCompactAsync,
+      decodePlanCompactAsync,
+      ensureRegionDetails,
       buildShareTripUrl,
       buildPlanShareUrl,
+      buildPlanShareUrlAsync,
       buildPlanIcsContent,
       scheduleDayEvents,
       setPlanActiveDay: d => { state.planActiveDay = Number(d); },

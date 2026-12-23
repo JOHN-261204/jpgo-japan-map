@@ -250,14 +250,16 @@ function bootAppVm() {
   };
   const ctx = {
     console,
-    Math, Date, JSON, Object, Array, String, Number, Boolean, RegExp, Error, TypeError,
-    Map, Set, WeakMap, WeakSet, Promise, Symbol, Proxy, Reflect, Float64Array, Int32Array, Uint8Array,
+    Math, Date, JSON, Object, Array, String, Number, Boolean, RegExp, Error, TypeError, BigInt,
+    Map, Set, WeakMap, WeakSet, Promise, Symbol, Proxy, Reflect, Float64Array, Int32Array, Uint8Array, ArrayBuffer, DataView,
     parseInt, parseFloat, isNaN, isFinite,
     encodeURIComponent, decodeURIComponent, encodeURI, decodeURI,
     escape, unescape, atob, btoa,
     setTimeout, clearTimeout, setInterval, clearInterval,
     queueMicrotask,
-    TextEncoder, TextDecoder, URL, URLSearchParams, Blob,
+    TextEncoder, TextDecoder, URL, URLSearchParams, Blob, Response,
+    CompressionStream: globalThis.CompressionStream,
+    DecompressionStream: globalThis.DecompressionStream,
     AbortController: globalThis.AbortController,
     document: docStub,
     localStorage: makeStorage(),
@@ -834,6 +836,29 @@ async function checkP7() {
       }
     }
 
+    // Reject unsafe menu image MIME types / remote URLs / empty payloads on /api/translate-menu
+    const badMenus = [
+      {},
+      { imageDataUrl: "data:image/svg+xml;base64,PHN2Zy8+AAAAAAAAAAAAAAAA" },
+      { imageDataUrl: "data:text/html;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==" },
+      { imageDataUrl: "https://evil.com/menu.jpg" },
+      { imageDataUrl: "javascript:alert(1)" },
+    ];
+    for (const payload of badMenus) {
+      cases++;
+      const before = outboundFetches;
+      const req = new Request("https://jpgo.test/api/translate-menu", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "CF-Connecting-IP": "198.51.100.9" },
+        body: JSON.stringify(payload),
+      });
+      const res = await worker.fetch(req, {}, {});
+      const data = await res.json();
+      if (res.status !== 400 || data.ok !== false || outboundFetches !== before) {
+        failures.push({ payload, reason: "bad_menu_not_400", status: res.status, ok: data.ok, fetched: outboundFetches - before });
+      }
+    }
+
     // Bounded memory + 429 burst test on /api/client-error
     const origErr = console.error;
     console.error = () => {};
@@ -867,7 +892,212 @@ async function checkP7() {
   } finally {
     globalThis.fetch = origFetch;
   }
-  return recordResult("P7", "Worker SSRF blocklist (0 outbound fetch) & client-error rate limit", cases, failures, Date.now() - t0);
+  return recordResult("P7", "Worker SSRF blocklist, menu MIME guard & client-error rate limit", cases, failures, Date.now() - t0);
+}
+
+function checkP8(ctx, app) {
+  const t0 = Date.now();
+  const vr = ctx.JpgoVrptw;
+  const failures = [];
+  let cases = 0;
+  if (!vr) return recordResult("P8", "VRPTW-lite solver", 1, [{ reason: "JpgoVrptw missing" }], 0);
+  const rng = mulberry32(575757);
+  const prefs = ["東京都", "京都府", "大阪府", "愛知縣", "福岡縣", "北海道", "神奈川縣", "兵庫縣", "宮城縣", "沖繩縣"];
+  const byPref = new Map(prefs.map(pr => [pr, app.PLACES.filter(p => p.pref === pr && Number.isFinite(p.lat) && Number.isFinite(p.lng))]));
+  const startDates = ["2026-10-10", "2026-10-12", "2026-10-14", "2026-12-20"];
+  const savedStart = app.state.planStartDate;
+  const savedArr = app.state.planArriveTime;
+  const savedDep = app.state.planDepartTime;
+  try {
+    app.state.planArriveTime = "";
+    app.state.planDepartTime = "";
+    for (let t = 0; t < 80; t++) {
+      const pr = prefs[t % prefs.length];
+      const pool = byPref.get(pr) || [];
+      if (pool.length < 12) continue;
+      const nDays = 1 + (t % 4);
+      const pace = [4, 6, 8, 10, 15, 20][t % 6];
+      const copy = pool.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      const needed = Math.min(copy.length, nDays * pace);
+      const days = [];
+      let cur = 0;
+      for (let d = 0; d < nDays; d++) {
+        const sz = Math.floor((needed - cur) / (nDays - d));
+        if (sz > 0) { days.push(copy.slice(cur, cur + sz).map(p => p.id)); cur += sz; }
+      }
+      if (!days.length) continue;
+      const origLens = days.map(d => d.length);
+      const origSet = new Set(days.flat());
+      const plan = { title: "FV", days, travelMode: "pass", passIds: [], resolvedPassIds: [] };
+      const iso0 = startDates[t % startDates.length];
+      app.state.planStartDate = iso0;
+      cases++;
+      const res = vr.optimizePlan(plan, iso0, { subwayAware: (t % 2) === 0 });
+      if (plan.days.length !== origLens.length) {
+        failures.push({ t, reason: "day_count_changed" });
+        continue;
+      }
+      for (let d = 0; d < origLens.length; d++) {
+        if (plan.days[d].length !== origLens[d]) {
+          failures.push({ t, d, reason: "day_len_changed", expected: origLens[d], got: plan.days[d].length });
+          break;
+        }
+      }
+      const outFlat = plan.days.flat();
+      if (outFlat.length !== origSet.size || new Set(outFlat).size !== origSet.size || outFlat.some(id => !origSet.has(id))) {
+        failures.push({ t, reason: "not_bijection" });
+        continue;
+      }
+      if (res.conflictsAfter > res.conflictsBefore) {
+        failures.push({ t, reason: "conflicts_increased", before: res.conflictsBefore, after: res.conflictsAfter });
+      }
+    }
+  } finally {
+    app.state.planStartDate = savedStart;
+    app.state.planArriveTime = savedArr;
+    app.state.planDepartTime = savedDep;
+  }
+  return recordResult("P8", "VRPTW-lite bijection, per-day length conservation & non-increasing conflicts", cases, failures, Date.now() - t0);
+}
+
+function checkP9(ctx, app) {
+  const t0 = Date.now();
+  const sw = ctx.JpgoSubway;
+  const failures = [];
+  let cases = 0;
+  if (!sw?.findSubwayPath || !sw?.getDayOverlayPolylines) {
+    return recordResult("P9", "Subway Dijkstra graph", 1, [{ reason: "findSubwayPath missing" }], 0);
+  }
+  const rng = mulberry32(909090);
+  const prefs = ["東京都", "大阪府", "京都府", "愛知縣", "福岡縣", "北海道", "神奈川縣", "兵庫縣", "宮城縣", "沖繩縣"];
+  const byPref = new Map(prefs.map(pr => [pr, app.PLACES.filter(p => p.pref === pr && Number.isFinite(p.lat) && Number.isFinite(p.lng))]));
+  for (let i = 0; i < 200; i++) {
+    const pr = prefs[i % prefs.length];
+    const pool = byPref.get(pr) || [];
+    if (pool.length < 4) continue;
+    const a = pool[Math.floor(rng() * pool.length)];
+    const b = pool[Math.floor(rng() * pool.length)];
+    cases++;
+    const pab = sw.findSubwayPath(a, b, "zh");
+    const pba = sw.findSubwayPath(b, a, "zh");
+    if (!Number.isFinite(pab.costKm) || pab.costKm < 0 || !Number.isFinite(pab.estMin) || pab.estMin < 0 || pab.transfers < 0) {
+      failures.push({ i, pr, reason: "bad_path_metrics", pab });
+      continue;
+    }
+    if (Math.abs(pab.costKm - pba.costKm) > 1e-6) {
+      failures.push({ i, pr, reason: "asymmetric_dijkstra_cost", cab: pab.costKm, cba: pba.costKm });
+      continue;
+    }
+    const ov = sw.getDayOverlayPolylines([a, b], "zh");
+    for (const seg of ov) {
+      if (!Array.isArray(seg.coords) || seg.coords.length < 2 || seg.coords.some(([la, ln]) => !Number.isFinite(la) || !Number.isFinite(ln))) {
+        failures.push({ i, pr, reason: "invalid_overlay_polyline", seg });
+        break;
+      }
+    }
+  }
+  return recordResult("P9", "Subway Dijkstra symmetry, non-negative bounds & valid polylines", cases, failures, Date.now() - t0);
+}
+
+async function checkP10(ctx, app) {
+  const t0 = Date.now();
+  const failures = [];
+  let cases = 0;
+  const rng = mulberry32(101010);
+  const all = app.PLACES.filter(p => Number.isFinite(p.lat) && Number.isFinite(p.lng));
+
+  // 1) Compact ?p2= sync (b.) & async deflate-raw (z.) lossless round-trip bijection
+  for (let i = 0; i < 100; i++) {
+    const nDays = 1 + (i % 15);
+    const perDay = 1 + ((i * 7) % 15);
+    const days = [];
+    for (let d = 0; d < nDays; d++) {
+      const ids = [];
+      const seen = new Set();
+      while (ids.length < perDay) {
+        const p = all[Math.floor(rng() * all.length)];
+        if (!seen.has(p.id)) { seen.add(p.id); ids.push(p.id); }
+      }
+      days.push(ids);
+    }
+    cases++;
+    const bTok = app.encodePlanCompactSync(days);
+    const bDec = app.decodePlanCompactSync(bTok);
+    if (JSON.stringify(bDec) !== JSON.stringify(days)) {
+      failures.push({ i, reason: "sync_b_roundtrip_mismatch" });
+      continue;
+    }
+    const zTok = await app.encodePlanCompactAsync(days);
+    const zDec = await app.decodePlanCompactAsync(zTok);
+    if (JSON.stringify(zDec) !== JSON.stringify(days)) {
+      failures.push({ i, reason: "async_z_roundtrip_mismatch", prefix: zTok.slice(0, 2) });
+      continue;
+    }
+    const totalStops = days.reduce((s, d) => s + d.length, 0);
+    if (totalStops >= 12) {
+      const legacy = app.encodePlanDays(days);
+      if (!(zTok.length <= legacy.length)) {
+        failures.push({ i, reason: "compact_not_shorter_or_equal_legacy", totalStops, zLen: zTok.length, legacyLen: legacy.length });
+      }
+    }
+  }
+
+  // 2) Today-Mode shiftRemainingDay(+30) bounds + skipAndReopt + undoReopt exact identity
+  const tm = ctx.JpgoTodayMode;
+  const savedPlan = app.state.plan;
+  const savedCustom = app.state.planCustomTimes;
+  const savedStart = app.state.planStartDate;
+  const savedVisited = new Set(app.userState.visited);
+  try {
+    const sample = all.filter(p => p.pref === "東京都").slice(0, 12).map(p => p.id);
+    const initDays = [sample.slice(0, 6), sample.slice(6, 12)];
+    app.state.plan = { title: "FV-Today", days: initDays.map(d => d.slice()), travelMode: "pass", passIds: [], resolvedPassIds: [] };
+    app.state.planCustomTimes = {};
+    app.state.planStartDate = "2026-10-10";
+    app.userState.visited.clear();
+
+    cases++;
+    const origSnap = JSON.stringify(app.state.plan.days);
+    const shiftRes = tm.delayToday(0, 30);
+    const sched = app.scheduleDayEvents(app.state.plan, 0);
+    if (shiftRes.shiftedCount !== 6) failures.push({ reason: "shift_count_mismatch", got: shiftRes.shiftedCount });
+    for (let k = 0; k < sched.stopEvents.length; k++) {
+      const ev = sched.stopEvents[k];
+      if (!(ev.startMin >= 0 && ev.startMin < ev.endMin && ev.endMin <= 1439)) {
+        failures.push({ reason: "shifted_event_bounds_invalid", k, ev });
+        break;
+      }
+      if (k > 0 && ev.startMin < sched.stopEvents[k - 1].endMin) {
+        failures.push({ reason: "shifted_events_overlap", k, prev: sched.stopEvents[k - 1], cur: ev });
+        break;
+      }
+    }
+    cases++;
+    tm.undoReopt(0);
+    if (JSON.stringify(app.state.plan.days) !== origSnap || Object.keys(app.state.planCustomTimes).length !== 0) {
+      failures.push({ reason: "undo_delay_failed" });
+    }
+    cases++;
+    const skipRes = tm.skipAndReopt(0);
+    if (skipRes.remainingCount !== 5 || app.state.plan.days[0].length !== 5) {
+      failures.push({ reason: "skip_reopt_count_mismatch", skipRes, len: app.state.plan.days[0].length });
+    }
+    tm.undoReopt(0);
+    if (JSON.stringify(app.state.plan.days) !== origSnap) {
+      failures.push({ reason: "undo_skip_failed" });
+    }
+  } finally {
+    app.state.plan = savedPlan;
+    app.state.planCustomTimes = savedCustom;
+    app.state.planStartDate = savedStart;
+    app.userState.visited.clear();
+    savedVisited.forEach(id => app.userState.visited.add(id));
+  }
+  return recordResult("P10", "Compact ?p2= lossless round-trip & Today-Mode re-optimizer undo identity", cases, failures, Date.now() - t0);
 }
 
 async function main() {
@@ -881,6 +1111,9 @@ async function main() {
   if (shouldRun("P5")) results.push(checkP5(ctx, app));
   if (shouldRun("P6")) results.push(checkP6(ctx, app));
   if (shouldRun("P7")) results.push(await checkP7());
+  if (shouldRun("P8")) results.push(checkP8(ctx, app));
+  if (shouldRun("P9")) results.push(checkP9(ctx, app));
+  if (shouldRun("P10")) results.push(await checkP10(ctx, app));
 
   const passed = results.filter(r => r.status === "PASS").length;
   const failed = results.length - passed;

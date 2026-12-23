@@ -318,6 +318,29 @@
     luxury: { label: "享受奢華", lodgingNight: 42000, foodDay: 16000, ticketSpot: 2500, driveDay: 19000 },
   };
 
+  const CASH_ONLY_RE = /市場|朝市|屋台|橫丁|横丁|商店街|茶屋|甘味|餃子|うどん|そば|拉麵|ラーメン|立ち食い|居酒屋|錢湯|銭湯/i;
+  const RURAL_CASH_PREFS = new Set(["青森縣", "岩手縣", "秋田縣", "山形縣", "鳥取縣", "島根縣", "高知縣", "德島縣", "佐賀縣", "宮崎縣", "鹿兒島縣"]);
+
+  function estimateCashRisk(plan) {
+    const app = getApp();
+    const nDays = Math.max(1, plan?.days?.length || 1);
+    const stops = (plan?.days || []).flat().map(id => app.placeById?.get(id)).filter(Boolean);
+    const cashSpots = stops.filter(p => {
+      if (p.cat === "拉麵・麵類" || p.cat === "神社・寺廟・城堡・文化") return true;
+      if (RURAL_CASH_PREFS.has(p.pref)) return true;
+      return CASH_ONLY_RE.test(`${p.title || ""} ${p.ja || ""} ${p.note || ""}`);
+    });
+    const recommendedCashJpy = Math.max(10000, Math.ceil((nDays * 3500 + cashSpots.length * 1500) / 5000) * 5000);
+    const twdRate = window.JpgoTaxFx?.getRate?.("TWD") || 0.215;
+    return {
+      level: cashSpots.length >= 4 ? "high" : (cashSpots.length >= 2 ? "med" : "low"),
+      cashSpotCount: cashSpots.length,
+      sampleNames: cashSpots.slice(0, 3).map(p => (app.displayPlaceTitle ? app.displayPlaceTitle(p) : p.title)),
+      recommendedCashJpy,
+      recommendedCashTwd: Math.round(recommendedCashJpy * twdRate),
+    };
+  }
+
   function estimateBudget(plan, tier = "mid", opts = {}) {
     const app = getApp();
     const spec = BUDGET_TIERS[tier] || BUDGET_TIERS.mid;
@@ -353,6 +376,7 @@
     const localJpy = transport + lodging + food + tickets + shopping;
     const localTwd = Math.round(localJpy * twdRate);
     const totalTwd = localTwd + flightTwd;
+    const cashRisk = estimateCashRisk(plan);
 
     return {
       tier,
@@ -370,6 +394,7 @@
       flightTwd,
       totalTwd,
       perDayJpy: Math.round(localJpy / nDays),
+      cashRisk,
     };
   }
 
@@ -421,6 +446,20 @@
             <input id="bgtFlightInp" type="number" value="${budgetState.flightTwd}" step="1000" style="width:100%;padding:6px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface-solid);color:var(--text);" onchange="window.JpgoBudget.setOpt('flightTwd', Number(this.value))" />
           </div>
         </div>
+        ${(() => {
+          const cr = b.cashRisk || { level: "low", cashSpotCount: 0, sampleNames: [], recommendedCashJpy: 10000, recommendedCashTwd: 2150 };
+          const lvIcon = cr.level === "high" ? "🔴" : (cr.level === "med" ? "🟡" : "🟢");
+          const lvLabel = cr.level === "high" ? "高現金需求" : (cr.level === "med" ? "中現金需求" : "低現金需求");
+          return `<div class="budget-cash-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+              <strong>💴 現金攜帶建議 & 只收現金風險</strong>
+              <span class="budget-cash-badge is-${cr.level}">${lvIcon} ${lvLabel} (${cr.cashSpotCount} 站)</span>
+            </div>
+            <div style="font-size:15px;font-weight:900;color:var(--accent);margin-top:3px;">建議準備 ¥${cr.recommendedCashJpy.toLocaleString()} <span style="font-size:12px;color:var(--muted);font-weight:700;">(約 NT$${cr.recommendedCashTwd.toLocaleString()})</span></div>
+            ${cr.sampleNames.length ? `<div style="font-size:11.5px;color:var(--muted);margin-top:2px;">可能只收現金：${cr.sampleNames.map(esc).join("、")}</div>` : ""}
+            <div style="font-size:11px;color:var(--muted);margin-top:3px;">💡 拉麵食券機、神社御朱印與老舖多收現金；臨時不夠可用 7-Eleven／Lawson ATM 提領，也記得留現金加值 Suica。</div>
+          </div>`;
+        })()}
       </div>
     `;
   }
@@ -434,7 +473,7 @@
   function setTier(t) { budgetState.tier = t; renderBudgetModal(); }
   function setOpt(k, v) { budgetState[k] = Math.max(0, Number(v) || 0); renderBudgetModal(); }
 
-  window.JpgoBudget = { BUDGET_TIERS, estimateBudget, openModal: openBudgetModal, setTier, setOpt };
+  window.JpgoBudget = { BUDGET_TIERS, estimateBudget, estimateCashRisk, openModal: openBudgetModal, setTier, setOpt };
 
   // ============================================================
   // 💸 #31 No-Login Companion Expense Split (localStorage + LINE Copy)

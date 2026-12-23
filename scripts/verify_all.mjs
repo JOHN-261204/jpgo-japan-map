@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
 import vm from "node:vm";
+import zlib from "node:zlib";
 import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 
@@ -398,14 +399,16 @@ async function run() {
   const windowListeners = new Map();
   const ctx = {
     console,
-    Math, Date, JSON, Object, Array, String, Number, Boolean, RegExp, Error, TypeError,
-    Map, Set, WeakMap, WeakSet, Promise, Symbol, Proxy, Reflect,
+    Math, Date, JSON, Object, Array, String, Number, Boolean, RegExp, Error, TypeError, BigInt,
+    Map, Set, WeakMap, WeakSet, Promise, Symbol, Proxy, Reflect, Float64Array, Int32Array, Uint8Array, ArrayBuffer, DataView,
     parseInt, parseFloat, isNaN, isFinite,
     encodeURIComponent, decodeURIComponent, encodeURI, decodeURI,
     escape, unescape, atob, btoa,
     setTimeout, clearTimeout, setInterval, clearInterval,
     queueMicrotask,
-    TextEncoder, TextDecoder, URL, URLSearchParams, Blob,
+    TextEncoder, TextDecoder, URL, URLSearchParams, Blob, Response,
+    CompressionStream: globalThis.CompressionStream,
+    DecompressionStream: globalThis.DecompressionStream,
     AbortController: globalThis.AbortController,
     document: docStub,
     localStorage: makeStorage(),
@@ -809,6 +812,153 @@ async function run() {
     };
   }
 
+  // ============================================================
+  // E. v57+ SpaceX Zero-Cost Upgrades & Telemetry Benchmark Loop (#5)
+  // ============================================================
+  let v57Stats = null;
+  if (verNum >= 57) {
+    // 1. Cold-boot places_data.js payload check & shard lossless check vs data/places_master.json
+    const coreSrc = readUtf8("web/places_data.js");
+    const placesBootBytesRaw = Buffer.byteLength(coreSrc);
+    const placesBootBytesGzip = zlib.gzipSync(coreSrc).length;
+    const placesBootBytesBr = zlib.brotliCompressSync(coreSrc).length;
+    assert(placesBootBytesRaw < 350000, `places_data.js cold boot too large: ${placesBootBytesRaw} B`);
+
+    const masterPath = path.join(ROOT, "data/places_master.json");
+    assert(fs.existsSync(masterPath), "Missing data/places_master.json");
+    const master = JSON.parse(fs.readFileSync(masterPath, "utf8"));
+    assert(master.length === 3714, `Bad master length: ${master.length}`);
+    const regions = ctx.JPGO_SHARD_META?.regions || [];
+    assert(regions.length === 8, `Expected 8 regions, got ${regions.length}`);
+    for (let i = 0; i < regions.length; i++) {
+      const shardRel = `web/data/shard_${i}.js`;
+      assert(fs.existsSync(path.join(ROOT, shardRel)), `Missing shard ${shardRel}`);
+      vm.runInContext(readUtf8(shardRel), ctx, { filename: shardRel });
+    }
+    let shardDiffs = 0;
+    for (const orig of master) {
+      const p = app.placeById.get(orig.id);
+      if (!p || p.url !== orig.u || p.note !== (orig.n || "") || p.im !== (orig.im || "") || p.cu !== (orig.cu || "") || p.ph !== (orig.ph || "") || p.ws !== (orig.ws || "")) {
+        shardDiffs++;
+      }
+    }
+    assert(shardDiffs === 0, `Shard hydration mismatch on ${shardDiffs} places`);
+
+    // 2. Benchmark across 10 metro cities (3d x 6 pass mode)
+    const benchPrefs = ["東京都", "京都府", "大阪府", "愛知縣", "福岡縣", "北海道", "神奈川縣", "兵庫縣", "宮城縣", "沖繩縣"];
+    let healthSum = 0, closedCnt = 0, outsideCnt = 0, noLunchCnt = 0, xferSum = 0, xferDays = 0;
+    const optTimes = [];
+    for (const pr of benchPrefs) {
+      getOrCreateEl("planAreaSelect").value = `pref:${pr}`;
+      getOrCreateEl("planDaysSelect").value = "3";
+      getOrCreateEl("planPaceSelect").value = "6";
+      getOrCreateEl("planStyleSelect").value = "sights_food";
+      getOrCreateEl("planArriveAirportSelect").value = "auto";
+      getOrCreateEl("planDepartAirportSelect").value = "same";
+      app.state.planTravelMode = "pass";
+      app.state.planSource = "area";
+      app.state.planStartDate = "2026-10-10";
+      app.state.planArriveTime = "";
+      app.state.planDepartTime = "";
+      app.generateTripPlan();
+      const rep = ctx.JpgoHealth.analyze();
+      healthSum += rep.score;
+      for (const it of rep.issues) {
+        if (it.id.startsWith("closed:")) closedCnt++;
+        else if (it.id.startsWith("outside:")) outsideCnt++;
+        else if (it.id.startsWith("nolunch:")) noLunchCnt++;
+      }
+      for (const dIds of app.state.plan.days) {
+        const stops = dIds.map(id => app.placeById.get(id)).filter(Boolean);
+        const info = ctx.JpgoSubway.summarizeDayCorridor(stops, "zh");
+        if (info) { xferSum += info.transfers; xferDays++; }
+        const t0 = performance.now();
+        app.optimizeDayOrder(stops, null, null, { subwayAware: true });
+        optTimes.push(performance.now() - t0);
+      }
+    }
+    optTimes.sort((a, b) => a - b);
+    const opt2P95Ms = Number(optTimes[Math.min(optTimes.length - 1, Math.floor(optTimes.length * 0.95))].toFixed(2));
+    assert(opt2P95Ms < 15, `optimizeDayOrder P95 too slow: ${opt2P95Ms} ms`);
+
+    // 3. Subway Dijkstra + colored overlay check on Tokyo
+    const tkStops = app.PLACES.filter(p => p.pref === "東京都" && (ctx.JpgoSubway.snapPlace(p)?.best?.distKm ?? 99) <= 1.0).slice(0, 8);
+    const ovLines = ctx.JpgoSubway.getDayOverlayPolylines(tkStops, "zh");
+    assert(Array.isArray(ovLines) && ovLines.length > 0 && ctx.JpgoSubway.GRAPH_NODE_COUNT > 100, "Subway Dijkstra overlay missing");
+
+    // 4. Compact ?p2= share URL benchmark on 5d x 10 Tokyo
+    getOrCreateEl("planAreaSelect").value = "pref:東京都";
+    getOrCreateEl("planDaysSelect").value = "5";
+    getOrCreateEl("planPaceSelect").value = "10";
+    app.state.planTravelMode = "pass";
+    app.generateTripPlan();
+    const leg50 = app.encodePlanDays(app.state.plan.days);
+    const cmp50 = await app.encodePlanCompactAsync(app.state.plan.days);
+    const dec50 = await app.decodePlanCompactAsync(cmp50);
+    assert(JSON.stringify(dec50) === JSON.stringify(app.state.plan.days), "Compact ?p2= 50-stop round-trip failed");
+    const shareUrlSavingsPct = Number(((1 - cmp50.length / leg50.length) * 100).toFixed(1));
+
+    // 5. Today-Mode re-optimizer smoke
+    const todaySaved = JSON.stringify(app.state.plan.days);
+    ctx.JpgoTodayMode.delayToday(0, 30);
+    ctx.JpgoTodayMode.undoReopt(0);
+    assert(JSON.stringify(app.state.plan.days) === todaySaved, "Today-Mode undo failed");
+
+    // 6. Budget Cash-Only Risk + Live HUD offline menu glossary
+    const bgt = ctx.JpgoBudget.estimateBudget(app.state.plan, "mid");
+    assert(bgt.cashRisk && bgt.cashRisk.recommendedCashJpy >= 10000, `Missing budget cashRisk: ${JSON.stringify(bgt.cashRisk)}`);
+    assert(ctx.JpgoLiveHud.MENU_QUICK_GLOSSARY.length >= 40 && ctx.JpgoLiveHud.lookupLocalMenuGlossary("食券").length === 1, "Menu glossary missing");
+    ctx.JpgoLiveHud.setTab("menu");
+    assert(getOrCreateEl("jpgoFeatureModalBody").innerHTML.includes("hud-menu-glossary"), "HUD menu tab failed to render");
+
+    // 7. Worker POST /api/translate-menu checks
+    const workerMod = await import(pathToFileURL(path.join(ROOT, "src/worker.js")).href);
+    const worker = workerMod.default;
+    const hJson = await (await worker.fetch(new Request("https://jpgo.test/api/health"), {}, {})).json();
+    assert(hJson.endpoints.includes("/api/translate-menu"), "Worker /api/health missing /api/translate-menu");
+    const optM = await worker.fetch(new Request("https://jpgo.test/api/translate-menu", { method: "OPTIONS" }), {}, {});
+    assert(optM.status === 204, `OPTIONS /api/translate-menu returned ${optM.status}`);
+    const badMime = await worker.fetch(new Request("https://jpgo.test/api/translate-menu", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "CF-Connecting-IP": "192.0.2.50" },
+      body: JSON.stringify({ imageDataUrl: "data:image/svg+xml;base64,PHN2Zy8+AAAAAAAAAAAAAAAA" }),
+    }), {}, {});
+    assert(badMime.status === 400, `Bad MIME returned ${badMime.status}`);
+    const mockAiRes = await worker.fetch(new Request("https://jpgo.test/api/translate-menu", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "CF-Connecting-IP": "192.0.2.51" },
+      body: JSON.stringify({ menuText: "豚骨ラーメン 980円", lang: "zh" }),
+    }), { AI: { run: async () => ({ response: JSON.stringify({ summary: "拉麵", items: [{ ja: "豚骨ラーメン", translated: "豚骨拉麵", price: "¥980", allergen: "pork" }] }) }) } }, {});
+    const mockAiJson = await mockAiRes.json();
+    assert(mockAiRes.status === 200 && mockAiJson.ok === true && mockAiJson.items.length === 1, `Mock AI translate-menu failed: ${JSON.stringify(mockAiJson)}`);
+    const noAiRes = await worker.fetch(new Request("https://jpgo.test/api/translate-menu", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "CF-Connecting-IP": "192.0.2.52" },
+      body: JSON.stringify({ menuText: "味噌ラーメン" }),
+    }), {}, {});
+    const noAiJson = await noAiRes.json();
+    assert(noAiRes.status === 200 && noAiJson.ok === false && noAiJson.fallback === true, "Missing AI fallback failed");
+
+    v57Stats = {
+      placesBootBytesRaw,
+      placesBootBytesGzip,
+      placesBootBytesBr,
+      shardDiffs,
+      opt2P95Ms,
+      avgHealthScore: Number((healthSum / benchPrefs.length).toFixed(2)),
+      closedDayTotal: closedCnt,
+      outsideHoursTotal: outsideCnt,
+      hoursConflictsTotal: closedCnt + outsideCnt,
+      noLunchTotal: noLunchCnt,
+      avgSubwayTransfers: xferDays ? Number((xferSum / xferDays).toFixed(2)) : 0,
+      subwayGraphNodes: ctx.JpgoSubway.GRAPH_NODE_COUNT,
+      shareUrl50LegacyLen: leg50.length,
+      shareUrl50CompactLen: cmp50.length,
+      shareUrlSavingsPct,
+      translateMenuOk: true,
+    };
+  }
+
   assert(fatalErrors.length === 0, `Fatal async errors:\n${fatalErrors.join("\n")}`);
 
   const summary = {
@@ -821,6 +971,7 @@ async function run() {
     v50: v50Stats,
     v51: v51Stats,
     v52: verNum >= 52 ? { lazyCount: lazyFiles.length, osmAccess: osmAccessStats } : null,
+    v57: v57Stats,
   };
   console.log("VERIFY_ALL_PASSED " + JSON.stringify(summary));
   process.exit(0);

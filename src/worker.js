@@ -4,9 +4,10 @@ import { SEO_PREFS, SEO_CATS, SEO_COMBOS, SEO_ANIME, SEO_PASSES, SEO_TOTAL_PLACE
 // - KV namespace binding "JPGO_KV" (#23 webcal:// live calendar subscription feed)
 // - Worker secret "GITHUB_REPORT_TOKEN" (#39 automatic GitHub Issue creation for spot reports)
 // - Optional var "GITHUB_REPO" (default: "JOHN-261204/jpgo-japan-map")
-const CACHE_VERSION = "v56";
+const CACHE_VERSION = "v57";
 const MAX_BODY_BYTES = 20000;
 const MAX_CAL_BODY_BYTES = 65536;
+const MAX_MENU_BODY_BYTES = 260000;
 const DEFAULT_GITHUB_REPO = "JOHN-261204/jpgo-japan-map";
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -1296,6 +1297,93 @@ async function handleClientError(src, env, _ctx, request) {
   return { ok: true };
 }
 
+const MENU_IMAGE_DATA_URL_RE = /^data:image\/(?:jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]{16,}$/;
+
+async function handleTranslateMenu(src, env, _ctx, request) {
+  const rl = await checkRateLimit(request, env, "translate-menu", 6, 20);
+  if (!rl.ok) {
+    return { ok: false, rateLimited: true, error: "Too many requests, please try again later.", _status: 429 };
+  }
+  const lang = normLang(src?.lang);
+  const rawImage = typeof src?.imageDataUrl === "string" ? src.imageDataUrl.trim() : "";
+  const hasImage = rawImage.length > 0;
+  if (hasImage && (rawImage.length > 240000 || !MENU_IMAGE_DATA_URL_RE.test(rawImage))) {
+    return { ok: false, error: "Invalid menu image data URL", _status: 400 };
+  }
+  const menuText = sanitizeText(src?.menuText, 800);
+  if (!hasImage && menuText.length < 1) {
+    return { ok: false, error: "Invalid menu image or text", _status: 400 };
+  }
+  if (!env?.AI || typeof env.AI.run !== "function") {
+    return { ok: false, provider: "local", fallback: true };
+  }
+
+  const targetLang = lang === "en" ? "English" : lang === "ja" ? "simple Japanese" : lang === "ko" ? "Korean" : lang === "zh-CN" ? "Simplified Chinese" : "Traditional Chinese";
+  const sysPrompt = `You translate Japanese restaurant menus and ticket machines for travelers into ${targetLang}. Output ONLY strict JSON: {"summary":"<1-line overview>","items":[{"ja":"<original JP dish>","translated":"<localized name + short desc>","price":"<e.g. ¥980 or ''>","allergen":"<pork|beef|seafood|egg|spicy|none>"}]} with at most 12 items.`;
+  const userPrompt = hasImage
+    ? "Read the dishes and prices on this Japanese menu/ticket machine image and translate them."
+    : `Translate these Japanese menu items:\n${menuText}`;
+
+  const sanitizeOut = raw => {
+    const obj = extractJsonObject(raw);
+    if (!obj || !Array.isArray(obj.items)) return null;
+    const VALID_ALLERGENS = new Set(["pork", "beef", "seafood", "egg", "spicy", "none"]);
+    const items = obj.items.slice(0, 12).map(it => {
+      const alg = String(it?.allergen || "none").toLowerCase().trim();
+      return {
+        ja: sanitizeText(it?.ja, 60),
+        translated: sanitizeText(it?.translated, 90),
+        price: sanitizeText(it?.price, 24),
+        allergen: VALID_ALLERGENS.has(alg) ? alg : "none",
+      };
+    }).filter(it => it.ja || it.translated);
+    if (!items.length) return null;
+    return { summary: sanitizeText(obj.summary, 140), items };
+  };
+
+  const models = hasImage
+    ? ["@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/meta/llama-3.2-11b-vision-instruct"]
+    : ["@cf/meta/llama-4-scout-17b-16e-instruct", "@cf/google/gemma-4-26b-a4b-it"];
+
+  for (const model of models) {
+    try {
+      let args;
+      if (hasImage && model.includes("llama-3.2")) {
+        args = {
+          messages: [
+            { role: "system", content: sysPrompt },
+            { role: "user", content: userPrompt },
+          ],
+          image: rawImage,
+          max_tokens: 480,
+        };
+      } else if (hasImage) {
+        args = {
+          messages: [
+            { role: "system", content: sysPrompt },
+            { role: "user", content: [{ type: "text", text: userPrompt }, { type: "image_url", image_url: { url: rawImage } }] },
+          ],
+          max_tokens: 480,
+        };
+      } else {
+        args = {
+          messages: [
+            { role: "system", content: sysPrompt },
+            { role: "user", content: userPrompt },
+          ],
+          max_tokens: 480,
+        };
+      }
+      const res = await env.AI.run(model, args);
+      const parsed = sanitizeOut(extractWorkersAiRawText(res));
+      if (parsed) return { ok: true, provider: "workers-ai", model, ...parsed };
+    } catch (err) {
+      console.error(JSON.stringify({ event: "translate_menu_err", model, error: String(err?.message || err) }));
+    }
+  }
+  return { ok: false, provider: "local", fallback: true };
+}
+
 const POST_ROUTES = {
   "/api/trip-summary": handleTripSummary,
   "/api/place-tip": handlePlaceTip,
@@ -1311,6 +1399,7 @@ const POST_ROUTES = {
   "/api/plaza": handlePlazaPublish,
   "/api/plaza-vote": handlePlazaVote,
   "/api/client-error": handleClientError,
+  "/api/translate-menu": handleTranslateMenu,
 };
 
 export default {
@@ -1340,7 +1429,9 @@ export default {
       if (request.method !== "POST") {
         return jsonResponse({ ok: false, error: "Method not allowed" }, 405);
       }
-      const maxBytes = url.pathname === "/api/calendar-feed" ? MAX_CAL_BODY_BYTES : MAX_BODY_BYTES;
+      const maxBytes = url.pathname === "/api/calendar-feed"
+        ? MAX_CAL_BODY_BYTES
+        : (url.pathname === "/api/translate-menu" ? MAX_MENU_BODY_BYTES : MAX_BODY_BYTES);
       const { json, errorStatus, error } = await readJsonBody(request, maxBytes);
       if (errorStatus) return jsonResponse({ ok: false, error }, errorStatus);
       const out = await handler(json, env, ctx, request);

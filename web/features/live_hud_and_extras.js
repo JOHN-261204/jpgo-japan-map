@@ -393,7 +393,136 @@
     },
   ];
 
-  const hudState = { tab: "radar", gpsLat: null, gpsLng: null, isSimulated: true, phraseIdx: 0 };
+  const hudState = { tab: "radar", gpsLat: null, gpsLng: null, isSimulated: true, phraseIdx: 0, menuQuery: "", menuResult: null, menuLoading: false, menuError: "" };
+
+  const MENU_QUICK_GLOSSARY = [
+    ["食券", "先在販賣機買餐券再入座", "Ticket machine"],
+    ["現金のみ", "只收現金（不可刷卡/IC）", "Cash only"],
+    ["並盛", "標準份量", "Regular size"],
+    ["大盛", "加大份量", "Large size"],
+    ["特盛", "特大份量", "Extra large"],
+    ["替え玉", "加麵（九州豚骨拉麵常見）", "Extra noodles"],
+    ["味玉", "溏心調味蛋", "Soft-boiled egg"],
+    ["チャーシュー", "叉燒肉", "Chashu pork"],
+    ["つけ麺", "沾麵", "Dipping noodles"],
+    ["醤油", "醬油湯底", "Soy sauce broth"],
+    ["味噌", "味噌湯底", "Miso broth"],
+    ["塩", "鹽味清湯", "Salt broth"],
+    ["豚骨", "豚骨濃湯", "Pork bone broth"],
+    ["唐揚げ", "日式炸雞", "Fried chicken"],
+    ["餃子", "煎餃", "Gyoza dumplings"],
+    ["刺身", "生魚片", "Sashimi"],
+    ["天ぷら", "天婦羅炸物", "Tempura"],
+    ["親子丼", "雞肉滑蛋蓋飯", "Chicken & egg bowl"],
+    ["かつ丼", "炸豬排滑蛋蓋飯", "Pork cutlet bowl"],
+    ["焼肉", "日式烤肉", "Grilled meat"],
+    ["ホルモン", "內臟烤肉", "Offal / Horumon"],
+    ["生ビール", "生啤酒", "Draft beer"],
+    ["ハイボール", "威士忌蘇打", "Highball"],
+    ["烏龍茶", "烏龍茶", "Oolong tea"],
+    ["飲み放題", "飲料喝到飽", "All-you-can-drink"],
+    ["食べ放題", "食物吃到飽", "All-you-can-eat"],
+    ["お通し", "居酒屋小菜（低消座位費）", "Table appetizer fee"],
+    ["税込", "含稅價", "Tax included"],
+    ["税抜", "未稅價（結帳+8%/10%）", "Before tax"],
+    ["おすすめ", "店家推薦招牌", "Recommended"],
+    ["限定", "期間限定／數量限定", "Limited edition"],
+    ["売切", "已售完", "Sold out"],
+    ["辛口", "偏辣／不甜（酒類）", "Spicy / Dry"],
+    ["甘口", "偏甜", "Sweet / Mild"],
+    ["持ち帰り", "外帶（8%稅）", "Takeout"],
+    ["店内飲食", "內用（10%稅）", "Dine-in"],
+    ["領収書", "正式收據（報帳用）", "Receipt"],
+    ["ご飯おかわり無料", "白飯免費續碗", "Free rice refill"],
+    ["セット", "套餐組合", "Set meal"],
+    ["単品", "單點", "A la carte"],
+  ];
+
+  function lookupLocalMenuGlossary(query) {
+    const q = String(query || "").trim().toLowerCase();
+    if (!q) return MENU_QUICK_GLOSSARY.slice(0, 12);
+    return MENU_QUICK_GLOSSARY.filter(([ja, zh, en]) =>
+      ja.toLowerCase().includes(q) || zh.toLowerCase().includes(q) || en.toLowerCase().includes(q)
+    );
+  }
+
+  function resizeImageFileToDataUrl(file, maxWidth = 960, quality = 0.72) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error("read failed"));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error("decode failed"));
+        img.onload = () => {
+          const scale = img.width > maxWidth ? (maxWidth / img.width) : 1;
+          const w = Math.max(1, Math.round(img.width * scale));
+          const h = Math.max(1, Math.round(img.height * scale));
+          const c = document.createElement("canvas");
+          c.width = w; c.height = h;
+          const ctx = c.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          let out = c.toDataURL("image/jpeg", quality);
+          if (out.length > 160000) out = c.toDataURL("image/jpeg", 0.55);
+          if (out.length > 230000) out = c.toDataURL("image/jpeg", 0.40);
+          resolve(out);
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function translateMenuRequest(payload) {
+    const app = getApp();
+    hudState.menuLoading = true;
+    hudState.menuError = "";
+    renderHudContent();
+    try {
+      const res = await fetch("/api/translate-menu", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...payload, lang: app.getCurrentLang?.() || "zh" }),
+      });
+      const data = await res.json();
+      hudState.menuLoading = false;
+      if (data && data.ok && Array.isArray(data.items) && data.items.length) {
+        hudState.menuResult = data;
+      } else {
+        hudState.menuResult = null;
+        hudState.menuError = app.t?.("hudMenuFallbackMsg") || "目前離線或 AI 額度忙碌中，已自動顯示離線常見詞彙速查！";
+      }
+    } catch {
+      hudState.menuLoading = false;
+      hudState.menuResult = null;
+      hudState.menuError = app.t?.("hudMenuFallbackMsg") || "目前離線或 AI 額度忙碌中，已自動顯示離線常見詞彙速查！";
+    }
+    renderHudContent();
+    return hudState.menuResult;
+  }
+
+  async function translateMenuText(rawText) {
+    const txt = String(rawText ?? document.getElementById("hudMenuTextInp")?.value ?? "").trim();
+    hudState.menuQuery = txt;
+    if (!txt) {
+      hudState.menuResult = null;
+      hudState.menuError = "";
+      renderHudContent();
+      return null;
+    }
+    return translateMenuRequest({ menuText: txt });
+  }
+
+  async function translateMenuFile(file) {
+    if (!file) return null;
+    try {
+      const imageDataUrl = await resizeImageFileToDataUrl(file);
+      return translateMenuRequest({ imageDataUrl });
+    } catch {
+      hudState.menuError = "無法讀取這張照片，請改拍清晰一點或直接輸入日文關鍵字。";
+      renderHudContent();
+      return null;
+    }
+  }
 
   function speakJa(text) {
     try {
@@ -522,6 +651,46 @@
           <button class="btn" type="button" style="width:100%;margin-top:6px;" onclick="window.JpgoAccessDiet?.openModal?.('card')">${esc(app.t?.("hudAllergyCardBtn") || "🥗 切換過敏／飲食／無障礙日文卡 →")}</button>
         </div>
       `;
+    } else if (hudState.tab === "menu") {
+      const lang = app.getCurrentLang?.() || "zh";
+      const gloss = lookupLocalMenuGlossary(hudState.menuQuery);
+      const resHtml = hudState.menuLoading
+        ? `<div class="hud-card"><div class="hud-next-meta">⏳ ${esc(app.t?.("hudMenuLoading") || "AI 辨識翻譯中…")}</div></div>`
+        : (hudState.menuResult?.items?.length
+          ? `<div class="hud-menu-card">
+              ${hudState.menuResult.summary ? `<div class="hud-next-meta" style="margin-bottom:6px;">${esc(hudState.menuResult.summary)}</div>` : ""}
+              ${hudState.menuResult.items.map(it => `
+                <div class="hud-menu-item">
+                  <div style="min-width:0;flex:1;">
+                    <div class="hud-alt-name">${esc(it.ja || it.translated)} ${it.price ? `<span class="hud-menu-price">${esc(it.price)}</span>` : ""}</div>
+                    <div class="hud-alt-sub">${esc(it.translated)}${it.allergen && it.allergen !== "none" ? ` <span class="hud-menu-allergen">⚠️ ${esc(it.allergen)}</span>` : ""}</div>
+                  </div>
+                  ${it.ja ? `<button class="mini-btn" type="button" onclick="window.JpgoLiveHud.speakJa(${esc(JSON.stringify(it.ja))})">🔊</button>` : ""}
+                </div>
+              `).join("")}
+            </div>`
+          : "");
+      bodyHtml = `
+        <div class="hud-card" style="gap:8px;display:flex;flex-direction:column;">
+          <div class="hud-card-kicker">${esc(app.t?.("hudMenuTitle") || "📷 拍日文菜單／食券機即時翻譯")}</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <label class="btn btn-primary" style="cursor:pointer;margin:0;">
+              ${esc(app.t?.("hudMenuPhotoBtn") || "📸 拍照 / 選菜單")}
+              <input id="hudMenuFileInp" type="file" accept="image/*" capture="environment" style="display:none;" onchange="window.JpgoLiveHud.translateMenuFile(this.files && this.files[0])" />
+            </label>
+            <div style="display:flex;gap:4px;flex:1;min-width:170px;">
+              <input id="hudMenuTextInp" type="text" value="${esc(hudState.menuQuery)}" placeholder="${esc(app.t?.("hudMenuInputPh") || "輸入日文菜名或貼菜單文字")}" style="flex:1;min-width:0;padding:6px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface-solid);color:var(--text);font-size:12px;" />
+              <button class="btn" type="button" onclick="window.JpgoLiveHud.translateMenuText()">AI</button>
+            </div>
+          </div>
+          ${hudState.menuError ? `<div style="font-size:11.5px;color:#b45309;font-weight:700;">${esc(hudState.menuError)}</div>` : ""}
+          ${resHtml}
+          <div class="hud-card-kicker" style="margin-top:4px;">${esc(app.t?.("hudMenuGlossaryTitle") || "📖 離線食券機／菜單 40 詞速查")}</div>
+          <div class="hud-menu-glossary">
+            ${gloss.slice(0, 18).map(([ja, zh, en]) => `<button class="hud-menu-chip" type="button" onclick="window.JpgoLiveHud.speakJa(${esc(JSON.stringify(ja))})"><strong>${esc(ja)}</strong><span>${esc(lang === "en" ? en : zh)}</span></button>`).join("") || `<div class="hud-next-meta">找不到對應詞彙</div>`}
+          </div>
+        </div>
+      `;
     } else if (hudState.tab === "emergency") {
       bodyHtml = window.JpgoEmergency?.renderHudTab?.(center) || `<div class="hud-card"><div class="hud-next-meta">警察 110 / 救護 119</div></div>`;
     }
@@ -543,6 +712,7 @@
           <button class="btn ${hudState.tab === "queue" ? "btn-primary" : ""}" type="button" onclick="window.JpgoLiveHud.setTab('queue')">😵 排隊平替</button>
           <button class="btn ${hudState.tab === "rain" ? "btn-primary" : ""}" type="button" onclick="window.JpgoLiveHud.setTab('rain')">☔ 下雨避雨</button>
           <button class="btn ${hudState.tab === "phrase" ? "btn-primary" : ""}" type="button" onclick="window.JpgoLiveHud.setTab('phrase')">${esc(app.t?.("hudTabPhrase") || "🗣️ 日文救命卡")}</button>
+          <button class="btn ${hudState.tab === "menu" ? "btn-primary" : ""}" type="button" onclick="window.JpgoLiveHud.setTab('menu')">${esc(app.t?.("hudTabMenu") || "📷 菜單翻譯")}</button>
           <button class="btn ${hudState.tab === "emergency" ? "btn-primary" : ""}" type="button" onclick="window.JpgoLiveHud.setTab('emergency')">🆘 緊急求助</button>
           <button class="btn" type="button" onclick="window.JpgoTaxFx?.openModal?.()">💴 退稅匯率</button>
         </div>
@@ -638,6 +808,10 @@
     markVisitedAndNext,
     swapCurrentStop,
     insertIntoToday,
+    translateMenuText,
+    translateMenuFile,
+    lookupLocalMenuGlossary,
+    MENU_QUICK_GLOSSARY,
     SURVIVAL_PHRASES,
   };
 

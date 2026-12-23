@@ -90,6 +90,246 @@
   // 📍 1. Today Mode (Auto-focus today + next stop countdown)
   // ============================================================
   let previewDayIdx = -1;
+  const reoptUndoByDay = new Map();
+  const reoptAlertByDay = new Map();
+
+  function clonePlanSnapshot(app) {
+    const plan = app.state?.plan;
+    return {
+      days: plan?.days ? plan.days.map(d => d.slice()) : [],
+      customTimes: JSON.parse(JSON.stringify(app.state?.planCustomTimes || {})),
+    };
+  }
+
+  function shiftRemainingDay(dayIdx, deltaMin = 30) {
+    const app = getApp();
+    const plan = app.state?.plan;
+    if (!plan || !Array.isArray(plan.days?.[dayIdx]) || !plan.days[dayIdx].length) {
+      return { shiftedCount: 0, atRisk: [] };
+    }
+    if (!reoptUndoByDay.has(dayIdx)) {
+      reoptUndoByDay.set(dayIdx, clonePlanSnapshot(app));
+    }
+    const delta = Math.max(-180, Math.min(240, Math.round(Number(deltaMin) || 30)));
+    const stops = plan.days[dayIdx].map(id => app.placeById?.get(id)).filter(Boolean);
+    const sched = typeof app.scheduleDayEvents === "function" ? app.scheduleDayEvents(plan, dayIdx) : { stopEvents: [], dateInfo: { iso: "" } };
+    const stopEvents = sched.stopEvents || [];
+    const iso = sched.dateInfo?.iso || app.addDaysToIsoDate?.(app.state?.planStartDate, dayIdx)?.iso || "";
+    const visited = app.userState?.visited || new Set();
+
+    let nextIdx = -1;
+    for (let i = 0; i < stops.length; i++) {
+      if (!visited.has(stops[i].id)) { nextIdx = i; break; }
+    }
+    if (nextIdx === -1) return { shiftedCount: 0, atRisk: [] };
+
+    if (!app.state.planCustomTimes || typeof app.state.planCustomTimes !== "object") {
+      app.state.planCustomTimes = {};
+    }
+
+    const atRisk = [];
+    let prevEnd = nextIdx > 0 && stopEvents[nextIdx - 1] ? stopEvents[nextIdx - 1].endMin : 0;
+    let shiftedCount = 0;
+
+    for (let i = nextIdx; i < stops.length; i++) {
+      const p = stops[i];
+      const ev = stopEvents[i] || { startMin: prevEnd + 10, endMin: prevEnd + 55 };
+      const origDur = Math.max(10, ev.endMin - ev.startMin);
+      const minStart = i > nextIdx ? (prevEnd + 5) : (nextIdx > 0 ? prevEnd + 5 : 0);
+      const maxStart = Math.max(0, 1439 - (stops.length - i));
+      let newStart = Math.max(minStart, Math.min(maxStart, ev.startMin + delta));
+      const maxEnd = Math.min(1439, 1439 - (stops.length - i - 1));
+      let newEnd = Math.min(maxEnd, Math.max(newStart + 1, newStart + origDur));
+      if (newEnd <= newStart) {
+        newStart = Math.max(0, newEnd - 1);
+      }
+      prevEnd = newEnd;
+      app.state.planCustomTimes[`${dayIdx}:${p.id}`] = { startMin: newStart, endMin: newEnd };
+      shiftedCount++;
+
+      let conflictReason = "";
+      let openText = "";
+      if (p.oh && iso && window.JpgoHours?.checkStopScheduleConflict) {
+        const chk = window.JpgoHours.checkStopScheduleConflict(p.oh, iso, newStart, newEnd);
+        if (chk?.conflict) {
+          conflictReason = chk.reason === "closed_day" ? "closed_day" : "outside_hours";
+          openText = chk.openText || "";
+        }
+      }
+      if (!conflictReason && newEnd >= 22 * 60 + 30) {
+        conflictReason = "late_closing";
+      }
+      if (conflictReason) {
+        const backups = (window.JpgoSmartSwap?.getCandidates?.(dayIdx, i) || [])
+          .filter(c => {
+            if (!c?.place?.oh || !iso || !window.JpgoHours?.checkStopScheduleConflict) return true;
+            return !window.JpgoHours.checkStopScheduleConflict(c.place.oh, iso, newStart, newEnd)?.conflict;
+          })
+          .slice(0, 2)
+          .map(c => ({
+            id: c.place.id,
+            title: app.displayPlaceTitle ? app.displayPlaceTitle(c.place) : c.place.title,
+            walkMin: c.walkMin,
+          }));
+        atRisk.push({
+          stopIdx: i,
+          placeId: p.id,
+          title: app.displayPlaceTitle ? app.displayPlaceTitle(p) : p.title,
+          startMin: newStart,
+          endMin: newEnd,
+          reason: conflictReason,
+          openText,
+          backups,
+        });
+      }
+    }
+
+    reoptAlertByDay.set(dayIdx, { deltaMin: delta, atRisk });
+    app.savePlanDraft?.();
+    if (typeof app.renderPlanUI === "function") app.renderPlanUI();
+    renderBanner(plan);
+    const sign = delta >= 0 ? `+${delta}` : `${delta}`;
+    const msg = atRisk.length > 0
+      ? tr("todayReoptRiskToast", `⏱️ 已順延剩餘 ${shiftedCount} 站（${sign}分），發現 ${atRisk.length} 站恐打烊`, { n: shiftedCount, d: sign, r: atRisk.length })
+      : tr("todayReoptOkToast", `✅ 已順延剩餘 ${shiftedCount} 站（${sign}分），全部仍在營業時間內`, { n: shiftedCount, d: sign });
+    app.showToast?.(msg);
+    return { shiftedCount, atRisk };
+  }
+
+  function skipAndReopt(dayIdx) {
+    const app = getApp();
+    const plan = app.state?.plan;
+    if (!plan || !Array.isArray(plan.days?.[dayIdx]) || !plan.days[dayIdx].length) {
+      return { skippedId: null, remainingCount: 0 };
+    }
+    const dayIds = plan.days[dayIdx];
+    const visited = app.userState?.visited || new Set();
+    let nextIdx = -1;
+    for (let i = 0; i < dayIds.length; i++) {
+      if (!visited.has(dayIds[i])) { nextIdx = i; break; }
+    }
+    if (nextIdx === -1) return { skippedId: null, remainingCount: 0 };
+
+    if (!reoptUndoByDay.has(dayIdx)) {
+      reoptUndoByDay.set(dayIdx, clonePlanSnapshot(app));
+    }
+    const skippedId = dayIds[nextIdx];
+    const skippedPlace = app.placeById?.get(skippedId);
+    const keptHead = dayIds.slice(0, nextIdx);
+    const tailIds = dayIds.slice(nextIdx + 1);
+    const tailStops = tailIds.map(id => app.placeById?.get(id)).filter(Boolean);
+
+    if (tailStops.length >= 2) {
+      const anchors = app.getDayStartEndAnchors?.(plan, dayIdx) || {};
+      const lastVisited = keptHead.length ? app.placeById?.get(keptHead[keptHead.length - 1]) : null;
+      const startAnchor = lastVisited || anchors.startAnchor || null;
+      const activeMode = plan.travelMode || app.state?.planTravelMode || "pass";
+      const subwayAware = Boolean(window.JpgoSubway?.isSubwayContext?.(tailStops, { travelMode: activeMode, passIds: plan.resolvedPassIds || plan.passIds || [] }));
+      let optTail = typeof app.optimizeDayOrder === "function"
+        ? app.optimizeDayOrder(tailStops, startAnchor, anchors.endAnchor, { subwayAware })
+        : tailStops;
+      if (window.JpgoVrptw?.optimizeDayWithWindows) {
+        const isoDate = app.addDaysToIsoDate?.(app.state?.planStartDate, dayIdx)?.iso || "";
+        const flightAdj = window.JpgoFlightHp?.adjustScheduleForFlights?.(
+          dayIdx, plan.days.length, startAnchor, anchors.endAnchor, app.state?.planArriveTime, app.state?.planDepartTime
+        ) || {};
+        optTail = window.JpgoVrptw.optimizeDayWithWindows(optTail, {
+          startAnchor, endAnchor: anchors.endAnchor, flightAdj, isoDate, subwayAware,
+        });
+      }
+      plan.days[dayIdx] = [...keptHead, ...optTail.map(p => p.id)];
+    } else {
+      plan.days[dayIdx] = [...keptHead, ...tailIds];
+    }
+
+    if (app.state.planCustomTimes) delete app.state.planCustomTimes[`${dayIdx}:${skippedId}`];
+    reoptAlertByDay.delete(dayIdx);
+    if (typeof window.planCommitEdit === "function") {
+      window.planCommitEdit(tr("todaySkipReoptToast", `⏭️ 已跳過「${app.displayPlaceTitle?.(skippedPlace) || skippedPlace?.title || ""}」，重算剩餘 ${tailIds.length} 站`, {
+        name: app.displayPlaceTitle?.(skippedPlace) || skippedPlace?.title || "",
+        n: tailIds.length,
+      }));
+    } else {
+      app.recomputePlanContinuity?.(plan);
+      app.savePlanDraft?.();
+      app.renderPlanUI?.();
+      app.renderPlanMapAndRoutes?.(false);
+    }
+    renderBanner(plan);
+    return { skippedId, remainingCount: tailIds.length };
+  }
+
+  function swapAtRiskStop(dayIdx, stopIdx, newPlaceId) {
+    const app = getApp();
+    const plan = app.state?.plan;
+    if (!plan?.days?.[dayIdx]?.[stopIdx] || !app.placeById?.get(newPlaceId)) return false;
+    if (!reoptUndoByDay.has(dayIdx)) {
+      reoptUndoByDay.set(dayIdx, clonePlanSnapshot(app));
+    }
+    const oldId = plan.days[dayIdx][stopIdx];
+    const oldCustom = app.state?.planCustomTimes?.[`${dayIdx}:${oldId}`];
+    plan.days[dayIdx][stopIdx] = newPlaceId;
+    if (oldCustom && app.state.planCustomTimes) {
+      delete app.state.planCustomTimes[`${dayIdx}:${oldId}`];
+      app.state.planCustomTimes[`${dayIdx}:${newPlaceId}`] = oldCustom;
+    }
+    const alert = reoptAlertByDay.get(dayIdx);
+    if (alert) {
+      alert.atRisk = alert.atRisk.filter(r => r.placeId !== oldId);
+      if (!alert.atRisk.length) reoptAlertByDay.delete(dayIdx);
+    }
+    app.savePlanDraft?.();
+    app.renderPlanUI?.();
+    app.renderPlanMapAndRoutes?.(false);
+    renderBanner(plan);
+    app.showToast?.(tr("todaySwappedBackupToast", "🔄 已即時換成附近仍在營業的備胎！"));
+    return true;
+  }
+
+  function deferStopToTomorrow(dayIdx, stopIdx) {
+    const app = getApp();
+    const plan = app.state?.plan;
+    if (!plan?.days?.[dayIdx] || dayIdx + 1 >= plan.days.length) return false;
+    if (!reoptUndoByDay.has(dayIdx)) {
+      reoptUndoByDay.set(dayIdx, clonePlanSnapshot(app));
+    }
+    const [movedId] = plan.days[dayIdx].splice(stopIdx, 1);
+    if (!movedId) return false;
+    plan.days[dayIdx + 1].unshift(movedId);
+    if (app.state.planCustomTimes) delete app.state.planCustomTimes[`${dayIdx}:${movedId}`];
+    const alert = reoptAlertByDay.get(dayIdx);
+    if (alert) {
+      alert.atRisk = alert.atRisk.filter(r => r.placeId !== movedId);
+      if (!alert.atRisk.length) reoptAlertByDay.delete(dayIdx);
+    }
+    app.recomputePlanContinuity?.(plan);
+    app.savePlanDraft?.();
+    app.renderPlanUI?.();
+    app.renderPlanMapAndRoutes?.(false);
+    renderBanner(plan);
+    app.showToast?.(tr("todayDeferredToast", `➡️ 已移至 Day ${dayIdx + 2}`, { d: dayIdx + 2 }));
+    return true;
+  }
+
+  function undoReopt(dayIdx) {
+    const app = getApp();
+    const snap = reoptUndoByDay.get(dayIdx);
+    if (!snap || !app.state?.plan) return false;
+    app.state.plan.days = snap.days.map(d => d.slice());
+    app.state.planCustomTimes = JSON.parse(JSON.stringify(snap.customTimes || {}));
+    reoptUndoByDay.delete(dayIdx);
+    reoptAlertByDay.delete(dayIdx);
+    app.savePlanDraft?.();
+    app.renderPlanUI?.();
+    app.renderPlanMapAndRoutes?.(false);
+    renderBanner(app.state.plan);
+    app.showToast?.(tr("todayUndoReoptToast", "↩️ 已復原重算前的行程"));
+    return true;
+  }
+
+  function getReoptAlerts(dayIdx) {
+    return reoptAlertByDay.get(dayIdx) || null;
+  }
 
   function renderBanner(plan) {
     const el = typeof document !== "undefined" ? document.getElementById("planTodayBanner") : null;
@@ -137,6 +377,25 @@
             timeTxt += diff >= 60 ? ` (T-${Math.floor(diff / 60)}h${diff % 60}m)` : ` (T-${diff}m)`;
           }
         }
+        const hasUndo = reoptUndoByDay.has(activeIdx);
+        const alertObj = reoptAlertByDay.get(activeIdx);
+        const alertHtml = (alertObj && alertObj.atRisk?.length)
+          ? `<div class="today-reopt-alerts">
+              <div class="today-reopt-alert-head">${esc(tr("todayReoptAlertTitle", "⚠️ 順延後有打烊風險的站點"))}</div>
+              ${alertObj.atRisk.map(r => `
+                <div class="today-reopt-risk-row">
+                  <div class="today-reopt-risk-main">
+                    <strong>${esc(r.title)}</strong>
+                    <span>${fmtHHMM(r.startMin)}–${fmtHHMM(r.endMin)}${r.openText ? ` · ${esc(r.openText)}` : ""}</span>
+                  </div>
+                  <div class="today-reopt-risk-btns">
+                    ${r.backups?.[0] ? `<button class="mini-btn" type="button" onclick="window.JpgoTodayMode.swapAtRiskStop(${activeIdx}, ${r.stopIdx}, ${r.backups[0].id})">🔄 ${esc(r.backups[0].title.slice(0, 8))}</button>` : ""}
+                    ${activeIdx + 1 < nDays ? `<button class="mini-btn" type="button" onclick="window.JpgoTodayMode.deferStopToTomorrow(${activeIdx}, ${r.stopIdx})">➡️ D${activeIdx + 2}</button>` : ""}
+                  </div>
+                </div>
+              `).join("")}
+            </div>`
+          : "";
         bodyHtml = `
           <div class="today-mode-next">
             <div class="today-mode-next-lbl">${esc(tr("todayModeNextLabel", "下一站"))} · ${esc(tr("todayModeRemaining", `剩 ${remaining} 站`, { n: remaining }))}</div>
@@ -148,6 +407,12 @@
             <button class="btn" type="button" onclick="window.JpgoTodayMode.checkInStop(${nextStop.id})">${esc(tr("todayModeCheckinBtn", "✅ 打卡這站"))}</button>
             <button class="btn" type="button" onclick="window.JpgoTodayMode.focusDay(${activeIdx})">${esc(tr("todayModeFocusBtn", "👁️ 只看今天"))}</button>
           </div>
+          <div class="today-mode-reopt-row">
+            <button class="mini-btn" type="button" onclick="window.JpgoTodayMode.delayToday(${activeIdx}, 30)">${esc(tr("todayDelay30Btn", "⏱️ 我晚了 30 分"))}</button>
+            <button class="mini-btn" type="button" onclick="window.JpgoTodayMode.skipAndReopt(${activeIdx})">${esc(tr("todaySkipReoptBtn", "⏭️ 跳過這站重算"))}</button>
+            ${hasUndo ? `<button class="mini-btn" type="button" onclick="window.JpgoTodayMode.undoReopt(${activeIdx})">${esc(tr("todayUndoReoptBtn", "↩️ 復原重算"))}</button>` : ""}
+          </div>
+          ${alertHtml}
         `;
       }
 
@@ -244,6 +509,13 @@
     checkInStop,
     focusDay,
     autoFocusTodayOnRestore,
+    shiftRemainingDay,
+    delayToday: shiftRemainingDay,
+    skipAndReopt,
+    swapAtRiskStop,
+    deferStopToTomorrow,
+    undoReopt,
+    getReoptAlerts,
     getJapanNowIso,
     diffIsoDays,
   };

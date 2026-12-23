@@ -431,6 +431,97 @@
 
   const SNAP_CACHE = new Map();
 
+  // ============================================================
+  // #7 Weighted Station-Graph Dijkstra (Rail + Interchange Penalty)
+  // ============================================================
+  const GRAPH_NODES = [];
+  const GRAPH_ADJ = [];
+  const NODE_ID_BY_KEY = new Map();
+
+  for (const line of LINES) {
+    for (let i = 0; i < line.stations.length; i++) {
+      const st = line.stations[i];
+      const key = `${line.id}:${i}`;
+      const nid = GRAPH_NODES.length;
+      NODE_ID_BY_KEY.set(key, nid);
+      GRAPH_NODES.push({ nid, line, lineId: line.id, pref: line.pref, stationIdx: i, station: st });
+      GRAPH_ADJ.push([]);
+    }
+  }
+  for (const line of LINES) {
+    for (let i = 0; i < line.stations.length - 1; i++) {
+      const a = NODE_ID_BY_KEY.get(`${line.id}:${i}`);
+      const b = NODE_ID_BY_KEY.get(`${line.id}:${i + 1}`);
+      const segKm = calcKm(line.stations[i].lat, line.stations[i].lng, line.stations[i + 1].lat, line.stations[i + 1].lng);
+      const kmCost = 0.52 * segKm;
+      const minCost = Math.max(1.5, segKm / 0.55);
+      GRAPH_ADJ[a].push({ to: b, kmCost, minCost, isTransfer: false });
+      GRAPH_ADJ[b].push({ to: a, kmCost, minCost, isTransfer: false });
+    }
+  }
+  for (let i = 0; i < LINES.length; i++) {
+    for (let j = i + 1; j < LINES.length; j++) {
+      if (LINES[i].pref !== LINES[j].pref) continue;
+      for (const sa of LINES[i].stations) {
+        for (const sb of LINES[j].stations) {
+          if (sa.ja === sb.ja || calcKm(sa.lat, sa.lng, sb.lat, sb.lng) <= 0.45) {
+            const na = NODE_ID_BY_KEY.get(`${LINES[i].id}:${sa.idx}`);
+            const nb = NODE_ID_BY_KEY.get(`${LINES[j].id}:${sb.idx}`);
+            GRAPH_ADJ[na].push({ to: nb, kmCost: 1.65, minCost: 6.0, isTransfer: true });
+            GRAPH_ADJ[nb].push({ to: na, kmCost: 1.65, minCost: 6.0, isTransfer: true });
+          }
+        }
+      }
+    }
+  }
+
+  const DIJKSTRA_CACHE = new Map();
+
+  function dijkstraFrom(srcId) {
+    if (DIJKSTRA_CACHE.has(srcId)) return DIJKSTRA_CACHE.get(srcId);
+    const N = GRAPH_NODES.length;
+    const dist = new Float64Array(N);
+    const mins = new Float64Array(N);
+    const prev = new Int32Array(N);
+    const prevXfer = new Uint8Array(N);
+    const visited = new Uint8Array(N);
+    dist.fill(Infinity);
+    mins.fill(Infinity);
+    prev.fill(-1);
+    dist[srcId] = 0;
+    mins[srcId] = 0;
+
+    for (let iter = 0; iter < N; iter++) {
+      let u = -1;
+      let best = Infinity;
+      for (let i = 0; i < N; i++) {
+        if (!visited[i] && dist[i] < best) {
+          best = dist[i];
+          u = i;
+        }
+      }
+      if (u < 0 || !Number.isFinite(best)) break;
+      visited[u] = 1;
+      const edges = GRAPH_ADJ[u];
+      for (let e = 0; e < edges.length; e++) {
+        const edge = edges[e];
+        const v = edge.to;
+        if (visited[v]) continue;
+        const nd = best + edge.kmCost;
+        if (nd + 1e-12 < dist[v]) {
+          dist[v] = nd;
+          mins[v] = mins[u] + edge.minCost;
+          prev[v] = u;
+          prevXfer[v] = edge.isTransfer ? 1 : 0;
+        }
+      }
+    }
+    const res = { dist, mins, prev, prevXfer };
+    if (DIJKSTRA_CACHE.size > 240) DIJKSTRA_CACHE.clear();
+    DIJKSTRA_CACHE.set(srcId, res);
+    return res;
+  }
+
   function stationName(st, lang) {
     if (!st) return "";
     if (lang === "en") return st.en;
@@ -511,28 +602,97 @@
     return 0;
   }
 
-  function railDistKm(line, idxA, idxB) {
-    if (!line || !line.prefixKm) return 0;
-    return Math.abs((line.prefixKm[idxA] || 0) - (line.prefixKm[idxB] || 0));
+  function findSubwayPath(a, b, lang = "zh") {
+    const d = calcKm(a.lat, a.lng, b.lat, b.lng);
+    if (!Number.isFinite(d) || d <= 0.55) {
+      return { walkOnly: true, costKm: Math.max(0, d || 0), estMin: Math.max(1, Math.round((d || 0) / 0.08)), transfers: 0, segments: [] };
+    }
+    const sa = snapPlace(a);
+    const sb = snapPlace(b);
+    if (!sa || !sb) {
+      return { walkOnly: true, costKm: d, estMin: Math.max(2, Math.round(d / 0.35)), transfers: 0, segments: [] };
+    }
+
+    let bestCost = Infinity;
+    let bestSrc = -1;
+    let bestDst = -1;
+    let bestEntry = null;
+    let bestExit = null;
+    const entries = Object.values(sa.lines);
+    const exits = Object.values(sb.lines);
+
+    for (const infoA of entries) {
+      const nidA = NODE_ID_BY_KEY.get(`${infoA.line.id}:${infoA.stationIdx}`);
+      if (nidA === undefined) continue;
+      const dj = dijkstraFrom(nidA);
+      for (const infoB of exits) {
+        const nidB = NODE_ID_BY_KEY.get(`${infoB.line.id}:${infoB.stationIdx}`);
+        if (nidB === undefined) continue;
+        const gDist = dj.dist[nidB];
+        if (!Number.isFinite(gDist)) continue;
+        const total = infoA.distKm + gDist + infoB.distKm;
+        const tieBetter = Math.abs(total - bestCost) <= 1e-9 && (
+          Math.min(nidA, nidB) < Math.min(bestSrc, bestDst)
+        );
+        if (total + 1e-9 < bestCost || tieBetter) {
+          bestCost = total;
+          bestSrc = nidA;
+          bestDst = nidB;
+          bestEntry = infoA;
+          bestExit = infoB;
+        }
+      }
+    }
+
+    if (!Number.isFinite(bestCost) || bestSrc < 0 || bestDst < 0) {
+      const isDirectTransfer = INTERCHANGE_PAIRS.has(`${sa.best.line.id}|${sb.best.line.id}`);
+      const fallbackCost = d + (isDirectTransfer ? 1.8 : 3.2);
+      return { walkOnly: false, costKm: fallbackCost, estMin: Math.max(4, Math.round(fallbackCost / 0.32)), transfers: isDirectTransfer ? 1 : 2, segments: [] };
+    }
+
+    const dj = dijkstraFrom(bestSrc);
+    const nodeSeq = [];
+    let transfers = 0;
+    let cur = bestDst;
+    let guard = 0;
+    while (cur !== -1 && guard++ < GRAPH_NODES.length + 5) {
+      nodeSeq.push(cur);
+      if (cur === bestSrc) break;
+      if (dj.prevXfer[cur]) transfers++;
+      cur = dj.prev[cur];
+    }
+    nodeSeq.reverse();
+
+    const segments = [];
+    for (const nid of nodeSeq) {
+      const node = GRAPH_NODES[nid];
+      const lastSeg = segments[segments.length - 1];
+      if (lastSeg && lastSeg.lineId === node.lineId) {
+        lastSeg.stations.push(node.station);
+      } else {
+        segments.push({
+          lineId: node.lineId,
+          name: lineName(node.line, lang),
+          color: node.line.color,
+          stations: [node.station],
+        });
+      }
+    }
+    const walkMin = Math.round(((bestEntry?.distKm || 0) + (bestExit?.distKm || 0)) / 0.08);
+    const estMin = Math.max(2, Math.round(walkMin + dj.mins[bestDst]));
+    return { walkOnly: false, costKm: bestCost, estMin, transfers, segments };
   }
 
   function transitCostKm(a, b) {
     const d = calcKm(a.lat, a.lng, b.lat, b.lng);
+    if (!Number.isFinite(d)) return 0;
     if (d <= 0.55) return d;
     const sa = snapPlace(a);
     const sb = snapPlace(b);
     if (!sa || !sb) return d;
-    let bestShared = Infinity;
-    for (const [lid, infoA] of Object.entries(sa.lines)) {
-      const infoB = sb.lines[lid];
-      if (!infoB) continue;
-      const line = LINE_BY_ID.get(lid);
-      const cost = infoA.distKm + infoB.distKm + 0.52 * railDistKm(line, infoA.stationIdx, infoB.stationIdx);
-      if (cost < bestShared) bestShared = cost;
-    }
-    if (Number.isFinite(bestShared)) return bestShared;
-    const isDirectTransfer = INTERCHANGE_PAIRS.has(`${sa.best.line.id}|${sb.best.line.id}`);
-    return d + (isDirectTransfer ? 1.8 : 3.2);
+    const path = findSubwayPath(a, b);
+    const rawCost = Number.isFinite(path.costKm) ? path.costKm : d;
+    return Math.max(0, Math.min(rawCost, d * 1.85 + 3.5));
   }
 
   function clusterByCorridors(places, reqDays) {
@@ -687,14 +847,36 @@
     for (const p of stops) {
       const s = snapPlace(p);
       if (!s || s.best.distKm > 1.2) continue;
-      snappedStops.push(s);
+      snappedStops.push({ p, s });
       for (const info of Object.values(s.lines)) {
         lineCounts.set(info.line.id, (lineCounts.get(info.line.id) || 0) + 1);
       }
     }
     if (snappedStops.length < 2) return null;
 
-    const topLineIds = [...lineCounts.entries()]
+    const stationSeq = [];
+    let transfers = 0;
+    let estRailMin = 0;
+    const usedLineWeights = new Map();
+    for (let i = 0; i < snappedStops.length; i++) {
+      const { p, s } = snappedStops[i];
+      const stNm = stationName(s.best.station, lang);
+      if (stNm && stationSeq[stationSeq.length - 1] !== stNm) stationSeq.push(stNm);
+      if (i > 0) {
+        const prev = snappedStops[i - 1].p;
+        const path = findSubwayPath(prev, p, lang);
+        transfers += path.transfers || 0;
+        estRailMin += path.estMin || 0;
+        for (const seg of (path.segments || [])) {
+          if (seg.stations.length >= 2) {
+            usedLineWeights.set(seg.lineId, (usedLineWeights.get(seg.lineId) || 0) + seg.stations.length);
+          }
+        }
+      }
+    }
+
+    const rankSource = usedLineWeights.size ? usedLineWeights : lineCounts;
+    const topLineIds = [...rankSource.entries()]
       .sort((a, b) => b[1] - a[1])
       .slice(0, 2)
       .map(([lid]) => lid);
@@ -704,28 +886,41 @@
       color: l.color,
     }));
 
-    const stationSeq = [];
-    let transfers = 0;
-    for (let i = 0; i < snappedStops.length; i++) {
-      const s = snappedStops[i];
-      const stNm = stationName(s.best.station, lang);
-      if (stNm && stationSeq[stationSeq.length - 1] !== stNm) stationSeq.push(stNm);
-      if (i > 0) {
-        const prev = snappedStops[i - 1];
-        let shared = false;
-        for (const lid of Object.keys(prev.lines)) {
-          if (s.lines[lid]) { shared = true; break; }
-        }
-        if (!shared) transfers++;
-      }
-    }
     return {
       lines,
       stationSeq,
       transfers,
+      estRailMin,
       snappedCount: snappedStops.length,
       totalCount: stops.length,
     };
+  }
+
+  function getDayOverlayPolylines(stops, lang = "zh") {
+    if (!Array.isArray(stops) || stops.length < 2) return [];
+    const seen = new Set();
+    const out = [];
+    for (let i = 0; i < stops.length - 1; i++) {
+      const a = stops[i];
+      const b = stops[i + 1];
+      if (!a || !b) continue;
+      const path = findSubwayPath(a, b, lang);
+      for (const seg of (path.segments || [])) {
+        if (!seg.stations || seg.stations.length < 2) continue;
+        const aKey = `${seg.stations[0].idx}`;
+        const bKey = `${seg.stations[seg.stations.length - 1].idx}`;
+        const canon = aKey < bKey ? `${seg.lineId}:${aKey}-${bKey}` : `${seg.lineId}:${bKey}-${aKey}`;
+        if (seen.has(canon)) continue;
+        seen.add(canon);
+        out.push({
+          lineId: seg.lineId,
+          name: seg.name,
+          color: seg.color,
+          coords: seg.stations.map(st => [st.lat, st.lng]),
+        });
+      }
+    }
+    return out;
   }
 
   function esc(s) {
@@ -773,10 +968,13 @@
   window.JpgoSubway = {
     SUBWAY_PASS_IDS,
     LINES,
+    GRAPH_NODE_COUNT: GRAPH_NODES.length,
     snapPlace,
     isSubwayContext,
     spotSelectionBonus,
     clusterByCorridors,
+    findSubwayPath,
+    getDayOverlayPolylines,
     transitCostKm,
     summarizeDayCorridor,
     renderDayCorridorHtml,
