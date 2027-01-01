@@ -406,6 +406,7 @@
             <a class="btn btn-primary" href="${esc(navUrl)}" target="_blank" rel="noopener noreferrer">${esc(tr("todayModeNavBtn", "🧭 導航下一站"))} ↗</a>
             <button class="btn" type="button" onclick="window.JpgoTodayMode.checkInStop(${nextStop.id})">${esc(tr("todayModeCheckinBtn", "✅ 打卡這站"))}</button>
             <button class="btn" type="button" onclick="window.JpgoTodayMode.focusDay(${activeIdx})">${esc(tr("todayModeFocusBtn", "👁️ 只看今天"))}</button>
+            <button class="btn" type="button" onclick="window.JpgoWallet?.openModal?.('vault', ${activeIdx})">${esc(tr("walletTodayBtn", "🎫 票券"))}${(() => { const c = window.JpgoWallet?.getCountForDay?.(activeIdx) || 0; return c > 0 ? ` (${c})` : ""; })()}</button>
           </div>
           <div class="today-mode-reopt-row">
             <button class="mini-btn" type="button" onclick="window.JpgoTodayMode.delayToday(${activeIdx}, 30)">${esc(tr("todayDelay30Btn", "⏱️ 我晚了 30 分"))}</button>

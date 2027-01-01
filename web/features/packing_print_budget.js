@@ -219,6 +219,7 @@
         ${qrSvg}
       </header>
       ${daysHtml}
+      ${window.JpgoDriveKit?.buildPrintSectionHtml?.(plan) || ""}
       <section class="book-day">
         <h2>🆘 緊急救援 & 實用日語</h2>
         <p style="font-size:12px;">警察：<strong>110</strong> ｜ 救護・火警：<strong>119</strong> ｜ JNTO 24h 多語支援：<strong>050-3816-2787</strong></p>
@@ -282,6 +283,14 @@
   function openPrintModal() {
     const app = getApp();
     if (!app.state?.plan?.days?.length) return app.showToast?.("請先生成行程再列印或匯出離線手冊！");
+    if (typeof app.ensureRegionDetails === "function") {
+      const regs = new Set();
+      app.state.plan.days.flat().forEach(id => {
+        const p = app.placeById?.get(id);
+        if (p?.region) regs.add(p.region);
+      });
+      regs.forEach(r => { try { app.ensureRegionDetails(r); } catch {} });
+    }
     const esc = app.escapeHtml || (s => String(s ?? ""));
     const modal = app.openFeatureModal?.("print-offline");
     if (!modal) return;

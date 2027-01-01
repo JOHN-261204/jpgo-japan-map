@@ -715,6 +715,7 @@
           <button class="btn ${hudState.tab === "menu" ? "btn-primary" : ""}" type="button" onclick="window.JpgoLiveHud.setTab('menu')">${esc(app.t?.("hudTabMenu") || "📷 菜單翻譯")}</button>
           <button class="btn ${hudState.tab === "emergency" ? "btn-primary" : ""}" type="button" onclick="window.JpgoLiveHud.setTab('emergency')">🆘 緊急求助</button>
           <button class="btn" type="button" onclick="window.JpgoTaxFx?.openModal?.()">💴 退稅匯率</button>
+          <button class="btn" type="button" onclick="window.JpgoWallet?.openModal?.('vault')">${esc(app.t?.("hudTabWallet") || "🎫 票券/優惠")}</button>
         </div>
         ${bodyHtml}
       </div>

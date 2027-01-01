@@ -1010,6 +1010,109 @@ async function run() {
     };
   }
 
+  // ============================================================
+  // G. v61+ Offline Ticket Vault, Official Coupons & Self-Drive Car-Nav Kit
+  // ============================================================
+  let v61Stats = null;
+  if (verNum >= 61) {
+    assert(indexHtml.includes('id="btnOpenWallet"'), "Missing #btnOpenWallet in web/index.html");
+    assert(indexHtml.includes('id="btnOpenCoupons"'), "Missing #btnOpenCoupons in web/index.html");
+    assert(indexHtml.includes('id="btnOpenDriveKit"'), "Missing #btnOpenDriveKit in web/index.html");
+    assert(indexHtml.includes('id="jpgoPassFullscreen"'), "Missing #jpgoPassFullscreen in web/index.html");
+    assert(ctx.JpgoWallet && ctx.JpgoCoupons && ctx.JpgoDriveKit, "Missing JpgoWallet/JpgoCoupons/JpgoDriveKit globals");
+
+    // 1. Offline Wallet CRUD + Fullscreen pass viewer
+    const fetchesBeforeWallet = fetchCallCount;
+    const savedTkt = await ctx.JpgoWallet.saveTicket({
+      title: "Visit Japan Web Test",
+      category: "vjw",
+      dayIdx: 0,
+      codeText: "VJW-VERIFY-61",
+      note: "Gate A",
+    });
+    assert(savedTkt && /^tkt_[a-z0-9_]+$/.test(savedTkt.id), "saveTicket returned invalid id");
+    const day0Tkts = ctx.JpgoWallet.getTicketsForDay(0);
+    assert(day0Tkts.some(t => t.id === savedTkt.id), "getTicketsForDay(0) missing saved ticket");
+    ctx.JpgoWallet.openModal("vault", 0);
+    assert(getOrCreateEl("jpgoFeatureModalBody").innerHTML.includes("VJW-VERIFY-61"), "Wallet modal missing saved ticket code");
+    ctx.JpgoWallet.openPassViewer(savedTkt.id);
+    const fsOverlay = getOrCreateEl("jpgoPassFullscreen");
+    assert(fsOverlay.style.display === "flex" && fsOverlay.innerHTML.includes("VJW-VERIFY-61"), "Fullscreen pass viewer failed to render");
+    ctx.JpgoWallet.closePassViewer();
+    assert(fsOverlay.style.display === "none", "Fullscreen pass viewer failed to close");
+    assert(fetchCallCount === fetchesBeforeWallet, "JpgoWallet must never make network fetch calls");
+
+    // 2. Today Mode & Live HUD integration check
+    const todayIso61 = ctx.JpgoTodayMode.getJapanNowIso().iso;
+    app.state.planStartDate = todayIso61;
+    ctx.JpgoTodayMode.renderBanner(app.state.plan);
+    assert(getOrCreateEl("planTodayBanner").innerHTML.includes("JpgoWallet"), "Today Mode banner missing JpgoWallet button");
+    ctx.JpgoLiveHud.open();
+    assert(getOrCreateEl("jpgoFeatureModalBody").innerHTML.includes("JpgoWallet"), "Live HUD missing JpgoWallet button");
+
+    // 3. Official Coupons cheat sheet check
+    assert(Array.isArray(ctx.JpgoCoupons.COUPON_STORES) && ctx.JpgoCoupons.COUPON_STORES.length >= 10, "Expected >=10 official coupon stores");
+    for (const s of ctx.JpgoCoupons.COUPON_STORES) {
+      assert(typeof s.url === "string" && s.url.startsWith("https://"), `Invalid coupon URL for ${s.id}: ${s.url}`);
+    }
+    ctx.JpgoWallet.openModal("coupons");
+    assert(getOrCreateEl("jpgoFeatureModalBody").innerHTML.includes("Don Quijote"), "Coupons tab failed to render Don Quijote");
+
+    // Clean up test ticket
+    await ctx.JpgoWallet.deleteTicket(savedTkt.id);
+    assert(!ctx.JpgoWallet.listTickets().some(t => t.id === savedTkt.id), "deleteTicket failed to remove ticket");
+
+    // 4. Self-Drive phone normalization + authentic official URLs + winter snow alert
+    const dk = ctx.JpgoDriveKit;
+    assert(dk.formatJpCarNavPhone("+81-977-21-1768") === "0977-21-1768", "Bad +81- phone format");
+    assert(dk.formatJpCarNavPhone("-81- 0596-63-6565") === "0596-63-6565", "Bad -81- 0596 phone format");
+    assert(dk.formatJpCarNavPhone("81666342951") === "0666342951", "Bad 81-prefixed phone format");
+    assert(dk.formatJpCarNavPhone("075-203-9862") === "075-203-9862", "Bad domestic phone format");
+    assert(dk.buildMapionUrl(43.0621, 141.3544) === "https://www.mapion.co.jp/m2/43.062100,141.354400,16", "Bad Mapion URL");
+    assert(dk.buildParkingUrl(43.0621, 141.3544).includes("google.com/maps/search/"), "Bad parking search URL");
+    assert(dk.checkWinterSnowAlert([{ pref: "北海道" }], "2026-12-20").needed === true, "Hokkaido Dec should trigger snow alert");
+    assert(dk.checkWinterSnowAlert([{ pref: "北海道" }], "2026-07-15").needed === false, "Hokkaido Jul must not trigger snow alert");
+    assert(dk.checkWinterSnowAlert([{ pref: "沖繩縣" }], "2026-12-20").needed === false, "Okinawa Dec must not trigger snow alert");
+
+    // 5. Strict mode isolation: Hokkaido drive plan vs Tokyo pass plan + A4 print booklet
+    getOrCreateEl("planAreaSelect").value = "pref:北海道";
+    getOrCreateEl("planDaysSelect").value = "3";
+    getOrCreateEl("planPaceSelect").value = "6";
+    app.state.planTravelMode = "drive";
+    app.state.planSource = "area";
+    app.state.planStartDate = "2026-12-20";
+    app.generateTripPlan();
+    const hokHtml = getOrCreateEl("planDaysContainer").innerHTML;
+    assert(hokHtml.includes("drive-kit-day-banner"), "Hokkaido drive plan missing drive-kit-day-banner");
+    assert(hokHtml.includes("drive-snow-alert"), "Hokkaido Dec drive plan missing drive-snow-alert");
+    assert(hokHtml.includes("plan-stop-drive-bar"), "Hokkaido drive plan missing plan-stop-drive-bar");
+    assert(!hokHtml.includes("subway-corridor-bar"), "Drive plan must not render subway-corridor-bar");
+    const driveBooklet = ctx.JpgoPrintOffline.buildStandaloneHtml(app.state.plan);
+    assert(driveBooklet.includes("日本自駕車機速查表"), "Drive A4 booklet missing self-drive section");
+    dk.openModal(0);
+    assert(getOrCreateEl("jpgoFeatureModalBody").innerHTML.includes("Mapion"), "DriveKit modal missing Mapion link");
+
+    getOrCreateEl("planAreaSelect").value = "pref:東京都";
+    app.state.planTravelMode = "pass";
+    app.state.planStartDate = "2026-12-20";
+    app.generateTripPlan();
+    const tkPassHtml = getOrCreateEl("planDaysContainer").innerHTML;
+    assert(!tkPassHtml.includes("drive-kit-day-banner"), "Pass plan must not render drive-kit-day-banner");
+    assert(!tkPassHtml.includes("plan-stop-drive-bar"), "Pass plan must not render plan-stop-drive-bar");
+    const passBooklet = ctx.JpgoPrintOffline.buildStandaloneHtml(app.state.plan);
+    assert(!passBooklet.includes("日本自駕車機速查表"), "Pass A4 booklet must not include self-drive section");
+
+    v61Stats = {
+      walletCrudAndViewerOk: true,
+      walletZeroNetworkOk: true,
+      couponStores: ctx.JpgoCoupons.COUPON_STORES.length,
+      drivePhoneNormOk: true,
+      snowAlertOk: true,
+      drivePassIsolationOk: true,
+      driveBookletOk: true,
+    };
+  }
+
   assert(fatalErrors.length === 0, `Fatal async errors:\n${fatalErrors.join("\n")}`);
 
   const summary = {
@@ -1024,6 +1127,7 @@ async function run() {
     v52: verNum >= 52 ? { lazyCount: lazyFiles.length, osmAccess: osmAccessStats } : null,
     v57: v57Stats,
     v59: v59Stats,
+    v61: v61Stats,
   };
   console.log("VERIFY_ALL_PASSED " + JSON.stringify(summary));
   process.exit(0);
