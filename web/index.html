@@ -4457,6 +4457,84 @@
       color: #0369a1;
     }
     [data-theme="dark"] .drive-kit-pill.is-mapcode { color: #7dd3fc; }
+    .chat-edit-bar { display: flex; flex-direction: column; gap: 6px; width: 100%; min-width: 0; }
+    .chat-edit-row { display: flex; gap: 6px; align-items: center; width: 100%; min-width: 0; }
+    .chat-edit-inp {
+      flex: 1;
+      min-width: 0;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-solid);
+      color: var(--text);
+      font-size: 12.5px;
+      box-sizing: border-box;
+    }
+    .chat-edit-diff-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(14, 165, 233, 0.5);
+      background: rgba(14, 165, 233, 0.09);
+      font-size: 12px;
+      min-width: 0;
+      box-sizing: border-box;
+    }
+    .chat-edit-diff-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 11.5px; }
+    .chat-edit-provider-pill {
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(37, 99, 235, 0.16);
+      color: #1d4ed8;
+      font-size: 10.5px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    [data-theme="dark"] .chat-edit-provider-pill { color: #93c5fd; background: rgba(59, 130, 246, 0.24); }
+    .chat-edit-diff-item { display: flex; flex-direction: column; gap: 2px; line-height: 1.4; word-break: break-word; }
+    .chat-edit-diff-detail { font-size: 11px; color: var(--muted); padding-left: 18px; }
+    .chat-edit-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+    .booking-textarea {
+      width: 100%;
+      min-height: 118px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-solid);
+      color: var(--text);
+      font-size: 12px;
+      line-height: 1.45;
+      font-family: inherit;
+      resize: vertical;
+      box-sizing: border-box;
+    }
+    .booking-parse-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .booking-preview-card {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 10px;
+      border-radius: 11px;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.08);
+      font-size: 12px;
+      min-width: 0;
+      box-sizing: border-box;
+    }
+    .booking-badge-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .booking-section {
+      padding: 7px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-solid);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      word-break: break-word;
+    }
+    .booking-section code { font-size: 11.5px; font-weight: 800; color: var(--accent); }
   </style>
 </head>
 <body>
@@ -4819,6 +4897,7 @@
             </div>
           </div>
           <div id="planFlightActiveNotice" class="plan-flight-active-notice" style="display:none;"></div>
+          <button class="btn" id="btnPlannerPasteBooking" type="button" style="width:100%;font-size:12px;" data-i18n="btnPlannerPasteBooking">📩 貼機票／訂房確認信自動解析</button>
 
           <div class="planner-field plan-stay-box" id="planStayField">
             <div class="plan-stay-top-bar">
@@ -4873,6 +4952,7 @@
               <button class="btn" id="btnExportAppleNotes" type="button" data-i18n="btnExportAppleNotes">📝 蘋果記事本</button>
               <button class="btn" id="btnClearPlan" type="button" data-i18n="btnClearPlan">🗑️ 清除</button>
             </div>
+            <div id="planChatEditBar" class="chat-edit-bar"></div>
             <div class="plan-toolbox-wrap" id="planToolkitBar">
               <div class="toolbox-quick-row">
                 <button class="mini-btn" id="btnOpenHealthCheck" type="button" data-i18n="btnOpenHealthCheck">🩺 行程健檢</button>
@@ -4880,7 +4960,7 @@
                 <button class="mini-btn" id="btnQuickLiveHud" type="button" data-i18n="btnOpenLiveHud">🚨 現場模式</button>
               </div>
               <button class="toolbox-drawer-toggle" id="btnToolboxToggle" type="button" aria-expanded="false" aria-controls="planToolboxDrawer">
-                <span data-i18n="toolboxToggleLabel">🧰 更多旅行百寶箱（17 工具）</span>
+                <span data-i18n="toolboxToggleLabel">🧰 更多旅行百寶箱（19 工具）</span>
                 <span id="toolboxArrow" aria-hidden="true">▾</span>
               </button>
               <div class="plan-toolbox-drawer" id="planToolboxDrawer">
@@ -4889,6 +4969,8 @@
                   <div class="toolbox-stage-title" data-i18n="toolboxStagePre">🗓️ 行前規劃與整備</div>
                   <div class="toolbox-stage-grid">
                     <button class="toolbox-tile" type="button" onclick="window.JpgoHealth?.openModal?.()" data-i18n="btnOpenHealthCheck" data-tool-q="健檢 健检 健康 檢查 衝突 公休 地雷 health check diagnostic doctor 診断 診斷 衝突 점검 진단">🩺 行程健檢</button>
+                    <button class="toolbox-tile" id="btnOpenBookingParser" type="button" data-i18n="btnOpenBookingParser" data-tool-q="確認信 确认信 機票 机票 訂房 订房 航班 解析 pnr agoda booking confirmation flight hotel parse 予約 航空券 ホテル 解析 예약 항공 숙소">📩 解析確認信</button>
+                    <button class="toolbox-tile" id="btnOpenChatEdit" type="button" data-i18n="btnOpenChatEdit" data-tool-q="對話 对话 修改 一句話 一句话 調整 调整 改行程 換室內 ai chat edit diff undo modify 変更 編集 수정 편집">🪄 對話改行程</button>
                     <button class="toolbox-tile" id="btnOpenPacking" type="button" data-i18n="btnOpenPacking" data-tool-q="行李 清單 行前 檢查 打包 packing checklist 持ち物 パッキング 준비물 짐">🧳 行李清單</button>
                     <button class="toolbox-tile" id="btnOpenBudget" type="button" data-i18n="btnOpenBudget" data-tool-q="預算 预算 花費 旅費 錢 試算 budget cost money expense 予算 旅費 예산 비용">💰 預算試算</button>
                     <button class="toolbox-tile" id="btnOpenSnapshots" type="button" data-i18n="btnOpenSnapshots" data-tool-q="快照 比較 比较 版本 備份 ab compare snapshot version スナップショット 比較 스냅샷 비교">🗂️ 快照比較</button>
@@ -5089,23 +5171,24 @@
   <script src="./vendor/leaflet/leaflet.js"></script>
   <script src="./vendor/markercluster/leaflet.markercluster.js"></script>
   <script src="./vendor/leaflet-heat/leaflet-heat.js"></script>
-  <script src="./places_data.js?v=61"></script>
-  <script src="./pilgrimage_data.js?v=61"></script>
-  <script src="./features/subway_corridor.js?v=61"></script>
-  <script src="./features/vrptw_solver.js?v=61"></script>
-  <script src="./features/trip_doctor.js?v=61"></script>
-  <script src="./features/today_shop_tools.js?v=61"></script>
-  <script src="./features/wallet_drive_tools.js?v=61"></script>
-  <script src="./features/osm_hours_pass_roi.js?v=61"></script>
-  <script src="./features/live_hud_and_extras.js?v=61"></script>
-  <script src="./features/season_astro_dice.js?v=61"></script>
-  <script src="./features/flight_hp_multiday.js?v=61"></script>
-  <script src="./features/import_templates.js?v=61"></script>
-  <script src="./features/weather_quake_safety.js?v=61"></script>
-  <script src="./features/group_diet_access.js?v=61"></script>
-  <script src="./features/embed_integrations.js?v=61"></script>
+  <script src="./places_data.js?v=62"></script>
+  <script src="./pilgrimage_data.js?v=62"></script>
+  <script src="./features/subway_corridor.js?v=62"></script>
+  <script src="./features/vrptw_solver.js?v=62"></script>
+  <script src="./features/trip_doctor.js?v=62"></script>
+  <script src="./features/today_shop_tools.js?v=62"></script>
+  <script src="./features/wallet_drive_tools.js?v=62"></script>
+  <script src="./features/ai_booking_editor.js?v=62"></script>
+  <script src="./features/osm_hours_pass_roi.js?v=62"></script>
+  <script src="./features/live_hud_and_extras.js?v=62"></script>
+  <script src="./features/season_astro_dice.js?v=62"></script>
+  <script src="./features/flight_hp_multiday.js?v=62"></script>
+  <script src="./features/import_templates.js?v=62"></script>
+  <script src="./features/weather_quake_safety.js?v=62"></script>
+  <script src="./features/group_diet_access.js?v=62"></script>
+  <script src="./features/embed_integrations.js?v=62"></script>
   <script>
-    const APP_VERSION_NUM = 61;
+    const APP_VERSION_NUM = 62;
     const APP_VERSION_TAG = `v${APP_VERSION_NUM}`;
     const LAZY_FEATURE_FILES = [
       "jp_pref_svg.js",
@@ -5196,6 +5279,7 @@
     // 📝 版本更新日誌（精簡紀錄 v1 ~ 最新版，每次更新新增一行即可）
     // ============================================================
     const CHANGELOG_ITEMS = [
+      { v: "v62", zh: "🤖 全新「環節 2」Workers AI 免費智慧排程雙神器上線（旅行百寶箱擴充至 **19** 項工具）：① 📩 **貼機票／訂房確認信自動解析**（`POST /api/parse-booking`＋離線 Regex 備援）：直接貼上星宇／長榮／華航、Agoda、Booking、新幹線 SmartEX 或門票確認信，自動抓出起訖機場、落地／起飛時間、出發日與天數、飯店名稱與訂位代號 PNR，一鍵套用排程並同步寫入 `v61` **離線票券保險箱**；② 🪄 **一句話對話式改行程**（`POST /api/edit-plan`＋離線 Regex 備援）：支援「Day 2 改成輕鬆 4 站」、「Day 1 下午換室內」、「把 Day 1 第 2 站移到 Day 3」、「把 Day 1 第 1 站改 10:30」、刪站與替換景點；採**純乾跑 Diff 預覽**確認後才套用，並附**一鍵復原**精準還原原本站序、自訂時間與每日強度！", en: "🤖 v62 Wave 2 Workers AI Smart Planning Upgrades (Toolbox expanded to **19** tools): (1) 📩 **Booking Confirmation Auto-Parser** (`POST /api/parse-booking` + offline Regex fallback): paste airline, hotel, Shinkansen SmartEX, or ticket emails to extract JP airports, arrival/departure times, dates/days, stays, and PNRs — 1-tap apply to Planner and save refs directly into `v61` **Offline Ticket Vault**; (2) 🪄 **Conversational 1-Line Plan Editor** (`POST /api/edit-plan` + offline Regex fallback): edit via natural commands (`set Day 2 to 4 relaxed stops`, `swap Day 1 afternoon indoors`, `move Day 1 stop 2 to Day 3`, `set time 10:30`), featuring a **dry-run Diff preview** before applying and exact **1-tap Undo**!", ja: "🤖 v62 第2弾 Workers AI 予約解析＆対話リプラン機能（ツール箱 **19** 機能へ拡張）：① 📩 **航空券・ホテル確認メール自動解析**（`POST /api/parse-booking`＋オフライン Regex 備援）：便名・空港・発着時刻・宿泊先・予約番号 PNR を自動抽出し、ワンタップで旅程反映＆`v61` **オフラインチケット金庫**へ保存；② 🪄 **ひとこと対話式プラン編集**（`POST /api/edit-plan`＋オフライン Regex 備援）：「Day 2 を4件に変更」「Day 1 午後を屋内へ」「時間変更」「日移動」などを**ドライラン Diff プレビュー**確認後に適用＆**ワンタップ元に戻す**に対応！", ko: "🤖 v62 2단계 Workers AI 스마트 플래닝 업그레이드(도구함 **19개**로 확장): ① 📩 **항공권·숙소 확인 메일 자동 파싱**(`POST /api/parse-booking`+오프라인 Regex 폴백): 공항·출도착 시각·날짜·숙소·예약번호 PNR를 자동 추출해 원클릭으로 일정 적용 및 `v61` **오프라인 티켓 보관함** 저장; ② 🪄 **한 줄 대화형 일정 편집**(`POST /api/edit-plan`+오프라인 Regex 폴백): 강도 변경·실내 교체·일자 이동·시간 변경·삭제를 **드라이런 Diff 미리보기** 확인 후 적용하고 **원클릭 실행 취소**로 정확히 복원!", "zh-CN": "🤖 全新「环节 2」Workers AI 免费智慧排程双神器上线（旅行百宝箱扩充至 **19** 项工具）：① 📩 **贴机票／订房确认信自动解析**（`POST /api/parse-booking`＋离线 Regex 备用）：直接贴上航班、酒店、新干线 SmartEX 或门票确认信，自动抓取起讫机场、起降时间、出发日与天数、酒店及 PNR，一键套用排程并同步写入 `v61` **离线票券保险箱**；② 🪄 **一句话对话式改行程**（`POST /api/edit-plan`＋离线 Regex 备用）：支持改强度、下午换室内、移天数、改时间、删站与替换景点；采用**纯干跑 Diff 预览**确认后才套用，并附**一键复原**精准还原原状！" },
       { v: "v61", zh: "🎫 全新「環節 1」三大零成本旅遊神器正式上線（旅行百寶箱擴充至 **17** 項工具）：① 🔒 **離線票券／QR 保險箱**（100% 僅存裝置本機 IndexedDB，絕不上傳伺服器）：可收納 Visit Japan Web QR、新幹線 SmartEX、USJ／teamLab 門票截圖與訂位代號並綁定特定 Day；附一鍵「**🎫 亮出憑證**」全螢幕高對比純白卡片檢視器（支援暗色模式防反光、螢幕常亮與左右切換），並直連「今日模式」與「現場 HUD」；② 🏷️ **官方優惠券＆免稅速查表**：彙整唐吉訶德、BicCamera、Yodobashi、松本清、札幌藥妝、Sundrug、大丸／高島屋／三越伊勢丹與機場免稅店共 10 大官方入口與免稅門檻疊加規則（零盜圖，一鍵跳免稅湊單計算機）；③ 🚗 **日本自駕車機求生組**（僅在自駕模式啟用，與地鐵模式嚴格隔離）：每站自動整理標準化日本車機電話（OSM 一鍵複製）、GPS 座標（一鍵複製）、官方 Mapion 座標直連查詢真正 DENSO MapCode（絕不亂編假碼）、附近 `駐車場` 搜尋、北海道／東北／北陸等 18 縣 11–4 月冬季雪胎警示，並同步匯入 A4 列印與離線 HTML 手冊！", en: "🎫 v61 Wave 1 Zero-Cost Travel Toolkit (Toolbox expanded to **17** tools): (1) 🔒 **Offline Ticket / QR Vault** (100% local IndexedDB, zero server upload): store Visit Japan Web QR, Shinkansen SmartEX, USJ/teamLab tickets & PNRs bound to any Day, with a pure-white high-contrast full-screen **`🎫 Show Pass`** viewer (wake-lock + prev/next) linked straight from Today Mode & Live HUD; (2) 🏷️ **Official Coupon & Tax-Free Cheat Sheet**: 10 official brand links & stacked discount tiers (Don Quijote, BicCamera, Yodobashi, Matsumoto Kiyoshi, SATUDORA, Sundrug, Daimaru/Takashimaya/Mitsukoshi, airport duty-free — zero pirated images); (3) 🚗 **Japan Self-Drive Car-Nav Survival Kit** (drive-mode only, strictly isolated from subway mode): 1-tap OSM domestic car-nav phone copy, GPS copy, official Mapion coordinate jump for authentic Denso MapCodes (zero fabricated offline codes), nearby parking search, Nov–Apr snow-tire warnings across 18 snowy prefectures, and automatic inclusion in A4 print / offline HTML booklets!", ja: "🎫 v61 第1弾 ゼロコスト旅の新機能3種（ツール箱 **17** 機能へ拡張）：① 🔒 **オフラインチケット／QR 金庫**（端末ローカル IndexedDB 保存・サーバー送信なし）：Visit Japan Web QR・新幹線・パークチケット等を日別に保存し、暗色モードでも見やすい純白フルスクリーン「**🎫 提示する**」ビューアを今日モード＆現地HUDから即起動；② 🏷️ **公式クーポン＆免税早見表**：ドンキ・ビック・ヨドバシ・マツキヨ・サツドラ・サンドラッグ・大丸/高島屋/三越伊勢丹・空港免税の10公式リンク＆割引条件；③ 🚗 **日本レンタカー車ナビサバイバル組**（車モード限定）：OSM 国内電話番号＆GPS ワンタップコピー、本物の DENSO MapCode を調べる公式 Mapion 座標リンク（偽コード生成なし）、周辺駐車場検索、11〜4月の雪国18県スタッドレス警告、A4印刷・オフライン冊子への自動出力！", ko: "🎫 v61 1단계 무비용 여행 신기능 3종(도구함 **17개**로 확장): ① 🔒 **오프라인 티켓·QR 보관함**(100% 로컬 IndexedDB 저장, 서버 업로드 없음): Visit Japan Web QR, 신칸센, 테마파크 티켓을 일자별로 보관하고 다크모드에서도 선명한 순백 전체화면 「**🎫 티켓 보기**」 뷰어를 오늘 모드·현지 HUD에서 바로 실행; ② 🏷️ **공식 쿠폰 & 면세 치트시트**: 돈키호테·빅카메라·요도바시·마츠키요·삿포로드럭·선드러그·다이마루/다카시마야/미쓰코시·공항 면세 10대 공식 링크 및 할인 조건; ③ 🚗 **일본 렌터카 내비 생존 키트**(자가용 모드 전용): OSM 일본 전화번호·GPS 원클릭 복사, 공식 Mapion 좌표 링크로 정품 DENSO MapCode 조회(가짜 코드 미생성), 주변 주차장 검색, 11~4월 설국 18개 지역 스노우타이어 경고 및 A4 인쇄/오프라인 책자 자동 포함!", "zh-CN": "🎫 全新「环节 1」三大零成本旅游神器正式上线（旅行百宝箱扩充至 **17** 项工具）：① 🔒 **离线票券／QR 保险箱**（100% 仅存设备本机 IndexedDB，绝不上传服务器）：可收纳 Visit Japan Web QR、新干线 SmartEX、USJ／teamLab 门票截图与订位代号并绑定特定 Day，附一键「**🎫 亮出凭证**」全屏高对比纯白卡片查看器并直连今日模式与现场 HUD；② 🏷️ **官方优惠券＆免税速查表**：汇总唐吉诃德、BicCamera、Yodobashi、松本清、札幌药妆、Sundrug、大丸／高岛屋／三越伊势丹与机场免税店共 10 大官方入口与叠加规则（零盗图）；③ 🚗 **日本自驾车机求生组**（仅自驾模式启用，与地铁模式严格隔离）：每站提供 OSM 日本车机电话一键复制、GPS 一键复制、官方 Mapion 坐标直连查询真正 DENSO MapCode（绝不编造假码）、附近 `駐車場` 搜索、18 县 11–4 月冬季雪胎警示，并同步写入 A4 打印与离线 HTML 手册！" },
       { v: "v60", zh: "🛠️ 修復手機收合抽屜時 YouTube 跨網域 iframe 合成層仍覆蓋底部導覽列的破版問題：改為將收合狀態的 BGM 容器離屏移至 `1×1`（含 `.speed-yt-frame-wrap` 與 `iframe` 同步縮為 `1px × 1px` 並關閉過渡動畫），同時保留背景音訊播放不中斷且零遮擋頁籤！", en: "🛠️ Hotfix for collapsed mobile bottom-sheet YouTube OOPIF overlay bleed: moved the collapsed BGM dock off-screen (`1×1`) and shrunk `.speed-yt-frame-wrap` + `iframe` to `1px × 1px` without transitions so background audio stays alive with zero bottom-tab overlap!", ja: "🛠️ モバイルで下部シートを折りたたんだ際に YouTube iframe が下部タブバーへ重なる不具合を修正：折りたたみ時は BGM コンテナと iframe をオフスクリーン `1×1`（アニメーション無効）へ退避し、バックグラウンド再生を維持したまま重なりを解消！", ko: "🛠️ 모바일 하단 시트 접기 시 YouTube iframe이 하단 탭을 가리던 문제 수정: 접힌 상태에서 BGM 도크와 iframe을 화면 밖 `1×1`(전환 효과 제거)로 이동해 배경 재생을 유지하면서 겹침을 완전히 제거했습니다!", "zh-CN": "🛠️ 修复手机收合抽屉时 YouTube 跨域 iframe 合成层仍覆盖底部导航栏的破版问题：改为将收合状态的 BGM 容器与 `iframe` 移至离屏 `1×1` 并关闭过渡动画，保留背景音频播放不中断且零遮挡页签！" },
       { v: "v59", zh: "📍 批次匯入 Google Takeout 最新景點（3,714 → **3,836** 筆，零流失）＋ 📱 手機版 BGM 四大問題全面修復：① 🗺️ 合併 `日本玩爆.exe`（+92 筆）與 9 份分區清單（+30 筆）共新增 **122 筆**日本景點（47/47 都道府縣 100% 定位、舊有 3,714 個穩定 ID 零移除、不影響已存行程與分享連結），增量補抓 OSM 營業資訊／官網／電話／照片／無障礙標籤並重建 288 頁 SSR SEO 目錄；② ⚙️ 升級 `update_all.py`／`process_places.py`／`enrich_osm.py` 支援 CSV 欄位防呆、區域清單合併與自動銜接 v57 空間分片無損打包（首屏核心僅 **277 KB** / Brotli **105 KB**，0 誤差）；③ 🎵 手機底部抽屜把手列新增常駐 `🔇/🔊 BGM` 快捷鈕（點按不誤觸拖拉收合，開站預設仍保留藍色介面）；④ 🛠️ 修復手機收合抽屜時 YouTube 播放器溢出蓋住底部頁籤的問題（改為無縫裁切保留背景音訊）、取消 7 秒逾時永久隱藏鎖死並支援點擊一鍵重試恢復、補齊自動播放遭攔截時的「▶ 點這裡播放」大按鈕保底顯示！", en: "📍 Google Takeout Batch Spot Import (3,714 → **3,836** places, 0 removed) & 📱 4 Mobile BGM Fixes: (1) 🗺️ Merged `日本玩爆.exe` (+92) and 9 regional lists (+30) for **+122 new Japan places** (47/47 prefectures 100% geocoded, all 3,714 existing stable IDs preserved so saved trips & share links never break), incrementally enriched with OpenStreetMap details & rebuilt 288 SSR SEO pages; (2) ⚙️ Upgraded `update_all.py` / `process_places.py` / `enrich_osm.py` with CSV column guards, regional list merging, and automatic v57 spatial sharding + SEO catalog generation (**277 KB** raw / **105 KB** brotli, 0 diffs); (3) 🎵 Added an always-visible `🔇/🔊 BGM` quick pill in the mobile sheet handle (isolated from drag/cycle gestures, preserving the default blue initial theme); (4) 🛠️ Fixed collapsed mobile bottom-sheet YouTube iframe bleed over nav tabs (seamless clipping keeps audio alive), removed permanent 7s timeout lockout with 1-tap retry recovery, and guaranteed the large Play CTA shows whenever mobile autoplay is blocked!", ja: "📍 Google Takeout 最新スポット一括取り込み（3,714 → **3,836** 件・欠落0）＆ 📱 モバイル版 BGM 4大不具合修正：① 🗺️ `日本玩爆.exe`（+92）と9つの地域リスト（+30）を統合し **122件追加**（47都道府県100%測位・既存3,714件のID完全維持で保存済旅程や共有URLはそのまま利用可能）、新規分のみ OSM 情報を差分取得し SSR SEO を 288 ページへ更新；② ⚙️ `update_all.py` を v57 シャーディング＆SEO生成パイプラインへ統合（初期コア **277 KB** / Brotli **105 KB**、誤差0）；③ 🎵 モバイル下部シートのハンドルに常駐 `🔇/🔊 BGM` ボタンを追加（ドラッグ誤爆防止・初期ブルーUI維持）；④ 🛠️ シート折畳み時の YouTube iframe はみ出しを解消（音声は維持）、7秒タイムアウトによる永久非表示を廃止して再試行復旧に対応、自動再生ブロック時の大きな再生ボタン表示を保証！", ko: "📍 Google Takeout 최신 명소 일괄 업데이트(3,714 → **3,836**곳, 유실 0) & 📱 모바일 BGM 4대 문제 완전 수정: ① 🗺️ `日本玩爆.exe`(+92) 및 9개 지역 리스트(+30) 통합으로 **+122곳 추가**(47개 도도부현 100% 좌표 매핑, 기존 3,714개 ID 유지), 신규 항목만 OSM 증분 수집 및 SSR SEO 288페이지 갱신; ② ⚙️ `update_all.py`에 v57 공간 샤딩 및 SEO 카탈로그 자동 생성 통합(초기 코어 **277 KB** / Brotli **105 KB**, 오차 0); ③ 🎵 모바일 하단 시트 핸들에 상시 `🔇/🔊 BGM` 퀵 버튼 추가(드래그 오작동 차단·기본 블루 테마 유지); ④ 🛠️ 시트 접기 시 YouTube iframe 하단 탭 겹침 수정(오디오 유지), 7초 타임아웃 영구 숨김 제거 및 원클릭 재시도 복구, 모바일 자동재생 차단 시 대형 재생 버튼 보장!", "zh-CN": "📍 批量导入 Google Takeout 最新景点（3,714 → **3,836** 笔，零流失）＋ 📱 手机版 BGM 四大问题全面修复：① 🗺️ 合并 `日本玩爆.exe`（+92 笔）与 9 份分区清单（+30 笔）共新增 **122 笔**日本景点（47/47 都道府县 100% 定位、旧有 3,714 个稳定 ID 零移除），增量补抓 OSM 信息并重建 288 页 SSR SEO 目录；② ⚙️ 升级 `update_all.py`／`process_places.py`／`enrich_osm.py` 支持 CSV 防呆与自动衔接 v57 空间分片打包（首屏核心 **277 KB** / Brotli **105 KB**，0 误差）；③ 🎵 手机抽屉把手列新增常驻 `🔇/🔊 BGM` 快捷钮（不误触拖动，保留默认蓝色界面）；④ 🛠️ 修复收合抽屉时 YouTube 播放器溢出遮挡底部页签（保留背景音频）、取消 7 秒超时永久隐藏锁定并支持一键重试恢复、补齐自动播放被拦截时的大播放按钮保底显示！" },
@@ -5656,6 +5740,39 @@
         driveKitCopyCoordToast: "📍 已複製 GPS 座標：{coord}",
         driveKitMapCodeBtn: "🔢 查MapCode ↗",
         driveKitParkingBtn: "🅿️ 駐車場 ↗",
+        btnPlannerPasteBooking: "📩 貼機票／訂房確認信自動解析",
+        btnOpenBookingParser: "📩 解析確認信",
+        btnOpenChatEdit: "🪄 對話改行程",
+        bookingModalTitle: "📩 貼機票／訂房確認信自動解析",
+        bookingModalDesc: "貼上航空公司、Agoda、Booking、新幹線或門票確認信文字，AI 自動抓取機場、起降時間、飯店與訂位代號（支援離線 Regex 備援）。",
+        bookingInputPlaceholder: "貼上確認信文字（例：JX820 TPE 10:40 -> KIX 14:20、Hotel、Check-in、PNR...）",
+        bookingParseBtn: "✨ AI 自動解析",
+        bookingParseOfflineBtn: "📴 離線解析",
+        bookingParsingBtn: "⏳ 解析中…",
+        bookingSampleBtn: "🧪 載入範例",
+        bookingPreviewHeading: "解析結果預覽",
+        bookingFlightSection: "航班與日期",
+        bookingApplyAllBtn: "🚀 套用排程＋存保險箱",
+        bookingApplyPlannerBtn: "📅 套用至排程",
+        bookingSaveWalletBtn: "🎫 存票券保險箱",
+        bookingEmptyWarn: "⚠️ 請先貼上機票／訂房／票券確認信文字",
+        bookingParseFailed: "⚠️ 無法從這段文字抓出航班、飯店或票券資訊",
+        bookingAppliedToast: "✅ 已套用 {n} 項航班／日期條件（住宿 {s} 間）！",
+        bookingWalletSavedToast: "🎫 已存入 {n} 張憑證到本機離線保險箱！",
+        aiFallbackBadge: "📴 離線 Regex 解析",
+        chatEditModalTitle: "🪄 一句話對話改行程",
+        chatEditModalDesc: "支援換強度、移天數、刪站、改時間、下午換室內與替換景點；先預覽變更 Diff，確認後才套用，並可一鍵復原。",
+        chatEditPlaceholder: "一句話改行程（例：Day 2 改成輕鬆 4 站、Day 1 下午換室內…）",
+        chatEditPreviewBtn: "🪄 預覽",
+        chatEditUndoBtn: "↩️ 復原",
+        chatEditDiffTitle: "變更預覽（尚未套用）",
+        chatEditApplyBtn: "✅ 套用修改",
+        chatEditCancelBtn: "✕ 取消",
+        chatEditNeedPlanMsg: "⚠️ 請先生成一組行程，再輸入修改指令",
+        chatEditEmptyWarn: "⚠️ 請輸入想怎麼修改行程",
+        chatEditNoOpMsg: "⚠️ 沒找到符合的站點或指令，請試試範例寫法",
+        chatEditAppliedToast: "✅ 已套用對話修改！（可隨時一鍵復原）",
+        chatEditUndoneToast: "↩️ 已復原回修改前的行程！",
         hudSpeakBtn: "🔊 日語語音朗讀給店員聽",
         hudAllergyCardBtn: "🥗 切換過敏／飲食／無障礙日文卡 →",
         btnSharePlanLine: "💬 LINE 分享",
@@ -5707,7 +5824,7 @@
         installNudgeBtn: "立即安裝",
         icsPreTripSummary: "✈️ [出發前檢查] 護照・Visit Japan Web・網卡・充電器",
         icsPreTripDesc: "JPGO 出發前最終檢查：護照效期、Visit Japan Web QR Code、eSIM／漫遊、行動電源與訂房／套票憑證。",
-        toolboxToggleLabel: "🧰 更多旅行百寶箱（17 工具）",
+        toolboxToggleLabel: "🧰 更多旅行百寶箱（19 工具）",
         toolboxSearchPlaceholder: "🔎 搜尋工具（如：分帳、行李、回放、素食…）",
         toolboxStagePre: "🗓️ 行前規劃與整備",
         toolboxStageLive: "📍 日本現場神救援",
@@ -6335,6 +6452,39 @@
         driveKitCopyCoordToast: "📍 Copied GPS: {coord}",
         driveKitMapCodeBtn: "🔢 MapCode ↗",
         driveKitParkingBtn: "🅿️ Parking ↗",
+        btnPlannerPasteBooking: "📩 Parse Flight / Hotel Email",
+        btnOpenBookingParser: "📩 Parse Booking",
+        btnOpenChatEdit: "🪄 AI Chat Edit",
+        bookingModalTitle: "📩 Auto-Parse Flight & Hotel Confirmations",
+        bookingModalDesc: "Paste airline, Agoda, Booking, Shinkansen, or ticket confirmation text to extract airports, times, stays, and PNRs (with offline Regex fallback).",
+        bookingInputPlaceholder: "Paste confirmation text (e.g. JX820 TPE 10:40 -> KIX 14:20, Hotel, Check-in, PNR...)",
+        bookingParseBtn: "✨ AI Parse",
+        bookingParseOfflineBtn: "📴 Offline Parse",
+        bookingParsingBtn: "⏳ Parsing…",
+        bookingSampleBtn: "🧪 Load Sample",
+        bookingPreviewHeading: "Parsed Preview",
+        bookingFlightSection: "Flights & Dates",
+        bookingApplyAllBtn: "🚀 Apply + Save to Vault",
+        bookingApplyPlannerBtn: "📅 Apply to Planner",
+        bookingSaveWalletBtn: "🎫 Save to Vault",
+        bookingEmptyWarn: "⚠️ Paste a booking confirmation first",
+        bookingParseFailed: "⚠️ Could not extract flight, hotel, or ticket details",
+        bookingAppliedToast: "✅ Applied {n} flight/date fields ({s} stay(s))!",
+        bookingWalletSavedToast: "🎫 Saved {n} voucher(s) to Offline Vault!",
+        aiFallbackBadge: "📴 Offline Regex",
+        chatEditModalTitle: "🪄 1-Line Conversational Plan Editor",
+        chatEditModalDesc: "Change day pace, move/remove stops, set custom times, swap afternoon indoors, or replace spots — preview Diff before applying with 1-tap Undo.",
+        chatEditPlaceholder: "Edit in 1 line (e.g. Day 2 relaxed 4 stops, swap Day 1 afternoon indoors…)",
+        chatEditPreviewBtn: "🪄 Preview",
+        chatEditUndoBtn: "↩️ Undo",
+        chatEditDiffTitle: "Diff Preview (not applied yet)",
+        chatEditApplyBtn: "✅ Apply Changes",
+        chatEditCancelBtn: "✕ Cancel",
+        chatEditNeedPlanMsg: "⚠️ Generate a plan first before editing",
+        chatEditEmptyWarn: "⚠️ Enter a short edit instruction",
+        chatEditNoOpMsg: "⚠️ No matching stop or command found — try an example",
+        chatEditAppliedToast: "✅ Changes applied! (1-tap Undo ready)",
+        chatEditUndoneToast: "↩️ Reverted to exact previous plan!",
         hudSpeakBtn: "🔊 Speak Japanese to Staff",
         hudAllergyCardBtn: "🥗 Switch to Allergy / Diet Card →",
         btnSharePlanLine: "💬 LINE Share",
@@ -6386,7 +6536,7 @@
         installNudgeBtn: "Install Now",
         icsPreTripSummary: "✈️ [Pre-Trip Check] Passport · Visit Japan Web · SIM · Charger",
         icsPreTripDesc: "JPGO final pre-trip check: passport validity, Visit Japan Web QR, eSIM/data, power bank, and hotel/pass vouchers.",
-        toolboxToggleLabel: "🧰 More Travel Toolbox (17 Tools)",
+        toolboxToggleLabel: "🧰 More Travel Toolbox (19 Tools)",
         toolboxSearchPlaceholder: "🔎 Search tools (e.g. split, packing, replay, vegan…)",
         toolboxStagePre: "🗓️ Pre-Trip Planning & Prep",
         toolboxStageLive: "📍 On-Trip Helpers",
@@ -7014,6 +7164,39 @@
         driveKitCopyCoordToast: "📍 GPS座標をコピー：{coord}",
         driveKitMapCodeBtn: "🔢 MapCode ↗",
         driveKitParkingBtn: "🅿️ 駐車場 ↗",
+        btnPlannerPasteBooking: "📩 航空券・宿泊確認メール解析",
+        btnOpenBookingParser: "📩 予約解析",
+        btnOpenChatEdit: "🪄 対話で編集",
+        bookingModalTitle: "📩 航空券・ホテル確認メール自動解析",
+        bookingModalDesc: "航空会社・Agoda・Booking・新幹線・チケットの確認メールを貼ると、空港・時刻・宿泊・予約番号を自動抽出（オフラインRegex備援あり）。",
+        bookingInputPlaceholder: "確認メールを貼付（例：JX820 TPE 10:40 -> KIX 14:20、Hotel、Check-in、PNR…）",
+        bookingParseBtn: "✨ AI 自動解析",
+        bookingParseOfflineBtn: "📴 オフライン解析",
+        bookingParsingBtn: "⏳ 解析中…",
+        bookingSampleBtn: "🧪 サンプル読込",
+        bookingPreviewHeading: "解析プレビュー",
+        bookingFlightSection: "フライト・日程",
+        bookingApplyAllBtn: "🚀 反映＋金庫保存",
+        bookingApplyPlannerBtn: "📅 プランへ反映",
+        bookingSaveWalletBtn: "🎫 金庫へ保存",
+        bookingEmptyWarn: "⚠️ 確認メール本文を貼り付けてください",
+        bookingParseFailed: "⚠️ 便・宿・チケット情報を抽出できませんでした",
+        bookingAppliedToast: "✅ 便・日程 {n} 件（宿泊 {s} 件）を反映しました！",
+        bookingWalletSavedToast: "🎫 {n} 件の控えをオフライン金庫へ保存しました！",
+        aiFallbackBadge: "📴 オフラインRegex",
+        chatEditModalTitle: "🪄 ひとこと対話式プラン編集",
+        chatEditModalDesc: "強度変更・日移動・削除・時間指定・午後屋内化・入替に対応。変更Diffを確認してから適用し、ワンタップで元に戻せます。",
+        chatEditPlaceholder: "ひとこと編集（例：Day 2 を4件に、Day 1 午後を屋内へ…）",
+        chatEditPreviewBtn: "🪄 プレビュー",
+        chatEditUndoBtn: "↩️ 元に戻す",
+        chatEditDiffTitle: "変更プレビュー（未適用）",
+        chatEditApplyBtn: "✅ 変更を適用",
+        chatEditCancelBtn: "✕ キャンセル",
+        chatEditNeedPlanMsg: "⚠️ 先にプランを作成してから入力してください",
+        chatEditEmptyWarn: "⚠️ 編集内容を入力してください",
+        chatEditNoOpMsg: "⚠️ 該当するスポット・指示が見つかりません",
+        chatEditAppliedToast: "✅ 変更を適用しました（元に戻す可）",
+        chatEditUndoneToast: "↩️ 変更前のプランに復元しました！",
         hudSpeakBtn: "🔊 店員さんに日本語で読み上げる",
         hudAllergyCardBtn: "🥗 アレルギー・食事・バリアフリーカード →",
         btnSharePlanLine: "💬 LINE 共有",
@@ -7065,7 +7248,7 @@
         installNudgeBtn: "インストール",
         icsPreTripSummary: "✈️ [出発前チェック] パスポート・Visit Japan Web・通信・充電器",
         icsPreTripDesc: "JPGO 最終確認：パスポート有効期限、Visit Japan Web QR、eSIM、モバイルバッテリー、予約控え。",
-        toolboxToggleLabel: "🧰 旅の便利ツール箱（17機能）",
+        toolboxToggleLabel: "🧰 旅の便利ツール箱（19機能）",
         toolboxSearchPlaceholder: "🔎 ツール検索（例：ワリカン、持ち物、動画、菜食…）",
         toolboxStagePre: "🗓️ 出発前の計画・準備",
         toolboxStageLive: "📍 現地での便利ツール",
@@ -11720,10 +11903,12 @@
         renderPlanPassBanner();
         renderPlanDaysOnly();
         renderTripConceptCard(false);
+        try { window.JpgoPlanChatEdit?.renderInlineBar?.(); } catch {}
         try { window.JpgoWeather?.fetchPlanWeather?.(state.plan, state.planStartDate); } catch {}
       } else {
         const shBanner = document.getElementById("planSeasonHolidayBanner");
         if (shBanner) shBanner.style.display = "none";
+        try { window.JpgoPlanChatEdit?.renderInlineBar?.(); } catch {}
         renderTripConceptCard(false);
       }
     }
@@ -15707,6 +15892,14 @@
       planDayMetrics,
       PLAN_DAY_COLORS,
       INDOOR_CATS,
+      JAPAN_AIRPORTS,
+      postAiJson,
+      populatePlanAirportSelect,
+      populatePlanStayTargetSelect,
+      renderFlightActiveNotice,
+      findStayMatches,
+      renderStayUI,
+      renderPlanDaysOnly,
       JAPAN_PASSES,
       STYLE_CAT_WEIGHTS,
       FOOD_CATS,
@@ -15899,6 +16092,12 @@
     if (btnOpenCoupons) btnOpenCoupons.onclick = () => window.JpgoWallet?.openModal?.("coupons");
     const btnOpenDriveKit = document.getElementById("btnOpenDriveKit");
     if (btnOpenDriveKit) btnOpenDriveKit.onclick = () => window.JpgoDriveKit?.openModal?.();
+    const btnPlannerPasteBooking = document.getElementById("btnPlannerPasteBooking");
+    if (btnPlannerPasteBooking) btnPlannerPasteBooking.onclick = () => window.JpgoBookingParser?.openModal?.();
+    const btnOpenBookingParser = document.getElementById("btnOpenBookingParser");
+    if (btnOpenBookingParser) btnOpenBookingParser.onclick = () => window.JpgoBookingParser?.openModal?.();
+    const btnOpenChatEdit = document.getElementById("btnOpenChatEdit");
+    if (btnOpenChatEdit) btnOpenChatEdit.onclick = () => window.JpgoPlanChatEdit?.openModal?.();
     const btnStatsEmbedGen = document.getElementById("btnStatsEmbedGen");
     if (btnStatsEmbedGen) btnStatsEmbedGen.onclick = () => window.JpgoEmbed?.openModal?.();
     const btnOpenWebcal = document.getElementById("btnOpenWebcal");

@@ -1113,6 +1113,181 @@ async function run() {
     };
   }
 
+  // ============================================================
+  // H. v62+ Workers AI Booking Parser & Conversational Diff Plan Editor
+  // ============================================================
+  let v62Stats = null;
+  if (verNum >= 62) {
+    assert(indexHtml.includes('id="btnOpenBookingParser"'), "Missing #btnOpenBookingParser");
+    assert(indexHtml.includes('id="btnOpenChatEdit"'), "Missing #btnOpenChatEdit");
+    assert(indexHtml.includes('id="btnPlannerPasteBooking"'), "Missing #btnPlannerPasteBooking");
+    assert(indexHtml.includes('id="planChatEditBar"'), "Missing #planChatEditBar");
+    assert(ctx.JpgoBookingParser && ctx.JpgoPlanChatEdit, "Missing JpgoBookingParser / JpgoPlanChatEdit");
+
+    // 1. Offline Booking Parser + Planner Apply + Wallet Handoff
+    const bp = ctx.JpgoBookingParser;
+    const localParsed = bp.parseBookingLocal(bp.SAMPLE_BOOKING_TEXT);
+    assert(localParsed && localParsed.flights, "parseBookingLocal returned empty");
+    assert(localParsed.flights.arriveAirport === "KIX", `Expected arriveAirport=KIX, got ${localParsed.flights.arriveAirport}`);
+    assert(localParsed.flights.departAirport === "KIX", `Expected departAirport=KIX, got ${localParsed.flights.departAirport}`);
+    assert(localParsed.flights.arriveTime === "14:20", `Expected arriveTime=14:20, got ${localParsed.flights.arriveTime}`);
+    assert(localParsed.flights.departTime === "17:45", `Expected departTime=17:45, got ${localParsed.flights.departTime}`);
+    assert(localParsed.flights.startDate === "2026-11-10", `Expected startDate=2026-11-10, got ${localParsed.flights.startDate}`);
+    assert(localParsed.flights.endDate === "2026-11-14", `Expected endDate=2026-11-14, got ${localParsed.flights.endDate}`);
+    assert(localParsed.flights.days === 5, `Expected days=5, got ${localParsed.flights.days}`);
+    assert(localParsed.flights.pnr === "JP62OK", `Expected pnr=JP62OK, got ${localParsed.flights.pnr}`);
+    assert(localParsed.stays.length >= 1, "Expected >=1 stay extracted");
+    assert(localParsed.tickets.length >= 2, `Expected >=2 tickets extracted, got ${localParsed.tickets.length}`);
+
+    const applyRes = await bp.applyToPlanner(localParsed);
+    assert(applyRes.appliedFields >= 5, `Expected >=5 appliedFields, got ${applyRes.appliedFields}`);
+    assert(app.state.planStartDate === "2026-11-10", "planStartDate not updated");
+    assert(app.state.planArriveAirportCode === "KIX", "planArriveAirportCode not updated");
+    assert(app.state.planArriveTime === "14:20", "planArriveTime not updated");
+    assert(app.state.planDepartTime === "17:45", "planDepartTime not updated");
+
+    await ctx.JpgoWallet.clearAll();
+    const wRes = await bp.saveTicketsToWallet(localParsed);
+    assert(wRes.savedCount >= 2, `Expected >=2 wallet tickets saved, got ${wRes.savedCount}`);
+    await ctx.JpgoWallet.clearAll();
+
+    // 2. Conversational Diff Editor (Dry-Run + Apply + Exact Undo)
+    app.state.planArriveTime = "";
+    app.state.planDepartTime = "";
+    getOrCreateEl("planArriveTimeInput").value = "";
+    getOrCreateEl("planDepartTimeInput").value = "";
+    app.state.planCustomTimes = {};
+    app.state.planDayPaces = {};
+    getOrCreateEl("planAreaSelect").value = "pref:京都府";
+    getOrCreateEl("planDaysSelect").value = "3";
+    getOrCreateEl("planPaceSelect").value = "6";
+    app.state.planTravelMode = "pass";
+    app.state.planSource = "area";
+    app.generateTripPlan();
+
+    const ce = ctx.JpgoPlanChatEdit;
+    const origDays = JSON.stringify(app.state.plan.days);
+    const origTimes = JSON.stringify(app.state.planCustomTimes || {});
+    const origPaces = JSON.stringify(app.state.planDayPaces || {});
+
+    const pPace = await ce.requestPreview("Day 2 改成輕鬆 4 站", { localOnly: true });
+    assert(pPace && pPace.ok && pPace.diffItems.length >= 1, "setDayPace preview failed");
+    assert(JSON.stringify(app.state.plan.days) === origDays, "Dry-run preview must NOT mutate plan.days");
+    assert(ce.applyPendingDiff() === true, "applyPendingDiff failed for setDayPace");
+    assert(app.state.plan.days[1].length === 4 && app.state.planDayPaces[1] === 4, "setDayPace did not apply");
+    assert(ce.undo() === true, "undo failed after setDayPace");
+    assert(JSON.stringify(app.state.plan.days) === origDays && JSON.stringify(app.state.planDayPaces || {}) === origPaces, "Undo did not restore exact snapshot after setDayPace");
+
+    const d0Before = app.state.plan.days[0].length;
+    const d2Before = app.state.plan.days[2].length;
+    const pMove = await ce.requestPreview("把 Day 1 第 2 站移到 Day 3", { localOnly: true });
+    assert(pMove && pMove.ok && pMove.diffItems[0].kind === "move", "move preview failed");
+    const movedId = pMove.ops[0].placeId;
+    assert(JSON.stringify(app.state.plan.days) === origDays, "move preview mutated plan.days");
+    assert(ce.applyPendingDiff() === true && app.state.plan.days[0].length === d0Before - 1 && app.state.plan.days[2].length === d2Before + 1 && !app.state.plan.days[0].includes(movedId) && app.state.plan.days[2].includes(movedId), "move apply failed");
+    assert(ce.undo() === true && JSON.stringify(app.state.plan.days) === origDays, "undo failed after move");
+
+    const pTime = await ce.requestPreview("把 Day 1 第 1 站改 10:30", { localOnly: true });
+    assert(pTime && pTime.ok && pTime.diffItems[0].kind === "time", "setTime preview failed");
+    assert(ce.applyPendingDiff() === true && Object.keys(app.state.planCustomTimes).length === 1, "setTime apply failed");
+    assert(ce.undo() === true && JSON.stringify(app.state.planCustomTimes || {}) === origTimes, "undo failed after setTime");
+
+    const pIn = await ce.requestPreview("Day 1 下午換室內", { localOnly: true });
+    if (pIn && pIn.ok) {
+      assert(JSON.stringify(app.state.plan.days) === origDays, "swapIndoor preview mutated plan.days");
+      assert(ce.applyPendingDiff() === true, "swapIndoor apply failed");
+      assert(ce.undo() === true && JSON.stringify(app.state.plan.days) === origDays, "undo failed after swapIndoor");
+    }
+
+    // 3. Worker Route Tests (/api/parse-booking & /api/edit-plan)
+    const workerMod = await import(pathToFileURL(path.join(ROOT, "src/worker.js")).href);
+    const worker = workerMod.default;
+    const hJson62 = await (await worker.fetch(new Request("https://jpgo.test/api/health"), {}, {})).json();
+    assert(hJson62.version === verTag, `Expected health version ${verTag}, got ${hJson62.version}`);
+    assert(hJson62.endpoints.includes("/api/parse-booking"), "Missing /api/parse-booking in health");
+    assert(hJson62.endpoints.includes("/api/edit-plan"), "Missing /api/edit-plan in health");
+
+    for (const ep of ["/api/parse-booking", "/api/edit-plan"]) {
+      const optR = await worker.fetch(new Request(`https://jpgo.test${ep}`, { method: "OPTIONS" }), {}, {});
+      assert(optR.status === 204, `OPTIONS ${ep} returned ${optR.status}`);
+      const getR = await worker.fetch(new Request(`https://jpgo.test${ep}`, { method: "GET" }), {}, {});
+      assert(getR.status === 405, `GET ${ep} returned ${getR.status}`);
+    }
+
+    const shortBk = await worker.fetch(new Request("https://jpgo.test/api/parse-booking", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "CF-Connecting-IP": "198.51.100.62" },
+      body: JSON.stringify({ text: "hi" }),
+    }), {}, {});
+    assert(shortBk.status === 400, `Short parse-booking returned ${shortBk.status}`);
+
+    const shortEd = await worker.fetch(new Request("https://jpgo.test/api/edit-plan", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "CF-Connecting-IP": "198.51.100.63" },
+      body: JSON.stringify({ instruction: "a", planSummary: { days: [] } }),
+    }), {}, {});
+    assert(shortEd.status === 400, `Short edit-plan returned ${shortEd.status}`);
+
+    const mockBkEnv = {
+      AI: {
+        run: async () => ({
+          response: JSON.stringify({
+            flights: { arriveAirport: "KIX", arriveTime: "14:20", departAirport: "NRT", departTime: "18:00", startDate: "2026-11-10", endDate: "2026-11-14", flightNumbers: ["JX820"], pnr: "MOCK62" },
+            stays: [{ nightIdx: 0, nights: 2, name: "Cross Hotel Kyoto", checkin: "2026-11-10", checkout: "2026-11-12", ref: "H62" }],
+            tickets: [],
+          }),
+        }),
+      },
+    };
+    const mockBkJson = await (await worker.fetch(new Request("https://jpgo.test/api/parse-booking", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "CF-Connecting-IP": "198.51.100.64" },
+      body: JSON.stringify({ lang: "zh", text: bp.SAMPLE_BOOKING_TEXT }),
+    }), mockBkEnv, {})).json();
+    assert(mockBkJson.ok === true && mockBkJson.provider === "workers-ai" && mockBkJson.booking.flights.pnr === "MOCK62", `Mock parse-booking failed: ${JSON.stringify(mockBkJson)}`);
+
+    const fbBkJson = await (await worker.fetch(new Request("https://jpgo.test/api/parse-booking", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "CF-Connecting-IP": "198.51.100.65" },
+      body: JSON.stringify({ lang: "zh", text: bp.SAMPLE_BOOKING_TEXT }),
+    }), {}, {})).json();
+    assert(fbBkJson.ok === true && fbBkJson.provider === "local-regex" && fbBkJson.fallback === true && fbBkJson.booking.flights.pnr === "JP62OK", `Fallback parse-booking failed: ${JSON.stringify(fbBkJson)}`);
+
+    const summary62 = ce.buildPlanSummary(app.state.plan);
+    const mockEdEnv = {
+      AI: {
+        run: async () => ({
+          response: JSON.stringify({
+            summary: "Day 2 -> 4 stops",
+            ops: [{ type: "setDayPace", dayIdx: 1, pace: 4 }],
+          }),
+        }),
+      },
+    };
+    const mockEdJson = await (await worker.fetch(new Request("https://jpgo.test/api/edit-plan", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "CF-Connecting-IP": "198.51.100.66" },
+      body: JSON.stringify({ lang: "zh", instruction: "Day 2 改成輕鬆 4 站", planSummary: summary62 }),
+    }), mockEdEnv, {})).json();
+    assert(mockEdJson.ok === true && mockEdJson.provider === "workers-ai" && mockEdJson.ops.length === 1 && mockEdJson.ops[0].type === "setDayPace", `Mock edit-plan failed: ${JSON.stringify(mockEdJson)}`);
+
+    const fbEdJson = await (await worker.fetch(new Request("https://jpgo.test/api/edit-plan", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "CF-Connecting-IP": "198.51.100.67" },
+      body: JSON.stringify({ lang: "zh", instruction: "Day 2 改成輕鬆 4 站", planSummary: summary62 }),
+    }), {}, {})).json();
+    assert(fbEdJson.ok === true && fbEdJson.provider === "local-regex" && fbEdJson.fallback === true && fbEdJson.ops[0].pace === 4, `Fallback edit-plan failed: ${JSON.stringify(fbEdJson)}`);
+
+    v62Stats = {
+      bookingLocalRegexOk: true,
+      bookingApplyAndWalletOk: true,
+      chatEditDryRunDiffOk: true,
+      chatEditUndoExactOk: true,
+      workerParseBookingAiAndFallbackOk: true,
+      workerEditPlanAiAndFallbackOk: true,
+    };
+  }
+
   assert(fatalErrors.length === 0, `Fatal async errors:\n${fatalErrors.join("\n")}`);
 
   const summary = {
@@ -1128,6 +1303,7 @@ async function run() {
     v57: v57Stats,
     v59: v59Stats,
     v61: v61Stats,
+    v62: v62Stats,
   };
   console.log("VERIFY_ALL_PASSED " + JSON.stringify(summary));
   process.exit(0);
