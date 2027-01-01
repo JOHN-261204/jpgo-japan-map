@@ -980,6 +980,8 @@ async function run() {
     const collapsedDockMatch = /\.app-sheet\.state-collapsed\s+\.speed-yt-dock\s*\{([\s\S]*?)\}/.exec(indexHtml);
     assert(collapsedDockMatch, "Missing .app-sheet.state-collapsed .speed-yt-dock clipping rule");
     assert(!/display\s*:\s*none/i.test(collapsedDockMatch[1]), "Collapsed dock rule must not use display:none (preserves mobile audio)");
+    assert(collapsedDockMatch[1].includes("left: -9999px"), "Collapsed dock rule must move YouTube OOPIF off-screen (left: -9999px)");
+    assert(indexHtml.includes(".app-sheet.state-collapsed .speed-yt-frame-wrap"), "Missing .app-sheet.state-collapsed .speed-yt-frame-wrap 1x1 guard");
     assert(indexHtml.includes('closest("#btnMobBgmToggle")'), "Missing #btnMobBgmToggle guard in setupMobileSheetGestures");
 
     // Verify syncPlanPaceStyle updates both desktop and mobile BGM toggles

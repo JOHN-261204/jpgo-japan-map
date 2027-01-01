@@ -2345,14 +2345,27 @@
       }
       .app-sheet.state-collapsed { height: 50px; }
       .app-sheet.state-collapsed .speed-yt-dock {
-        height: 0 !important;
+        position: fixed !important;
+        left: -9999px !important;
+        top: -9999px !important;
+        width: 1px !important;
+        height: 1px !important;
         min-height: 0 !important;
+        max-height: 1px !important;
         padding: 0 !important;
         margin: 0 !important;
         border: 0 !important;
         overflow: hidden !important;
         opacity: 0 !important;
         visibility: hidden !important;
+        clip-path: inset(100%) !important;
+        pointer-events: none !important;
+      }
+      .app-sheet.state-collapsed .speed-yt-frame-wrap,
+      .app-sheet.state-collapsed .speed-yt-frame-wrap iframe {
+        width: 1px !important;
+        height: 1px !important;
+        transition: none !important;
         pointer-events: none !important;
       }
       .app-sheet.state-half { height: 47dvh; }
@@ -4734,22 +4747,22 @@
   <script src="./vendor/leaflet/leaflet.js"></script>
   <script src="./vendor/markercluster/leaflet.markercluster.js"></script>
   <script src="./vendor/leaflet-heat/leaflet-heat.js"></script>
-  <script src="./places_data.js?v=59"></script>
-  <script src="./pilgrimage_data.js?v=59"></script>
-  <script src="./features/subway_corridor.js?v=59"></script>
-  <script src="./features/vrptw_solver.js?v=59"></script>
-  <script src="./features/trip_doctor.js?v=59"></script>
-  <script src="./features/today_shop_tools.js?v=59"></script>
-  <script src="./features/osm_hours_pass_roi.js?v=59"></script>
-  <script src="./features/live_hud_and_extras.js?v=59"></script>
-  <script src="./features/season_astro_dice.js?v=59"></script>
-  <script src="./features/flight_hp_multiday.js?v=59"></script>
-  <script src="./features/import_templates.js?v=59"></script>
-  <script src="./features/weather_quake_safety.js?v=59"></script>
-  <script src="./features/group_diet_access.js?v=59"></script>
-  <script src="./features/embed_integrations.js?v=59"></script>
+  <script src="./places_data.js?v=60"></script>
+  <script src="./pilgrimage_data.js?v=60"></script>
+  <script src="./features/subway_corridor.js?v=60"></script>
+  <script src="./features/vrptw_solver.js?v=60"></script>
+  <script src="./features/trip_doctor.js?v=60"></script>
+  <script src="./features/today_shop_tools.js?v=60"></script>
+  <script src="./features/osm_hours_pass_roi.js?v=60"></script>
+  <script src="./features/live_hud_and_extras.js?v=60"></script>
+  <script src="./features/season_astro_dice.js?v=60"></script>
+  <script src="./features/flight_hp_multiday.js?v=60"></script>
+  <script src="./features/import_templates.js?v=60"></script>
+  <script src="./features/weather_quake_safety.js?v=60"></script>
+  <script src="./features/group_diet_access.js?v=60"></script>
+  <script src="./features/embed_integrations.js?v=60"></script>
   <script>
-    const APP_VERSION_NUM = 59;
+    const APP_VERSION_NUM = 60;
     const APP_VERSION_TAG = `v${APP_VERSION_NUM}`;
     const LAZY_FEATURE_FILES = [
       "jp_pref_svg.js",
@@ -4840,6 +4853,7 @@
     // 📝 版本更新日誌（精簡紀錄 v1 ~ 最新版，每次更新新增一行即可）
     // ============================================================
     const CHANGELOG_ITEMS = [
+      { v: "v60", zh: "🛠️ 修復手機收合抽屜時 YouTube 跨網域 iframe 合成層仍覆蓋底部導覽列的破版問題：改為將收合狀態的 BGM 容器離屏移至 `1×1`（含 `.speed-yt-frame-wrap` 與 `iframe` 同步縮為 `1px × 1px` 並關閉過渡動畫），同時保留背景音訊播放不中斷且零遮擋頁籤！", en: "🛠️ Hotfix for collapsed mobile bottom-sheet YouTube OOPIF overlay bleed: moved the collapsed BGM dock off-screen (`1×1`) and shrunk `.speed-yt-frame-wrap` + `iframe` to `1px × 1px` without transitions so background audio stays alive with zero bottom-tab overlap!", ja: "🛠️ モバイルで下部シートを折りたたんだ際に YouTube iframe が下部タブバーへ重なる不具合を修正：折りたたみ時は BGM コンテナと iframe をオフスクリーン `1×1`（アニメーション無効）へ退避し、バックグラウンド再生を維持したまま重なりを解消！", ko: "🛠️ 모바일 하단 시트 접기 시 YouTube iframe이 하단 탭을 가리던 문제 수정: 접힌 상태에서 BGM 도크와 iframe을 화면 밖 `1×1`(전환 효과 제거)로 이동해 배경 재생을 유지하면서 겹침을 완전히 제거했습니다!", "zh-CN": "🛠️ 修复手机收合抽屉时 YouTube 跨域 iframe 合成层仍覆盖底部导航栏的破版问题：改为将收合状态的 BGM 容器与 `iframe` 移至离屏 `1×1` 并关闭过渡动画，保留背景音频播放不中断且零遮挡页签！" },
       { v: "v59", zh: "📍 批次匯入 Google Takeout 最新景點（3,714 → **3,836** 筆，零流失）＋ 📱 手機版 BGM 四大問題全面修復：① 🗺️ 合併 `日本玩爆.exe`（+92 筆）與 9 份分區清單（+30 筆）共新增 **122 筆**日本景點（47/47 都道府縣 100% 定位、舊有 3,714 個穩定 ID 零移除、不影響已存行程與分享連結），增量補抓 OSM 營業資訊／官網／電話／照片／無障礙標籤並重建 288 頁 SSR SEO 目錄；② ⚙️ 升級 `update_all.py`／`process_places.py`／`enrich_osm.py` 支援 CSV 欄位防呆、區域清單合併與自動銜接 v57 空間分片無損打包（首屏核心僅 **277 KB** / Brotli **105 KB**，0 誤差）；③ 🎵 手機底部抽屜把手列新增常駐 `🔇/🔊 BGM` 快捷鈕（點按不誤觸拖拉收合，開站預設仍保留藍色介面）；④ 🛠️ 修復手機收合抽屜時 YouTube 播放器溢出蓋住底部頁籤的問題（改為無縫裁切保留背景音訊）、取消 7 秒逾時永久隱藏鎖死並支援點擊一鍵重試恢復、補齊自動播放遭攔截時的「▶ 點這裡播放」大按鈕保底顯示！", en: "📍 Google Takeout Batch Spot Import (3,714 → **3,836** places, 0 removed) & 📱 4 Mobile BGM Fixes: (1) 🗺️ Merged `日本玩爆.exe` (+92) and 9 regional lists (+30) for **+122 new Japan places** (47/47 prefectures 100% geocoded, all 3,714 existing stable IDs preserved so saved trips & share links never break), incrementally enriched with OpenStreetMap details & rebuilt 288 SSR SEO pages; (2) ⚙️ Upgraded `update_all.py` / `process_places.py` / `enrich_osm.py` with CSV column guards, regional list merging, and automatic v57 spatial sharding + SEO catalog generation (**277 KB** raw / **105 KB** brotli, 0 diffs); (3) 🎵 Added an always-visible `🔇/🔊 BGM` quick pill in the mobile sheet handle (isolated from drag/cycle gestures, preserving the default blue initial theme); (4) 🛠️ Fixed collapsed mobile bottom-sheet YouTube iframe bleed over nav tabs (seamless clipping keeps audio alive), removed permanent 7s timeout lockout with 1-tap retry recovery, and guaranteed the large Play CTA shows whenever mobile autoplay is blocked!", ja: "📍 Google Takeout 最新スポット一括取り込み（3,714 → **3,836** 件・欠落0）＆ 📱 モバイル版 BGM 4大不具合修正：① 🗺️ `日本玩爆.exe`（+92）と9つの地域リスト（+30）を統合し **122件追加**（47都道府県100%測位・既存3,714件のID完全維持で保存済旅程や共有URLはそのまま利用可能）、新規分のみ OSM 情報を差分取得し SSR SEO を 288 ページへ更新；② ⚙️ `update_all.py` を v57 シャーディング＆SEO生成パイプラインへ統合（初期コア **277 KB** / Brotli **105 KB**、誤差0）；③ 🎵 モバイル下部シートのハンドルに常駐 `🔇/🔊 BGM` ボタンを追加（ドラッグ誤爆防止・初期ブルーUI維持）；④ 🛠️ シート折畳み時の YouTube iframe はみ出しを解消（音声は維持）、7秒タイムアウトによる永久非表示を廃止して再試行復旧に対応、自動再生ブロック時の大きな再生ボタン表示を保証！", ko: "📍 Google Takeout 최신 명소 일괄 업데이트(3,714 → **3,836**곳, 유실 0) & 📱 모바일 BGM 4대 문제 완전 수정: ① 🗺️ `日本玩爆.exe`(+92) 및 9개 지역 리스트(+30) 통합으로 **+122곳 추가**(47개 도도부현 100% 좌표 매핑, 기존 3,714개 ID 유지), 신규 항목만 OSM 증분 수집 및 SSR SEO 288페이지 갱신; ② ⚙️ `update_all.py`에 v57 공간 샤딩 및 SEO 카탈로그 자동 생성 통합(초기 코어 **277 KB** / Brotli **105 KB**, 오차 0); ③ 🎵 모바일 하단 시트 핸들에 상시 `🔇/🔊 BGM` 퀵 버튼 추가(드래그 오작동 차단·기본 블루 테마 유지); ④ 🛠️ 시트 접기 시 YouTube iframe 하단 탭 겹침 수정(오디오 유지), 7초 타임아웃 영구 숨김 제거 및 원클릭 재시도 복구, 모바일 자동재생 차단 시 대형 재생 버튼 보장!", "zh-CN": "📍 批量导入 Google Takeout 最新景点（3,714 → **3,836** 笔，零流失）＋ 📱 手机版 BGM 四大问题全面修复：① 🗺️ 合并 `日本玩爆.exe`（+92 笔）与 9 份分区清单（+30 笔）共新增 **122 笔**日本景点（47/47 都道府县 100% 定位、旧有 3,714 个稳定 ID 零移除），增量补抓 OSM 信息并重建 288 页 SSR SEO 目录；② ⚙️ 升级 `update_all.py`／`process_places.py`／`enrich_osm.py` 支持 CSV 防呆与自动衔接 v57 空间分片打包（首屏核心 **277 KB** / Brotli **105 KB**，0 误差）；③ 🎵 手机抽屉把手列新增常驻 `🔇/🔊 BGM` 快捷钮（不误触拖动，保留默认蓝色界面）；④ 🛠️ 修复收合抽屉时 YouTube 播放器溢出遮挡底部页签（保留背景音频）、取消 7 秒超时永久隐藏锁定并支持一键重试恢复、补齐自动播放被拦截时的大播放按钮保底显示！" },
       { v: "v58", zh: "🗺️ 緊急修復海報／回放影片背景地圖 `API KEY REQUIRED` 浮水印問題：① 因 CARTO 圖磚近期改回傳 HTTP 200 灰色 `API KEY REQUIRED` 浮水印圖，導致「IG 限動戰報海報（9:16）」與「路線回放影片」未觸發備援而直接蓋上浮水印；② 全面替換為免金鑰、零成本且支援 CORS 匯出的 **Esri World Street Map**（彩色）、**Esri Dark Gray Canvas＋Reference 標籤圖層**（暗黑）、**日本國土地理院 GSI Pale**（預設日本圖）並加上交叉備援（GSI Std / Esri / OSM）；③ 同步移除 CARTO 預連線並加入自動化靜態回歸防呆，確保未來不再誤用需金鑰的圖磚。", en: "🗺️ Hotfix for Poster & Route Replay background map `API KEY REQUIRED` watermark: (1) CARTO tiles began returning HTTP 200 grey watermark PNGs, bypassing fallback on IG Story Poster (9:16) and Relive Route Replay video; (2) Migrated all shared tile styles to zero-key, CORS-safe **Esri World Street Map** (color), **Esri Dark Gray Canvas + Reference labels** (dark), and **GSI Pale** (Japan) with cross-provider fallback (GSI Std / Esri / OSM); (3) Removed CARTO preconnect and added a static regression guard against CARTO URLs.", ja: "🗺️ ポスター／ルート再生動画の背景地図 `API KEY REQUIRED` 透かし不具合を修正：① CARTO タイルが HTTP 200 のグレー透かし画像を返すようになりフォールバックが動作しなかった問題を特定；② 共有タイルエンジンを無料・APIキー不要・CORS対応の **Esri World Street Map**（カラー）、**Esri Dark Gray Canvas＋Reference ラベル**（ダーク）、**国土地理院 GSI Pale** に切替え、相互フォールバックを実装；③ CARTO の preconnect を削除し、再発防止の静的回帰チェックを追加。", ko: "🗺️ 포스터/경로 재생 영상 배경 지도 `API KEY REQUIRED` 워터마크 긴급 수정: ① CARTO 타일이 HTTP 200 회색 워터마크 이미지를 반환하여 폴백이 동작하지 않던 문제 해결; ② 공유 타일 엔진을 무료·무키·CORS 안전 **Esri World Street Map**(컬러), **Esri Dark Gray Canvas+Reference 라벨**(다크), **국토지리원 GSI Pale**로 교체 및 교차 폴백 적용; ③ CARTO preconnect 제거 및 정적 회귀 방지 검사 추가.", "zh-CN": "🗺️ 紧急修复海报／回放视频背景地图 `API KEY REQUIRED` 水印问题：① 因 CARTO 图砖近期改返回 HTTP 200 灰色水印图，导致「IG 限动战报海报（9:16）」与「路线回放视频」未触发备用而直接盖上水印；② 全面替换为免密钥、零成本且支持 CORS 导出的 **Esri World Street Map**（彩色）、**Esri Dark Gray Canvas＋Reference 标签图层**（暗黑）、**日本国土地理院 GSI Pale** 并加入交叉备用（GSI Std / Esri / OSM）；③ 同步移除 CARTO 预连接并加入静态回归防呆检查。" },
       { v: "v57", zh: "🚀 SpaceX 第一性原理架構大升級（全零成本上線 8 大硬核進化）：① 📦 `places_data.js` 空間分片＋無損打包（首屏從 `1.17 MB` 暴瘦至 **`268 KB`** / Brotli **`101 KB`**，`-77.1%` 原始體積，8 大區域明細按需懶載並自動回填圖片／電話／備註，3,714 點 0 欄位誤差）；② 🧠 全新 `vrptw_solver.js` 營業時間窗 × 順線聯合求解器＋日本黃金時段節奏曲線（排程當下自動跨日對調公休點、對齊午餐／神社避人潮／日落展望台／晚餐居酒屋，10 城平均健檢分大幅飆升、營業衝突劇降）；③ 🚇 地鐵引擎升級為真實加權轉乘圖 **Dijkstra**（含站間車程＋轉乘懲罰）並在地圖疊上各路線真實彩色 Polyline 走廊（自駕模式嚴格隔離）；④ ⏱️ 今日模式閉環即時重算（「`⏱️ 我晚了 30 分`」順延並標記恐打烊站點＋附近有開備胎／移到明天、「`⏭️ 跳過這站重算`」與「`↩️ 復原重算`」）；⑤ 🔗 免 KV 超短壓縮分享連結（`?p2=` 二進位＋`CompressionStream('deflate-raw')`，相容舊版 `?plan=`）；⑥ 📷 Live HUD 新增「菜單／食券機翻譯」分頁（內建 40 詞離線速查＋雲端免費 Workers AI 視覺辨識 `POST /api/translate-menu`）；⑦ 💴 預算儀表板新增「現金攜帶建議 & 只收現金風險」＋ 輪椅模式（`pace=2`）優先挑 OSM 無障礙景點並標記 `♿` 徽章；⑧ 📊 強化自動化回歸與 `P8`～`P10` 形式不變量驗證並輸出遙測基準！", en: "🚀 v57 First-Principles Zero-Cost Architecture Upgrade (8 Major Upgrades): (1) 📦 Spatial sharding & lossless packing for `places_data.js` (cold boot slashed from `1.17 MB` → **`268 KB`** raw / **`101 KB`** brotli, `-77.1%`, 8 lazy regional detail shards with 0 lossless diffs across all 3,714 places); (2) 🧠 New `vrptw_solver.js` joint opening-hours × corridor × Japan golden-hour rhythm solver (cross-day closed-day swap + lunch/shrine/sunset/izakaya curves, slashing opening-hours conflicts); (3) 🚇 Upgraded `subway_corridor.js` to weighted station-graph **Dijkstra** + colored Metro polyline overlay on the map (strictly disabled in self-drive mode); (4) ⏱️ Today-Mode live closed-loop re-optimizer (`I'm 30m late`, `Skip & re-optimize`, `Undo`, plus at-risk backup swap / defer to tomorrow); (5) 🔗 Zero-KV compact `?p2=` binary + `deflate-raw` short share URLs (backward compatible with `?plan=`); (6) 📷 Live HUD Menu / Ticket-Machine Translator tab (40-term offline glossary + free Workers AI vision endpoint `POST /api/translate-menu`); (7) 💴 Budget Cash-Only Risk & recommended JPY cash buffer + wheelchair-mode OSM `wc=yes` boost & `♿` badges; (8) 📊 Automated telemetry benchmarks & formal invariants `P8–P10`!", ja: "🚀 v57 ゼロコスト基盤アーキテクチャ刷新（8大強化）：① 📦 `places_data.js` 地域シャーディング＆可逆圧縮（初期読込 `1.17 MB` → **`268 KB`** / Brotli **`101 KB`**、`-77.1%`、全3,714件誤差0）；② 🧠 `vrptw_solver.js` 営業時間×ルート×日本時間リズム統合ソルバー（定休日自動入替＆昼食／神社／夕景／居酒屋最適化）；③ 🚇 地下鉄エンジンを重み付き **Dijkstra** 乗換グラフへ進化＋路線別カラーPolylineを重ね表示（車モードでは無効）；④ ⏱️ 今日モード即時再計算（`30分遅れ`・`スキップして再計算`・`元に戻す`・閉店リスク代替提案）；⑤ 🔗 KV不要の短縮共有URL（`?p2=` バイナリ＋`deflate-raw`、旧 `?plan=` 互換）；⑥ 📷 現地HUD「メニュー・券売機翻訳」タブ（オフライン40語辞書＋無料 Workers AI `POST /api/translate-menu`）；⑦ 💴 予算画面に「現金のみリスク＆推奨現金目安」＋車椅子モードのOSMバリアフリー優先＆`♿`表示；⑧ 📊 ベンチマーク自動計測＆形式不変量 `P8〜P10` 追加！", ko: "🚀 v57 무비용 아키텍처 대진화 (8대 핵심 업그레이드): ① 📦 `places_data.js` 지역 샤딩 및 무손실 압축(초기 로딩 `1.17 MB` → **`268 KB`** / Brotli **`101 KB`**, `-77.1%`, 3,714곳 오차 0); ② 🧠 `vrptw_solver.js` 영업시간×동선×일본 시간대 리듬 통합 솔버(휴무일 자동 교체·점심/신사/노을/이자카야 최적화); ③ 🚇 지하철 엔진 가중치 **Dijkstra** 환승 그래프 업그레이드 및 노선 색상 Polyline 지도 오버레이(자가용 모드 비활성); ④ ⏱️ 오늘 모드 실시간 재계산(`30분 지연`·`건너뛰고 재계산`·`실행 취소` 및 마감 위험 대체 추천); ⑤ 🔗 KV 없는 초단축 공유 URL(`?p2=` 바이너리+`deflate-raw`, 기존 `?plan=` 호환); ⑥ 📷 현지 HUD 메뉴·식권기 번역 탭(오프라인 40단어 사전+무료 Workers AI `POST /api/translate-menu`); ⑦ 💴 예산 화면 현금 전용 위험도·권장 엔화 현금 및 휠체어 모드 OSM `wc=yes` 우선 배정·`♿` 배지; ⑧ 📊 자동 텔레메트리 벤치마크 및 형식 불변식 `P8–P10` 추가!", "zh-CN": "🚀 SpaceX 第一性原理架构大升级（全零成本上线 8 大硬核进化）：① 📦 `places_data.js` 空间分片＋无损打包（首屏从 `1.17 MB` 暴瘦至 **`268 KB`** / Brotli **`101 KB`**，`-77.1%`，8 大区域按需懒载，3,714 点 0 误差）；② 🧠 全新 `vrptw_solver.js` 营业时间窗 × 顺线联合求解器＋日本黄金时段节奏曲线（跨日对调公休点，大幅降低营业冲突）；③ 🚇 地铁引擎升级为加权换乘图 **Dijkstra** 并在地图叠加彩色 Polyline 走廊（自驾模式严格隔离）；④ ⏱️ 今日模式闭环实时重算（「我晚了 30 分」「跳过这站重算」「复原重算」及打烊风险替代）；⑤ 🔗 免 KV 超短压缩分享链接（`?p2=` 二进制＋`deflate-raw`，兼容旧 `?plan=`）；⑥ 📷 Live HUD 新增「菜单／食券机翻译」分页（40 词离线速查＋免费 Workers AI `POST /api/translate-menu`）；⑦ 💴 预算仪表板新增「现金携带建议 & 只收现金风险」＋轮椅模式优先 OSM 无障碍景点并标记 `♿`；⑧ 📊 强化遥测基准与 `P8`～`P10` 形式不变量验证！" },
