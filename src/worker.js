@@ -4,7 +4,7 @@ import { SEO_PREFS, SEO_CATS, SEO_COMBOS, SEO_ANIME, SEO_PASSES, SEO_TOTAL_PLACE
 // - KV namespace binding "JPGO_KV" (#23 webcal:// live calendar subscription feed)
 // - Worker secret "GITHUB_REPORT_TOKEN" (#39 automatic GitHub Issue creation for spot reports)
 // - Optional var "GITHUB_REPO" (default: "JOHN-261204/jpgo-japan-map")
-const CACHE_VERSION = "v64";
+const CACHE_VERSION = "v65";
 const DEFAULT_TURNSTILE_HOSTNAMES = ["jpgo-japan-map.jl-dev3702.workers.dev"];
 const CF_WEB_ANALYTICS_SNIPPET = `<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "3373cf1a518d437b81f09ea6d693c697"}'></script><!-- End Cloudflare Web Analytics -->`;
 const MAX_BODY_BYTES = 20000;
@@ -59,6 +59,49 @@ function randomShortToken(len = 10) {
   let out = "";
   for (let i = 0; i < len; i++) out += alphabet[buf[i] % alphabet.length];
   return out;
+}
+
+const SHORT_CODE_ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz";
+function randomShortCode(len = 5) {
+  const buf = new Uint8Array(len);
+  crypto.getRandomValues(buf);
+  let out = "";
+  for (let i = 0; i < len; i++) out += SHORT_CODE_ALPHABET[buf[i] % SHORT_CODE_ALPHABET.length];
+  return out;
+}
+
+const ALLOWED_SHORT_QUERY_KEYS = new Set(["p2", "plan", "trip", "name", "title", "lang", "pref", "cat", "spot", "anime", "pass", "room"]);
+const REQUIRED_SHORT_QUERY_KEYS = ["p2", "plan", "trip", "room", "pref", "spot", "anime", "pass"];
+
+function sanitizeShareQuery(raw) {
+  let s = String(raw ?? "").trim();
+  if (!s) return "";
+  if (s.startsWith("?")) s = s.slice(1);
+  if (!s || s.length > 4096) return "";
+  if (/[\x00-\x1f\x7f<>]|javascript:/i.test(s)) return "";
+  let sp;
+  try {
+    sp = new URLSearchParams(s);
+  } catch {
+    return "";
+  }
+  const out = new URLSearchParams();
+  for (const [k, v] of sp.entries()) {
+    if (!ALLOWED_SHORT_QUERY_KEYS.has(k)) continue;
+    const cleanVal = String(v ?? "").slice(0, 3600);
+    if (cleanVal) out.set(k, cleanVal);
+  }
+  const hasRequired = REQUIRED_SHORT_QUERY_KEYS.some(k => out.has(k) && out.get(k));
+  if (!hasRequired) return "";
+  return out.toString();
+}
+
+function haversineKmWorker(lat1, lng1, lat2, lng2) {
+  const toR = Math.PI / 180;
+  const dLat = (lat2 - lat1) * toR;
+  const dLng = (lng2 - lng1) * toR;
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * toR) * Math.cos(lat2 * toR) * Math.sin(dLng / 2) ** 2;
+  return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
 function cleanPlainText(raw, minLen = 20, maxLen = 460) {
@@ -1073,6 +1116,292 @@ async function handlePlazaVote(src, env, _ctx, request) {
   else hit.reports = (Number(hit.reports) || 0) + 1;
   await env.JPGO_KV.put("plaza:index", JSON.stringify(list));
   return { ok: true, kvConfigured: true, id, likes: hit.likes, reports: hit.reports, hidden: hit.reports >= 3 };
+}
+
+// ============================================================
+// v65 KV Features: /s/xxxxx Short Links, Collab Rooms & Field Verification
+// ============================================================
+const VALID_ROOM_ID_RE = /^[A-Za-z0-9_-]{6,16}$/;
+const VALID_VERIFY_STATUS = new Set(["open_ok", "crowded", "cash_only", "great_vibe"]);
+
+function sanitizeRoomDays(rawDays) {
+  if (!Array.isArray(rawDays)) return [];
+  const valid = rawDays
+    .slice(0, 15)
+    .map(d => (Array.isArray(d) ? d.map(Number).filter(n => Number.isInteger(n) && n > 0).slice(0, 30) : []))
+    .filter(d => d.length > 0);
+  return valid;
+}
+
+async function allocateUniqueShortCode(env, len = 5) {
+  for (let i = 0; i < 5; i++) {
+    const code = randomShortCode(len);
+    const existing = await env.JPGO_KV.get(`s:${code}`);
+    if (!existing) return code;
+  }
+  return randomShortCode(len + 1);
+}
+
+async function handleShortLink(src, env, _ctx, request) {
+  if (src?.website_hp) return { ok: true, mode: "ignored", kvConfigured: Boolean(env?.JPGO_KV) };
+  const rl = await checkRateLimit(request, env, "short-link", 10, 40);
+  if (!rl.ok) {
+    return { ok: false, rateLimited: true, error: "Too many short links created, please try again later.", _status: 429 };
+  }
+  const ts = await verifyTurnstileIfConfigured(src?.turnstileToken, rl.ip, env, "short_link");
+  if (!ts.ok) return { ok: false, error: ts.error || "Verification failed", _status: 403 };
+
+  const safeQuery = sanitizeShareQuery(src?.query);
+  if (!safeQuery) return { ok: false, error: "Invalid share query", _status: 400 };
+  const origin = new URL(request.url).origin;
+
+  if (!env?.JPGO_KV || typeof env.JPGO_KV.put !== "function" || typeof env.JPGO_KV.get !== "function") {
+    return {
+      ok: true,
+      mode: "stateless",
+      kvConfigured: false,
+      fallbackUrl: `${origin}/?${safeQuery}`,
+    };
+  }
+
+  const code = await allocateUniqueShortCode(env, 5);
+  const title = sanitizeText(src?.title, 80);
+  await env.JPGO_KV.put(
+    `s:${code}`,
+    JSON.stringify({ q: safeQuery, title, createdAt: new Date().toISOString() }),
+    { expirationTtl: 15552000 }
+  );
+  return {
+    ok: true,
+    mode: "kv",
+    kvConfigured: true,
+    code,
+    shortUrl: `${origin}/s/${code}`,
+    targetQuery: safeQuery,
+  };
+}
+
+async function handleRoomCreate(src, env, _ctx, request) {
+  if (src?.website_hp) return { ok: true, mode: "ignored", kvConfigured: Boolean(env?.JPGO_KV) };
+  const rl = await checkRateLimit(request, env, "room-create", 5, 20);
+  if (!rl.ok) {
+    return { ok: false, rateLimited: true, error: "Too many rooms created, please try again later.", _status: 429 };
+  }
+  const ts = await verifyTurnstileIfConfigured(src?.turnstileToken, rl.ip, env, "room_create");
+  if (!ts.ok) return { ok: false, error: ts.error || "Verification failed", _status: 403 };
+
+  const validDays = sanitizeRoomDays(src?.days);
+  if (!validDays.length) return { ok: false, error: "Invalid itinerary days", _status: 400 };
+  const title = sanitizeText(src?.title, 60) || "JPGO 旅伴協作行程";
+  const host = sanitizeText(src?.host, 24) || "旅人";
+  const planQuery = sanitizeShareQuery(src?.planQuery);
+
+  if (!env?.JPGO_KV || typeof env.JPGO_KV.put !== "function" || typeof env.JPGO_KV.get !== "function") {
+    return { ok: true, mode: "stateless", kvConfigured: false, message: "JPGO_KV not bound yet" };
+  }
+
+  const id = randomShortToken(8);
+  const now = new Date().toISOString();
+  const room = {
+    id,
+    title,
+    host,
+    days: validDays,
+    planQuery,
+    revision: 1,
+    lastEditor: host,
+    votes: {},
+    comments: [],
+    createdAt: now,
+    updatedAt: now,
+  };
+  await env.JPGO_KV.put(`room:${id}`, JSON.stringify(room), { expirationTtl: 7776000 });
+
+  const shortCode = await allocateUniqueShortCode(env, 5);
+  await env.JPGO_KV.put(
+    `s:${shortCode}`,
+    JSON.stringify({ q: `room=${id}`, title, createdAt: now }),
+    { expirationTtl: 7776000 }
+  );
+  const origin = new URL(request.url).origin;
+  return {
+    ok: true,
+    mode: "kv",
+    kvConfigured: true,
+    room,
+    roomUrl: `${origin}/?room=${id}`,
+    shortCode,
+    shortUrl: `${origin}/s/${shortCode}`,
+  };
+}
+
+async function handleRoomAction(src, env, _ctx, request) {
+  if (src?.website_hp) return { ok: true, mode: "ignored", kvConfigured: Boolean(env?.JPGO_KV) };
+  const rl = await checkRateLimit(request, env, "room-action", 20, 80);
+  if (!rl.ok) {
+    return { ok: false, rateLimited: true, error: "Too many room actions, please try again later.", _status: 429 };
+  }
+  const ts = await verifyTurnstileIfConfigured(src?.turnstileToken, rl.ip, env, "room_action");
+  if (!ts.ok) return { ok: false, error: ts.error || "Verification failed", _status: 403 };
+
+  const roomId = String(src?.roomId || "").trim();
+  const action = String(src?.action || "").trim();
+  if (!VALID_ROOM_ID_RE.test(roomId) || !["vote_up", "vote_down", "comment", "sync_days"].includes(action)) {
+    return { ok: false, error: "Invalid room action request", _status: 400 };
+  }
+  if (!env?.JPGO_KV || typeof env.JPGO_KV.get !== "function" || typeof env.JPGO_KV.put !== "function") {
+    return { ok: false, kvConfigured: false, error: "JPGO_KV not configured yet", _status: 503 };
+  }
+  const rawRoom = await env.JPGO_KV.get(`room:${roomId}`);
+  if (!rawRoom) return { ok: false, error: "Room not found", _status: 404 };
+  let room;
+  try {
+    room = JSON.parse(rawRoom);
+  } catch {
+    return { ok: false, error: "Corrupted room record", _status: 500 };
+  }
+  const now = new Date().toISOString();
+  if (!room.votes || typeof room.votes !== "object") room.votes = {};
+  if (!Array.isArray(room.comments)) room.comments = [];
+
+  if (action === "vote_up" || action === "vote_down") {
+    const stopId = Number(src?.stopId);
+    if (!Number.isInteger(stopId) || stopId <= 0) {
+      return { ok: false, error: "Invalid stopId", _status: 400 };
+    }
+    const key = String(stopId);
+    const cur = room.votes[key] && typeof room.votes[key] === "object" ? room.votes[key] : { up: 0, down: 0 };
+    if (action === "vote_up") cur.up = (Number(cur.up) || 0) + 1;
+    else cur.down = (Number(cur.down) || 0) + 1;
+    room.votes[key] = { up: Number(cur.up) || 0, down: Number(cur.down) || 0 };
+  } else if (action === "comment") {
+    const text = sanitizeText(src?.text, 140);
+    if (!text) return { ok: false, error: "Empty comment", _status: 400 };
+    const author = sanitizeText(src?.author, 24) || "旅人";
+    const stopRaw = Number(src?.stopId);
+    const stopId = Number.isInteger(stopRaw) && stopRaw > 0 ? stopRaw : 0;
+    room.comments.push({
+      id: `c_${randomShortToken(6)}`,
+      stopId,
+      author,
+      text,
+      createdAt: now,
+    });
+    if (room.comments.length > 60) room.comments = room.comments.slice(-60);
+  } else if (action === "sync_days") {
+    const validDays = sanitizeRoomDays(src?.days);
+    if (!validDays.length) return { ok: false, error: "Invalid itinerary days", _status: 400 };
+    room.days = validDays;
+    const cleanQ = sanitizeShareQuery(src?.planQuery);
+    if (cleanQ) room.planQuery = cleanQ;
+    room.revision = (Number(room.revision) || 1) + 1;
+    room.lastEditor = sanitizeText(src?.author, 24) || "旅人";
+  }
+
+  room.updatedAt = now;
+  await env.JPGO_KV.put(`room:${roomId}`, JSON.stringify(room), { expirationTtl: 7776000 });
+  return { ok: true, kvConfigured: true, room };
+}
+
+async function handleVerifySpot(src, env, _ctx, request) {
+  if (src?.website_hp) return { ok: true, mode: "ignored", kvConfigured: Boolean(env?.JPGO_KV) };
+  const rl = await checkRateLimit(request, env, "verify-spot", 10, 40);
+  if (!rl.ok) {
+    return { ok: false, rateLimited: true, error: "Too many verifications, please try again later.", _status: 429 };
+  }
+  const ts = await verifyTurnstileIfConfigured(src?.turnstileToken, rl.ip, env, "verify_spot");
+  if (!ts.ok) return { ok: false, error: ts.error || "Verification failed", _status: 403 };
+
+  const kind = src?.kind === "plaza" ? "plaza" : "spot";
+  const status = VALID_VERIFY_STATUS.has(src?.status) ? src.status : "open_ok";
+  const note = sanitizeText(src?.note, 100);
+  const author = sanitizeText(src?.author, 24) || "旅人";
+
+  const inJp = (la, ln) => Number.isFinite(la) && Number.isFinite(ln) && la >= 20 && la <= 46 && ln >= 122 && ln <= 154;
+  const uLat = Number(src?.lat);
+  const uLng = Number(src?.lng);
+  const sLat = Number(src?.spotLat);
+  const sLng = Number(src?.spotLng);
+  const gps = Boolean(
+    src?.lat !== undefined && src?.lat !== null && src?.lat !== "" &&
+    src?.lng !== undefined && src?.lng !== null && src?.lng !== "" &&
+    src?.spotLat !== undefined && src?.spotLat !== null && src?.spotLat !== "" &&
+    src?.spotLng !== undefined && src?.spotLng !== null && src?.spotLng !== "" &&
+    inJp(uLat, uLng) && inJp(sLat, sLng) &&
+    haversineKmWorker(uLat, uLng, sLat, sLng) <= 0.5
+  );
+
+  if (!env?.JPGO_KV || typeof env.JPGO_KV.put !== "function" || typeof env.JPGO_KV.get !== "function") {
+    return { ok: true, mode: "stateless", kvConfigured: false, message: "JPGO_KV not bound yet" };
+  }
+
+  const now = new Date().toISOString();
+  if (kind === "plaza") {
+    const plazaId = sanitizeText(src?.targetId, 40);
+    if (!plazaId) return { ok: false, error: "Missing plaza itinerary id", _status: 400 };
+    const list = (await readPlazaIndex(env)) || [];
+    const hit = list.find(x => x && x.id === plazaId);
+    if (!hit) return { ok: false, error: "Itinerary not found", _status: 404 };
+    hit.verifiedCount = (Number(hit.verifiedCount) || 0) + 1;
+    hit.lastVerifiedAt = now;
+    await env.JPGO_KV.put("plaza:index", JSON.stringify(list));
+    return {
+      ok: true,
+      mode: "kv",
+      kvConfigured: true,
+      kind: "plaza",
+      targetId: plazaId,
+      verifiedCount: hit.verifiedCount,
+      lastVerifiedAt: now,
+    };
+  }
+
+  const placeId = Number(src?.targetId);
+  if (!Number.isInteger(placeId) || placeId <= 0) {
+    return { ok: false, error: "Invalid placeId", _status: 400 };
+  }
+  const detailKey = `verify:spot:${placeId}`;
+  let prev = null;
+  try {
+    const rawPrev = await env.JPGO_KV.get(detailKey);
+    prev = rawPrev ? JSON.parse(rawPrev) : null;
+  } catch {
+    prev = null;
+  }
+  const prevNotes = Array.isArray(prev?.recentNotes) ? prev.recentNotes : [];
+  const detail = {
+    count: (Number(prev?.count) || 0) + 1,
+    gpsCount: (Number(prev?.gpsCount) || 0) + (gps ? 1 : 0),
+    lastVerifiedAt: now,
+    lastStatus: status,
+    recentNotes: [{ status, note, by: author, gps, at: now }, ...prevNotes].slice(0, 5),
+  };
+  await env.JPGO_KV.put(detailKey, JSON.stringify(detail), { expirationTtl: 31536000 });
+
+  let summary = {};
+  try {
+    const rawSum = await env.JPGO_KV.get("verify:summary");
+    const parsed = rawSum ? JSON.parse(rawSum) : null;
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) summary = parsed;
+  } catch {
+    summary = {};
+  }
+  summary[String(placeId)] = { c: detail.count, g: detail.gpsCount, s: status, t: now };
+  const entries = Object.entries(summary);
+  if (entries.length > 2000) {
+    entries.sort((a, b) => String(b[1]?.t || "").localeCompare(String(a[1]?.t || "")));
+    summary = Object.fromEntries(entries.slice(0, 2000));
+  }
+  await env.JPGO_KV.put("verify:summary", JSON.stringify(summary));
+
+  return {
+    ok: true,
+    mode: "kv",
+    kvConfigured: true,
+    kind: "spot",
+    targetId: placeId,
+    detail,
+  };
 }
 
 // ============================================================
@@ -2214,6 +2543,10 @@ const POST_ROUTES = {
   "/api/translate-menu": handleTranslateMenu,
   "/api/parse-booking": handleParseBooking,
   "/api/edit-plan": handleEditPlan,
+  "/api/short-link": handleShortLink,
+  "/api/room": handleRoomCreate,
+  "/api/room/action": handleRoomAction,
+  "/api/verify-spot": handleVerifySpot,
 };
 
 export default {
@@ -2234,6 +2567,53 @@ export default {
         .filter(x => !daysFilter || Number(x.dayCount) === daysFilter)
         .slice(0, 60);
       return jsonResponse({ ok: true, kvConfigured: true, items }, 200, { "Cache-Control": "public, max-age=60" });
+    }
+
+    if (url.pathname === "/api/room" && request.method === "GET") {
+      const roomId = String(url.searchParams.get("id") || "").trim();
+      if (!VALID_ROOM_ID_RE.test(roomId)) {
+        return jsonResponse({ ok: false, error: "Invalid room id" }, 400, { "Cache-Control": "no-store" });
+      }
+      if (!env?.JPGO_KV || typeof env.JPGO_KV.get !== "function") {
+        return jsonResponse({ ok: false, kvConfigured: false, error: "JPGO_KV not configured yet" }, 503, { "Cache-Control": "no-store" });
+      }
+      const rawRoom = await env.JPGO_KV.get(`room:${roomId}`);
+      if (!rawRoom) return jsonResponse({ ok: false, error: "Room not found" }, 404, { "Cache-Control": "no-store" });
+      try {
+        return jsonResponse({ ok: true, kvConfigured: true, room: JSON.parse(rawRoom) }, 200, { "Cache-Control": "no-store" });
+      } catch {
+        return jsonResponse({ ok: false, error: "Corrupted room record" }, 500, { "Cache-Control": "no-store" });
+      }
+    }
+
+    if (url.pathname === "/api/verify-spot" && request.method === "GET") {
+      if (!env?.JPGO_KV || typeof env.JPGO_KV.get !== "function") {
+        return jsonResponse({ ok: true, kvConfigured: false, summary: {}, detail: null }, 200, { "Cache-Control": "no-store" });
+      }
+      const idRaw = url.searchParams.get("id");
+      if (idRaw !== null && idRaw !== "") {
+        const placeId = Number(idRaw);
+        if (!Number.isInteger(placeId) || placeId <= 0) {
+          return jsonResponse({ ok: false, error: "Invalid placeId" }, 400, { "Cache-Control": "no-store" });
+        }
+        let detail = null;
+        try {
+          const raw = await env.JPGO_KV.get(`verify:spot:${placeId}`);
+          detail = raw ? JSON.parse(raw) : null;
+        } catch {
+          detail = null;
+        }
+        return jsonResponse({ ok: true, kvConfigured: true, detail }, 200, { "Cache-Control": "no-store" });
+      }
+      let summary = {};
+      try {
+        const rawSum = await env.JPGO_KV.get("verify:summary");
+        const parsed = rawSum ? JSON.parse(rawSum) : null;
+        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) summary = parsed;
+      } catch {
+        summary = {};
+      }
+      return jsonResponse({ ok: true, kvConfigured: true, summary }, 200, { "Cache-Control": "public, max-age=60" });
     }
 
     if (handler) {
@@ -2287,6 +2667,31 @@ export default {
         status: 200,
         headers: {
           "Content-Type": "text/calendar; charset=utf-8",
+          "Cache-Control": "public, max-age=300",
+        },
+      });
+    }
+
+    // v65 5-char ultra-short share URL redirect (/s/xxxxx)
+    const shortMatch = /^\/s\/([2-9A-HJ-NP-Za-km-np-z]{5,12})$/.exec(url.pathname);
+    if (shortMatch && (request.method === "GET" || request.method === "HEAD")) {
+      if (!env?.JPGO_KV || typeof env.JPGO_KV.get !== "function") {
+        return jsonResponse({ ok: false, kvConfigured: false, error: "Short links KV not configured yet" }, 503);
+      }
+      const raw = await env.JPGO_KV.get(`s:${shortMatch[1]}`);
+      if (!raw) return new Response("Short link not found", { status: 404 });
+      let safeQ = "";
+      try {
+        const parsed = JSON.parse(raw);
+        safeQ = sanitizeShareQuery(parsed?.q);
+      } catch {
+        safeQ = "";
+      }
+      if (!safeQ) return new Response("Short link not found", { status: 404 });
+      return new Response(null, {
+        status: 302,
+        headers: {
+          Location: `${url.origin}/?${safeQ}`,
           "Cache-Control": "public, max-age=300",
         },
       });

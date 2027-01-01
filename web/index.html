@@ -320,7 +320,31 @@
       font-weight: 600;
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 4px 14px color-mix(in srgb, var(--accent) 30%, transparent);
     }
-    [data-theme="dark"] .btn-primary { color: #082f49; }
+    [data-theme="dark"] .btn-primary {
+      background: linear-gradient(180deg, #0277b5, #0369a1);
+      color: #ffffff;
+      border-color: rgba(125, 211, 252, 0.45);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 4px 14px rgba(2, 132, 199, 0.35);
+    }
+    [data-theme="dark"] .btn-primary:hover {
+      background: linear-gradient(180deg, #0284c7, #0369a1);
+      color: #ffffff;
+    }
+    [data-theme="dark"][data-speed-mode="olive"] .btn-primary {
+      background: linear-gradient(180deg, #5c6e2f, #445222);
+      color: #f7fae8;
+      border-color: rgba(163, 184, 92, 0.5);
+    }
+    [data-theme="dark"][data-speed-mode="on"] .btn-primary {
+      background: linear-gradient(180deg, #ea580c, #c2410c);
+      color: #ffffff;
+      border-color: rgba(251, 146, 60, 0.5);
+    }
+    [data-theme="dark"][data-speed-mode="crimson"] .btn-primary {
+      background: linear-gradient(180deg, #e11d48, #be123c);
+      color: #ffffff;
+      border-color: rgba(251, 113, 133, 0.5);
+    }
     .btn-primary:hover { opacity: 0.94; background: var(--accent); }
 
     .mini-btn {
@@ -4785,6 +4809,103 @@
     }
     [data-theme="dark"] .airport-express-badge { color: #7dd3fc; }
     .airport-express-line { word-break: break-word; }
+
+    /* v65 KV Short Links, Collab Room & Field-Walked Gold Shield */
+    .jpgo-gold-shield {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 800;
+      line-height: 1.25;
+      color: #78350f;
+      background: linear-gradient(135deg, #fef08a 0%, #f59e0b 55%, #fcd34d 100%);
+      border: 1px solid #d97706;
+      box-shadow: 0 1px 4px rgba(217, 119, 6, 0.28);
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+    .jpgo-gold-shield.is-compact {
+      padding: 1px 5px;
+      font-size: 9.5px;
+      margin-left: 4px;
+    }
+    [data-theme="dark"] .jpgo-gold-shield {
+      color: #fef3c7;
+      background: linear-gradient(135deg, #78350f 0%, #b45309 60%, #92400e 100%);
+      border-color: #f59e0b;
+      box-shadow: 0 1px 5px rgba(245, 158, 11, 0.32);
+    }
+    .jpgo-collab-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 8px 11px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.14), rgba(124, 58, 237, 0.10));
+      border: 1px solid var(--accent);
+      font-size: 12px;
+      color: var(--text);
+    }
+    .jpgo-collab-banner-info { min-width: 0; flex: 1; }
+    .collab-stop-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-solid);
+      font-size: 12px;
+    }
+    .collab-vote-btn { padding: 2px 6px; font-size: 11px; }
+    .collab-net-pill {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--chip-bg);
+      color: var(--muted);
+    }
+    .collab-net-pill.is-pos { background: var(--ok-soft); color: var(--ok); }
+    .collab-net-pill.is-neg { background: rgba(225, 29, 72, 0.16); color: #e11d48; }
+    .collab-comment-item {
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .verify-status-chips {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .short-url-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--accent);
+      background: var(--accent-soft);
+      text-align: center;
+    }
+    .short-url-val {
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--accent);
+      word-break: break-all;
+      letter-spacing: 0.01em;
+    }
   </style>
 </head>
 <body>
@@ -5195,6 +5316,8 @@
               <button class="btn" id="btnPlanTemplates" type="button" data-i18n="btnTemplates">📚 達人模板</button>
               <button class="btn" id="btnPlanImport" type="button" data-i18n="btnImportTools">📥 匯入CSV/IG</button>
               <button class="btn" id="btnSharePlan" type="button" data-i18n="btnSharePlan">🔗 分享規劃</button>
+              <button class="btn" id="btnShortLink" type="button" data-i18n="btnShortLink">⚡ 5碼短網址</button>
+              <button class="btn" id="btnOpenCollabRoom" type="button" data-i18n="btnOpenCollabRoom">🗳️ 旅伴投票共編</button>
               <button class="btn" id="btnSharePlanLine" type="button" data-i18n="btnSharePlanLine">💬 LINE 分享</button>
               <button class="btn active" id="btnPlanOsrmToggle" type="button" data-i18n="btnPlanOsrmOn">🛣️ 街道線：開</button>
               <button class="btn" id="btnPlanMapOnly" type="button" data-i18n="btnPlanMapOnly">🗺️ 僅看路線點</button>
@@ -5210,7 +5333,7 @@
                 <button class="mini-btn" id="btnQuickLiveHud" type="button" data-i18n="btnOpenLiveHud">🚨 現場模式</button>
               </div>
               <button class="toolbox-drawer-toggle" id="btnToolboxToggle" type="button" aria-expanded="false" aria-controls="planToolboxDrawer">
-                <span data-i18n="toolboxToggleLabel">🧰 更多旅行百寶箱（22 工具）</span>
+                <span data-i18n="toolboxToggleLabel">🧰 更多旅行百寶箱（24 工具）</span>
                 <span id="toolboxArrow" aria-hidden="true">▾</span>
               </button>
               <div class="plan-toolbox-drawer" id="planToolboxDrawer">
@@ -5219,6 +5342,7 @@
                   <div class="toolbox-stage-title" data-i18n="toolboxStagePre">🗓️ 行前規劃與整備</div>
                   <div class="toolbox-stage-grid">
                     <button class="toolbox-tile" type="button" onclick="window.JpgoHealth?.openModal?.()" data-i18n="btnOpenHealthCheck" data-tool-q="健檢 健检 健康 檢查 衝突 公休 地雷 health check diagnostic doctor 診断 診斷 衝突 점검 진단">🩺 行程健檢</button>
+                    <button class="toolbox-tile" id="btnToolboxCollabRoom" type="button" data-i18n="btnOpenCollabRoom" data-tool-q="投票 共編 共编 協作 协作 旅伴 群組 留言 room collab vote coedit 共同編集 投票 留言 공동편집 투표">🗳️ 旅伴投票共編</button>
                     <button class="toolbox-tile" id="btnOpenBookingParser" type="button" data-i18n="btnOpenBookingParser" data-tool-q="確認信 确认信 機票 机票 訂房 订房 航班 解析 pnr agoda booking confirmation flight hotel parse 予約 航空券 ホテル 解析 예약 항공 숙소">📩 解析確認信</button>
                     <button class="toolbox-tile" id="btnOpenChatEdit" type="button" data-i18n="btnOpenChatEdit" data-tool-q="對話 对话 修改 一句話 一句话 調整 调整 改行程 換室內 ai chat edit diff undo modify 変更 編集 수정 편집">🪄 對話改行程</button>
                     <button class="toolbox-tile" id="btnOpenStopNotes" type="button" data-i18n="btnOpenStopNotes" data-tool-q="筆記 笔记 必點 必点 必買 預約編號 预约编号 訂位代號 memo note must order reservation ref メモ 予約番号 메모 예약번호">📝 每站筆記</button>
@@ -5249,6 +5373,7 @@
                     <button class="toolbox-tile" id="btnOpenPhotoExif" type="button" data-i18n="btnOpenPhotoExif" data-tool-q="照片 相片 足跡 exif gps 回憶 回忆 photo gallery memory 写真 思い出 사진 추억">📷 照片對行程</button>
                     <button class="toolbox-tile" id="btnOpenRouteReplay" type="button" data-i18n="btnOpenRouteReplay" data-tool-q="回放 動畫 动画 影片 視頻 短影音 relive video replay route animation webm 動画 再生 リプレイ 영상 리플레이">🎬 路線回放</button>
                     <button class="toolbox-tile" id="btnOpenEmbedGen" type="button" data-i18n="btnOpenEmbedGen" data-tool-q="嵌入 部落格 kol iframe 語法 embed widget blog code 埋め込み 퍼가기 임베드">🧩 嵌入碼</button>
+                    <button class="toolbox-tile" id="btnToolboxShortLink" type="button" data-i18n="btnShortLink" data-tool-q="短網址 短网址 分享 連結 5碼 5码 short link url share 短縮リンク 단축링크">⚡ 5碼短網址</button>
                     <button class="toolbox-tile" id="btnOpenPlaza" type="button" data-i18n="btnOpenPlaza" data-tool-q="廣場 广场 公開 公开 社群 分享 範本 plaza community public share 広場 公開 광장 공개">🌍 行程廣場</button>
                   </div>
                 </div>
@@ -5282,6 +5407,7 @@
 
           <div class="jpgo-season-banner" id="planSeasonHolidayBanner" style="display:none;"></div>
           <div class="plan-concept-card" id="planConceptCard" style="display:none;"></div>
+          <div class="jpgo-collab-banner" id="planCollabBanner" style="display:none;"></div>
           <div class="plan-pass-banner" id="planPassBanner" style="display:none;"></div>
           <div id="planTodayBanner" style="display:none;"></div>
           <div class="install-nudge-bar" id="jpgoInstallNudge" style="display:none;"></div>
@@ -5424,25 +5550,26 @@
   <script src="./vendor/leaflet/leaflet.js"></script>
   <script src="./vendor/markercluster/leaflet.markercluster.js"></script>
   <script src="./vendor/leaflet-heat/leaflet-heat.js"></script>
-  <script src="./places_data.js?v=64"></script>
-  <script src="./pilgrimage_data.js?v=64"></script>
-  <script src="./features/subway_corridor.js?v=64"></script>
-  <script src="./features/vrptw_solver.js?v=64"></script>
-  <script src="./features/trip_doctor.js?v=64"></script>
-  <script src="./features/today_shop_tools.js?v=64"></script>
-  <script src="./features/wallet_drive_tools.js?v=64"></script>
-  <script src="./features/ai_booking_editor.js?v=64"></script>
-  <script src="./features/stop_notes_transit.js?v=64"></script>
-  <script src="./features/osm_hours_pass_roi.js?v=64"></script>
-  <script src="./features/live_hud_and_extras.js?v=64"></script>
-  <script src="./features/season_astro_dice.js?v=64"></script>
-  <script src="./features/flight_hp_multiday.js?v=64"></script>
-  <script src="./features/import_templates.js?v=64"></script>
-  <script src="./features/weather_quake_safety.js?v=64"></script>
-  <script src="./features/group_diet_access.js?v=64"></script>
-  <script src="./features/embed_integrations.js?v=64"></script>
+  <script src="./places_data.js?v=65"></script>
+  <script src="./pilgrimage_data.js?v=65"></script>
+  <script src="./features/subway_corridor.js?v=65"></script>
+  <script src="./features/vrptw_solver.js?v=65"></script>
+  <script src="./features/trip_doctor.js?v=65"></script>
+  <script src="./features/today_shop_tools.js?v=65"></script>
+  <script src="./features/wallet_drive_tools.js?v=65"></script>
+  <script src="./features/ai_booking_editor.js?v=65"></script>
+  <script src="./features/stop_notes_transit.js?v=65"></script>
+  <script src="./features/kv_collab_verify.js?v=65"></script>
+  <script src="./features/osm_hours_pass_roi.js?v=65"></script>
+  <script src="./features/live_hud_and_extras.js?v=65"></script>
+  <script src="./features/season_astro_dice.js?v=65"></script>
+  <script src="./features/flight_hp_multiday.js?v=65"></script>
+  <script src="./features/import_templates.js?v=65"></script>
+  <script src="./features/weather_quake_safety.js?v=65"></script>
+  <script src="./features/group_diet_access.js?v=65"></script>
+  <script src="./features/embed_integrations.js?v=65"></script>
   <script>
-    const APP_VERSION_NUM = 64;
+    const APP_VERSION_NUM = 65;
     const APP_VERSION_TAG = `v${APP_VERSION_NUM}`;
     const LAZY_FEATURE_FILES = [
       "jp_pref_svg.js",
@@ -5534,7 +5661,8 @@
     // 📝 版本更新日誌（精簡紀錄 v1 ~ 最新版，每次更新新增一行即可）
     // ============================================================
     const CHANGELOG_ITEMS = [
-      { v: "v64", zh: "🏗️ 完成 5 項免費基礎設施正式整合與上線（安全・統計・同步一次到位）：① 📊 **Cloudflare Web Analytics 零 Cookie 匿名流量統計**（首頁與 288 頁 SSR SEO 攻略頁全覆蓋）；② 🔎 **Google Search Console 網站驗證標籤**已寫入首頁 `<head>`；③ 💾 **Cloudflare KV `JPGO_KV` 永久同步進 `wrangler.jsonc`**（正式解鎖 `webcal://` 動態日曆訂閱與旅人公開行程廣場）；④ 🐞 **GitHub Issue 自動建單**（`GITHUB_REPORT_TOKEN` 已於線上啟用，景點投稿與回報免手動貼文）；⑤ 🛡️ **Cloudflare Turnstile 防機器人驗證**（按需動態載入於「投稿私房景點」與「公開行程廣場」，單次 token 送出後自動重設，後端嚴格校驗 `action` 與正式網域 `hostname`）！", en: "🏗️ v64 Full Integration of 5 Free Infrastructure Services (Security, Analytics & Sync): (1) 📊 **Cloudflare Web Analytics** cookieless privacy-first traffic stats on both the main app and all 288 SSR SEO guide pages; (2) 🔎 **Google Search Console verification `<meta>`** embedded in homepage `<head>`; (3) 💾 **`JPGO_KV` permanently committed to `wrangler.jsonc`** (unlocking `webcal://` live calendar subscriptions and the public Itinerary Plaza); (4) 🐞 **Automated GitHub Issue creation** via `GITHUB_REPORT_TOKEN` for spot submissions & reports; (5) 🛡️ **Cloudflare Turnstile bot protection** lazy-loaded on Spot Submission & Itinerary Plaza modals with single-use token reset and strict backend `action` + `hostname` verification!", ja: "🏗️ v64 無料インフラ 5 項目を正式統合・本番反映：① 📊 **Cloudflare Web Analytics**（Cookie 不要の匿名アクセス解析をトップページと 288 ページの SSR SEO 攻略ページへ導入）；② 🔎 **Google Search Console 認証メタタグ**を `<head>` に配置；③ 💾 **`JPGO_KV` を `wrangler.jsonc` に正式反映**（`webcal://` 動的カレンダー購読と公開プラン広場を有効化）；④ 🐞 **GitHub Issue 自動起票**（`GITHUB_REPORT_TOKEN` 本番連携済み）；⑤ 🛡️ **Cloudflare Turnstile Bot 対策**（スポット投稿・公開プラン広場モーダルでのみ遅延読込、ワンタイム token 自動リセットとバックエンドでの `action`・`hostname` 厳密検証）！", ko: "🏗️ v64 무료 인프라 5종 정식 통합 및 배포 완료: ① 📊 **Cloudflare Web Analytics** 무쿠키 익명 트래픽 통계(메인 및 288개 SSR SEO 가이드 페이지 적용); ② 🔎 **Google Search Console 인증 `<meta>` 태그**를 `<head>`에 반영; ③ 💾 **`JPGO_KV`를 `wrangler.jsonc`에 영구 반영**(`webcal://` 실시간 캘린더 구독 및 공개 일정 광장 활성화); ④ 🐞 **GitHub Issue 자동 생성**(`GITHUB_REPORT_TOKEN` 운영 연동 완료); ⑤ 🛡️ **Cloudflare Turnstile 봇 방지 검증**(명소 제보·공개 일정 광장 모달에서만 지연 로드, 1회용 token 자동 초기화 및 서버 `action`·`hostname` 엄격 검증)!", "zh-CN": "🏗️ 完成 5 项免费基础设施正式整合与上线（安全・统计・同步一次到位）：① 📊 **Cloudflare Web Analytics 零 Cookie 匿名流量统计**（首页与 288 页 SSR SEO 攻略页全覆盖）；② 🔎 **Google Search Console 网站验证标签**已写入首页 `<head>`；③ 💾 **Cloudflare KV `JPGO_KV` 永久同步进 `wrangler.jsonc`**（正式解锁 `webcal://` 动态日历订阅与旅人公开行程广场）；④ 🐞 **GitHub Issue 自动建单**（`GITHUB_REPORT_TOKEN` 已在线上启用，景点投稿与回报免手动贴文）；⑤ 🛡️ **Cloudflare Turnstile 防机器人验证**（按需动态加载于「投稿私房景点」与「公开行程广场」，单次 token 送出后自动重设，后端严格校验 `action` 与正式网域 `hostname`）！" },
+      { v: "v65", zh: "🚀 解鎖 `JPGO_KV` 三大雲端協作神器＋ 2 項 UI 打磨修復（旅行百寶箱擴充至 **24** 項工具）：① ⚡ **5 碼超短分享網址（`/s/xxxxx`）**（`POST /api/short-link` + `GET /s/:code` 302 轉址，180 天有效，嚴格白名單過濾 query 並保留離線 `?p2=` 備援）；② 🗳️ **免登入旅伴投票共編室**（建立 90 天雲端房間＋5 碼邀請短網址，支援每站 `👍/👎` 投票、留言討論、一鍵推送／套用最新路線並附版本號追蹤）；③ 🛡️ **「實地走過驗證」金盾徽章**（支援景點與公開廣場行程回報，後端嚴格驗證日本境內 500m GPS 距離才升級金星 `🛡️✨`，全部寫入端點皆整合 Cloudflare Turnstile 與限流）；④ 🎨 **修復深色模式 `.btn-primary` 對比度**（白字深藍／深綠／深橙／深紅清晰可讀）；⑤ 🚗 **修復非沖繩縣市切換自駕時誤顯示沖繩文案的問題**（自動依實際縣市與區域產生對應自駕與 ETC 摘要）！", en: "🚀 v65 Unlocking 3 `JPGO_KV` Cloud Collaboration Features + 2 UI Polish Fixes (Toolbox expanded to **24** tools): (1) ⚡ **5-Char Ultra-Short Share Links (`/s/xxxxx`)** (`POST /api/short-link` + `GET /s/:code` 302 redirect, 180-day TTL, strict query allowlist & offline `?p2=` fallback); (2) 🗳️ **Zero-Login Companion Voting & Co-Editing Room** (90-day room + 5-char invite URL, per-stop `👍/👎` voting, comment feed & push/pull itinerary sync with revision tracking); (3) 🛡️ **Field-Walked Gold Shield Badge** (spot & plaza verification with server-side 500m Japan GPS check for `🛡️✨` star shield, all writes protected by Turnstile & rate limits); (4) 🎨 **Dark-mode `.btn-primary` contrast fix** (crisp white text on rich dark accent gradients); (5) 🚗 **Fixed non-Okinawa self-drive banner showing Okinawa copy** (now generates accurate local prefecture/region ETC summaries)!", ja: "🚀 v65 `JPGO_KV` 活用のクラウド協働 3 機能＋UI 改善 2 件（ツール箱 **24** 機能へ拡張）：① ⚡ **5 文字超短縮共有リンク（`/s/xxxxx`）**（`POST /api/short-link`・`GET /s/:code` 302 リダイレクト、180日有効・query ホワイトリスト＆オフライン `?p2=` 備援）；② 🗳️ **ログイン不要の同行者投票・共同編集ルーム**（90日有効ルーム＋5文字招待リンク、スポット別 `👍/👎` 投票・コメント・旅程の送受信同期）；③ 🛡️ **「現地確認済み」ゴールドシールドバッジ**（スポット／広場プラン検証対応、サーバー側 500m GPS 判定で `🛡️✨` に昇格、全書込は Turnstile＆レート制限保護）；④ 🎨 **ダークモード `.btn-primary` コントラスト修正**；⑤ 🚗 **沖縄以外の都道府県で車モード時に沖縄文言が表示される不具合を修正**！", ko: "🚀 v65 `JPGO_KV` 클라우드 협업 3종 + UI 개선 2건(도구함 **24개**로 확장): ① ⚡ **5자리 초단축 공유 링크(`/s/xxxxx`)**(`POST /api/short-link`·`GET /s/:code` 302 리다이렉트, 180일 유효·오프라인 `?p2=` 폴백); ② 🗳️ **무로그인 동행 투표·공동 편집방**(90일 유효·5자리 초대 URL, 장소별 `👍/👎` 투표·댓글·일정 동기화); ③ 🛡️ **현장 방문 인증 골드 실드 배지**(명소/광장 인증, 서버측 500m GPS 판정 시 `🛡️✨` 승격, 모든 쓰기 Turnstile·속도 제한 보호); ④ 🎨 **다크모드 `.btn-primary` 대비 수정**; ⑤ 🚗 **오키나와 외 지역 자가용 전환 시 오키나와 문구 노출 버그 수정**!", "zh-CN": "🚀 解锁 `JPGO_KV` 三大云端协作神器＋ 2 项 UI 打磨修复（旅行百宝箱扩充至 **24** 项工具）：① ⚡ **5 码超短分享网址（`/s/xxxxx`）**（`POST /api/short-link` + `GET /s/:code` 302 跳转，180 天有效，严格白名单过滤 query 并保留离线 `?p2=` 备用）；② 🗳️ **免登录旅伴投票共编室**（建立 90 天云端房间＋5 码邀请短网址，支持每站 `👍/👎` 投票、留言讨论、一键推送／套用最新路线并附版本号追踪）；③ 🛡️ **「实地走过验证」金盾徽章**（支持景点与公开广场行程回报，后端严格验证日本境内 500m GPS 距离才升级金星 `🛡️✨`，全部写入端点均整合 Cloudflare Turnstile 与限流）；④ 🎨 **修复深色模式 `.btn-primary` 对比度**（白字深蓝／深绿／深橙／深红清晰可读）；⑤ 🚗 **修复非冲绳县市切换自驾时误显示冲绳文案的问题**（自动依实际县市与区域生成对应自驾与 ETC 摘要）！" },
+      { v: "v64", zh: "🏗️ 完成 5 項免費基礎設施正式整合與上線（安全・統計・同步一次到位）：① 📊 **Cloudflare Web Analytics 零 Cookie 匿名流量統計**（首頁與 288 頁 SSR SEO 攻略頁全覆蓋）；② 🔎 **Google Search Console 網站驗證標籤**已寫入首頁 `<head>`；③ 💾 **Cloudflare KV `JPGO_KV` 永久同步進 `wrangler.jsonc`**（正式解鎖 `webcal://` 動態日曆訂閱與旅人公開行程廣場）；④ 🐞 **GitHub Issue 自動建單**（`GITHUB_REPORT_TOKEN` 已於線上啟用，景點投稿與回報免手動貼文）；⑤ 🛡️ **Cloudflare Turnstile 防機器人驗證**（按需動態載入於「投稿私房景點」與「公開行程廣場」，單次 token 送出後自動重設，後端嚴格校驗 `action` 與正式網域 `hostname`）！", en: "🏗️ v64 Full Integration of 5 Free Infrastructure Services (Security, Analytics & Sync): (1) 📊 **Cloudflare Web Analytics** cookieless privacy-first traffic stats on both the main app and all 288 SSR SEO guide pages; (2) 🔎 **Google Search Console verification `<meta>`** embedded in homepage `<head>`; (3) 💾 **`JPGO_KV` permanently committed to `wrangler.jsonc`** (unlocking `webcal://` live calendar subscriptions and the public Itinerary Plaza); (4) 🐞 **Automated GitHub Issue creation** via `GITHUB_REPORT_TOKEN` for spot submissions & reports; (5) 🛡️ **Cloudflare Turnstile bot protection** lazy-loaded on Spot Submission & Itinerary Plaza modals with single-use token reset and strict backend `action` + `hostname` verification!", ja: "🏗️ v64 無料インフラ 5 項目を正式統合・本番反映：① 📊 **Cloudflare Web Analytics**（Cookie 不要の匿名アクセス解析をトップページと 288 ページの SSR SEO 攻略ページへ導入）；② 🔎 **Google Search Console 認証メタタグ**を `<head>` に配置；③ 💾 **`JPGO_KV` を `wrangler.jsonc` に正式反映**（`webcal://` 動的カレンダー購読と公開プラン広場を有効化）；④ 🐞 **GitHub Issue 自動起票**（`GITHUB_REPORT_TOKEN` 本番連携済み）；⑤ 🛡️ **Cloudflare Turnstile Bot 対策**（スポット投稿・公開プラン広場モーダルでのみ遅延読込、ワンタイム token 自動リセットとバックエンドでの `action`・`hostname` 厳密検証）！", ko: "🏗️ v64 무료 인프라 5종 정식 통합 및 배포 완료: ① 📊 **Cloudflare Web Analytics** 무쿠키 익명 트래픽 통계(메인 및 288개 SSR SEO 가이드 페이지 적용); ② 🔎 **Google Search Console 인증 `<meta>` 태그**를 `<head>`에 반영; ③ 💾 **`JPGO_KV`를 `wrangler.jsonc`에 영구 반영**(`webcal://` 실시간 캘린더 구독 및 공개 일정 광장 활성화); ④ 🐞 **GitHub Issue 자동 생성**(`GITHUB_REPORT_TOKEN` 운영 연동 완료); ⑤ 🛡️ **Cloudflare Turnstile 봇 방지 검증**(명소 제보·공개 일정 광장 모달에서만 지연 로드, 1회용 token 자동 초기화 및 서버 `action`·`hostname` 엄격 검증)!", "zh-CN": "🏗️ 完成 5 项免费基础设施正式整合与上线（安全・统计・同步一次到位）：① 📊 **Cloudflare Web Analytics 零 Cookie 匿名流量统计**（首页与 288 页 SSR SEO 攻略页全覆盖）；② 🔎 **Google Search Console 网站验证标签**已写入首页 `<head>`；③ 💾 **Cloudflare KV `JPGO_KV` 永久同步进 `wrangler.jsonc`**（正式解锁 `webcal://` 动态日历订阅与旅人公开行程广场）；④ 🐞 **GitHub Issue 自動建单**（`GITHUB_REPORT_TOKEN` 已在线上启用，景点投稿与回报免手动贴文）；⑤ 🛡️ **Cloudflare Turnstile 防机器人验证**（按需动态加载于「投稿私房景点」与「公开行程广场」，单次 token 送出后自动重设，后端严格校验 `action` 与正式网域 `hostname`）！" },
       { v: "v63", zh: "📝 全新「環節 3」行中細節與轉乘神器全面上線（旅行百寶箱擴充至 **22** 項工具，純前端零成本）：① 📝 **每站個人筆記／必點清單／預約編號跨全域同步**（儲存後自動寫入草稿、`.ics` 日曆、單站 Google 日曆、A4 列印／單檔離線 HTML 手冊、蘋果記事本與 `?p2=` 壓縮分享連結，預約代號並可一鍵同步存入 `v61` 離線票券保險箱）；② 🍽️ **餐飲訂位直連＋日文訂位範本產生器**：餐飲站自動附 **Tabelog／TableCheck／HotPepper** 官方搜尋入口，內建 IG／Email・飯店代訂・現場候位三情境日文範本與 7 項禁忌／過敏標籤（一鍵複製）；③ 🚃 **出發時刻連動 Yahoo!乗換案内／Google Maps 大眾運輸交接**（套票／大眾運輸模式專屬，與自駕嚴格隔離；自動對齊最近日文站名與真實機場站名並帶入 JST 出發時刻）；④ 🚇 **東京／大阪平日尖峰時段擁擠提醒＋機場特急比較卡**（自動偵測 `07:30–09:30`／`17:30–19:30` 滿員電車並於成田 `NRT` 比較 **Skyliner vs N'EX**、關西 `KIX` 比較 **HARUKA vs Rapi:t** 並依套票與首站座標標註推薦）！", en: "📝 v63 Wave 3 Stop Notes, Dining Templates & Timed Transit Upgrades (Toolbox expanded to **22** tools, 100% client-side zero cost): (1) 📝 **Per-stop notes / must-order / reservation ref sync** across local draft, `.ics`, Google Calendar, A4/offline HTML booklet, Apple Notes & compact `?p2=` share links (plus 1-tap send to the `v61` Offline Ticket Vault); (2) 🍽️ **Dining reservation links & Japanese template generator**: official **Tabelog / TableCheck / HotPepper** search links on food stops + 3-scenario polite Japanese templates (IG/Email, hotel concierge, walk-in) with 7 allergy/seating tags; (3) 🚃 **Departure-time-aware Yahoo! Transit & Google Maps handoff** (transit/pass mode only, isolated from self-drive; resolves real JP station/airport names & JST Unix timestamps); (4) 🚇 **Tokyo/Osaka weekday rush-hour warnings & Airport Express comparison cards** (`NRT`: **Skyliner vs N'EX**, `KIX`: **HARUKA vs Rapi:t** with smart pass/location recommendation)!", ja: "📝 v63 第3弾 現地メモ・予約テンプレ・時刻連動乗換機能（ツール箱 **22** 機能へ拡張・完全無料）：① 📝 **スポット別メモ／必食リスト／予約番号の完全同期**（下書き・`.ics`・Google カレンダー・A4／オフラインHTML・Appleメモ・`?p2=` 共有URLへ自動反映、`v61` チケット金庫へもワンタップ転送）；② 🍽️ **飲食店予約リンク＆日本語予約テンプレ生成**：**食べログ／TableCheck／ホットペッパー**公式検索リンク＋IG・DM／ホテル代行／飛び込み入店の3シーン丁寧語テンプレと7種タグ；③ 🚃 **出発時刻連動 Yahoo!乗換案内／Google マップ乗換遷移**（鉄道パスモード限定・車モードと完全分離）；④ 🚇 **東京／大阪の平日ラッシュ警告＆空港特急比較カード**（`NRT`: **Skyliner vs N'EX**、`KIX`: **HARUKA vs Rapi:t** を最適おすすめ表示）！", ko: "📝 v63 3단계 메모·예약 템플릿·시각 연동 환승 업그레이드(도구함 **22개**로 확장, 완전 무료): ① 📝 **장소별 개인 메모·필수 메뉴·예약번호 통합 동기화**(임시저장·`.ics`·Google 캘린더·A4/오프라인 HTML·Apple 메모·`?p2=` 공유 링크 연동 및 `v61` 티켓 보관함 원클릭 전송); ② 🍽️ **맛집 예약 링크 & 일본어 예약 템플릿**: **Tabelog/TableCheck/HotPepper** 공식 검색 링크＋DM·호텔 대행·현장 대기 3가지 일본어 템플릿 및 7종 알레르기/좌석 태그; ③ 🚃 **출발 시각 연동 Yahoo! 환승안내·Google 지도 대중교통 핸드오프**(패스 모드 전용, 자가용 모드 분리); ④ 🚇 **도쿄/오사카 평일 혼잡 시간대 경고 & 공항 특급 비교 카드**(`NRT`: **Skyliner vs N'EX**, `KIX`: **HARUKA vs Rapi:t** 맞춤 추천)!", "zh-CN": "📝 全新「环节 3」行中细节与换乘神器全面上线（旅行百宝箱扩充至 **22** 项工具，纯前端零成本）：① 📝 **每站个人笔记／必点清单／预约编号跨全域同步**（保存后自动写入草稿、`.ics` 日历、单站 Google 日历、A4 打印／单档离线 HTML 手册、苹果备忘录与 `?p2=` 压缩分享链接，并可一键存入 `v61` 离线票券保险箱）；② 🍽️ **餐饮订位直连＋日文订位模板生成器**：餐饮站自动附 **Tabelog／TableCheck／HotPepper** 官方搜索入口，内建 IG／Email・酒店代订・现场候位三情境日文模板与 7 项忌口／过敏标签；③ 🚃 **出发时刻联动 Yahoo!乗換案内／Google Maps 换乘交接**（套票／公共交通模式专属，与自驾严格隔离）；④ 🚇 **东京／大阪平日早晚高峰拥挤提醒＋机场特快比较卡**（成田 `NRT` 比较 **Skyliner vs N'EX**、关西 `KIX` 比较 **HARUKA vs Rapi:t** 并标出本趟推荐）！" },
       { v: "v62", zh: "🤖 全新「環節 2」Workers AI 免費智慧排程雙神器上線（旅行百寶箱擴充至 **19** 項工具）：① 📩 **貼機票／訂房確認信自動解析**（`POST /api/parse-booking`＋離線 Regex 備援）：直接貼上星宇／長榮／華航、Agoda、Booking、新幹線 SmartEX 或門票確認信，自動抓出起訖機場、落地／起飛時間、出發日與天數、飯店名稱與訂位代號 PNR，一鍵套用排程並同步寫入 `v61` **離線票券保險箱**；② 🪄 **一句話對話式改行程**（`POST /api/edit-plan`＋離線 Regex 備援）：支援「Day 2 改成輕鬆 4 站」、「Day 1 下午換室內」、「把 Day 1 第 2 站移到 Day 3」、「把 Day 1 第 1 站改 10:30」、刪站與替換景點；採**純乾跑 Diff 預覽**確認後才套用，並附**一鍵復原**精準還原原本站序、自訂時間與每日強度！", en: "🤖 v62 Wave 2 Workers AI Smart Planning Upgrades (Toolbox expanded to **19** tools): (1) 📩 **Booking Confirmation Auto-Parser** (`POST /api/parse-booking` + offline Regex fallback): paste airline, hotel, Shinkansen SmartEX, or ticket emails to extract JP airports, arrival/departure times, dates/days, stays, and PNRs — 1-tap apply to Planner and save refs directly into `v61` **Offline Ticket Vault**; (2) 🪄 **Conversational 1-Line Plan Editor** (`POST /api/edit-plan` + offline Regex fallback): edit via natural commands (`set Day 2 to 4 relaxed stops`, `swap Day 1 afternoon indoors`, `move Day 1 stop 2 to Day 3`, `set time 10:30`), featuring a **dry-run Diff preview** before applying and exact **1-tap Undo**!", ja: "🤖 v62 第2弾 Workers AI 予約解析＆対話リプラン機能（ツール箱 **19** 機能へ拡張）：① 📩 **航空券・ホテル確認メール自動解析**（`POST /api/parse-booking`＋オフライン Regex 備援）：便名・空港・発着時刻・宿泊先・予約番号 PNR を自動抽出し、ワンタップで旅程反映＆`v61` **オフラインチケット金庫**へ保存；② 🪄 **ひとこと対話式プラン編集**（`POST /api/edit-plan`＋オフライン Regex 備援）：「Day 2 を4件に変更」「Day 1 午後を屋内へ」「時間変更」「日移動」などを**ドライラン Diff プレビュー**確認後に適用＆**ワンタップ元に戻す**に対応！", ko: "🤖 v62 2단계 Workers AI 스마트 플래닝 업그레이드(도구함 **19개**로 확장): ① 📩 **항공권·숙소 확인 메일 자동 파싱**(`POST /api/parse-booking`+오프라인 Regex 폴백): 공항·출도착 시각·날짜·숙소·예약번호 PNR를 자동 추출해 원클릭으로 일정 적용 및 `v61` **오프라인 티켓 보관함** 저장; ② 🪄 **한 줄 대화형 일정 편집**(`POST /api/edit-plan`+오프라인 Regex 폴백): 강도 변경·실내 교체·일자 이동·시간 변경·삭제를 **드라이런 Diff 미리보기** 확인 후 적용하고 **원클릭 실행 취소**로 정확히 복원!", "zh-CN": "🤖 全新「环节 2」Workers AI 免费智慧排程双神器上线（旅行百宝箱扩充至 **19** 项工具）：① 📩 **贴机票／订房确认信自动解析**（`POST /api/parse-booking`＋离线 Regex 备用）：直接贴上航班、酒店、新干线 SmartEX 或门票确认信，自动抓取起讫机场、起降时间、出发日与天数、酒店及 PNR，一键套用排程并同步写入 `v61` **离线票券保险箱**；② 🪄 **一句话对话式改行程**（`POST /api/edit-plan`＋离线 Regex 备用）：支持改强度、下午换室内、移天数、改时间、删站与替换景点；采用**纯干跑 Diff 预览**确认后才套用，并附**一键复原**精准还原原状！" },
       { v: "v61", zh: "🎫 全新「環節 1」三大零成本旅遊神器正式上線（旅行百寶箱擴充至 **17** 項工具）：① 🔒 **離線票券／QR 保險箱**（100% 僅存裝置本機 IndexedDB，絕不上傳伺服器）：可收納 Visit Japan Web QR、新幹線 SmartEX、USJ／teamLab 門票截圖與訂位代號並綁定特定 Day；附一鍵「**🎫 亮出憑證**」全螢幕高對比純白卡片檢視器（支援暗色模式防反光、螢幕常亮與左右切換），並直連「今日模式」與「現場 HUD」；② 🏷️ **官方優惠券＆免稅速查表**：彙整唐吉訶德、BicCamera、Yodobashi、松本清、札幌藥妝、Sundrug、大丸／高島屋／三越伊勢丹與機場免稅店共 10 大官方入口與免稅門檻疊加規則（零盜圖，一鍵跳免稅湊單計算機）；③ 🚗 **日本自駕車機求生組**（僅在自駕模式啟用，與地鐵模式嚴格隔離）：每站自動整理標準化日本車機電話（OSM 一鍵複製）、GPS 座標（一鍵複製）、官方 Mapion 座標直連查詢真正 DENSO MapCode（絕不亂編假碼）、附近 `駐車場` 搜尋、北海道／東北／北陸等 18 縣 11–4 月冬季雪胎警示，並同步匯入 A4 列印與離線 HTML 手冊！", en: "🎫 v61 Wave 1 Zero-Cost Travel Toolkit (Toolbox expanded to **17** tools): (1) 🔒 **Offline Ticket / QR Vault** (100% local IndexedDB, zero server upload): store Visit Japan Web QR, Shinkansen SmartEX, USJ/teamLab tickets & PNRs bound to any Day, with a pure-white high-contrast full-screen **`🎫 Show Pass`** viewer (wake-lock + prev/next) linked straight from Today Mode & Live HUD; (2) 🏷️ **Official Coupon & Tax-Free Cheat Sheet**: 10 official brand links & stacked discount tiers (Don Quijote, BicCamera, Yodobashi, Matsumoto Kiyoshi, SATUDORA, Sundrug, Daimaru/Takashimaya/Mitsukoshi, airport duty-free — zero pirated images); (3) 🚗 **Japan Self-Drive Car-Nav Survival Kit** (drive-mode only, strictly isolated from subway mode): 1-tap OSM domestic car-nav phone copy, GPS copy, official Mapion coordinate jump for authentic Denso MapCodes (zero fabricated offline codes), nearby parking search, Nov–Apr snow-tire warnings across 18 snowy prefectures, and automatic inclusion in A4 print / offline HTML booklets!", ja: "🎫 v61 第1弾 ゼロコスト旅の新機能3種（ツール箱 **17** 機能へ拡張）：① 🔒 **オフラインチケット／QR 金庫**（端末ローカル IndexedDB 保存・サーバー送信なし）：Visit Japan Web QR・新幹線・パークチケット等を日別に保存し、暗色モードでも見やすい純白フルスクリーン「**🎫 提示する**」ビューアを今日モード＆現地HUDから即起動；② 🏷️ **公式クーポン＆免税早見表**：ドンキ・ビック・ヨドバシ・マツキヨ・サツドラ・サンドラッグ・大丸/高島屋/三越伊勢丹・空港免税の10公式リンク＆割引条件；③ 🚗 **日本レンタカー車ナビサバイバル組**（車モード限定）：OSM 国内電話番号＆GPS ワンタップコピー、本物の DENSO MapCode を調べる公式 Mapion 座標リンク（偽コード生成なし）、周辺駐車場検索、11〜4月の雪国18県スタッドレス警告、A4印刷・オフライン冊子への自動出力！", ko: "🎫 v61 1단계 무비용 여행 신기능 3종(도구함 **17개**로 확장): ① 🔒 **오프라인 티켓·QR 보관함**(100% 로컬 IndexedDB 저장, 서버 업로드 없음): Visit Japan Web QR, 신칸센, 테마파크 티켓을 일자별로 보관하고 다크모드에서도 선명한 순백 전체화면 「**🎫 티켓 보기**」 뷰어를 오늘 모드·현지 HUD에서 바로 실행; ② 🏷️ **공식 쿠폰 & 면세 치트시트**: 돈키호테·빅카메라·요도바시·마츠키요·삿포로드럭·선드러그·다이마루/다카시마야/미쓰코시·공항 면세 10대 공식 링크 및 할인 조건; ③ 🚗 **일본 렌터카 내비 생존 키트**(자가용 모드 전용): OSM 일본 전화번호·GPS 원클릭 복사, 공식 Mapion 좌표 링크로 정품 DENSO MapCode 조회(가짜 코드 미생성), 주변 주차장 검색, 11~4월 설국 18개 지역 스노우타이어 경고 및 A4 인쇄/오프라인 책자 자동 포함!", "zh-CN": "🎫 全新「环节 1」三大零成本旅游神器正式上线（旅行百宝箱扩充至 **17** 项工具）：① 🔒 **离线票券／QR 保险箱**（100% 仅存设备本机 IndexedDB，绝不上传服务器）：可收纳 Visit Japan Web QR、新干线 SmartEX、USJ／teamLab 门票截图与订位代号并绑定特定 Day，附一键「**🎫 亮出凭证**」全屏高对比纯白卡片查看器并直连今日模式与现场 HUD；② 🏷️ **官方优惠券＆免税速查表**：汇总唐吉诃德、BicCamera、Yodobashi、松本清、札幌药妆、Sundrug、大丸／高岛屋／三越伊势丹与机场免税店共 10 大官方入口与叠加规则（零盗图）；③ 🚗 **日本自驾车机求生组**（仅自驾模式启用，与地铁模式严格隔离）：每站提供 OSM 日本车机电话一键复制、GPS 一键复制、官方 Mapion 坐标直连查询真正 DENSO MapCode（绝不编造假码）、附近 `駐車場` 搜索、18 县 11–4 月冬季雪胎警示，并同步写入 A4 打印与离线 HTML 手册！" },
@@ -6126,7 +6254,7 @@
         installNudgeBtn: "立即安裝",
         icsPreTripSummary: "✈️ [出發前檢查] 護照・Visit Japan Web・網卡・充電器",
         icsPreTripDesc: "JPGO 出發前最終檢查：護照效期、Visit Japan Web QR Code、eSIM／漫遊、行動電源與訂房／套票憑證。",
-        toolboxToggleLabel: "🧰 更多旅行百寶箱（22 工具）",
+        toolboxToggleLabel: "🧰 更多旅行百寶箱（24 工具）",
         toolboxSearchPlaceholder: "🔎 搜尋工具（如：分帳、行李、回放、素食…）",
         toolboxStagePre: "🗓️ 行前規劃與整備",
         toolboxStageLive: "📍 日本現場神救援",
@@ -6141,6 +6269,39 @@
         turnstileRequired: "⚠️ 請先完成下方人機驗證後再送出",
         turnstileExpired: "⏳ 人機驗證已逾時，請重新驗證",
         turnstileFailed: "⚠️ 人機驗證載入失敗，請檢查網路或暫時關閉阻擋器後重試",
+        btnShortLink: "⚡ 5碼短網址",
+        btnOpenCollabRoom: "🗳️ 旅伴投票共編",
+        shortLinkModalTitle: "5 碼超短分享網址 (/s/xxxxx)",
+        shortLinkDesc: "將整趟行程（含每站筆記）濃縮成 5 碼超短網址，貼到 LINE／IG 限動不炸版，有效期限 180 天。",
+        shortLinkGenBtn: "⚡ 產生 5 碼短網址",
+        shortLinkCopyBtn: "📋 複製短網址",
+        shortLinkCopiedToast: "⚡ 已複製 5 碼短網址！",
+        shortLinkOfflineHint: "免網路備援：離線 ?p2= 長連結立即可用",
+        collabModalTitle: "免登入旅伴投票共編室",
+        collabCreateBtn: "🚀 建立免登入旅伴投票共編房",
+        collabJoinPlaceholder: "輸入房間代碼或貼上 ?room= 網址",
+        collabJoinBtn: "加入",
+        collabPushEditsBtn: "⬆️ 推送我的修改",
+        collabPullDaysBtn: "📥 套用房間行程",
+        collabRefreshBtn: "🔄 重新整理",
+        collabCommentPlaceholder: "留一句意見（例：這間排隊超久想換拉麵）",
+        collabCommentSendBtn: "送出",
+        collabVotedToast: "🗳️ 已記錄你的投票！",
+        collabCommentSentToast: "💬 已送出留言！",
+        collabSyncedToast: "⬆️ 已同步推送至協作房間！",
+        collabBannerActive: "🗳️ 協作房：{title} (v{rev})",
+        fieldVerifyBtn: "🛡️ 我實地走過（點亮金盾驗證）",
+        fieldVerifyModalTitle: "實地走過驗證（金盾徽章）",
+        fieldVerifyBadge: "實地走過",
+        fieldVerifyGpsBadge: "GPS實走驗證",
+        fieldVerifySubmitBtn: "🛡️ 送出實地走過驗證",
+        fieldVerifyGpsBtn: "📍 附上現場 GPS（500m 內升金星）",
+        fieldVerifySuccessToast: "🛡️ 已點亮實地走過金盾徽章！",
+        plazaVerifyBtn: "實地走過",
+        fieldVerifyStatusOpen: "照常營業",
+        fieldVerifyStatusCrowded: "排隊爆滿",
+        fieldVerifyStatusCash: "只收現金",
+        fieldVerifyStatusVibe: "超讚推薦",
         spotContributorBadge: "旅人 {by} 推薦",
         embedModalTitle: "部落客／KOL 嵌入地圖產生器",
         btnOpenWebcal: "🔔 訂閱日曆",
@@ -6887,7 +7048,7 @@
         installNudgeBtn: "Install Now",
         icsPreTripSummary: "✈️ [Pre-Trip Check] Passport · Visit Japan Web · SIM · Charger",
         icsPreTripDesc: "JPGO final pre-trip check: passport validity, Visit Japan Web QR, eSIM/data, power bank, and hotel/pass vouchers.",
-        toolboxToggleLabel: "🧰 More Travel Toolbox (22 Tools)",
+        toolboxToggleLabel: "🧰 More Travel Toolbox (24 Tools)",
         toolboxSearchPlaceholder: "🔎 Search tools (e.g. split, packing, replay, vegan…)",
         toolboxStagePre: "🗓️ Pre-Trip Planning & Prep",
         toolboxStageLive: "📍 On-Trip Helpers",
@@ -6902,6 +7063,39 @@
         turnstileRequired: "⚠️ Please complete the verification check below first",
         turnstileExpired: "⏳ Verification expired, please verify again",
         turnstileFailed: "⚠️ Verification failed to load. Check your network or blocker and retry",
+        btnShortLink: "⚡ Short Link",
+        btnOpenCollabRoom: "🗳️ Group Vote",
+        shortLinkModalTitle: "5-Char Short Share Link (/s/xxxxx)",
+        shortLinkDesc: "Compress your itinerary (with stop notes) into a 5-character URL that stays clean in chat and social posts. Valid for 180 days.",
+        shortLinkGenBtn: "⚡ Create 5-Char Short Link",
+        shortLinkCopyBtn: "📋 Copy Short Link",
+        shortLinkCopiedToast: "⚡ Short link copied!",
+        shortLinkOfflineHint: "Offline backup: ?p2= link works right now",
+        collabModalTitle: "Zero-Login Companion Voting Room",
+        collabCreateBtn: "🚀 Create Companion Voting Room",
+        collabJoinPlaceholder: "Room code or ?room= link",
+        collabJoinBtn: "Join",
+        collabPushEditsBtn: "⬆️ Push My Edits",
+        collabPullDaysBtn: "📥 Load Room Plan",
+        collabRefreshBtn: "🔄 Refresh",
+        collabCommentPlaceholder: "Add a note (e.g. too crowded, swap for ramen)",
+        collabCommentSendBtn: "Send",
+        collabVotedToast: "🗳️ Vote recorded!",
+        collabCommentSentToast: "💬 Comment posted!",
+        collabSyncedToast: "⬆️ Pushed edits to room!",
+        collabBannerActive: "🗳️ Room: {title} (v{rev})",
+        fieldVerifyBtn: "🛡️ I Visited (Light Gold Shield)",
+        fieldVerifyModalTitle: "Field-Walked Verification (Gold Shield)",
+        fieldVerifyBadge: "Verified",
+        fieldVerifyGpsBadge: "GPS Verified",
+        fieldVerifySubmitBtn: "🛡️ Submit Field Verification",
+        fieldVerifyGpsBtn: "📍 Attach GPS (<=500m earns star)",
+        fieldVerifySuccessToast: "🛡️ Gold shield verification saved!",
+        plazaVerifyBtn: "Walked It",
+        fieldVerifyStatusOpen: "Open as listed",
+        fieldVerifyStatusCrowded: "Long queue",
+        fieldVerifyStatusCash: "Cash only",
+        fieldVerifyStatusVibe: "Great vibe",
         spotContributorBadge: "Recommended by {by}",
         embedModalTitle: "Blogger / KOL Map Embed Generator",
         btnOpenWebcal: "🔔 Subscribe",
@@ -7648,7 +7842,7 @@
         installNudgeBtn: "インストール",
         icsPreTripSummary: "✈️ [出発前チェック] パスポート・Visit Japan Web・通信・充電器",
         icsPreTripDesc: "JPGO 最終確認：パスポート有効期限、Visit Japan Web QR、eSIM、モバイルバッテリー、予約控え。",
-        toolboxToggleLabel: "🧰 旅の便利ツール箱（22機能）",
+        toolboxToggleLabel: "🧰 旅の便利ツール箱（24機能）",
         toolboxSearchPlaceholder: "🔎 ツール検索（例：ワリカン、持ち物、動画、菜食…）",
         toolboxStagePre: "🗓️ 出発前の計画・準備",
         toolboxStageLive: "📍 現地での便利ツール",
@@ -7663,6 +7857,39 @@
         turnstileRequired: "⚠️ 下の人間認証を完了してから送信してください",
         turnstileExpired: "⏳ 認証の有効期限が切れました。再試行してください",
         turnstileFailed: "⚠️ 認証の読み込みに失敗しました。通信環境をご確認のうえ再試行してください",
+        btnShortLink: "⚡ 短縮URL",
+        btnOpenCollabRoom: "🗳️ 投票・共同編集",
+        shortLinkModalTitle: "5文字の短縮共有URL (/s/xxxxx)",
+        shortLinkDesc: "メモ付きの旅程を5文字の短いURLに圧縮。LINEやSNSで崩れず、180日間有効です。",
+        shortLinkGenBtn: "⚡ 短縮URLを作成",
+        shortLinkCopyBtn: "📋 短縮URLをコピー",
+        shortLinkCopiedToast: "⚡ 短縮URLをコピーしました！",
+        shortLinkOfflineHint: "オフライン控え：?p2= 長いURLもそのまま使えます",
+        collabModalTitle: "ログイン不要の同行者投票・共同編集ルーム",
+        collabCreateBtn: "🚀 共同編集ルームを作成",
+        collabJoinPlaceholder: "ルームIDまたは ?room= URL",
+        collabJoinBtn: "参加",
+        collabPushEditsBtn: "⬆️ 変更を反映",
+        collabPullDaysBtn: "📥 ルーム案を読込",
+        collabRefreshBtn: "🔄 更新",
+        collabCommentPlaceholder: "ひとことメモ（例：行列なのでラーメンに変更したい）",
+        collabCommentSendBtn: "送信",
+        collabVotedToast: "🗳️ 投票を記録しました！",
+        collabCommentSentToast: "💬 コメントを送信しました！",
+        collabSyncedToast: "⬆️ ルームへ最新案を反映しました！",
+        collabBannerActive: "🗳️ ルーム：{title} (v{rev})",
+        fieldVerifyBtn: "🛡️ 現地確認を報告（金盾バッジ）",
+        fieldVerifyModalTitle: "現地確認済み（ゴールドシールド）",
+        fieldVerifyBadge: "現地確認済",
+        fieldVerifyGpsBadge: "GPS確認済",
+        fieldVerifySubmitBtn: "🛡️ 現地確認を送信",
+        fieldVerifyGpsBtn: "📍 現在地GPSを添付（500m以内で星付）",
+        fieldVerifySuccessToast: "🛡️ ゴールドシールドを点灯しました！",
+        plazaVerifyBtn: "歩いた",
+        fieldVerifyStatusOpen: "通常営業",
+        fieldVerifyStatusCrowded: "混雑・行列",
+        fieldVerifyStatusCash: "現金のみ",
+        fieldVerifyStatusVibe: "最高だった",
         spotContributorBadge: "旅人 {by} おすすめ",
         embedModalTitle: "ブログ・SNS向け iframe 埋込生成器",
         btnOpenWebcal: "🔔 カレンダー購読",
@@ -8815,6 +9042,7 @@
           <span class="pill">${CAT_ICONS[p.cat] || "📍"} ${escapeHtml(displayCat(p.cat))}</span>
           ${p.cu ? `<span class="pill cuisine">🍴 ${escapeHtml(p.cu)}</span>` : ""}
           ${p.by ? `<span class="pill" style="background:var(--purple-soft);color:var(--purple);">✨ ${escapeHtml(t("spotContributorBadge", { by: p.by }))}</span>` : ""}
+          ${window.JpgoFieldVerify?.renderBadgeHtml?.(p.id, false) || ""}
           ${dupText ? `<span class="pill dup">⚠️ ${escapeHtml(dupText)}</span>` : ""}
         </div>
         ${accessBadges ? `<div class="detail-access-badges">${accessBadges}</div>` : ""}
@@ -8848,6 +9076,7 @@
           return window.JpgoAffiliates.buildHotelCompareDrawerHtml({ name: p.title, jaName: p.ja, pref: p.pref, lat: p.lat, lng: p.lng, checkin: ci, checkout: co, mode: "place" });
         })() : ""}
         <button class="btn" id="btnDetailSetStay_${p.id}" type="button" onclick="setPlaceAsPlanStay(${p.id})" style="width:100%;">${escapeHtml(t("btnDetailSetStay"))}</button>
+        <button class="btn" id="btnDetailFieldVerify_${p.id}" type="button" onclick="window.JpgoFieldVerify?.openSpotModal?.(${p.id})" style="width:100%;">${escapeHtml(t("fieldVerifyBtn"))}</button>
         ${p.isCustom && !p.isAnimeStop ? `<button class="btn" type="button" style="width:100%;" onclick="window.jpgoRunLazy?.('community_submit.js', () => window.JpgoSpotSubmit?.openForCustomStop?.(${p.id}))">${escapeHtml(t("btnRecommendCustomStop"))}</button>` : ""}
         <button class="mini-btn" type="button" style="width:fit-content;" onclick="window.JpgoSpotReport?.openModal?.(${p.id})">${escapeHtml(t("btnDetailReport"))}</button>
         <div class="ui-nudge-row detail-nudge">
@@ -9186,6 +9415,7 @@
           ${p.cu ? `<span class="pill cuisine">🍴 ${escapeHtml(p.cu)}</span>` : ""}
           ${distBadge}
           ${dupBadge}
+          ${window.JpgoFieldVerify?.renderBadgeHtml?.(p.id, true) || ""}
         </div>
         ${p.oh ? `<div class="place-osm-line">🕒 ${escapeHtml(p.oh)}</div>` : ""}
         ${p.note ? `<div class="place-note">📝 ${escapeHtml(p.note)}</div>` : ""}
@@ -10058,20 +10288,22 @@
       if (!d) return "";
       if (currentLang === "en") return d.nameEn;
       if (currentLang === "ja") return d.nameJa;
-      if (currentLang === "ko") return window.JPGO_I18N_EXTRA?.DRIVE_NAME_KO?.[d.id] || d.nameEn || d.nameZh;
+      if (currentLang === "ko") return d.nameKo || window.JPGO_I18N_EXTRA?.DRIVE_NAME_KO?.[d.id] || d.nameEn || d.nameZh;
       if (currentLang === "zh-CN") return window.JPGO_I18N_EXTRA?.toZhCn?.(d.nameZh) || d.nameZh;
       return d.nameZh;
     }
     function displayDriveEtc(d) {
       if (!d) return "";
-      if (currentLang === "en" || currentLang === "ko") return d.etcPassEn;
+      if (currentLang === "en") return d.etcPassEn;
+      if (currentLang === "ko") return d.etcPassKo || d.etcPassEn;
       if (currentLang === "ja") return d.etcPassJa;
       if (currentLang === "zh-CN") return window.JPGO_I18N_EXTRA?.toZhCn?.(d.etcPassZh) || d.etcPassZh;
       return d.etcPassZh;
     }
     function displayDriveTip(d) {
       if (!d) return "";
-      if (currentLang === "en" || currentLang === "ko") return d.tipEn;
+      if (currentLang === "en") return d.tipEn;
+      if (currentLang === "ko") return d.tipKo || d.tipEn;
       if (currentLang === "ja") return d.tipJa;
       if (currentLang === "zh-CN") return window.JPGO_I18N_EXTRA?.toZhCn?.(d.tipZh) || d.tipZh;
       return d.tipZh;
@@ -10182,20 +10414,153 @@
       return result.slice(0, Math.max(4, activeIds.size + 1));
     }
 
+    const REGIONAL_DRIVE_FALLBACKS = {
+      "關西": {
+        etcPassZh: "一般 ETC（阪神・名神・京奈和高速分段計費）",
+        etcPassEn: "Standard ETC (Hanshin / Meishin / Keina-Wa regional tolls)",
+        etcPassJa: "一般ETC利用（阪神・名神・京奈和道など区間課金）",
+        etcPassKo: "일반 ETC (한신·메이신 고속도로 구간 요금)",
+        tipZh: "市區建議搭配停車場（駐車場），跨郊區如奈良・宇治・琵琶湖開車更順暢",
+        tipEn: "Use city parking lots and drive freely between suburbs like Nara, Uji & Lake Biwa",
+        tipJa: "市街地は駐車場を活用し、郊外（奈良・宇治・琵琶湖方面）への移動が快適です",
+        tipKo: "도심은 주차장을 활용하고 나라·우지·비와호 등 교외 이동이 편리합니다",
+      },
+      "關東": {
+        etcPassZh: "一般 ETC（首都高・東名・關越・常磐道分段計費，避開尖峰壅塞）",
+        etcPassEn: "Standard ETC (Shuto / Tomei / Kan-etsu tolls; avoid peak rush)",
+        etcPassJa: "一般ETC利用（首都高・東名・関越道、週末渋滞回避推奨）",
+        etcPassKo: "일반 ETC (수도고·도메이 등 구간 요금, 주말 정체 주의)",
+        tipZh: "東京都心停車較貴，建議市區停放外圍或把自駕集中在千葉・茨城・栃木・埼玉郊區",
+        tipEn: "Central Tokyo parking is pricey; focus driving on Chiba, Ibaraki, Tochigi & Saitama",
+        tipJa: "都心は駐車料金が高め。千葉・茨城・栃木・埼玉の郊外周遊がおすすめです",
+        tipKo: "도쿄 도심 주차비가 높으니 지바·이바라키·도치기·사이타마 교외 위주를 권장합니다",
+      },
+      "中部": {
+        etcPassZh: "CEP 中日本高速公路周遊券（Central Nippon Expressway Pass）",
+        etcPassEn: "CEP (Central Nippon Expressway Pass)",
+        etcPassJa: "CEP 中日本高速道路フリーパス",
+        etcPassKo: "CEP 주부 고속도로 패스",
+        tipZh: "跨山區與日本海側距離較長，自駕能輕鬆串聯展望台與溫泉聚落",
+        tipEn: "Great flexibility for mountain roads, coastal lookouts & hot spring towns",
+        tipJa: "山間部や日本海側も自由に巡れ、展望台や温泉地の周遊に便利です",
+        tipKo: "산간 지역과 동해 쪽 전망대·온천 마을을 자유롭게 연결할 수 있습니다",
+      },
+      "中國": {
+        etcPassZh: "一般 ETC（山陽・中國道分段計費，租車可加購 ETC 卡）",
+        etcPassEn: "Standard ETC (Sanyo / Chugoku Expressway tolls)",
+        etcPassJa: "一般ETC利用（山陽・中国自動車道）",
+        etcPassKo: "일반 ETC (산요·주고쿠 고속도로 구간 요금)",
+        tipZh: "鳥取砂丘、出雲大社、島波與角島大橋等海線與山線景點最適合自駕",
+        tipEn: "Ideal for Tottori Dunes, Izumo Taisha & scenic coastal bridges",
+        tipJa: "鳥取砂丘・出雲大社・角島大橋など広域の絶景ドライブに最適です",
+        tipKo: "돗토리 사구, 이즈모타이샤, 쓰노시마 대교 등 광역 드라이브에 최적입니다",
+      },
+      "四國": {
+        etcPassZh: "SEP 四國高速公路周遊券（Shikoku Expressway Pass）",
+        etcPassEn: "SEP (Shikoku Expressway Pass)",
+        etcPassJa: "SEP 四国高速道路フリーパス",
+        etcPassKo: "SEP 시코쿠 고속도로 패스",
+        tipZh: "四國海岸線與祖谷・四萬十溪谷班次少，自駕效率最高",
+        tipEn: "Best way to explore Shikoku coastlines, Iya Valley & Shimanto River",
+        tipJa: "祖谷渓や四万十川・海岸線の周遊にはレンタカーが圧倒的に快適です",
+        tipKo: "이야 계곡·시만토강·해안선 드라이브에 렌터카가 가장 편리합니다",
+      },
+      "東北": {
+        etcPassZh: "TEP 東北高速公路周遊券（Tohoku Expressway Pass）",
+        etcPassEn: "TEP (Tohoku Expressway Pass)",
+        etcPassJa: "TEP 東北高速道路フリーパス",
+        etcPassKo: "TEP 도호쿠 고속도로 패스",
+        tipZh: "東北景點距離廣，11–4 月請務必預約雪胎",
+        tipEn: "Long scenic distances; book winter snow tires from Nov to Apr",
+        tipJa: "広域移動が中心。11〜4月は必ずスタッドレスタイヤを予約しましょう",
+        tipKo: "광역 이동 중심이며 11~4월에는 스노우타이어 예약을 권장합니다",
+      },
+      "北海道": {
+        etcPassZh: "HEP 北海道高速公路周遊券（Hokkaido Expressway Pass）",
+        etcPassEn: "HEP (Hokkaido Expressway Pass)",
+        etcPassJa: "HEP 北海道高速道路フリーパス",
+        etcPassKo: "HEP 홋카이도 고속도로 패스",
+        tipZh: "公路遼闊適合長程自駕，冬季雪地請減速慢行並備雪胎",
+        tipEn: "Wide scenic roads ideal for touring; snow tires mandatory in winter",
+        tipJa: "広大な絶景ロードに最適。冬期は雪道安全運転と冬タイヤ必須です",
+        tipKo: "넓은 경관 도로가 매력적이며 겨울철에는 스노우타이어가 필수입니다",
+      },
+      "九州・沖繩": {
+        etcPassZh: "KEP 九州高速公路周遊券（Kyushu Expressway Pass）",
+        etcPassEn: "KEP (Kyushu Expressway Pass)",
+        etcPassJa: "KEP 九州高速道路フリーパス",
+        etcPassKo: "KEP 규슈 고속도로 패스",
+        tipZh: "串聯温泉、港口與郊外咖啡最省時，停車也相對方便",
+        tipEn: "Convenient for hot springs, coastal spots & suburban cafes",
+        tipJa: "温泉地・海岸スポット・郊外カフェ巡りに便利です",
+        tipKo: "온천·해안 명소·교외 카페를 편리하게 둘러볼 수 있습니다",
+      },
+      _default: {
+        etcPassZh: "一般 ETC（依日本全國高速公路路段計費）",
+        etcPassEn: "Standard ETC (expressway toll by segment)",
+        etcPassJa: "一般ETC利用（区間別課金）",
+        etcPassKo: "일반 ETC (고속도로 구간별 요금)",
+        tipZh: "出發前確認車機支援電話／MapCode，市區優先停放官方停車場（駐車場）",
+        tipEn: "Confirm car-nav phone/MapCode before departure and use marked parking lots",
+        tipJa: "出発前に電話番号／MapCode を確認し、市街地は駐車場をご利用ください",
+        tipKo: "출발 전 내비 전화번호/MapCode를 확인하고 도심은 주차장을 이용하세요",
+      },
+    };
+
     function recommendDriveInfoForPlaces(places) {
       const pid = (state.plan && state.plan.drivePreset) || state.planDrivePreset;
       if (pid) {
         const exact = SELF_DRIVE_PRESETS.find(d => d.id === pid);
         if (exact) return exact;
       }
-      if (!places || !places.length) return SELF_DRIVE_PRESETS[0];
-      let best = SELF_DRIVE_PRESETS[0];
-      let bestHits = -1;
-      for (const d of SELF_DRIVE_PRESETS) {
-        const hits = places.filter(p => d.prefs.includes(p.pref)).length;
-        if (hits > bestHits) { bestHits = hits; best = d; }
+      if (places && places.length) {
+        let best = null;
+        let bestHits = 0;
+        for (const d of SELF_DRIVE_PRESETS) {
+          const hits = places.filter(p => d.prefs.includes(p.pref)).length;
+          if (hits > bestHits) { bestHits = hits; best = d; }
+        }
+        if (best && bestHits > 0) return best;
       }
-      return best;
+      const prefCounts = new Map();
+      const regCounts = new Map();
+      (places || []).forEach(p => {
+        if (p?.pref && p.pref !== "自訂") prefCounts.set(p.pref, (prefCounts.get(p.pref) || 0) + 1);
+        if (p?.region) regCounts.set(p.region, (regCounts.get(p.region) || 0) + 1);
+      });
+      let domPref = "";
+      let domReg = "";
+      if (prefCounts.size > 0) {
+        domPref = [...prefCounts.entries()].sort((a, b) => b[1] - a[1])[0][0];
+      }
+      if (regCounts.size > 0) {
+        domReg = [...regCounts.entries()].sort((a, b) => b[1] - a[1])[0][0];
+      }
+      if (!domPref && !domReg && state.planArea) {
+        const [kind, val] = String(state.planArea).split(":");
+        if (kind === "pref" && val) {
+          domPref = val;
+          domReg = PLACES.find(x => x.pref === val)?.region || "";
+        } else if (kind === "region" && val) {
+          domReg = val;
+        }
+      }
+      const tpl = REGIONAL_DRIVE_FALLBACKS[domReg] || REGIONAL_DRIVE_FALLBACKS._default;
+      const areaZh = domPref || domReg || "日本自選區域";
+      const areaEn = domPref ? (PREF_EN[domPref] || domPref) : (domReg ? (REGION_EN[domReg] || domReg) : "Japan Custom Area");
+      const areaJa = domPref ? (PREF_JA[domPref] || domPref) : (domReg ? (REGION_JA[domReg] || domReg) : "日本カスタムエリア");
+      const areaKo = domPref
+        ? (window.JPGO_I18N_EXTRA?.PREF_KO?.[domPref] || areaEn)
+        : (domReg ? (window.JPGO_I18N_EXTRA?.REGION_KO?.[domReg] || areaEn) : "일본 사용자 선택 지역");
+      return {
+        id: "drive_custom_area",
+        prefs: domPref ? [domPref] : [],
+        nameZh: `${areaZh} 自駕自由行`,
+        nameEn: `${areaEn} Self-Drive Route`,
+        nameJa: `${areaJa} ドライブ自由旅`,
+        nameKo: `${areaKo} 자가용 자유여행`,
+        ...tpl,
+      };
     }
 
     function renderSelectedPassChips() {
@@ -11447,7 +11812,7 @@
               <span class="plan-drag-handle" onclick="event.stopPropagation()" title="${escapeHtml(t("planDragHandleTitle"))}">⠿</span>
               <div class="plan-stop-num" style="background:${color};">${sIdx + 1}</div>
               <div class="plan-stop-main">
-                <div class="plan-stop-name">${escapeHtml(displayPlaceTitle(p))}${wcBadgeHtml}${spotBadgeHtml}${goldenBadgeHtml}</div>
+                <div class="plan-stop-name">${escapeHtml(displayPlaceTitle(p))}${wcBadgeHtml}${spotBadgeHtml}${goldenBadgeHtml}${window.JpgoFieldVerify?.renderBadgeHtml?.(p.id, true) || ""}</div>
                 <div class="plan-stop-sub">${timePillHtml}${escapeHtml(slot)} · ${escapeHtml(displayPref(p.pref))} · ${CAT_ICONS[p.cat] || "📍"} ${escapeHtml(displayCat(p.cat))}${p.oh ? ` · 🕒` : ""}${stationTagHtml}</div>
                 ${hoursWarnHtml}
                 ${stopNoteHtml}
@@ -16410,6 +16775,11 @@
       findStayMatches,
       renderStayUI,
       renderPlanDaysOnly,
+      renderPlanPassBanner,
+      recommendDriveInfoForPlaces,
+      hydrateRegionsForPlan,
+      renderList,
+      openPlaceDetail,
       JAPAN_PASSES,
       STYLE_CAT_WEIGHTS,
       FOOD_CATS,
@@ -16483,6 +16853,7 @@
       },
       closeFeatureModal: () => {
         try { window.JpgoSpotSubmit?.cleanupTurnstile?.(); } catch {}
+        try { window.JpgoTurnstile?.cleanup?.(); } catch {}
         const back = document.getElementById("jpgoFeatureModal");
         if (!back) return;
         back.classList.remove("open", "is-live-hud");
@@ -16624,6 +16995,14 @@
     if (btnStatsEmbedGen) btnStatsEmbedGen.onclick = () => window.JpgoEmbed?.openModal?.();
     const btnOpenWebcal = document.getElementById("btnOpenWebcal");
     if (btnOpenWebcal) btnOpenWebcal.onclick = () => window.JpgoWebcal?.openModal?.();
+    const btnShortLink = document.getElementById("btnShortLink");
+    if (btnShortLink) btnShortLink.onclick = () => window.JpgoShortLink?.openModal?.();
+    const btnToolboxShortLink = document.getElementById("btnToolboxShortLink");
+    if (btnToolboxShortLink) btnToolboxShortLink.onclick = () => window.JpgoShortLink?.openModal?.();
+    const btnOpenCollabRoom = document.getElementById("btnOpenCollabRoom");
+    if (btnOpenCollabRoom) btnOpenCollabRoom.onclick = () => window.JpgoCollabRoom?.openModal?.();
+    const btnToolboxCollabRoom = document.getElementById("btnToolboxCollabRoom");
+    if (btnToolboxCollabRoom) btnToolboxCollabRoom.onclick = () => window.JpgoCollabRoom?.openModal?.();
 
     applyTheme(currentTheme, false);
     setMapTile(activeTileKey);
@@ -16645,6 +17024,8 @@
       try { window.JpgoTodayMode?.autoFocusTodayOnRestore?.(); } catch {}
       renderTripList();
     }
+    try { window.JpgoCollabRoom?.checkInitialRoomParam?.(); } catch {}
+    try { window.JpgoFieldVerify?.loadSummary?.(); } catch {}
     updateSheetHandleLabel();
     try { window.JpgoEmbed?.applyEmbedModeIfRequested?.(); } catch {}
     try { window.JpgoQuake?.initPoll?.(); } catch {}

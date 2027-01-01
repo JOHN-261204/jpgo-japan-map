@@ -503,14 +503,15 @@
         ? items.map(it => {
             const href = it.shareQuery ? `${location.pathname}?${it.shareQuery.replace(/^\?/, "")}` : "/";
             return `<div class="hud-card" style="gap:4px;">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
                 <strong>${esc(it.title)}</strong>
-                <span class="jpgo-badge-pill info">${esc(it.pref || "日本")} · ${esc(it.dayCount)} 天</span>
+                <span style="display:inline-flex;gap:4px;align-items:center;flex-wrap:wrap;">${window.JpgoFieldVerify?.renderPlazaBadgeHtml?.(it.verifiedCount) || ""}<span class="jpgo-badge-pill info">${esc(it.pref || "日本")} · ${esc(it.dayCount)} 天</span></span>
               </div>
               <div style="font-size:11px;color:var(--muted);">${esc(it.stopCount)} 站 · 強度 ${esc(it.pace)} · by ${esc(it.author || "旅人")}</div>
               <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:2px;">
                 <a class="mini-btn" href="${esc(href)}">📋 套用路線</a>
                 <button class="mini-btn" type="button" data-plz-vote="like" data-plz-id="${esc(it.id)}">👍 ${Number(it.likes) || 0}</button>
+                <button class="mini-btn" type="button" data-plz-verify="${esc(it.id)}" data-plz-title="${esc(it.title)}">🛡️ ${esc(tr("plazaVerifyBtn", "實地走過"))}</button>
                 <button class="mini-btn" type="button" data-plz-vote="report" data-plz-id="${esc(it.id)}">🚩 檢舉</button>
               </div>
             </div>`;
@@ -583,6 +584,14 @@
           }
         };
       }
+
+      body.querySelectorAll("[data-plz-verify]").forEach(btn => {
+        btn.onclick = () => {
+          const id = btn.getAttribute("data-plz-verify");
+          const title = btn.getAttribute("data-plz-title") || "";
+          if (id) window.JpgoFieldVerify?.openPlazaVerifyModal?.(id, title);
+        };
+      });
 
       body.querySelectorAll("[data-plz-vote]").forEach(btn => {
         btn.onclick = async () => {

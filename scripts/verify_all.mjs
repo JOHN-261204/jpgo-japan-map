@@ -1561,6 +1561,165 @@ async function run() {
     };
   }
 
+  // ============================================================
+  // K. v65+ 2 UI Polish Fixes & 3 JPGO_KV Features (Short Links, Collab Room, Field Verify)
+  // ============================================================
+  let v65Stats = null;
+  if (verNum >= 65) {
+    // 1. Dark-mode .btn-primary contrast fix
+    assert(!indexHtml.includes('[data-theme="dark"] .btn-primary { color: #082f49; }'), "Stale low-contrast dark-mode .btn-primary color remains");
+    assert(/\[data-theme="dark"\]\s+\.btn-primary\s*\{[\s\S]*?color:\s*#ffffff/i.test(indexHtml), "Dark-mode .btn-primary must specify white text (#ffffff)");
+
+    // 2. Non-Okinawa self-drive banner & concept summary fix
+    app.state.planDrivePreset = "";
+    getOrCreateEl("planDriveSelect").value = "";
+    getOrCreateEl("planAreaSelect").value = "pref:大阪府";
+    getOrCreateEl("planDaysSelect").value = "3";
+    getOrCreateEl("planPaceSelect").value = "6";
+    app.state.planTravelMode = "drive";
+    app.state.planSource = "area";
+    app.generateTripPlan();
+    const osakaBanner = getOrCreateEl("planPassBanner").innerHTML;
+    const osakaConcept = getOrCreateEl("planConceptCard").innerHTML;
+    assert(osakaBanner.includes("大阪") && !/沖繩|Okinawa|沖縄/.test(osakaBanner), `Osaka drive banner wrongly showed Okinawa copy: ${osakaBanner}`);
+    assert(!/沖繩|Okinawa|沖縄/.test(osakaConcept), `Osaka drive concept wrongly showed Okinawa copy: ${osakaConcept}`);
+
+    getOrCreateEl("planAreaSelect").value = "pref:東京都";
+    app.state.planDrivePreset = "";
+    getOrCreateEl("planDriveSelect").value = "";
+    app.generateTripPlan();
+    const tokyoBanner = getOrCreateEl("planPassBanner").innerHTML;
+    assert(!/沖繩|Okinawa|沖縄/.test(tokyoBanner), `Tokyo drive banner wrongly showed Okinawa copy: ${tokyoBanner}`);
+
+    getOrCreateEl("planAreaSelect").value = "pref:沖繩縣";
+    app.state.planDrivePreset = "";
+    getOrCreateEl("planDriveSelect").value = "";
+    app.generateTripPlan();
+    const okinawaBanner = getOrCreateEl("planPassBanner").innerHTML;
+    assert(/沖繩|Okinawa|沖縄/.test(okinawaBanner), `Okinawa drive banner should still show Okinawa copy: ${okinawaBanner}`);
+
+    // 3. Frontend globals & Gold Shield badge render check
+    assert(ctx.JpgoShortLink && ctx.JpgoCollabRoom && ctx.JpgoFieldVerify && ctx.JpgoTurnstile, "Missing v65 frontend globals");
+    assert(indexHtml.includes('id="btnShortLink"') && indexHtml.includes('id="btnOpenCollabRoom"') && indexHtml.includes('id="planCollabBanner"'), "Missing v65 UI elements in web/index.html");
+    const sampleSpot = app.PLACES[0];
+    ctx.JpgoFieldVerify.setSummaryCache({ [String(sampleSpot.id)]: { c: 3, g: 1, s: "open_ok", t: "2027-01-01T00:00:00Z" } });
+    app.openPlaceDetail(sampleSpot, false);
+    const detHtml = getOrCreateEl("detailBody").innerHTML;
+    assert(detHtml.includes("jpgo-gold-shield") && detHtml.includes(`btnDetailFieldVerify_${sampleSpot.id}`), "Place detail missing Gold Shield badge or verify button");
+    ctx.JpgoFieldVerify.setSummaryCache({});
+
+    // 4. Worker v65 KV route tests (/api/short-link, /s/:code, /api/room, /api/room/action, /api/verify-spot)
+    const workerMod = await import(pathToFileURL(path.join(ROOT, "src/worker.js")).href);
+    const worker = workerMod.default;
+    const hJson65 = await (await worker.fetch(new Request("https://jpgo.test/api/health"), {}, {})).json();
+    assert(hJson65.version === verTag, `Expected health version ${verTag}, got ${hJson65.version}`);
+    for (const ep of ["/api/short-link", "/api/room", "/api/room/action", "/api/verify-spot"]) {
+      assert(hJson65.endpoints.includes(ep), `Health missing endpoint ${ep}`);
+    }
+
+    const kvStore65 = new Map();
+    const mockKv65 = {
+      get: async k => (kvStore65.has(k) ? kvStore65.get(k) : null),
+      put: async (k, v) => { kvStore65.set(k, String(v)); },
+    };
+    const origFetch65 = globalThis.fetch;
+    const origWarn65 = console.warn;
+    let mockTs65 = null;
+    globalThis.fetch = async (url, init) => {
+      if (String(url).includes("challenges.cloudflare.com/turnstile/v0/siteverify")) {
+        return new Response(JSON.stringify(mockTs65), { status: 200, headers: { "Content-Type": "application/json" } });
+      }
+      return origFetch65(url, init);
+    };
+    console.warn = () => {};
+    try {
+      const env65 = { TURNSTILE_SECRET_KEY: "test-secret-65", JPGO_KV: mockKv65 };
+      const post65 = (ep, body, ip, env = env65) => worker.fetch(new Request(`https://jpgo.test${ep}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "CF-Connecting-IP": ip },
+        body: JSON.stringify(body),
+      }), env, {});
+
+      // Short links
+      assert((await post65("/api/short-link", { query: "pref=京都府" }, "203.0.113.101")).status === 403, "short-link no token must 403");
+      mockTs65 = { success: true, action: "wrong_action", hostname: "jpgo-japan-map.jl-dev3702.workers.dev" };
+      assert((await post65("/api/short-link", { query: "pref=京都府", turnstileToken: "t" }, "203.0.113.102")).status === 403, "short-link wrong action must 403");
+      mockTs65 = { success: true, action: "short_link", hostname: "jpgo-japan-map.jl-dev3702.workers.dev" };
+      assert((await post65("/api/short-link", { query: "evil=1", turnstileToken: "t" }, "203.0.113.103")).status === 400, "short-link invalid query must 400");
+      const slNoKv = await (await post65("/api/short-link", { query: "pref=京都府", turnstileToken: "t" }, "203.0.113.104", {})).json();
+      assert(slNoKv.ok === true && slNoKv.mode === "stateless", `short-link zero-KV fallback failed: ${JSON.stringify(slNoKv)}`);
+      const slRes = await post65("/api/short-link", { query: "?pref=京都府&evil=1&lang=zh", title: "Kyoto", turnstileToken: "t" }, "203.0.113.105");
+      const slJson = await slRes.json();
+      assert(slRes.status === 200 && slJson.ok === true && slJson.code.length === 5, `short-link create failed: ${JSON.stringify(slJson)}`);
+      const redirRes = await worker.fetch(new Request(`https://jpgo.test/s/${slJson.code}`), env65, {});
+      assert(redirRes.status === 302, `/s/${slJson.code} returned ${redirRes.status}`);
+      const loc = redirRes.headers.get("Location") || "";
+      assert(loc.includes("pref=") && loc.includes("lang=zh") && !loc.includes("evil="), `/s/ redirect location not sanitized: ${loc}`);
+      const missRes = await worker.fetch(new Request("https://jpgo.test/s/ZZZZZ"), env65, {});
+      assert(missRes.status === 404, `Missing short link returned ${missRes.status}`);
+
+      // Collab rooms
+      assert((await post65("/api/room", { days: [[1, 2]] }, "203.0.113.110")).status === 403, "room create no token must 403");
+      mockTs65 = { success: true, action: "room_create", hostname: "jpgo-japan-map.jl-dev3702.workers.dev" };
+      const rmRes = await post65("/api/room", { title: "Osaka Squad", host: "Min", days: [[10, 20], [30]], turnstileToken: "t" }, "203.0.113.111");
+      const rmJson = await rmRes.json();
+      assert(rmRes.status === 200 && rmJson.ok === true && rmJson.room?.id && rmJson.shortCode?.length === 5, `room create failed: ${JSON.stringify(rmJson)}`);
+      const rmId = rmJson.room.id;
+      const rmShortRedir = await worker.fetch(new Request(`https://jpgo.test/s/${rmJson.shortCode}`), env65, {});
+      assert(rmShortRedir.status === 302 && (rmShortRedir.headers.get("Location") || "").includes(`room=${rmId}`), "room invite short link redirect failed");
+      const rmGet = await (await worker.fetch(new Request(`https://jpgo.test/api/room?id=${rmId}`), env65, {})).json();
+      assert(rmGet.ok === true && rmGet.room.title === "Osaka Squad", "GET /api/room failed");
+
+      assert((await post65("/api/room/action", { roomId: rmId, action: "vote_up", stopId: 10 }, "203.0.113.112")).status === 403, "room action no token must 403");
+      mockTs65 = { success: true, action: "wrong", hostname: "jpgo-japan-map.jl-dev3702.workers.dev" };
+      assert((await post65("/api/room/action", { roomId: rmId, action: "vote_up", stopId: 10, turnstileToken: "t" }, "203.0.113.113")).status === 403, "room action wrong action must 403");
+      mockTs65 = { success: true, action: "room_action", hostname: "jpgo-japan-map.jl-dev3702.workers.dev" };
+      assert((await post65("/api/room/action", { roomId: rmId, action: "vote_up", stopId: 10, turnstileToken: "t" }, "203.0.113.114")).status === 200, "vote_up failed");
+      assert((await post65("/api/room/action", { roomId: rmId, action: "vote_down", stopId: 20, turnstileToken: "t" }, "203.0.113.115")).status === 200, "vote_down failed");
+      assert((await post65("/api/room/action", { roomId: rmId, action: "comment", stopId: 10, author: "Bob", text: "Go early!", turnstileToken: "t" }, "203.0.113.116")).status === 200, "comment failed");
+      assert((await post65("/api/room/action", { roomId: rmId, action: "sync_days", days: [[10], [20, 30]], author: "Bob", turnstileToken: "t" }, "203.0.113.117")).status === 200, "sync_days failed");
+      const rmAfter = await (await worker.fetch(new Request(`https://jpgo.test/api/room?id=${rmId}`), env65, {})).json();
+      assert(rmAfter.room.votes["10"].up === 1 && rmAfter.room.votes["20"].down === 1 && rmAfter.room.comments.length === 1 && rmAfter.room.revision === 2 && rmAfter.room.days[0].length === 1, `Room state mismatch: ${JSON.stringify(rmAfter.room)}`);
+
+      // Field verification (spot GPS guard + plaza)
+      assert((await post65("/api/verify-spot", { kind: "spot", targetId: sampleSpot.id }, "203.0.113.120")).status === 403, "verify-spot no token must 403");
+      mockTs65 = { success: true, action: "wrong", hostname: "jpgo-japan-map.jl-dev3702.workers.dev" };
+      assert((await post65("/api/verify-spot", { kind: "spot", targetId: sampleSpot.id, turnstileToken: "t" }, "203.0.113.121")).status === 403, "verify-spot wrong action must 403");
+      mockTs65 = { success: true, action: "verify_spot", hostname: "jpgo-japan-map.jl-dev3702.workers.dev" };
+      const vNear = await (await post65("/api/verify-spot", {
+        kind: "spot", targetId: sampleSpot.id, status: "open_ok", note: "No queue", author: "A",
+        lat: 35.6595, lng: 139.7005, spotLat: 35.6602, spotLng: 139.7005, turnstileToken: "t",
+      }, "203.0.113.122")).json();
+      assert(vNear.ok === true && vNear.detail.count === 1 && vNear.detail.gpsCount === 1, `GPS near verify failed: ${JSON.stringify(vNear)}`);
+      const vFar = await (await post65("/api/verify-spot", {
+        kind: "spot", targetId: sampleSpot.id, status: "cash_only", note: "Remote", author: "B",
+        lat: 35.6595, lng: 139.7005, spotLat: 36.1, spotLng: 139.7005, turnstileToken: "t",
+      }, "203.0.113.123")).json();
+      assert(vFar.ok === true && vFar.detail.count === 2 && vFar.detail.gpsCount === 1, `GPS far verify must not increment gpsCount: ${JSON.stringify(vFar)}`);
+      const vSum = await (await worker.fetch(new Request("https://jpgo.test/api/verify-spot"), env65, {})).json();
+      assert(vSum.ok === true && vSum.summary[String(sampleSpot.id)]?.c === 2 && vSum.summary[String(sampleSpot.id)]?.g === 1, "verify-spot summary failed");
+      const vDet = await (await worker.fetch(new Request(`https://jpgo.test/api/verify-spot?id=${sampleSpot.id}`), env65, {})).json();
+      assert(vDet.ok === true && vDet.detail?.recentNotes?.length === 2, "verify-spot detail failed");
+
+      // Plaza verify
+      mockKv65.put("plaza:index", JSON.stringify([{ id: "plz_test65", title: "Test Plaza", dayCount: 2, stopCount: 4, likes: 0, reports: 0 }]));
+      const vPlz = await (await post65("/api/verify-spot", { kind: "plaza", targetId: "plz_test65", turnstileToken: "t" }, "203.0.113.124")).json();
+      assert(vPlz.ok === true && vPlz.verifiedCount === 1, `plaza verify failed: ${JSON.stringify(vPlz)}`);
+    } finally {
+      console.warn = origWarn65;
+      globalThis.fetch = origFetch65;
+    }
+
+    v65Stats = {
+      darkBtnPrimaryContrastOk: true,
+      nonOkinawaDriveBannerOk: true,
+      frontendBadgeAndHooksOk: true,
+      shortLinkKvAndSanitizeOk: true,
+      collabRoomCrudVoteCommentSyncOk: true,
+      fieldVerifyGpsGuardAndPlazaOk: true,
+    };
+  }
+
   assert(fatalErrors.length === 0, `Fatal async errors:\n${fatalErrors.join("\n")}`);
 
   const summary = {
@@ -1579,6 +1738,7 @@ async function run() {
     v62: v62Stats,
     v63: v63Stats,
     v64: v64Stats,
+    v65: v65Stats,
   };
   console.log("VERIFY_ALL_PASSED " + JSON.stringify(summary));
   process.exit(0);
