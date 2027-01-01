@@ -1178,8 +1178,77 @@
     }
     .plan-actions-bar {
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
       gap: 6px;
+    }
+    .plan-act-triggers {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr auto;
+      gap: 6px;
+      align-items: stretch;
+    }
+    .plan-act-trigger,
+    .plan-act-go {
+      min-height: 36px;
+      padding: 6px 8px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      justify-content: center;
+    }
+    .plan-act-trigger.is-more {
+      min-width: 38px;
+      padding: 0 10px;
+      font-size: 15px;
+      font-weight: 900;
+    }
+    .plan-act-trigger.is-open {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 26%, transparent);
+    }
+    .plan-act-go {
+      border-color: color-mix(in srgb, #e11d48 45%, var(--border));
+      color: #be123c;
+      background: color-mix(in srgb, #ffe4e6 78%, var(--surface-solid));
+    }
+    [data-theme="dark"] .plan-act-go {
+      color: #fecdd3;
+      background: rgba(159, 18, 57, 0.34);
+      border-color: rgba(251, 113, 133, 0.45);
+    }
+    .plan-act-menu {
+      display: none;
+    }
+    .plan-act-menu.open {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      padding: 8px;
+      border-radius: 11px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+    }
+    .plan-act-item {
+      min-height: 36px;
+      padding: 6px 9px;
+      font-size: 11.5px;
+      font-weight: 700;
+      justify-content: flex-start;
+      text-align: left;
+      min-width: 0;
+    }
+    .plan-act-item.is-full {
+      grid-column: 1 / -1;
+      justify-content: center;
+      text-align: center;
+    }
+    .plan-act-item.is-danger {
+      color: #be123c;
+      border-color: color-mix(in srgb, #e11d48 35%, var(--border));
+    }
+    [data-theme="dark"] .plan-act-item.is-danger {
+      color: #fda4af;
+      border-color: rgba(251, 113, 133, 0.4);
     }
     .plan-cal-bar {
       display: flex;
@@ -2327,6 +2396,28 @@
       opacity: 1;
       transform: translateX(-50%) translateY(0);
     }
+    .toast.show.has-action {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 92vw;
+      padding: 7px 10px 7px 14px;
+    }
+    .toast-undo-btn {
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: var(--accent);
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    [data-theme="dark"] .toast-undo-btn {
+      border-color: rgba(15, 23, 42, 0.25);
+    }
 
     /* Mobile App Layout (<= 820px) */
     @media (max-width: 820px) {
@@ -2721,7 +2812,10 @@
     .lang-select {
       height: 34px;
       min-width: 68px;
-      padding: 0 7px;
+      padding: 5px 8px;
+      line-height: 22px;
+      box-sizing: border-box;
+      vertical-align: middle;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--surface-2);
@@ -4906,6 +5000,137 @@
       word-break: break-all;
       letter-spacing: 0.01em;
     }
+
+    /* v66 Per-Stop Bottom Sheet & Mobile Swipe Gestures */
+    .plan-stop-swipe-wrap {
+      position: relative;
+      overflow: hidden;
+      border-radius: 9px;
+    }
+    .plan-stop-swipe-bg {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      font-size: 12px;
+      font-weight: 800;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.14s ease, background 0.14s ease;
+    }
+    .plan-stop-swipe-wrap.is-swiping-left .plan-stop-swipe-bg {
+      opacity: 1;
+      background: linear-gradient(90deg, rgba(225, 29, 72, 0.08), rgba(225, 29, 72, 0.9));
+      color: #fff;
+    }
+    .plan-stop-swipe-wrap.is-swiping-right .plan-stop-swipe-bg {
+      opacity: 1;
+      background: linear-gradient(90deg, rgba(2, 132, 199, 0.92), rgba(2, 132, 199, 0.08));
+      color: #fff;
+    }
+    .plan-stop-swipe-wrap.is-swiping-left .swipe-act-move,
+    .plan-stop-swipe-wrap.is-swiping-right .swipe-act-del {
+      opacity: 0;
+    }
+    .plan-stop-swipe-wrap .plan-stop-row {
+      position: relative;
+      z-index: 1;
+      touch-action: pan-y;
+      will-change: transform;
+      transition: transform 0.18s ease, border-color 0.15s ease;
+    }
+    .plan-stop-swipe-wrap.is-swiping .plan-stop-row {
+      transition: border-color 0.15s ease;
+    }
+    .plan-stop-more-btn {
+      min-width: 32px;
+      min-height: 30px;
+      font-size: 15px !important;
+      font-weight: 900;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+    }
+    .plan-stop-more-btn.has-note {
+      border-color: var(--accent);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
+    }
+    .plan-stop-oh-ico {
+      display: inline-block;
+      margin-right: 1px;
+    }
+    .jpgo-modal-backdrop.is-bottom-sheet {
+      align-items: flex-end;
+      padding: 0;
+    }
+    .jpgo-modal-backdrop.is-bottom-sheet .jpgo-modal-box {
+      max-width: 520px;
+      border-radius: 18px 18px 0 0;
+      padding-bottom: max(10px, var(--safe-bottom));
+      animation: jpgoSheetUp 0.18s ease-out;
+    }
+    @keyframes jpgoSheetUp {
+      from { transform: translateY(28px); opacity: 0.7; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    @media (min-width: 821px) {
+      .jpgo-modal-backdrop.is-bottom-sheet {
+        padding: 16px;
+        align-items: center;
+      }
+      .jpgo-modal-backdrop.is-bottom-sheet .jpgo-modal-box {
+        border-radius: 16px;
+      }
+    }
+    .stop-sheet-days {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .stop-sheet-days.is-focus-days {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 26%, transparent);
+    }
+    .stop-sheet-days-label {
+      width: 100%;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+    .stop-sheet-day-pill {
+      min-height: 36px;
+      min-width: 44px;
+      font-weight: 800;
+    }
+    .stop-sheet-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .stop-sheet-act {
+      min-height: 44px;
+      justify-content: flex-start;
+      text-align: left;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .stop-sheet-danger {
+      min-height: 44px;
+      width: 100%;
+      justify-content: center;
+      font-weight: 800;
+      color: #fff;
+      background: linear-gradient(135deg, #e11d48, #be123c);
+      border-color: transparent;
+    }
   </style>
 </head>
 <body>
@@ -5307,23 +5532,34 @@
 
         <div id="planResultWrap" style="display:none; flex-direction:column; gap:9px;">
           <div class="planner-card" style="gap:7px;">
-            <div class="plan-actions-bar">
-              <button class="btn btn-primary" id="btnCopyAiPrompt" type="button" data-i18n="btnCopyAiPrompt">🤖 複製給 AI 補交通時刻</button>
-              <button class="btn" id="btnExportPoster" type="button" data-i18n="btnExportPoster">🃏 IG 戰報海報</button>
-              <button class="btn" id="btnAddCustomStop" type="button" data-i18n="btnAddCustomStop">➕ 插入自訂點</button>
-              <button class="btn" id="btnOpenLiveHud" type="button" data-i18n="btnOpenLiveHud">🚨 現場模式</button>
-              <button class="btn" id="btnPlanDice" type="button" data-i18n="btnDiceBox">🎲 盲盒抽點</button>
-              <button class="btn" id="btnPlanTemplates" type="button" data-i18n="btnTemplates">📚 達人模板</button>
-              <button class="btn" id="btnPlanImport" type="button" data-i18n="btnImportTools">📥 匯入CSV/IG</button>
-              <button class="btn" id="btnSharePlan" type="button" data-i18n="btnSharePlan">🔗 分享規劃</button>
-              <button class="btn" id="btnShortLink" type="button" data-i18n="btnShortLink">⚡ 5碼短網址</button>
-              <button class="btn" id="btnOpenCollabRoom" type="button" data-i18n="btnOpenCollabRoom">🗳️ 旅伴投票共編</button>
-              <button class="btn" id="btnSharePlanLine" type="button" data-i18n="btnSharePlanLine">💬 LINE 分享</button>
-              <button class="btn active" id="btnPlanOsrmToggle" type="button" data-i18n="btnPlanOsrmOn">🛣️ 街道線：開</button>
-              <button class="btn" id="btnPlanMapOnly" type="button" data-i18n="btnPlanMapOnly">🗺️ 僅看路線點</button>
-              <button class="btn" id="btnSavePlanToStar" type="button" data-i18n="btnSavePlanToStar">⭐ 存進行程</button>
-              <button class="btn" id="btnExportAppleNotes" type="button" data-i18n="btnExportAppleNotes">📝 蘋果記事本</button>
-              <button class="btn" id="btnClearPlan" type="button" data-i18n="btnClearPlan">🗑️ 清除</button>
+            <div class="plan-actions-bar" id="planActionsBar">
+              <div class="plan-act-triggers">
+                <button class="btn btn-primary plan-act-trigger" id="btnPlanGroupShare" type="button" aria-expanded="false" aria-controls="planMenuShare" data-plan-menu="planMenuShare" data-i18n="planActGroupShare">📤 分享 ▾</button>
+                <button class="btn plan-act-trigger" id="btnPlanGroupEdit" type="button" aria-expanded="false" aria-controls="planMenuEdit" data-plan-menu="planMenuEdit" data-i18n="planActGroupEdit">✏️ 編輯 ▾</button>
+                <button class="btn plan-act-go" id="btnOpenLiveHud" type="button" data-i18n="btnPlanGoLive" data-i18n-title="btnOpenLiveHud" title="現場模式">🚨 出發</button>
+                <button class="btn plan-act-trigger is-more" id="btnPlanGroupMore" type="button" aria-expanded="false" aria-controls="planMenuMore" data-plan-menu="planMenuMore" data-i18n-title="planActGroupMoreTitle" title="更多操作" aria-label="更多操作">⋯</button>
+              </div>
+              <div class="plan-act-menu" id="planMenuShare" role="menu">
+                <button class="btn plan-act-item" id="btnShortLink" type="button" data-i18n="btnShortLink">⚡ 5碼短網址</button>
+                <button class="btn plan-act-item" id="btnOpenCollabRoom" type="button" data-i18n="btnOpenCollabRoom">🗳️ 旅伴投票共編</button>
+                <button class="btn plan-act-item" id="btnSharePlan" type="button" data-i18n="btnSharePlan">🔗 分享規劃</button>
+                <button class="btn plan-act-item" id="btnSharePlanLine" type="button" data-i18n="btnSharePlanLine">💬 LINE 分享</button>
+                <button class="btn plan-act-item" id="btnExportPoster" type="button" data-i18n="btnExportPoster">🃏 IG 戰報海報</button>
+                <button class="btn plan-act-item" id="btnExportAppleNotes" type="button" data-i18n="btnExportAppleNotes">📝 蘋果記事本</button>
+                <button class="btn btn-primary plan-act-item is-full" id="btnCopyAiPrompt" type="button" data-i18n="btnCopyAiPrompt">🤖 複製給 AI 補交通時刻</button>
+              </div>
+              <div class="plan-act-menu" id="planMenuEdit" role="menu">
+                <button class="btn plan-act-item" id="btnAddCustomStop" type="button" data-i18n="btnAddCustomStop">➕ 插入自訂點</button>
+                <button class="btn plan-act-item" id="btnPlanDice" type="button" data-i18n="btnDiceBox">🎲 盲盒抽點</button>
+                <button class="btn plan-act-item" id="btnPlanTemplates" type="button" data-i18n="btnTemplates">📚 達人模板</button>
+                <button class="btn plan-act-item" id="btnPlanImport" type="button" data-i18n="btnImportTools">📥 匯入CSV/IG</button>
+              </div>
+              <div class="plan-act-menu" id="planMenuMore" role="menu">
+                <button class="btn plan-act-item active" id="btnPlanOsrmToggle" type="button" data-i18n="btnPlanOsrmOn">🛣️ 街道線：開</button>
+                <button class="btn plan-act-item" id="btnPlanMapOnly" type="button" data-i18n="btnPlanMapOnly">🗺️ 僅看路線點</button>
+                <button class="btn plan-act-item" id="btnSavePlanToStar" type="button" data-i18n="btnSavePlanToStar">⭐ 存進行程</button>
+                <button class="btn plan-act-item is-danger" id="btnClearPlan" type="button" data-i18n="btnClearPlan">🗑️ 清除</button>
+              </div>
             </div>
             <div id="planChatEditBar" class="chat-edit-bar"></div>
             <div class="plan-toolbox-wrap" id="planToolkitBar">
@@ -5344,7 +5580,7 @@
                     <button class="toolbox-tile" type="button" onclick="window.JpgoHealth?.openModal?.()" data-i18n="btnOpenHealthCheck" data-tool-q="健檢 健检 健康 檢查 衝突 公休 地雷 health check diagnostic doctor 診断 診斷 衝突 점검 진단">🩺 行程健檢</button>
                     <button class="toolbox-tile" id="btnToolboxCollabRoom" type="button" data-i18n="btnOpenCollabRoom" data-tool-q="投票 共編 共编 協作 协作 旅伴 群組 留言 room collab vote coedit 共同編集 投票 留言 공동편집 투표">🗳️ 旅伴投票共編</button>
                     <button class="toolbox-tile" id="btnOpenBookingParser" type="button" data-i18n="btnOpenBookingParser" data-tool-q="確認信 确认信 機票 机票 訂房 订房 航班 解析 pnr agoda booking confirmation flight hotel parse 予約 航空券 ホテル 解析 예약 항공 숙소">📩 解析確認信</button>
-                    <button class="toolbox-tile" id="btnOpenChatEdit" type="button" data-i18n="btnOpenChatEdit" data-tool-q="對話 对话 修改 一句話 一句话 調整 调整 改行程 換室內 ai chat edit diff undo modify 変更 編集 수정 편집">🪄 對話改行程</button>
+                    <button class="toolbox-tile" id="btnOpenChatEdit" type="button" data-i18n="btnOpenChatEdit" data-tool-q="對話 对话 修改 一句話 一句话 調整 调整 改行程 換室內 ai chat edit diff undo modify 変更 編集 수정 편집">✨ 對話改行程</button>
                     <button class="toolbox-tile" id="btnOpenStopNotes" type="button" data-i18n="btnOpenStopNotes" data-tool-q="筆記 笔记 必點 必点 必買 預約編號 预约编号 訂位代號 memo note must order reservation ref メモ 予約番号 메모 예약번호">📝 每站筆記</button>
                     <button class="toolbox-tile" id="btnOpenPacking" type="button" data-i18n="btnOpenPacking" data-tool-q="行李 清單 行前 檢查 打包 packing checklist 持ち物 パッキング 준비물 짐">🧳 行李清單</button>
                     <button class="toolbox-tile" id="btnOpenBudget" type="button" data-i18n="btnOpenBudget" data-tool-q="預算 预算 花費 旅費 錢 試算 budget cost money expense 予算 旅費 예산 비용">💰 預算試算</button>
@@ -5550,26 +5786,26 @@
   <script src="./vendor/leaflet/leaflet.js"></script>
   <script src="./vendor/markercluster/leaflet.markercluster.js"></script>
   <script src="./vendor/leaflet-heat/leaflet-heat.js"></script>
-  <script src="./places_data.js?v=65"></script>
-  <script src="./pilgrimage_data.js?v=65"></script>
-  <script src="./features/subway_corridor.js?v=65"></script>
-  <script src="./features/vrptw_solver.js?v=65"></script>
-  <script src="./features/trip_doctor.js?v=65"></script>
-  <script src="./features/today_shop_tools.js?v=65"></script>
-  <script src="./features/wallet_drive_tools.js?v=65"></script>
-  <script src="./features/ai_booking_editor.js?v=65"></script>
-  <script src="./features/stop_notes_transit.js?v=65"></script>
-  <script src="./features/kv_collab_verify.js?v=65"></script>
-  <script src="./features/osm_hours_pass_roi.js?v=65"></script>
-  <script src="./features/live_hud_and_extras.js?v=65"></script>
-  <script src="./features/season_astro_dice.js?v=65"></script>
-  <script src="./features/flight_hp_multiday.js?v=65"></script>
-  <script src="./features/import_templates.js?v=65"></script>
-  <script src="./features/weather_quake_safety.js?v=65"></script>
-  <script src="./features/group_diet_access.js?v=65"></script>
-  <script src="./features/embed_integrations.js?v=65"></script>
+  <script src="./places_data.js?v=66"></script>
+  <script src="./pilgrimage_data.js?v=66"></script>
+  <script src="./features/subway_corridor.js?v=66"></script>
+  <script src="./features/vrptw_solver.js?v=66"></script>
+  <script src="./features/trip_doctor.js?v=66"></script>
+  <script src="./features/today_shop_tools.js?v=66"></script>
+  <script src="./features/wallet_drive_tools.js?v=66"></script>
+  <script src="./features/ai_booking_editor.js?v=66"></script>
+  <script src="./features/stop_notes_transit.js?v=66"></script>
+  <script src="./features/kv_collab_verify.js?v=66"></script>
+  <script src="./features/osm_hours_pass_roi.js?v=66"></script>
+  <script src="./features/live_hud_and_extras.js?v=66"></script>
+  <script src="./features/season_astro_dice.js?v=66"></script>
+  <script src="./features/flight_hp_multiday.js?v=66"></script>
+  <script src="./features/import_templates.js?v=66"></script>
+  <script src="./features/weather_quake_safety.js?v=66"></script>
+  <script src="./features/group_diet_access.js?v=66"></script>
+  <script src="./features/embed_integrations.js?v=66"></script>
   <script>
-    const APP_VERSION_NUM = 65;
+    const APP_VERSION_NUM = 66;
     const APP_VERSION_TAG = `v${APP_VERSION_NUM}`;
     const LAZY_FEATURE_FILES = [
       "jp_pref_svg.js",
@@ -5661,6 +5897,7 @@
     // 📝 版本更新日誌（精簡紀錄 v1 ~ 最新版，每次更新新增一行即可）
     // ============================================================
     const CHANGELOG_ITEMS = [
+      { v: "v66", zh: "🧹 修復 `v65` 巡檢抓到的 5 個真實 Bug＋5 項視覺與整潔瑕疵，並完成行程操作列與單站按鈕大瘦身：① 🐛 **修復 5 個 `v65` 真實 Bug**：`POST /api/room` 將 `shortCode` 直接寫入房間紀錄杜絕換房複製錯短網址；新增 `GET /api/short-link?code=` 讓加入協作房直接支援 `/s/xxxxx` 短網址；補齊協作房 `?p2=` 筆記還原、`recomputePlanContinuity()`、進站橫幅重繪與清除行程同步清房；短網址產生完成後真正自動複製到剪貼簿；投票／留言／推送加上並發防連點鎖，並修復投稿與驗證模組切換時 Turnstile widget 互清漏放；② ✨ **修復 5 項視覺／整潔瑕疵**：拉開 `🕒` 與車站標籤間距；全面將 Windows 缺字的 `🪄` 換成 `✨`；移除 IG 海報重複的 `JPGO` 字樣；調整 `#langSelect` 垂直置中；刪除 `i18n_ko_zhcn.js` 重複的 `toolboxToggleLabel`、`sw.js` 廢棄 CDN 分支，並讓 `worker.js` Issue 頁尾動態帶入版號；③ 🎛️ **行程操作列 16 → 4 大按鈕瘦身**：收合為「`📤 分享 ▾`／`✏️ 編輯 ▾`／`🚨 出發`／`⋯`」（保留全部 16 項功能與 ID）；④ 📱 **每站 8 個小按鈕收成 `⋯` 底部選單＋手機左右滑動手勢**：點開可一鍵改天、筆記、改時間、Google 日曆、上下移、替換、雨天替換與移除；手機支援**左滑刪除（含 `↩️ 復原` Toast）**、**右滑換天**！", en: "🧹 v66 Fixed 5 Real `v65` Bugs, 5 Visual/Hygiene Defects & Streamlined Planner Controls: (1) 🐛 **5 Real `v65` Bug Fixes**: persisted `shortCode` inside each room record so switching rooms never copies a stale short URL; added `GET /api/short-link?code=` so `/s/xxxxx` invite links join rooms seamlessly; restored `?p2=` stop notes, `recomputePlanContinuity()`, boot collab banner & clear-room cleanup; auto-copied newly generated short URLs to clipboard; added vote/action concurrency lock & cross-module Turnstile cleanup; (2) ✨ **5 Visual/Hygiene Fixes**: added spacing between `🕒` and station pill; replaced missing-glyph `🪄` with `✨`; removed duplicated `JPGO` badge prefix on IG Poster; vertically centered `#langSelect`; removed duplicate `toolboxToggleLabel`, dead CDN SW branch & hardcoded Worker issue footer versions; (3) 🎛️ **Grouped 16-Button Planner Bar into 4 Controls** (`📤 Share ▾` / `✏️ Edit ▾` / `🚨 Go Live` / `⋯`, keeping every button ID intact); (4) 📱 **Per-Stop `⋯` Bottom Action Sheet + Mobile Swipe Gestures**: 1-tap Move Day pills, notes, time editor, GCal, reorder, swap, rain swap & remove — plus **swipe-left to delete (with Undo toast)** and **swipe-right to move day**!", ja: "🧹 v66 `v65` 点検で見つかった実バグ 5 件＋表示／衛生改善 5 件を修正し、操作 UI をスリム化：① 🐛 **実バグ 5 件修正**：ルームに `shortCode` を永続保存して切替時の誤リンク防止；`GET /api/short-link?code=` を追加し `/s/xxxxx` 招待リンク参加に対応；`?p2=` メモ復元・`recomputePlanContinuity()`・初期バナー表示・クリア時ルーム解除を補完；短縮URL生成後の自動コピー実装；投票連打ロックと Turnstile モジュール間クリーンアップ；② ✨ **表示／衛生 5 件修正**：`🕒` と駅タグの間隔調整；文字化けする `🪄` を `✨` へ置換；IG ポスターの重複 `JPGO` 削除；`#langSelect` 縦位置中央調整；重複 i18n キー・未使用 CDN の SW 分岐・固定版号フッター削除；③ 🎛️ **16 ボタンを 4 操作へ整理**（`📤 共有 ▾`／`✏️ 編集 ▾`／`🚨 出発`／`⋯`、全ID維持）；④ 📱 **スポット別 8 ボタンを `⋯` ボトムシート化＋左右スワイプ操作**（**左スワイプで削除＋元に戻す**・**右スワイプで日移動**）！", ko: "🧹 v66 `v65` 점검에서 발견된 실제 버그 5건 + 시각/정리 결함 5건 수정 및 UI 슬림화: ① 🐛 **실제 버그 5건 수정**: 방 레코드에 `shortCode` 영구 저장(방 전환 시 이전 단축 URL 복사 방지), `GET /api/short-link?code=` 추가로 `/s/xxxxx` 초대 링크 참여 지원, `?p2=` 메모 복원·`recomputePlanContinuity()`·부팅 배너·일정 삭제 시 방 초기화, 단축 URL 생성 시 실제 자동 복사, 투표 중복 클릭 잠금 및 Turnstile 교차 정리; ② ✨ **시각/정리 5건 수정**: `🕒`와 역 태그 간격 조정, 깨지는 `🪄`를 `✨`로 교체, 포스터 중복 `JPGO` 제거, `#langSelect` 세로 중앙 정렬, 중복 i18n 키·미사용 CDN SW 분기·구버전 푸터 정리; ③ 🎛️ **16개 버튼을 4개 컨트롤로 통합**(`📤 공유 ▾` / `✏️ 편집 ▾` / `🚨 출발` / `⋯`, 기존 ID 유지); ④ 📱 **장소별 8개 소형 버튼을 `⋯` 하단 시트 + 모바일 스와이프로 축소**(**왼쪽 스와이프 삭제+실행 취소**, **오른쪽 스와이프 일자 이동**)!", "zh-CN": "🧹 修复 `v65` 巡检抓到的 5 个真实 Bug＋5 项视觉与整洁瑕疵，并完成行程操作列与单站按钮大瘦身：① 🐛 **修复 5 个 `v65` 真实 Bug**：`POST /api/room` 将 `shortCode` 直接写入房间记录杜绝换房复制错短网址；新增 `GET /api/short-link?code=` 让加入协作房直接支持 `/s/xxxxx` 短网址；补齐协作房 `?p2=` 笔记还原、`recomputePlanContinuity()`、进站横幅重绘与清除行程同步清房；短网址生成完成后真正自动复制到剪贴板；投票／留言／推送加上并发防连点锁，并修复投稿与验证模块切换时 Turnstile widget 互清漏放；② ✨ **修复 5 项视觉／整洁瑕疵**：拉开 `🕒` 与车站标签间距；全面将 Windows 缺字的 `🪄` 换成 `✨`；移除 IG 海报重复的 `JPGO` 字样；调整 `#langSelect` 垂直居中；删除 `i18n_ko_zhcn.js` 重复的 `toolboxToggleLabel`、`sw.js` 废弃 CDN 分支，并让 `worker.js` Issue 页尾动态带入版本号；③ 🎛️ **行程操作列 16 → 4 大按钮瘦身**：收合为「`📤 分享 ▾`／`✏️ 编辑 ▾`／`🚨 出发`／`⋯`」（保留全部 16 项功能与 ID）；④ 📱 **每站 8 个小按钮收成 `⋯` 底部菜单＋手机左右滑动手势**：点开可一键改天、笔记、改时间、Google 日历、上下移、替换、雨天替换与移除；手机支持**左滑删除（含 `↩️ 复原` Toast）**、**右滑换天**！" },
       { v: "v65", zh: "🚀 解鎖 `JPGO_KV` 三大雲端協作神器＋ 2 項 UI 打磨修復（旅行百寶箱擴充至 **24** 項工具）：① ⚡ **5 碼超短分享網址（`/s/xxxxx`）**（`POST /api/short-link` + `GET /s/:code` 302 轉址，180 天有效，嚴格白名單過濾 query 並保留離線 `?p2=` 備援）；② 🗳️ **免登入旅伴投票共編室**（建立 90 天雲端房間＋5 碼邀請短網址，支援每站 `👍/👎` 投票、留言討論、一鍵推送／套用最新路線並附版本號追蹤）；③ 🛡️ **「實地走過驗證」金盾徽章**（支援景點與公開廣場行程回報，後端嚴格驗證日本境內 500m GPS 距離才升級金星 `🛡️✨`，全部寫入端點皆整合 Cloudflare Turnstile 與限流）；④ 🎨 **修復深色模式 `.btn-primary` 對比度**（白字深藍／深綠／深橙／深紅清晰可讀）；⑤ 🚗 **修復非沖繩縣市切換自駕時誤顯示沖繩文案的問題**（自動依實際縣市與區域產生對應自駕與 ETC 摘要）！", en: "🚀 v65 Unlocking 3 `JPGO_KV` Cloud Collaboration Features + 2 UI Polish Fixes (Toolbox expanded to **24** tools): (1) ⚡ **5-Char Ultra-Short Share Links (`/s/xxxxx`)** (`POST /api/short-link` + `GET /s/:code` 302 redirect, 180-day TTL, strict query allowlist & offline `?p2=` fallback); (2) 🗳️ **Zero-Login Companion Voting & Co-Editing Room** (90-day room + 5-char invite URL, per-stop `👍/👎` voting, comment feed & push/pull itinerary sync with revision tracking); (3) 🛡️ **Field-Walked Gold Shield Badge** (spot & plaza verification with server-side 500m Japan GPS check for `🛡️✨` star shield, all writes protected by Turnstile & rate limits); (4) 🎨 **Dark-mode `.btn-primary` contrast fix** (crisp white text on rich dark accent gradients); (5) 🚗 **Fixed non-Okinawa self-drive banner showing Okinawa copy** (now generates accurate local prefecture/region ETC summaries)!", ja: "🚀 v65 `JPGO_KV` 活用のクラウド協働 3 機能＋UI 改善 2 件（ツール箱 **24** 機能へ拡張）：① ⚡ **5 文字超短縮共有リンク（`/s/xxxxx`）**（`POST /api/short-link`・`GET /s/:code` 302 リダイレクト、180日有効・query ホワイトリスト＆オフライン `?p2=` 備援）；② 🗳️ **ログイン不要の同行者投票・共同編集ルーム**（90日有効ルーム＋5文字招待リンク、スポット別 `👍/👎` 投票・コメント・旅程の送受信同期）；③ 🛡️ **「現地確認済み」ゴールドシールドバッジ**（スポット／広場プラン検証対応、サーバー側 500m GPS 判定で `🛡️✨` に昇格、全書込は Turnstile＆レート制限保護）；④ 🎨 **ダークモード `.btn-primary` コントラスト修正**；⑤ 🚗 **沖縄以外の都道府県で車モード時に沖縄文言が表示される不具合を修正**！", ko: "🚀 v65 `JPGO_KV` 클라우드 협업 3종 + UI 개선 2건(도구함 **24개**로 확장): ① ⚡ **5자리 초단축 공유 링크(`/s/xxxxx`)**(`POST /api/short-link`·`GET /s/:code` 302 리다이렉트, 180일 유효·오프라인 `?p2=` 폴백); ② 🗳️ **무로그인 동행 투표·공동 편집방**(90일 유효·5자리 초대 URL, 장소별 `👍/👎` 투표·댓글·일정 동기화); ③ 🛡️ **현장 방문 인증 골드 실드 배지**(명소/광장 인증, 서버측 500m GPS 판정 시 `🛡️✨` 승격, 모든 쓰기 Turnstile·속도 제한 보호); ④ 🎨 **다크모드 `.btn-primary` 대비 수정**; ⑤ 🚗 **오키나와 외 지역 자가용 전환 시 오키나와 문구 노출 버그 수정**!", "zh-CN": "🚀 解锁 `JPGO_KV` 三大云端协作神器＋ 2 项 UI 打磨修复（旅行百宝箱扩充至 **24** 项工具）：① ⚡ **5 码超短分享网址（`/s/xxxxx`）**（`POST /api/short-link` + `GET /s/:code` 302 跳转，180 天有效，严格白名单过滤 query 并保留离线 `?p2=` 备用）；② 🗳️ **免登录旅伴投票共编室**（建立 90 天云端房间＋5 码邀请短网址，支持每站 `👍/👎` 投票、留言讨论、一键推送／套用最新路线并附版本号追踪）；③ 🛡️ **「实地走过验证」金盾徽章**（支持景点与公开广场行程回报，后端严格验证日本境内 500m GPS 距离才升级金星 `🛡️✨`，全部写入端点均整合 Cloudflare Turnstile 与限流）；④ 🎨 **修复深色模式 `.btn-primary` 对比度**（白字深蓝／深绿／深橙／深红清晰可读）；⑤ 🚗 **修复非冲绳县市切换自驾时误显示冲绳文案的问题**（自动依实际县市与区域生成对应自驾与 ETC 摘要）！" },
       { v: "v64", zh: "🏗️ 完成 5 項免費基礎設施正式整合與上線（安全・統計・同步一次到位）：① 📊 **Cloudflare Web Analytics 零 Cookie 匿名流量統計**（首頁與 288 頁 SSR SEO 攻略頁全覆蓋）；② 🔎 **Google Search Console 網站驗證標籤**已寫入首頁 `<head>`；③ 💾 **Cloudflare KV `JPGO_KV` 永久同步進 `wrangler.jsonc`**（正式解鎖 `webcal://` 動態日曆訂閱與旅人公開行程廣場）；④ 🐞 **GitHub Issue 自動建單**（`GITHUB_REPORT_TOKEN` 已於線上啟用，景點投稿與回報免手動貼文）；⑤ 🛡️ **Cloudflare Turnstile 防機器人驗證**（按需動態載入於「投稿私房景點」與「公開行程廣場」，單次 token 送出後自動重設，後端嚴格校驗 `action` 與正式網域 `hostname`）！", en: "🏗️ v64 Full Integration of 5 Free Infrastructure Services (Security, Analytics & Sync): (1) 📊 **Cloudflare Web Analytics** cookieless privacy-first traffic stats on both the main app and all 288 SSR SEO guide pages; (2) 🔎 **Google Search Console verification `<meta>`** embedded in homepage `<head>`; (3) 💾 **`JPGO_KV` permanently committed to `wrangler.jsonc`** (unlocking `webcal://` live calendar subscriptions and the public Itinerary Plaza); (4) 🐞 **Automated GitHub Issue creation** via `GITHUB_REPORT_TOKEN` for spot submissions & reports; (5) 🛡️ **Cloudflare Turnstile bot protection** lazy-loaded on Spot Submission & Itinerary Plaza modals with single-use token reset and strict backend `action` + `hostname` verification!", ja: "🏗️ v64 無料インフラ 5 項目を正式統合・本番反映：① 📊 **Cloudflare Web Analytics**（Cookie 不要の匿名アクセス解析をトップページと 288 ページの SSR SEO 攻略ページへ導入）；② 🔎 **Google Search Console 認証メタタグ**を `<head>` に配置；③ 💾 **`JPGO_KV` を `wrangler.jsonc` に正式反映**（`webcal://` 動的カレンダー購読と公開プラン広場を有効化）；④ 🐞 **GitHub Issue 自動起票**（`GITHUB_REPORT_TOKEN` 本番連携済み）；⑤ 🛡️ **Cloudflare Turnstile Bot 対策**（スポット投稿・公開プラン広場モーダルでのみ遅延読込、ワンタイム token 自動リセットとバックエンドでの `action`・`hostname` 厳密検証）！", ko: "🏗️ v64 무료 인프라 5종 정식 통합 및 배포 완료: ① 📊 **Cloudflare Web Analytics** 무쿠키 익명 트래픽 통계(메인 및 288개 SSR SEO 가이드 페이지 적용); ② 🔎 **Google Search Console 인증 `<meta>` 태그**를 `<head>`에 반영; ③ 💾 **`JPGO_KV`를 `wrangler.jsonc`에 영구 반영**(`webcal://` 실시간 캘린더 구독 및 공개 일정 광장 활성화); ④ 🐞 **GitHub Issue 자동 생성**(`GITHUB_REPORT_TOKEN` 운영 연동 완료); ⑤ 🛡️ **Cloudflare Turnstile 봇 방지 검증**(명소 제보·공개 일정 광장 모달에서만 지연 로드, 1회용 token 자동 초기화 및 서버 `action`·`hostname` 엄격 검증)!", "zh-CN": "🏗️ 完成 5 项免费基础设施正式整合与上线（安全・统计・同步一次到位）：① 📊 **Cloudflare Web Analytics 零 Cookie 匿名流量统计**（首页与 288 页 SSR SEO 攻略页全覆盖）；② 🔎 **Google Search Console 网站验证标签**已写入首页 `<head>`；③ 💾 **Cloudflare KV `JPGO_KV` 永久同步进 `wrangler.jsonc`**（正式解锁 `webcal://` 动态日历订阅与旅人公开行程广场）；④ 🐞 **GitHub Issue 自動建单**（`GITHUB_REPORT_TOKEN` 已在线上启用，景点投稿与回报免手动贴文）；⑤ 🛡️ **Cloudflare Turnstile 防机器人验证**（按需动态加载于「投稿私房景点」与「公开行程广场」，单次 token 送出后自动重设，后端严格校验 `action` 与正式网域 `hostname`）！" },
       { v: "v63", zh: "📝 全新「環節 3」行中細節與轉乘神器全面上線（旅行百寶箱擴充至 **22** 項工具，純前端零成本）：① 📝 **每站個人筆記／必點清單／預約編號跨全域同步**（儲存後自動寫入草稿、`.ics` 日曆、單站 Google 日曆、A4 列印／單檔離線 HTML 手冊、蘋果記事本與 `?p2=` 壓縮分享連結，預約代號並可一鍵同步存入 `v61` 離線票券保險箱）；② 🍽️ **餐飲訂位直連＋日文訂位範本產生器**：餐飲站自動附 **Tabelog／TableCheck／HotPepper** 官方搜尋入口，內建 IG／Email・飯店代訂・現場候位三情境日文範本與 7 項禁忌／過敏標籤（一鍵複製）；③ 🚃 **出發時刻連動 Yahoo!乗換案内／Google Maps 大眾運輸交接**（套票／大眾運輸模式專屬，與自駕嚴格隔離；自動對齊最近日文站名與真實機場站名並帶入 JST 出發時刻）；④ 🚇 **東京／大阪平日尖峰時段擁擠提醒＋機場特急比較卡**（自動偵測 `07:30–09:30`／`17:30–19:30` 滿員電車並於成田 `NRT` 比較 **Skyliner vs N'EX**、關西 `KIX` 比較 **HARUKA vs Rapi:t** 並依套票與首站座標標註推薦）！", en: "📝 v63 Wave 3 Stop Notes, Dining Templates & Timed Transit Upgrades (Toolbox expanded to **22** tools, 100% client-side zero cost): (1) 📝 **Per-stop notes / must-order / reservation ref sync** across local draft, `.ics`, Google Calendar, A4/offline HTML booklet, Apple Notes & compact `?p2=` share links (plus 1-tap send to the `v61` Offline Ticket Vault); (2) 🍽️ **Dining reservation links & Japanese template generator**: official **Tabelog / TableCheck / HotPepper** search links on food stops + 3-scenario polite Japanese templates (IG/Email, hotel concierge, walk-in) with 7 allergy/seating tags; (3) 🚃 **Departure-time-aware Yahoo! Transit & Google Maps handoff** (transit/pass mode only, isolated from self-drive; resolves real JP station/airport names & JST Unix timestamps); (4) 🚇 **Tokyo/Osaka weekday rush-hour warnings & Airport Express comparison cards** (`NRT`: **Skyliner vs N'EX**, `KIX`: **HARUKA vs Rapi:t** with smart pass/location recommendation)!", ja: "📝 v63 第3弾 現地メモ・予約テンプレ・時刻連動乗換機能（ツール箱 **22** 機能へ拡張・完全無料）：① 📝 **スポット別メモ／必食リスト／予約番号の完全同期**（下書き・`.ics`・Google カレンダー・A4／オフラインHTML・Appleメモ・`?p2=` 共有URLへ自動反映、`v61` チケット金庫へもワンタップ転送）；② 🍽️ **飲食店予約リンク＆日本語予約テンプレ生成**：**食べログ／TableCheck／ホットペッパー**公式検索リンク＋IG・DM／ホテル代行／飛び込み入店の3シーン丁寧語テンプレと7種タグ；③ 🚃 **出発時刻連動 Yahoo!乗換案内／Google マップ乗換遷移**（鉄道パスモード限定・車モードと完全分離）；④ 🚇 **東京／大阪の平日ラッシュ警告＆空港特急比較カード**（`NRT`: **Skyliner vs N'EX**、`KIX`: **HARUKA vs Rapi:t** を最適おすすめ表示）！", ko: "📝 v63 3단계 메모·예약 템플릿·시각 연동 환승 업그레이드(도구함 **22개**로 확장, 완전 무료): ① 📝 **장소별 개인 메모·필수 메뉴·예약번호 통합 동기화**(임시저장·`.ics`·Google 캘린더·A4/오프라인 HTML·Apple 메모·`?p2=` 공유 링크 연동 및 `v61` 티켓 보관함 원클릭 전송); ② 🍽️ **맛집 예약 링크 & 일본어 예약 템플릿**: **Tabelog/TableCheck/HotPepper** 공식 검색 링크＋DM·호텔 대행·현장 대기 3가지 일본어 템플릿 및 7종 알레르기/좌석 태그; ③ 🚃 **출발 시각 연동 Yahoo! 환승안내·Google 지도 대중교통 핸드오프**(패스 모드 전용, 자가용 모드 분리); ④ 🚇 **도쿄/오사카 평일 혼잡 시간대 경고 & 공항 특급 비교 카드**(`NRT`: **Skyliner vs N'EX**, `KIX`: **HARUKA vs Rapi:t** 맞춤 추천)!", "zh-CN": "📝 全新「环节 3」行中细节与换乘神器全面上线（旅行百宝箱扩充至 **22** 项工具，纯前端零成本）：① 📝 **每站个人笔记／必点清单／预约编号跨全域同步**（保存后自动写入草稿、`.ics` 日历、单站 Google 日历、A4 打印／单档离线 HTML 手册、苹果备忘录与 `?p2=` 压缩分享链接，并可一键存入 `v61` 离线票券保险箱）；② 🍽️ **餐饮订位直连＋日文订位模板生成器**：餐饮站自动附 **Tabelog／TableCheck／HotPepper** 官方搜索入口，内建 IG／Email・酒店代订・现场候位三情境日文模板与 7 项忌口／过敏标签；③ 🚃 **出发时刻联动 Yahoo!乗換案内／Google Maps 换乘交接**（套票／公共交通模式专属，与自驾严格隔离）；④ 🚇 **东京／大阪平日早晚高峰拥挤提醒＋机场特快比较卡**（成田 `NRT` 比较 **Skyliner vs N'EX**、关西 `KIX` 比较 **HARUKA vs Rapi:t** 并标出本趟推荐）！" },
@@ -6127,7 +6364,7 @@
         driveKitParkingBtn: "🅿️ 駐車場 ↗",
         btnPlannerPasteBooking: "📩 貼機票／訂房確認信自動解析",
         btnOpenBookingParser: "📩 解析確認信",
-        btnOpenChatEdit: "🪄 對話改行程",
+        btnOpenChatEdit: "✨ 對話改行程",
         btnOpenStopNotes: "📝 每站筆記",
         btnOpenDiningReserve: "🍽️ 日文訂位",
         btnOpenAirportExpress: "🚄 機場特急",
@@ -6190,10 +6427,10 @@
         bookingAppliedToast: "✅ 已套用 {n} 項航班／日期條件（住宿 {s} 間）！",
         bookingWalletSavedToast: "🎫 已存入 {n} 張憑證到本機離線保險箱！",
         aiFallbackBadge: "📴 離線 Regex 解析",
-        chatEditModalTitle: "🪄 一句話對話改行程",
+        chatEditModalTitle: "✨ 一句話對話改行程",
         chatEditModalDesc: "支援換強度、移天數、刪站、改時間、下午換室內與替換景點；先預覽變更 Diff，確認後才套用，並可一鍵復原。",
         chatEditPlaceholder: "一句話改行程（例：Day 2 改成輕鬆 4 站、Day 1 下午換室內…）",
-        chatEditPreviewBtn: "🪄 預覽",
+        chatEditPreviewBtn: "✨ 預覽",
         chatEditUndoBtn: "↩️ 復原",
         chatEditDiffTitle: "變更預覽（尚未套用）",
         chatEditApplyBtn: "✅ 套用修改",
@@ -6279,7 +6516,7 @@
         shortLinkOfflineHint: "免網路備援：離線 ?p2= 長連結立即可用",
         collabModalTitle: "免登入旅伴投票共編室",
         collabCreateBtn: "🚀 建立免登入旅伴投票共編房",
-        collabJoinPlaceholder: "輸入房間代碼或貼上 ?room= 網址",
+        collabJoinPlaceholder: "輸入房間代碼、/s/ 短網址或 ?room= 網址",
         collabJoinBtn: "加入",
         collabPushEditsBtn: "⬆️ 推送我的修改",
         collabPullDaysBtn: "📥 套用房間行程",
@@ -6303,6 +6540,18 @@
         fieldVerifyStatusCash: "只收現金",
         fieldVerifyStatusVibe: "超讚推薦",
         spotContributorBadge: "旅人 {by} 推薦",
+        planActGroupShare: "📤 分享 ▾",
+        planActGroupEdit: "✏️ 編輯 ▾",
+        btnPlanGoLive: "🚨 出發",
+        planActGroupMoreTitle: "更多操作（路線圖層・收藏・清除）",
+        planStopMoreBtnTitle: "此站更多操作（筆記・改天・替換・刪除）",
+        stopSheetMoveDayLabel: "📅 移到其他天（一鍵改天）",
+        stopSheetSwipeDeleteLabel: "🗑️ 刪除",
+        stopSheetSwipeMoveLabel: "📅 換天",
+        stopSheetUndoBtn: "↩️ 復原",
+        stopRemovedUndoToast: "🗑️ 已移除「{title}」",
+        stopRestoredToast: "↩️ 已復原「{title}」",
+        planSwipeSingleDayHint: "目前只有 1 天行程，無法換天",
         embedModalTitle: "部落客／KOL 嵌入地圖產生器",
         btnOpenWebcal: "🔔 訂閱日曆",
         webcalModalTitle: "日曆訂閱 (webcal://) 與離線匯入",
@@ -6921,7 +7170,7 @@
         driveKitParkingBtn: "🅿️ Parking ↗",
         btnPlannerPasteBooking: "📩 Parse Flight / Hotel Email",
         btnOpenBookingParser: "📩 Parse Booking",
-        btnOpenChatEdit: "🪄 AI Chat Edit",
+        btnOpenChatEdit: "✨ AI Chat Edit",
         btnOpenStopNotes: "📝 Stop Notes",
         btnOpenDiningReserve: "🍽️ JP Booking",
         btnOpenAirportExpress: "🚄 Airport Rail",
@@ -6984,10 +7233,10 @@
         bookingAppliedToast: "✅ Applied {n} flight/date fields ({s} stay(s))!",
         bookingWalletSavedToast: "🎫 Saved {n} voucher(s) to Offline Vault!",
         aiFallbackBadge: "📴 Offline Regex",
-        chatEditModalTitle: "🪄 1-Line Conversational Plan Editor",
+        chatEditModalTitle: "✨ 1-Line Conversational Plan Editor",
         chatEditModalDesc: "Change day pace, move/remove stops, set custom times, swap afternoon indoors, or replace spots — preview Diff before applying with 1-tap Undo.",
         chatEditPlaceholder: "Edit in 1 line (e.g. Day 2 relaxed 4 stops, swap Day 1 afternoon indoors…)",
-        chatEditPreviewBtn: "🪄 Preview",
+        chatEditPreviewBtn: "✨ Preview",
         chatEditUndoBtn: "↩️ Undo",
         chatEditDiffTitle: "Diff Preview (not applied yet)",
         chatEditApplyBtn: "✅ Apply Changes",
@@ -7073,7 +7322,7 @@
         shortLinkOfflineHint: "Offline backup: ?p2= link works right now",
         collabModalTitle: "Zero-Login Companion Voting Room",
         collabCreateBtn: "🚀 Create Companion Voting Room",
-        collabJoinPlaceholder: "Room code or ?room= link",
+        collabJoinPlaceholder: "Room code, /s/ short link, or ?room= URL",
         collabJoinBtn: "Join",
         collabPushEditsBtn: "⬆️ Push My Edits",
         collabPullDaysBtn: "📥 Load Room Plan",
@@ -7097,6 +7346,18 @@
         fieldVerifyStatusCash: "Cash only",
         fieldVerifyStatusVibe: "Great vibe",
         spotContributorBadge: "Recommended by {by}",
+        planActGroupShare: "📤 Share ▾",
+        planActGroupEdit: "✏️ Edit ▾",
+        btnPlanGoLive: "🚨 Go Live",
+        planActGroupMoreTitle: "More actions (map toggles, save, clear)",
+        planStopMoreBtnTitle: "Stop actions (notes, move day, swap, remove)",
+        stopSheetMoveDayLabel: "📅 Move to another day",
+        stopSheetSwipeDeleteLabel: "🗑️ Delete",
+        stopSheetSwipeMoveLabel: "📅 Day",
+        stopSheetUndoBtn: "↩️ Undo",
+        stopRemovedUndoToast: "🗑️ Removed \"{title}\"",
+        stopRestoredToast: "↩️ Restored \"{title}\"",
+        planSwipeSingleDayHint: "Single-day trip — add more days to move",
         embedModalTitle: "Blogger / KOL Map Embed Generator",
         btnOpenWebcal: "🔔 Subscribe",
         webcalModalTitle: "Live Calendar Feed (webcal://) & .ics",
@@ -7715,7 +7976,7 @@
         driveKitParkingBtn: "🅿️ 駐車場 ↗",
         btnPlannerPasteBooking: "📩 航空券・宿泊確認メール解析",
         btnOpenBookingParser: "📩 予約解析",
-        btnOpenChatEdit: "🪄 対話で編集",
+        btnOpenChatEdit: "✨ 対話で編集",
         btnOpenStopNotes: "📝 各地点メモ",
         btnOpenDiningReserve: "🍽️ 予約テンプレ",
         btnOpenAirportExpress: "🚄 空港特急比較",
@@ -7778,10 +8039,10 @@
         bookingAppliedToast: "✅ 便・日程 {n} 件（宿泊 {s} 件）を反映しました！",
         bookingWalletSavedToast: "🎫 {n} 件の控えをオフライン金庫へ保存しました！",
         aiFallbackBadge: "📴 オフラインRegex",
-        chatEditModalTitle: "🪄 ひとこと対話式プラン編集",
+        chatEditModalTitle: "✨ ひとこと対話式プラン編集",
         chatEditModalDesc: "強度変更・日移動・削除・時間指定・午後屋内化・入替に対応。変更Diffを確認してから適用し、ワンタップで元に戻せます。",
         chatEditPlaceholder: "ひとこと編集（例：Day 2 を4件に、Day 1 午後を屋内へ…）",
-        chatEditPreviewBtn: "🪄 プレビュー",
+        chatEditPreviewBtn: "✨ プレビュー",
         chatEditUndoBtn: "↩️ 元に戻す",
         chatEditDiffTitle: "変更プレビュー（未適用）",
         chatEditApplyBtn: "✅ 変更を適用",
@@ -7867,7 +8128,7 @@
         shortLinkOfflineHint: "オフライン控え：?p2= 長いURLもそのまま使えます",
         collabModalTitle: "ログイン不要の同行者投票・共同編集ルーム",
         collabCreateBtn: "🚀 共同編集ルームを作成",
-        collabJoinPlaceholder: "ルームIDまたは ?room= URL",
+        collabJoinPlaceholder: "ルームID、/s/ 短縮URL、または ?room= URL",
         collabJoinBtn: "参加",
         collabPushEditsBtn: "⬆️ 変更を反映",
         collabPullDaysBtn: "📥 ルーム案を読込",
@@ -7891,6 +8152,18 @@
         fieldVerifyStatusCash: "現金のみ",
         fieldVerifyStatusVibe: "最高だった",
         spotContributorBadge: "旅人 {by} おすすめ",
+        planActGroupShare: "📤 共有 ▾",
+        planActGroupEdit: "✏️ 編集 ▾",
+        btnPlanGoLive: "🚨 出発",
+        planActGroupMoreTitle: "その他（ルート表示・保存・クリア）",
+        planStopMoreBtnTitle: "スポット操作（メモ・日移動・入替・削除）",
+        stopSheetMoveDayLabel: "📅 別の日に移動",
+        stopSheetSwipeDeleteLabel: "🗑️ 削除",
+        stopSheetSwipeMoveLabel: "📅 日移動",
+        stopSheetUndoBtn: "↩️ 元に戻す",
+        stopRemovedUndoToast: "🗑️「{title}」を削除しました",
+        stopRestoredToast: "↩️「{title}」を元に戻しました",
+        planSwipeSingleDayHint: "1日のみのプランのため移動できません",
         embedModalTitle: "ブログ・SNS向け iframe 埋込生成器",
         btnOpenWebcal: "🔔 カレンダー購読",
         webcalModalTitle: "動的カレンダー購読 (webcal://) & .ics",
@@ -8502,10 +8775,27 @@
     function showToast(msg) {
       const el = document.getElementById("toast");
       if (!el) return;
+      el.classList.remove("has-action");
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+      toastTimer = setTimeout(() => el.classList.remove("show", "has-action"), 2400);
+    }
+    function showUndoToast(msg, onUndo) {
+      const el = document.getElementById("toast");
+      if (!el) return;
+      el.innerHTML = `<span>${escapeHtml(msg)}</span><button class="toast-undo-btn" type="button">${escapeHtml(t("stopSheetUndoBtn"))}</button>`;
+      const btn = el.querySelector?.(".toast-undo-btn");
+      if (btn) {
+        btn.onclick = () => {
+          clearTimeout(toastTimer);
+          el.classList.remove("show", "has-action");
+          if (typeof onUndo === "function") onUndo();
+        };
+      }
+      el.classList.add("show", "has-action");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show", "has-action"), 5000);
     }
 
     async function copyToClipboard(text, successMsg = t("copyDefaultSuccess")) {
@@ -11769,7 +12059,6 @@
           const timePillHtml = stopEv
             ? `<button class="plan-time-pill ${isCustomTime ? "custom" : ""}" type="button" title="${escapeHtml(t("planEditTimeTitle"))}" onclick="event.stopPropagation(); toggleStopTimeEditor(${dayIdx}, ${p.id})">🕒 ${formatMinToHHMM(stopEv.startMin)}–${formatMinToHHMM(stopEv.endMin)}</button>`
             : "";
-          const stopGcalUrl = buildStopGoogleCalendarUrl(state.plan, dayIdx, sIdx, sched);
           const isEditingTime = state.editingStopTimeKey === timeKey;
           const editorHtml = (isEditingTime && stopEv) ? `
             <div class="plan-time-editor" onclick="event.stopPropagation()">
@@ -11781,9 +12070,6 @@
               <button class="mini-btn" type="button" onclick="toggleStopTimeEditor(${dayIdx}, ${p.id})">✕</button>
             </div>
           ` : "";
-          const dayMoveSelectHtml = nDays > 1
-            ? `<select class="plan-day-move-sel" title="${escapeHtml(t("planMoveDaySelectTitle"))}" onclick="event.stopPropagation()" onchange="planMoveStopToDay(${dayIdx}, ${sIdx}, Number(this.value))">${Array.from({ length: nDays }, (_, dOpt) => `<option value="${dOpt}" ${dOpt === dayIdx ? "selected" : ""}>D${dOpt + 1}</option>`).join("")}</select>`
-            : "";
           const hoursConflict = p.oh && window.JpgoHours?.checkStopScheduleConflict?.(p.oh, dayDateInfo.iso, stopEv?.startMin, stopEv?.endMin);
           const hoursWarnHtml = (hoursConflict && hoursConflict.conflict)
             ? `<div><button class="stop-hours-warn" type="button" onclick="event.stopPropagation(); ${hoursConflict.reason === "closed_day" ? `window.JpgoHours.autoSwapConflictDay(${dayIdx}, ${p.id})` : `toggleStopTimeEditor(${dayIdx}, ${p.id})`}">${escapeHtml(hoursConflict.reason === "closed_day" ? t("hoursClosedWarn") : t("hoursOutsideWarn"))}${hoursConflict.openText ? ` · ${escapeHtml(hoursConflict.openText)}` : ""}</button></div>`
@@ -11808,27 +12094,25 @@
             ? window.JpgoDiningReserve.renderStopDiningBarHtml(p, dayIdx, stopEv, dayDateInfo.iso)
             : "";
           return `
-            <div class="plan-stop-row" data-day="${dayIdx}" data-idx="${sIdx}" draggable="true" onclick="focusPlaceById(${p.id})">
-              <span class="plan-drag-handle" onclick="event.stopPropagation()" title="${escapeHtml(t("planDragHandleTitle"))}">⠿</span>
-              <div class="plan-stop-num" style="background:${color};">${sIdx + 1}</div>
-              <div class="plan-stop-main">
-                <div class="plan-stop-name">${escapeHtml(displayPlaceTitle(p))}${wcBadgeHtml}${spotBadgeHtml}${goldenBadgeHtml}${window.JpgoFieldVerify?.renderBadgeHtml?.(p.id, true) || ""}</div>
-                <div class="plan-stop-sub">${timePillHtml}${escapeHtml(slot)} · ${escapeHtml(displayPref(p.pref))} · ${CAT_ICONS[p.cat] || "📍"} ${escapeHtml(displayCat(p.cat))}${p.oh ? ` · 🕒` : ""}${stationTagHtml}</div>
-                ${hoursWarnHtml}
-                ${stopNoteHtml}
-                ${diningBarHtml}
-                ${driveStopHtml}
+            <div class="plan-stop-swipe-wrap" data-day="${dayIdx}" data-idx="${sIdx}">
+              <div class="plan-stop-swipe-bg" aria-hidden="true">
+                <span class="swipe-act-move">${escapeHtml(t("stopSheetSwipeMoveLabel"))}</span>
+                <span class="swipe-act-del">${escapeHtml(t("stopSheetSwipeDeleteLabel"))}</span>
               </div>
-              <div class="plan-stop-tools" onclick="event.stopPropagation()">
-                <button class="mini-btn ${hasStopNote ? "on-starred" : ""}" type="button" title="${escapeHtml(t("planStopNoteBtnTitle"))}" onclick="window.JpgoStopNotes?.openEditor?.(${dayIdx}, ${p.id})">📝</button>
-                ${stopGcalUrl ? `<a class="mini-btn" href="${escapeHtml(stopGcalUrl)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(t("planStopGcalTitle"))}">📅</a>` : ""}
-                ${sIdx > 0 ? `<button class="mini-btn" type="button" title="${escapeHtml(t("planMoveUpTitle"))}" onclick="planMoveStop(${dayIdx}, ${sIdx}, -1)">↑</button>` : ""}
-                ${sIdx < stops.length - 1 ? `<button class="mini-btn" type="button" title="${escapeHtml(t("planMoveDownTitle"))}" onclick="planMoveStop(${dayIdx}, ${sIdx}, 1)">↓</button>` : ""}
-                ${dayMoveSelectHtml}
-                <button class="mini-btn" type="button" title="${escapeHtml(t("planSwapSpotTitle"))}" onclick="planSwapStop(${dayIdx}, ${sIdx})">🔀</button>
-                <button class="mini-btn" type="button" title="${escapeHtml(t("planRainSwapTitle"))}" onclick="planRainSwapStop(${dayIdx}, ${sIdx})">🌧️</button>
-                ${p.isCustom && !p.isAnimeStop ? `<button class="mini-btn" type="button" title="${escapeHtml(t("btnRecommendCustomStop"))}" onclick="window.jpgoRunLazy?.('community_submit.js', () => window.JpgoSpotSubmit?.openForCustomStop?.(${p.id}))">🌍</button>` : ""}
-                <button class="mini-btn" type="button" title="${escapeHtml(t("planRemoveStopTitle"))}" onclick="planRemoveStop(${dayIdx}, ${sIdx})">✕</button>
+              <div class="plan-stop-row" data-day="${dayIdx}" data-idx="${sIdx}" draggable="true" onclick="if(this.dataset.justSwiped && Date.now()-Number(this.dataset.justSwiped)<350) return; focusPlaceById(${p.id})">
+                <span class="plan-drag-handle" onclick="event.stopPropagation()" title="${escapeHtml(t("planDragHandleTitle"))}">⠿</span>
+                <div class="plan-stop-num" style="background:${color};">${sIdx + 1}</div>
+                <div class="plan-stop-main">
+                  <div class="plan-stop-name">${escapeHtml(displayPlaceTitle(p))}${wcBadgeHtml}${spotBadgeHtml}${goldenBadgeHtml}${window.JpgoFieldVerify?.renderBadgeHtml?.(p.id, true) || ""}</div>
+                  <div class="plan-stop-sub">${timePillHtml}${escapeHtml(slot)} · ${escapeHtml(displayPref(p.pref))} · ${CAT_ICONS[p.cat] || "📍"} ${escapeHtml(displayCat(p.cat))}${p.oh ? ` · <span class="plan-stop-oh-ico" title="${escapeHtml(p.oh)}">🕒</span>` : ""}${stationTagHtml ? ` ${stationTagHtml}` : ""}</div>
+                  ${hoursWarnHtml}
+                  ${stopNoteHtml}
+                  ${diningBarHtml}
+                  ${driveStopHtml}
+                </div>
+                <div class="plan-stop-tools" onclick="event.stopPropagation()">
+                  <button class="mini-btn plan-stop-more-btn${hasStopNote ? " has-note" : ""}" type="button" aria-label="${escapeHtml(t("planStopMoreBtnTitle"))}" title="${escapeHtml(t("planStopMoreBtnTitle"))}" onclick="openStopActionSheet(${dayIdx}, ${sIdx})">⋯</button>
+                </div>
               </div>
             </div>
             ${editorHtml}
@@ -11922,6 +12206,7 @@
         `;
       }).join("");
       bindPlanStopDragHandlers(daysEl);
+      bindPlanStopSwipeHandlers(daysEl);
       if (window.JpgoWeather?.renderDayWeatherIntoDom) {
         visibleDayIndices.forEach(dIdx => {
           const iso = addDaysToIsoDate(state.planStartDate, dIdx).iso;
@@ -13663,6 +13948,113 @@
         }
       });
     }
+    function bindPlanStopSwipeHandlers(container) {
+      if (!container || typeof container.querySelectorAll !== "function") return;
+      container.querySelectorAll(".plan-stop-swipe-wrap[data-day]").forEach(wrap => {
+        const row = wrap.querySelector?.(".plan-stop-row[data-day]");
+        if (!row) return;
+        let startX = 0;
+        let startY = 0;
+        let dx = 0;
+        let locked = "";
+        let active = false;
+        const resetSwipe = () => {
+          active = false;
+          locked = "";
+          dx = 0;
+          wrap.classList?.remove?.("is-swiping", "is-swiping-left", "is-swiping-right");
+          row.style.transform = "";
+        };
+        row.addEventListener("touchstart", e => {
+          if (!e.touches || e.touches.length !== 1) return;
+          const tgt = e.target;
+          if (tgt?.closest?.(".plan-drag-handle, button, a, select, input")) return;
+          active = true;
+          locked = "";
+          dx = 0;
+          startX = e.touches[0].clientX;
+          startY = e.touches[0].clientY;
+        }, { passive: true });
+        row.addEventListener("touchmove", e => {
+          if (!active || !e.touches || e.touches.length !== 1) return;
+          const mx = e.touches[0].clientX - startX;
+          const my = e.touches[0].clientY - startY;
+          if (!locked) {
+            if (Math.abs(mx) < 10 && Math.abs(my) < 10) return;
+            locked = Math.abs(mx) > Math.abs(my) ? "h" : "v";
+            if (locked === "h") wrap.classList?.add?.("is-swiping");
+          }
+          if (locked !== "h") return;
+          e.preventDefault();
+          const nDays = state.plan?.days?.length || 1;
+          const rawDx = mx > 0 && nDays <= 1 ? mx * 0.25 : mx;
+          dx = Math.max(-110, Math.min(110, rawDx));
+          row.style.transform = `translateX(${dx}px)`;
+          wrap.classList?.toggle?.("is-swiping-left", dx < -18);
+          wrap.classList?.toggle?.("is-swiping-right", dx > 18 && nDays > 1);
+        }, { passive: false });
+        const finishSwipe = () => {
+          if (!active) return;
+          const wasHorizontal = locked === "h";
+          const finalDx = dx;
+          const dayIdx = Number(wrap.dataset.day);
+          const stopIdx = Number(wrap.dataset.idx);
+          resetSwipe();
+          if (!wasHorizontal) return;
+          row.dataset.justSwiped = String(Date.now());
+          if (finalDx <= -72) {
+            window.planRemoveStopWithUndo(dayIdx, stopIdx);
+          } else if (finalDx >= 72) {
+            if ((state.plan?.days?.length || 1) > 1) window.openStopActionSheet(dayIdx, stopIdx, true);
+            else showToast(t("planSwipeSingleDayHint"));
+          }
+        };
+        row.addEventListener("touchend", finishSwipe, { passive: true });
+        row.addEventListener("touchcancel", resetSwipe, { passive: true });
+      });
+    }
+    window.openStopActionSheet = function(dayIdx, stopIdx, focusMoveDay = false) {
+      if (!state.plan || !Array.isArray(state.plan.days) || !state.plan.days[dayIdx]) return;
+      const placeId = state.plan.days[dayIdx][stopIdx];
+      const p = placeById.get(placeId);
+      if (!p) return;
+      const modal = window.JPGO_APP?.openFeatureModal?.("stop_actions", false);
+      if (!modal) return;
+      const nDays = state.plan.days.length;
+      const dayLen = state.plan.days[dayIdx].length;
+      const stops = state.plan.days[dayIdx].map(id => placeById.get(id)).filter(Boolean);
+      const { startAnchor, endAnchor } = getDayStartEndAnchors(state.plan, dayIdx);
+      const dayDateInfo = addDaysToIsoDate(state.planStartDate, dayIdx);
+      const sched = scheduleDayEvents(stops, startAnchor, endAnchor, dayIdx, nDays, state.plan.travelMode || state.planTravelMode, state.plan.days[dayIdx]);
+      const stopGcalUrl = buildStopGoogleCalendarUrl(state.plan, dayIdx, stopIdx, sched);
+      const hasNote = Boolean(window.JpgoStopNotes?.getNote?.(p.id));
+      const daysHtml = nDays > 1 ? `
+        <div class="stop-sheet-days${focusMoveDay ? " is-focus-days" : ""}">
+          <div class="stop-sheet-days-label">${escapeHtml(t("stopSheetMoveDayLabel"))}</div>
+          ${Array.from({ length: nDays }, (_, dOpt) => `<button class="btn stop-sheet-day-pill${dOpt === dayIdx ? " active" : ""}" type="button" ${dOpt === dayIdx ? "disabled" : ""} onclick="window.JPGO_APP?.closeFeatureModal?.(); planMoveStopToDay(${dayIdx}, ${stopIdx}, ${dOpt})">D${dOpt + 1}</button>`).join("")}
+        </div>
+      ` : "";
+      modal.innerHTML = `
+        <div class="jpgo-modal-head">
+          <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">D${dayIdx + 1} · #${stopIdx + 1} ${escapeHtml(displayPlaceTitle(p))}</span>
+          <button class="mini-btn" type="button" onclick="window.JPGO_APP?.closeFeatureModal?.()">✕</button>
+        </div>
+        <div class="jpgo-modal-body" style="display:flex;flex-direction:column;gap:9px;">
+          ${daysHtml}
+          <div class="stop-sheet-grid">
+            <button class="btn stop-sheet-act${hasNote ? " active" : ""}" type="button" onclick="window.JPGO_APP?.closeFeatureModal?.(); window.JpgoStopNotes?.openEditor?.(${dayIdx}, ${p.id})">📝 ${escapeHtml(t("planStopNoteBtnTitle"))}</button>
+            <button class="btn stop-sheet-act" type="button" onclick="window.JPGO_APP?.closeFeatureModal?.(); toggleStopTimeEditor(${dayIdx}, ${p.id})">🕒 ${escapeHtml(t("planEditTimeTitle"))}</button>
+            ${stopGcalUrl ? `<a class="btn stop-sheet-act" href="${escapeHtml(stopGcalUrl)}" target="_blank" rel="noopener noreferrer" onclick="window.JPGO_APP?.closeFeatureModal?.()">📅 ${escapeHtml(t("planStopGcalTitle"))}</a>` : ""}
+            ${stopIdx > 0 ? `<button class="btn stop-sheet-act" type="button" onclick="window.JPGO_APP?.closeFeatureModal?.(); planMoveStop(${dayIdx}, ${stopIdx}, -1)">⬆️ ${escapeHtml(t("planMoveUpTitle"))}</button>` : ""}
+            ${stopIdx < dayLen - 1 ? `<button class="btn stop-sheet-act" type="button" onclick="window.JPGO_APP?.closeFeatureModal?.(); planMoveStop(${dayIdx}, ${stopIdx}, 1)">⬇️ ${escapeHtml(t("planMoveDownTitle"))}</button>` : ""}
+            <button class="btn stop-sheet-act" type="button" onclick="window.JPGO_APP?.closeFeatureModal?.(); planSwapStop(${dayIdx}, ${stopIdx})">🔀 ${escapeHtml(t("planSwapSpotTitle"))}</button>
+            <button class="btn stop-sheet-act" type="button" onclick="window.JPGO_APP?.closeFeatureModal?.(); planRainSwapStop(${dayIdx}, ${stopIdx})">🌧️ ${escapeHtml(t("planRainSwapTitle"))}</button>
+            ${p.isCustom && !p.isAnimeStop ? `<button class="btn stop-sheet-act" type="button" onclick="window.JPGO_APP?.closeFeatureModal?.(); window.jpgoRunLazy?.('community_submit.js', () => window.JpgoSpotSubmit?.openForCustomStop?.(${p.id}))">🌍 ${escapeHtml(t("btnRecommendCustomStop"))}</button>` : ""}
+          </div>
+          <button class="btn stop-sheet-danger" type="button" onclick="window.JPGO_APP?.closeFeatureModal?.(); planRemoveStopWithUndo(${dayIdx}, ${stopIdx})">🗑️ ${escapeHtml(t("planRemoveStopTitle"))}</button>
+        </div>
+      `;
+    };
     window.planCommitEdit = function(toastMsg) {
       if (!state.plan) return;
       try { recomputePlanContinuity(state.plan); } catch {}
@@ -15007,6 +15399,7 @@
         }
       }
     }
+    let lastRemovedStopUndo = null;
     window.planRemoveStop = function(dayIdx, stopIdx) {
       if (!state.plan || !state.plan.days[dayIdx]) return;
       state.plan.days[dayIdx].splice(stopIdx, 1);
@@ -15021,6 +15414,49 @@
       renderPlanUI();
       renderPlanMapAndRoutes(false);
       updateSheetHandleLabel();
+    };
+    window.planRemoveStopWithUndo = function(dayIdx, stopIdx) {
+      if (!state.plan || !state.plan.days?.[dayIdx]) return;
+      const placeId = state.plan.days[dayIdx][stopIdx];
+      const p = placeById.get(placeId);
+      const isLastStopOfTrip = state.plan.days.length === 1 && state.plan.days[0].length === 1;
+      lastRemovedStopUndo = {
+        dayIdx,
+        stopIdx,
+        placeId,
+        dayBecameEmpty: state.plan.days[dayIdx].length <= 1,
+        prevPlanSnapshot: isLastStopOfTrip ? JSON.parse(JSON.stringify(state.plan)) : null,
+      };
+      window.planRemoveStop(dayIdx, stopIdx);
+      savePlanDraft();
+      const label = p ? displayPlaceTitle(p) : `#${placeId}`;
+      showUndoToast(t("stopRemovedUndoToast", { title: label }), () => window.undoLastRemovedStop());
+    };
+    window.undoLastRemovedStop = function() {
+      const u = lastRemovedStopUndo;
+      if (!u) return false;
+      lastRemovedStopUndo = null;
+      if (u.prevPlanSnapshot) {
+        state.plan = u.prevPlanSnapshot;
+      } else if (state.plan && Array.isArray(state.plan.days)) {
+        if (u.dayBecameEmpty) {
+          state.plan.days.splice(Math.min(u.dayIdx, state.plan.days.length), 0, [u.placeId]);
+        } else if (state.plan.days[u.dayIdx]) {
+          state.plan.days[u.dayIdx].splice(Math.min(u.stopIdx, state.plan.days[u.dayIdx].length), 0, u.placeId);
+        } else {
+          state.plan.days.push([u.placeId]);
+        }
+      } else {
+        return false;
+      }
+      try { recomputePlanContinuity(state.plan); } catch {}
+      savePlanDraft();
+      renderPlanUI();
+      renderPlanMapAndRoutes(false);
+      updateSheetHandleLabel();
+      const p = placeById.get(u.placeId);
+      showToast(t("stopRestoredToast", { title: p ? displayPlaceTitle(p) : `#${u.placeId}` }));
+      return true;
     };
 
     function renderTripList() {
@@ -16353,6 +16789,7 @@
       state.planRoutesRendered = false;
       if (state.collapsedPlanDays) state.collapsedPlanDays.clear();
       clearPlanDraft();
+      try { window.JpgoCollabRoom?.clearActiveRoom?.(); } catch {}
       planLayerGroup.clearLayers();
       const tb = document.getElementById("planTodayBanner");
       if (tb) { tb.style.display = "none"; tb.innerHTML = ""; }
@@ -16822,6 +17259,8 @@
       buildShareTripUrl,
       buildPlanShareUrl,
       buildPlanShareUrlAsync,
+      decodePlanCompactFullSync,
+      decodePlanCompactFullAsync,
       buildPlanIcsContent,
       scheduleDayEvents,
       setPlanActiveDay: d => { state.planActiveDay = Number(d); },
@@ -16843,11 +17282,14 @@
       saveUserState,
       showToast,
       openFeatureModal: (kind, isLiveHud = false) => {
+        try { window.JpgoSpotSubmit?.cleanupTurnstile?.(); } catch {}
+        try { window.JpgoTurnstile?.cleanup?.(); } catch {}
         const back = document.getElementById("jpgoFeatureModal");
         const box = document.getElementById("jpgoFeatureModalBody");
         if (!back || !box) return null;
         back.dataset.kind = String(kind || "");
         back.classList.toggle("is-live-hud", Boolean(isLiveHud));
+        back.classList.toggle("is-bottom-sheet", kind === "stop_actions");
         back.classList.add("open");
         return box;
       },
@@ -16856,7 +17298,7 @@
         try { window.JpgoTurnstile?.cleanup?.(); } catch {}
         const back = document.getElementById("jpgoFeatureModal");
         if (!back) return;
-        back.classList.remove("open", "is-live-hud");
+        back.classList.remove("open", "is-live-hud", "is-bottom-sheet");
         back.dataset.kind = "";
       },
     };
@@ -17004,6 +17446,44 @@
     const btnToolboxCollabRoom = document.getElementById("btnToolboxCollabRoom");
     if (btnToolboxCollabRoom) btnToolboxCollabRoom.onclick = () => window.JpgoCollabRoom?.openModal?.();
 
+    const planActionsBarEl = document.getElementById("planActionsBar");
+    function closePlanActionMenus() {
+      if (!planActionsBarEl) return;
+      planActionsBarEl.querySelectorAll?.(".plan-act-menu.open").forEach(m => m.classList.remove("open"));
+      planActionsBarEl.querySelectorAll?.("[data-plan-menu]").forEach(b => {
+        b.setAttribute("aria-expanded", "false");
+        b.classList.remove("is-open");
+      });
+    }
+    if (planActionsBarEl) {
+      planActionsBarEl.querySelectorAll?.("[data-plan-menu]").forEach(btn => {
+        btn.addEventListener("click", e => {
+          e.stopPropagation();
+          const targetId = btn.getAttribute("data-plan-menu");
+          const menu = targetId ? document.getElementById(targetId) : null;
+          if (!menu) return;
+          const willOpen = !menu.classList.contains("open");
+          closePlanActionMenus();
+          if (willOpen) {
+            menu.classList.add("open");
+            btn.setAttribute("aria-expanded", "true");
+            btn.classList.add("is-open");
+          }
+        });
+      });
+      ["#planMenuShare .plan-act-item", "#planMenuEdit .plan-act-item", "#btnSavePlanToStar", "#btnClearPlan"].forEach(sel => {
+        planActionsBarEl.querySelectorAll?.(sel).forEach(item => {
+          item.addEventListener("click", () => { closePlanActionMenus(); });
+        });
+      });
+      document.addEventListener("click", e => {
+        if (!planActionsBarEl.contains?.(e.target)) closePlanActionMenus();
+      });
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape") closePlanActionMenus();
+      });
+    }
+
     applyTheme(currentTheme, false);
     setMapTile(activeTileKey);
     updateAnitabiPortalLink();
@@ -17025,6 +17505,7 @@
       renderTripList();
     }
     try { window.JpgoCollabRoom?.checkInitialRoomParam?.(); } catch {}
+    try { window.JpgoCollabRoom?.renderActiveBanner?.(); } catch {}
     try { window.JpgoFieldVerify?.loadSummary?.(); } catch {}
     updateSheetHandleLabel();
     try { window.JpgoEmbed?.applyEmbedModeIfRequested?.(); } catch {}

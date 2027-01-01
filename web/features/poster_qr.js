@@ -337,7 +337,7 @@
     if (p <= 2) {
       return { bg1: "#1e3a5f", bg2: "#334e73", bg3: "#0284c7", card: "rgba(255,255,255,0.13)", accent: "#bae6fd", text: "#ffffff", badgeBg: "#0284c7", label: "廢人／無障礙慢活" };
     }
-    return { bg1: "#0f172a", bg2: "#312e81", bg3: "#0284c7", card: "rgba(255,255,255,0.11)", accent: "#38bdf8", text: "#ffffff", badgeBg: "#4f46e5", label: "JPGO 黃金平衡版" };
+    return { bg1: "#0f172a", bg2: "#312e81", bg3: "#0284c7", card: "rgba(255,255,255,0.11)", accent: "#38bdf8", text: "#ffffff", badgeBg: "#4f46e5", label: "黃金平衡版" };
   }
 
   function getRoastLine(avgStops, totalKm, kneeScore) {

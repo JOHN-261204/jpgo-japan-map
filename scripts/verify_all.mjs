@@ -1720,6 +1720,163 @@ async function run() {
     };
   }
 
+  // ============================================================
+  // L. v66+ 5 Bug Fixes, 5 Visual/Hygiene Fixes, Grouped Action Bar & Per-Stop Bottom Sheet
+  // ============================================================
+  let v66Stats = null;
+  if (verNum >= 66) {
+    // 1. Worker fixes: room.shortCode persisted, GET /api/short-link?code= resolver, dynamic issue footers
+    assert(!workerSrc.includes("v44 Spot Report") && !workerSrc.includes("v48 Spot Submission"), "Stale v44/v48 issue footer strings remain in src/worker.js");
+    const workerMod66 = await import(pathToFileURL(path.join(ROOT, "src/worker.js")).href);
+    const worker66 = workerMod66.default;
+    const kv66 = new Map();
+    const mockKv66 = {
+      get: async k => (kv66.has(k) ? kv66.get(k) : null),
+      put: async (k, v) => { kv66.set(k, String(v)); },
+    };
+    const origFetch66 = globalThis.fetch;
+    const origWarn66 = console.warn;
+    let mockTs66 = { success: true, action: "room_create", hostname: "jpgo-japan-map.jl-dev3702.workers.dev" };
+    globalThis.fetch = async (url, init) => {
+      if (String(url).includes("challenges.cloudflare.com/turnstile/v0/siteverify")) {
+        return new Response(JSON.stringify(mockTs66), { status: 200, headers: { "Content-Type": "application/json" } });
+      }
+      return origFetch66(url, init);
+    };
+    console.warn = () => {};
+    try {
+      const env66 = { TURNSTILE_SECRET_KEY: "test-secret-66", JPGO_KV: mockKv66 };
+      const post66 = (ep, body, ip) => worker66.fetch(new Request(`https://jpgo.test${ep}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "CF-Connecting-IP": ip },
+        body: JSON.stringify(body),
+      }), env66, {});
+
+      const rmRes66 = await post66("/api/room", { title: "v66 Room", host: "A", days: [[10, 20]], turnstileToken: "t" }, "203.0.113.160");
+      const rmJson66 = await rmRes66.json();
+      assert(rmRes66.status === 200 && rmJson66.ok && rmJson66.room?.shortCode === rmJson66.shortCode, `room.shortCode not persisted: ${JSON.stringify(rmJson66)}`);
+
+      const rmGet66 = await (await worker66.fetch(new Request(`https://jpgo.test/api/room?id=${rmJson66.room.id}`), env66, {})).json();
+      assert(rmGet66.ok && rmGet66.room?.shortCode === rmJson66.shortCode, "GET /api/room did not return shortCode");
+
+      const slResolveRoom = await worker66.fetch(new Request(`https://jpgo.test/api/short-link?code=${rmJson66.shortCode}`), env66, {});
+      const slResolveRoomJson = await slResolveRoom.json();
+      assert(
+        slResolveRoom.status === 200 && slResolveRoomJson.ok && slResolveRoomJson.roomId === rmJson66.room.id && slResolveRoomJson.query === `room=${rmJson66.room.id}`,
+        `GET /api/short-link room resolve failed: ${JSON.stringify(slResolveRoomJson)}`
+      );
+
+      assert((await worker66.fetch(new Request("https://jpgo.test/api/short-link?code=bad!"), env66, {})).status === 400, "GET /api/short-link bad code must 400");
+      assert((await worker66.fetch(new Request("https://jpgo.test/api/short-link?code=ZZZZZ"), env66, {})).status === 404, "GET /api/short-link missing code must 404");
+
+      mockTs66 = { success: true, action: "short_link", hostname: "jpgo-japan-map.jl-dev3702.workers.dev" };
+      const slNonRoom = await (await post66("/api/short-link", { query: "pref=京都府&lang=zh", title: "Kyoto", turnstileToken: "t" }, "203.0.113.161")).json();
+      const slResolveNonRoom = await (await worker66.fetch(new Request(`https://jpgo.test/api/short-link?code=${slNonRoom.code}`), env66, {})).json();
+      assert(slResolveNonRoom.ok && slResolveNonRoom.roomId === "" && slResolveNonRoom.query.includes("pref="), `GET /api/short-link non-room failed: ${JSON.stringify(slResolveNonRoom)}`);
+    } finally {
+      console.warn = origWarn66;
+      globalThis.fetch = origFetch66;
+    }
+
+    // 2. Frontend v65 bug fixes
+    assert(ctx.JpgoCollabRoom.parseShortCodeFromInput("https://jpgo-japan-map.jl-dev3702.workers.dev/s/Ab3Cd") === "Ab3Cd", "parseShortCodeFromInput full URL failed");
+    assert(ctx.JpgoCollabRoom.parseShortCodeFromInput("/s/Ab3Cd") === "Ab3Cd", "parseShortCodeFromInput path failed");
+    assert(ctx.JpgoCollabRoom.parseShortCodeFromInput("Ab3Cd") === "Ab3Cd", "parseShortCodeFromInput bare code failed");
+    assert(ctx.JpgoCollabRoom.parseShortCodeFromInput("abc") === "", "parseShortCodeFromInput must reject short invalid string");
+
+    const derivedShort = ctx.JpgoCollabRoom.deriveRoomShortUrl({ id: "rmB", shortCode: "Xy9Zw" }, "https://evil/s/OLD11");
+    assert(derivedShort.endsWith("/s/Xy9Zw") && !derivedShort.includes("OLD11"), `deriveRoomShortUrl leaked stale URL: ${derivedShort}`);
+
+    // applyRoomDaysToApp restores ?p2= stop notes and recomputes continuity
+    const noteSpot = app.PLACES[0];
+    const testNoteMap = { [String(noteSpot.id)]: { resRef: "V66-REF", mustOrder: "Matcha", note: "RoomSync" } };
+    const encodedP2 = vm.runInContext(`encodePlanCompactSync([[${noteSpot.id}]], ${JSON.stringify(testNoteMap)})`, ctx);
+    assert(encodedP2.startsWith("b."), `Expected sync b. p2 payload, got ${encodedP2}`);
+    ctx.JpgoStopNotes.deleteNote?.(noteSpot.id);
+    const appliedOk = ctx.JpgoCollabRoom.applyRoomDaysToApp({
+      id: "rmNote66",
+      title: "Room With Note",
+      days: [[noteSpot.id]],
+      planQuery: `p2=${encodeURIComponent(encodedP2)}`,
+    });
+    assert(appliedOk === true, "applyRoomDaysToApp returned false");
+    assert(ctx.JpgoStopNotes.getNote(noteSpot.id)?.resRef === "V66-REF", "applyRoomDaysToApp did not restore ?p2= stop notes");
+
+    // clearActiveRoom & lifecycle hooks
+    ctx.JpgoCollabRoom.clearActiveRoom();
+    assert(ctx.sessionStorage.getItem("jpgo_active_room_v1") === null, "clearActiveRoom did not clear sessionStorage");
+    assert(getOrCreateEl("planCollabBanner").style.display === "none", "clearActiveRoom did not hide #planCollabBanner");
+    assert(indexHtml.includes("JpgoCollabRoom?.clearActiveRoom?.()"), "web/index.html #btnClearPlan missing clearActiveRoom hook");
+    assert(indexHtml.includes("JpgoCollabRoom?.renderActiveBanner?.()"), "web/index.html boot missing renderActiveBanner hook");
+
+    const kvModSrc = readUtf8("web/features/kv_collab_verify.js");
+    assert(kvModSrc.includes("copyText(data.shortUrl,"), "kv_collab_verify.js must actually copy generated shortUrl");
+    assert(kvModSrc.includes("actionBusy") && kvModSrc.includes("setActionBusy("), "kv_collab_verify.js missing vote/action concurrency lock");
+    assert(kvModSrc.includes("JpgoSpotSubmit?.cleanupTurnstile?.()"), "kv_collab_verify.js missing cross-module Turnstile cleanup");
+    assert(readUtf8("web/features/community_submit.js").includes("JpgoTurnstile?.cleanup?.()"), "community_submit.js missing cross-module Turnstile cleanup");
+    assert(mainScript.slice(mainScript.indexOf("openFeatureModal:"), mainScript.indexOf("closeFeatureModal:")).includes("JpgoSpotSubmit?.cleanupTurnstile?.()"), "openFeatureModal missing Turnstile cleanup");
+
+    // 3. Five visual & code hygiene fixes
+    assert(indexHtml.includes('<span class="plan-stop-oh-ico"'), "Missing spaced .plan-stop-oh-ico markup in web/index.html");
+    for (const lk of langs) {
+      for (const k of ["btnOpenChatEdit", "chatEditModalTitle", "chatEditPreviewBtn"]) {
+        assert(!String(i18nObj[lk][k] || "").includes("🪄"), `Found missing-glyph 🪄 in I18N.${lk}.${k}`);
+      }
+    }
+    assert(!readUtf8("web/features/ai_booking_editor.js").includes("🪄"), "Found 🪄 in web/features/ai_booking_editor.js");
+    assert(!readUtf8("web/features/poster_qr.js").includes("JPGO 黃金平衡版"), "Duplicate JPGO prefix remains in web/features/poster_qr.js");
+    assert(/\.lang-select\s*\{[\s\S]*?line-height:\s*22px;[\s\S]*?box-sizing:\s*border-box;/.test(indexHtml), ".lang-select missing vertical-centering rules");
+    const koSrc66 = readUtf8("web/features/i18n_ko_zhcn.js");
+    assert((koSrc66.match(/toolboxToggleLabel:/g) || []).length === 1, "Duplicate toolboxToggleLabel key in i18n_ko_zhcn.js");
+    assert(!swSrc.includes("unpkg.com"), "Stale unpkg.com branch remains in web/sw.js");
+
+    // 4. Grouped 16-button action bar (all 16 original IDs intact)
+    for (const id of [
+      "btnPlanGroupShare", "btnPlanGroupEdit", "btnOpenLiveHud", "btnPlanGroupMore",
+      "planMenuShare", "planMenuEdit", "planMenuMore",
+      "btnShortLink", "btnOpenCollabRoom", "btnSharePlan", "btnSharePlanLine",
+      "btnExportPoster", "btnExportAppleNotes", "btnCopyAiPrompt",
+      "btnAddCustomStop", "btnPlanDice", "btnPlanTemplates", "btnPlanImport",
+      "btnPlanOsrmToggle", "btnPlanMapOnly", "btnSavePlanToStar", "btnClearPlan",
+    ]) {
+      assert(indexHtml.includes(`id="${id}"`), `Missing grouped action bar id="${id}"`);
+    }
+
+    // 5. Per-stop ⋯ bottom action sheet + mobile swipe + Undo restore
+    getOrCreateEl("planAreaSelect").value = "pref:京都府";
+    getOrCreateEl("planDaysSelect").value = "3";
+    getOrCreateEl("planPaceSelect").value = "6";
+    app.state.planTravelMode = "pass";
+    app.state.planSource = "area";
+    app.generateTripPlan();
+    const daysHtml66 = getOrCreateEl("planDaysContainer").innerHTML;
+    assert(daysHtml66.includes("plan-stop-swipe-wrap") && daysHtml66.includes("plan-stop-more-btn") && daysHtml66.includes("openStopActionSheet("), "Stop rows missing v66 swipe/more-btn markup");
+    assert(!daysHtml66.includes("plan-day-move-sel"), "Inline plan-day-move-sel should be replaced by ⋯ bottom action sheet");
+
+    ctx.openStopActionSheet(0, 0, true);
+    assert(getOrCreateEl("jpgoFeatureModal").classList.contains("is-bottom-sheet"), "openStopActionSheet must toggle is-bottom-sheet");
+    const sheetHtml = getOrCreateEl("jpgoFeatureModalBody").innerHTML;
+    assert(sheetHtml.includes("stop-sheet-day-pill") && sheetHtml.includes("planRemoveStopWithUndo(0, 0)"), "Bottom sheet missing day pills or undo remove button");
+    app.closeFeatureModal();
+    assert(!getOrCreateEl("jpgoFeatureModal").classList.contains("is-bottom-sheet"), "closeFeatureModal must remove is-bottom-sheet");
+
+    const origDay0Len = app.state.plan.days[0].length;
+    const origStop0Id = app.state.plan.days[0][0];
+    ctx.planRemoveStopWithUndo(0, 0);
+    assert(app.state.plan.days[0].length === origDay0Len - 1, "planRemoveStopWithUndo did not remove stop");
+    assert(getOrCreateEl("toast").classList.contains("has-action"), "Undo toast missing has-action class");
+    assert(ctx.undoLastRemovedStop() === true, "undoLastRemovedStop returned false");
+    assert(app.state.plan.days[0].length === origDay0Len && app.state.plan.days[0][0] === origStop0Id, "undoLastRemovedStop did not restore exact stop");
+
+    v66Stats = {
+      workerShortLinkResolverAndRoomShortCodeOk: true,
+      frontendV65FiveBugsFixedOk: true,
+      visualAndHygieneFiveFixesOk: true,
+      groupedActionBarAll16IdsOk: true,
+      stopBottomSheetSwipeUndoOk: true,
+    };
+  }
+
   assert(fatalErrors.length === 0, `Fatal async errors:\n${fatalErrors.join("\n")}`);
 
   const summary = {
@@ -1739,6 +1896,7 @@ async function run() {
     v63: v63Stats,
     v64: v64Stats,
     v65: v65Stats,
+    v66: v66Stats,
   };
   console.log("VERIFY_ALL_PASSED " + JSON.stringify(summary));
   process.exit(0);

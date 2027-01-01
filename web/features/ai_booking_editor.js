@@ -689,7 +689,7 @@
   }
 
   // ============================================================
-  // 🪄 2. Conversational 1-Line Diff Plan Editor (window.JpgoPlanChatEdit)
+  // ✨ 2. Conversational 1-Line Diff Plan Editor (window.JpgoPlanChatEdit)
   // ============================================================
   let pendingPreview = null; // { ok, provider, fallback, summary, instruction, ops, diffItems, nextDays, nextCustomTimes, nextDayPaces }
   let undoStack = [];
@@ -1272,9 +1272,9 @@
     host.innerHTML = `
       <div class="chat-edit-row">
         <input id="planChatEditInlineInput" class="chat-edit-inp" type="text" value="${esc(chatEditDraft)}" placeholder="${esc(tr("chatEditPlaceholder", "一句話改行程（例：Day 2 改成輕鬆 4 站、Day 1 下午換室內…）"))}" />
-        <button class="btn btn-primary" id="btnChatEditPreview" type="button" ${chatEditBusy ? "disabled" : ""}>${esc(chatEditBusy ? "⏳" : tr("chatEditPreviewBtn", "🪄 預覽"))}</button>
+        <button class="btn btn-primary" id="btnChatEditPreview" type="button" ${chatEditBusy ? "disabled" : ""}>${esc(chatEditBusy ? "⏳" : tr("chatEditPreviewBtn", "✨ 預覽"))}</button>
         ${undoStack.length > 0 ? `<button class="btn" id="btnChatEditUndoInline" type="button" onclick="window.JpgoPlanChatEdit.undo()">${esc(tr("chatEditUndoBtn", "↩️ 復原"))}</button>` : ""}
-        <button class="mini-btn" id="btnChatEditExpand" type="button" title="${esc(tr("chatEditModalTitle", "🪄 一句話對話改行程"))}" onclick="window.JpgoPlanChatEdit.openModal()">⋯</button>
+        <button class="mini-btn" id="btnChatEditExpand" type="button" title="${esc(tr("chatEditModalTitle", "✨ 一句話對話改行程"))}" onclick="window.JpgoPlanChatEdit.openModal()">⋯</button>
       </div>
       ${buildDiffBoxHtml()}
     `;
@@ -1313,7 +1313,7 @@
     if (!box) return;
     box.innerHTML = `
       <div class="jpgo-modal-head">
-        <h3>${esc(tr("chatEditModalTitle", "🪄 一句話對話改行程"))}</h3>
+        <h3>${esc(tr("chatEditModalTitle", "✨ 一句話對話改行程"))}</h3>
         <button class="jpgo-modal-close" type="button" onclick="window.JPGO_APP?.closeFeatureModal?.()">✕</button>
       </div>
       <div class="jpgo-modal-note">${esc(tr("chatEditModalDesc", "支援換強度、移天數、刪站、改時間、下午換室內與替換景點；先預覽變更 Diff，確認後才套用，並可一鍵復原。"))}</div>
@@ -1322,7 +1322,7 @@
       </div>
       <div class="chat-edit-row">
         <input id="jpgoChatEditModalInput" class="chat-edit-inp" type="text" value="${esc(chatEditDraft)}" placeholder="${esc(tr("chatEditPlaceholder", "一句話改行程（例：Day 2 改成輕鬆 4 站、Day 1 下午換室內…）"))}" />
-        <button class="btn btn-primary" type="button" ${chatEditBusy ? "disabled" : ""} onclick="window.JpgoPlanChatEdit.requestPreview(document.getElementById('jpgoChatEditModalInput')?.value || '')">${esc(chatEditBusy ? "⏳" : tr("chatEditPreviewBtn", "🪄 預覽"))}</button>
+        <button class="btn btn-primary" type="button" ${chatEditBusy ? "disabled" : ""} onclick="window.JpgoPlanChatEdit.requestPreview(document.getElementById('jpgoChatEditModalInput')?.value || '')">${esc(chatEditBusy ? "⏳" : tr("chatEditPreviewBtn", "✨ 預覽"))}</button>
       </div>
       ${undoStack.length > 0 ? `<div style="display:flex;justify-content:flex-end;"><button class="mini-btn" type="button" onclick="window.JpgoPlanChatEdit.undo()">${esc(tr("chatEditUndoBtn", "↩️ 復原"))} (${undoStack.length})</button></div>` : ""}
       ${buildDiffBoxHtml()}

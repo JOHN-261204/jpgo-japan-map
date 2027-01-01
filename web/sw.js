@@ -1,4 +1,4 @@
-const CACHE_NAME = "jpgo-map-app-v65";
+const CACHE_NAME = "jpgo-map-app-v66";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -8,31 +8,31 @@ const CORE_ASSETS = [
   "./vendor/markercluster/MarkerCluster.Default.css",
   "./vendor/markercluster/leaflet.markercluster.js",
   "./vendor/leaflet-heat/leaflet-heat.js",
-  "./places_data.js?v=65",
-  "./pilgrimage_data.js?v=65",
-  "./features/subway_corridor.js?v=65",
-  "./features/vrptw_solver.js?v=65",
-  "./features/trip_doctor.js?v=65",
-  "./features/today_shop_tools.js?v=65",
-  "./features/wallet_drive_tools.js?v=65",
-  "./features/ai_booking_editor.js?v=65",
-  "./features/stop_notes_transit.js?v=65",
-  "./features/kv_collab_verify.js?v=65",
-  "./features/jp_pref_svg.js?v=65",
-  "./features/osm_hours_pass_roi.js?v=65",
-  "./features/poster_qr.js?v=65",
-  "./features/live_hud_and_extras.js?v=65",
-  "./features/quiz_wrapped.js?v=65",
-  "./features/season_astro_dice.js?v=65",
-  "./features/flight_hp_multiday.js?v=65",
-  "./features/import_templates.js?v=65",
-  "./features/weather_quake_safety.js?v=65",
-  "./features/packing_print_budget.js?v=65",
-  "./features/photo_replay_badges.js?v=65",
-  "./features/group_diet_access.js?v=65",
-  "./features/i18n_ko_zhcn.js?v=65",
-  "./features/embed_integrations.js?v=65",
-  "./features/community_submit.js?v=65",
+  "./places_data.js?v=66",
+  "./pilgrimage_data.js?v=66",
+  "./features/subway_corridor.js?v=66",
+  "./features/vrptw_solver.js?v=66",
+  "./features/trip_doctor.js?v=66",
+  "./features/today_shop_tools.js?v=66",
+  "./features/wallet_drive_tools.js?v=66",
+  "./features/ai_booking_editor.js?v=66",
+  "./features/stop_notes_transit.js?v=66",
+  "./features/kv_collab_verify.js?v=66",
+  "./features/jp_pref_svg.js?v=66",
+  "./features/osm_hours_pass_roi.js?v=66",
+  "./features/poster_qr.js?v=66",
+  "./features/live_hud_and_extras.js?v=66",
+  "./features/quiz_wrapped.js?v=66",
+  "./features/season_astro_dice.js?v=66",
+  "./features/flight_hp_multiday.js?v=66",
+  "./features/import_templates.js?v=66",
+  "./features/weather_quake_safety.js?v=66",
+  "./features/packing_print_budget.js?v=66",
+  "./features/photo_replay_badges.js?v=66",
+  "./features/group_diet_access.js?v=66",
+  "./features/i18n_ko_zhcn.js?v=66",
+  "./features/embed_integrations.js?v=66",
+  "./features/community_submit.js?v=66",
   "./manifest.json",
   "./icon.svg?v=10",
   "./icon-192.png?v=10",
@@ -118,18 +118,5 @@ self.addEventListener("fetch", event => {
       )
     );
     return;
-  }
-
-  // Cache-first for static CDN libraries (Leaflet / plugins)
-  if (url.hostname === "unpkg.com") {
-    event.respondWith(
-      caches.match(req).then(cached => cached || fetch(req).then(res => {
-        if (res && res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then(c => c.put(req, copy)).catch(() => {});
-        }
-        return res;
-      }))
-    );
   }
 });

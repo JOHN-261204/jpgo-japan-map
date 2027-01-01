@@ -1,4 +1,4 @@
-// JPGO v65 Feature Module: Shared Turnstile Helper, 5-Char Short Links (/s/xxxxx),
+// JPGO v66 Feature Module: Shared Turnstile Helper, 5-Char Short Links (/s/xxxxx),
 // Zero-Login Companion Voting/Co-Editing Room, and Field-Walked Gold Shield Badge
 (() => {
   "use strict";
@@ -35,9 +35,25 @@
   }
 
   function copyText(txt, toastMsg) {
+    let copiedAsync = false;
     try {
-      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(txt).catch(() => {});
+      if (navigator.clipboard?.writeText) {
+        copiedAsync = true;
+        navigator.clipboard.writeText(txt).catch(() => {});
+      }
     } catch {}
+    if (!copiedAsync && typeof document !== "undefined" && document.createElement) {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = String(txt ?? "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild?.(ta);
+        ta.select?.();
+        document.execCommand?.("copy");
+        document.body.removeChild?.(ta);
+      } catch {}
+    }
     getApp().showToast?.(toastMsg || "已複製到剪貼簿");
   }
 
@@ -93,6 +109,7 @@
 
   function mountTurnstile(containerEl, statusEl, action) {
     cleanupTurnstile();
+    try { window.JpgoSpotSubmit?.cleanupTurnstile?.(); } catch {}
     const sitekey = getSiteKey();
     if (!sitekey || !containerEl) {
       return {
@@ -313,9 +330,10 @@
             nextCache[queryStr] = data.shortUrl;
             writeShortCache(nextCache);
             renderShortLinkResult(resBox, data.shortUrl, fullUrl);
-            app.showToast?.(tr("shortLinkCopiedToast", "⚡ 已產生 5 碼短網址！"));
+            copyText(data.shortUrl, tr("shortLinkCopiedToast", "⚡ 已複製 5 碼短網址！"));
           } else if (data.fallbackUrl) {
             renderShortLinkResult(resBox, data.fallbackUrl, fullUrl);
+            copyText(data.fallbackUrl, tr("shortLinkCopiedToast", "⚡ 已複製分享連結！"));
           }
         } catch {
           if (resBox) resBox.innerHTML = `<div style="color:#e11d48;font-size:12px;">⚠️ 網路錯誤，請稍後再試或改用上方 ?p2= 連結。</div>`;
@@ -354,6 +372,22 @@
     renderActiveBanner();
   }
 
+  const VALID_SHORT_CODE_RE = /^[2-9A-HJ-NP-Za-km-np-z]{5,12}$/;
+
+  function deriveRoomShortUrl(room, existingShortUrl = "") {
+    if (room && VALID_SHORT_CODE_RE.test(String(room.shortCode || ""))) {
+      if (isHttpProto() && typeof location !== "undefined" && location.origin) {
+        return `${location.origin}/s/${room.shortCode}`;
+      }
+      return `/s/${room.shortCode}`;
+    }
+    return existingShortUrl || "";
+  }
+
+  function clearActiveRoom() {
+    persistActiveRoom(null, "");
+  }
+
   function readVotedMap() {
     try {
       const m = JSON.parse(localStorage.getItem(ROOM_VOTED_KEY) || "{}");
@@ -378,6 +412,32 @@
     return "";
   }
 
+  function parseShortCodeFromInput(raw) {
+    const s = String(raw || "").trim();
+    if (!s) return "";
+    const mPath = /\/s\/([2-9A-HJ-NP-Za-km-np-z]{5,12})(?:[/?#]|$)/.exec(s);
+    if (mPath) return mPath[1];
+    if (/^[2-9A-HJ-NP-Za-km-np-z]{5}$/.test(s)) return s;
+    return "";
+  }
+
+  async function resolveRoomIdFromInput(raw) {
+    const direct = parseRoomIdFromInput(raw);
+    if (direct) return direct;
+    const code = parseShortCodeFromInput(raw);
+    if (!code || !isHttpProto()) return "";
+    try {
+      const res = await fetch(`/api/short-link?code=${encodeURIComponent(code)}`, { cache: "no-store" });
+      if (!res.ok) return "";
+      const data = await res.json();
+      if (data?.ok) {
+        if (data.roomId && /^[A-Za-z0-9_-]{6,16}$/.test(data.roomId)) return data.roomId;
+        if (data.query) return parseRoomIdFromInput(`?${data.query}`);
+      }
+    } catch {}
+    return "";
+  }
+
   function applyRoomDaysToApp(room) {
     const app = getApp();
     if (!room || !Array.isArray(room.days) || !room.days.length) return false;
@@ -388,7 +448,25 @@
     };
     app.state.planActiveDay = -1;
     app.state.tripSubTab = "planner";
+    if (room.planQuery) {
+      try {
+        const rawP2 = new URLSearchParams(room.planQuery).get("p2") || "";
+        if (rawP2.startsWith("b.") && typeof app.decodePlanCompactFullSync === "function") {
+          const dec = app.decodePlanCompactFullSync(rawP2);
+          if (dec?.notes) window.JpgoStopNotes?.mergeNotes?.(dec.notes, true);
+        } else if (rawP2.startsWith("z.") && typeof app.decodePlanCompactFullAsync === "function") {
+          app.decodePlanCompactFullAsync(rawP2).then(dec => {
+            if (dec?.notes) {
+              try { window.JpgoStopNotes?.mergeNotes?.(dec.notes, true); } catch {}
+              try { app.renderPlanDaysOnly?.(); } catch {}
+              try { app.savePlanDraft?.(); } catch {}
+            }
+          }).catch(() => {});
+        }
+      } catch {}
+    }
     try { app.hydrateRegionsForPlan?.(app.state.plan); } catch {}
+    try { app.recomputePlanContinuity?.(app.state.plan); } catch {}
     app.switchTab?.("trip");
     app.renderPlanUI?.();
     app.renderPlanMapAndRoutes?.(true);
@@ -435,7 +513,7 @@
       if (!res.ok) return false;
       const data = await res.json();
       if (data?.ok && data.room) {
-        persistActiveRoom(data.room, "");
+        persistActiveRoom(data.room, deriveRoomShortUrl(data.room, ""));
         applyRoomDaysToApp(data.room);
         getApp().showToast?.(`🗳️ 已載入旅伴協作房「${data.room.title}」`);
         return true;
@@ -472,7 +550,8 @@
         renderCreateJoinView(modal, data?.error || "找不到此協作房（可能已過期）");
         return;
       }
-      persistActiveRoom(data.room, activeRoomShortUrl);
+      const keptShort = (activeRoom && activeRoom.id === data.room.id) ? activeRoomShortUrl : "";
+      persistActiveRoom(data.room, deriveRoomShortUrl(data.room, keptShort));
       renderRoomView(modal, data.room);
     } catch {
       renderCreateJoinView(modal, "無法連線至協作伺服器，請稍後再試");
@@ -505,7 +584,7 @@
         <div class="hud-card" style="gap:6px;">
           <div style="font-weight:800;">🔗 加入旅伴的協作房</div>
           <div style="display:flex;gap:6px;">
-            <input id="collabJoinInp" type="text" placeholder="${esc(tr("collabJoinPlaceholder", "輸入房間代碼或貼上 ?room= 網址"))}" style="flex:1;min-width:0;padding:7px 9px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface-2);color:var(--text);" />
+            <input id="collabJoinInp" type="text" placeholder="${esc(tr("collabJoinPlaceholder", "輸入房間代碼、/s/ 短網址或 ?room= 網址"))}" style="flex:1;min-width:0;padding:7px 9px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface-2);color:var(--text);" />
             <button class="btn" type="button" id="btnCollabJoin">${esc(tr("collabJoinBtn", "加入"))}</button>
           </div>
         </div>
@@ -547,7 +626,7 @@
           const data = await res.json();
           if (res.ok && data?.ok && data.room) {
             okCreated = true;
-            persistActiveRoom(data.room, data.shortUrl || data.roomUrl || "");
+            persistActiveRoom(data.room, data.shortUrl || deriveRoomShortUrl(data.room, data.roomUrl || ""));
             tsCtrl.destroy();
             app.showToast?.("✅ 協作房已建立！快把邀請連結丟進群組");
             renderRoomView(modal, data.room);
@@ -567,11 +646,19 @@
 
     const joinBtn = document.getElementById("btnCollabJoin");
     if (joinBtn) {
-      joinBtn.onclick = () => {
+      joinBtn.onclick = async () => {
         const raw = document.getElementById("collabJoinInp")?.value || "";
-        const rid = parseRoomIdFromInput(raw);
-        if (!rid) return app.showToast?.("⚠️ 請輸入有效的房間 ID（或含 ?room= 的連結）");
-        openCollabModal(rid);
+        joinBtn.disabled = true;
+        try {
+          const rid = await resolveRoomIdFromInput(raw);
+          if (!rid) {
+            app.showToast?.("⚠️ 請輸入有效的房間 ID、/s/ 短網址或 ?room= 連結");
+            return;
+          }
+          openCollabModal(rid);
+        } finally {
+          joinBtn.disabled = false;
+        }
       };
     }
   }
@@ -663,8 +750,18 @@
 
     const tsStatusEl = document.getElementById("roomActionTurnstileStatus");
     const tsCtrl = mountTurnstile(document.getElementById("roomActionTurnstile"), tsStatusEl, "room_action");
+    let actionBusy = false;
+
+    function setActionBusy(busy) {
+      const pushEl = document.getElementById("btnRoomPush");
+      const sendEl = document.getElementById("btnRoomCommentSend");
+      if (pushEl) pushEl.disabled = busy;
+      if (sendEl) sendEl.disabled = busy;
+      modal.querySelectorAll("[data-rm-vote]").forEach(b => { b.disabled = busy; });
+    }
 
     async function sendRoomAction(payload, onOk) {
+      if (actionBusy) return false;
       const turnstileToken = tsCtrl.getToken();
       if (tsCtrl.isEnabled() && !turnstileToken) {
         const msg = tr("turnstileRequired", "⚠️ 請先完成下方人機驗證後再送出");
@@ -672,6 +769,8 @@
         app.showToast?.(msg);
         return false;
       }
+      actionBusy = true;
+      setActionBusy(true);
       let succeeded = false;
       try {
         const res = await fetch("/api/room/action", {
@@ -690,7 +789,7 @@
           return false;
         }
         succeeded = true;
-        persistActiveRoom(data.room, activeRoomShortUrl);
+        persistActiveRoom(data.room, deriveRoomShortUrl(data.room, activeRoomShortUrl));
         if (typeof onOk === "function") onOk(data.room);
         tsCtrl.destroy();
         renderRoomView(modal, data.room);
@@ -699,7 +798,11 @@
         app.showToast?.("⚠️ 網路錯誤，請稍後再試");
         return false;
       } finally {
-        if (!succeeded) tsCtrl.reset();
+        actionBusy = false;
+        if (!succeeded) {
+          setActionBusy(false);
+          tsCtrl.reset();
+        }
       }
     }
 
@@ -1053,7 +1156,12 @@
     checkInitialRoomParam,
     renderActiveBanner,
     openModal: openCollabModal,
+    clearActiveRoom,
+    applyRoomDaysToApp,
+    deriveRoomShortUrl,
     parseRoomIdFromInput,
+    parseShortCodeFromInput,
+    resolveRoomIdFromInput,
   };
   window.JpgoFieldVerify = {
     loadSummary,

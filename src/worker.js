@@ -4,7 +4,7 @@ import { SEO_PREFS, SEO_CATS, SEO_COMBOS, SEO_ANIME, SEO_PASSES, SEO_TOTAL_PLACE
 // - KV namespace binding "JPGO_KV" (#23 webcal:// live calendar subscription feed)
 // - Worker secret "GITHUB_REPORT_TOKEN" (#39 automatic GitHub Issue creation for spot reports)
 // - Optional var "GITHUB_REPO" (default: "JOHN-261204/jpgo-japan-map")
-const CACHE_VERSION = "v65";
+const CACHE_VERSION = "v66";
 const DEFAULT_TURNSTILE_HOSTNAMES = ["jpgo-japan-map.jl-dev3702.workers.dev"];
 const CF_WEB_ANALYTICS_SNIPPET = `<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "3373cf1a518d437b81f09ea6d693c697"}'></script><!-- End Cloudflare Web Analytics -->`;
 const MAX_BODY_BYTES = 20000;
@@ -864,7 +864,7 @@ async function handleReportSpot(src, env) {
     detail ? `- **補充說明**: ${detail}` : "",
     mapsUrl ? `- **Google Maps**: ${mapsUrl}` : "",
     "",
-    "<sub>Submitted via JPGO v44 Spot Report</sub>",
+    `<sub>Submitted via JPGO ${CACHE_VERSION} Spot Report</sub>`,
   ].filter(Boolean).join("\n");
 
   const prefillUrl = `https://github.com/${repo}/issues/new?title=${encodeURIComponent(issueTitle)}&body=${encodeURIComponent(issueBody)}`;
@@ -1024,7 +1024,7 @@ async function handleSubmitSpot(src, env, _ctx, request) {
     JSON.stringify(payload, null, 2),
     "```",
     "",
-    "<sub>Submitted via JPGO v48 Spot Submission (label `approved` to merge via `scripts/merge_submissions.mjs`)</sub>",
+    `<sub>Submitted via JPGO ${CACHE_VERSION} Spot Submission (label \`approved\` to merge via \`scripts/merge_submissions.mjs\`)</sub>`,
   ].filter(Boolean).join("\n");
 
   const prefillUrl = `https://github.com/${repo}/issues/new?title=${encodeURIComponent(issueTitle)}&body=${encodeURIComponent(issueBody)}&labels=spot-submission`;
@@ -1201,6 +1201,7 @@ async function handleRoomCreate(src, env, _ctx, request) {
   }
 
   const id = randomShortToken(8);
+  const shortCode = await allocateUniqueShortCode(env, 5);
   const now = new Date().toISOString();
   const room = {
     id,
@@ -1208,6 +1209,7 @@ async function handleRoomCreate(src, env, _ctx, request) {
     host,
     days: validDays,
     planQuery,
+    shortCode,
     revision: 1,
     lastEditor: host,
     votes: {},
@@ -1216,8 +1218,6 @@ async function handleRoomCreate(src, env, _ctx, request) {
     updatedAt: now,
   };
   await env.JPGO_KV.put(`room:${id}`, JSON.stringify(room), { expirationTtl: 7776000 });
-
-  const shortCode = await allocateUniqueShortCode(env, 5);
   await env.JPGO_KV.put(
     `s:${shortCode}`,
     JSON.stringify({ q: `room=${id}`, title, createdAt: now }),
@@ -2567,6 +2567,30 @@ export default {
         .filter(x => !daysFilter || Number(x.dayCount) === daysFilter)
         .slice(0, 60);
       return jsonResponse({ ok: true, kvConfigured: true, items }, 200, { "Cache-Control": "public, max-age=60" });
+    }
+
+    if (url.pathname === "/api/short-link" && request.method === "GET") {
+      const code = String(url.searchParams.get("code") || "").trim();
+      if (!/^[2-9A-HJ-NP-Za-km-np-z]{5,12}$/.test(code)) {
+        return jsonResponse({ ok: false, error: "Invalid short code" }, 400, { "Cache-Control": "no-store" });
+      }
+      if (!env?.JPGO_KV || typeof env.JPGO_KV.get !== "function") {
+        return jsonResponse({ ok: false, kvConfigured: false, error: "Short links KV not configured yet" }, 503, { "Cache-Control": "no-store" });
+      }
+      const raw = await env.JPGO_KV.get(`s:${code}`);
+      if (!raw) return jsonResponse({ ok: false, error: "Short link not found" }, 404, { "Cache-Control": "no-store" });
+      let safeQ = "";
+      try {
+        const parsed = JSON.parse(raw);
+        safeQ = sanitizeShareQuery(parsed?.q);
+      } catch {
+        safeQ = "";
+      }
+      if (!safeQ) return jsonResponse({ ok: false, error: "Short link not found" }, 404, { "Cache-Control": "no-store" });
+      const sp = new URLSearchParams(safeQ);
+      const r = sp.get("room") || "";
+      const roomId = VALID_ROOM_ID_RE.test(r) ? r : "";
+      return jsonResponse({ ok: true, code, query: safeQ, roomId }, 200, { "Cache-Control": "public, max-age=300" });
     }
 
     if (url.pathname === "/api/room" && request.method === "GET") {

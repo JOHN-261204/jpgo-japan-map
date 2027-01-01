@@ -75,6 +75,7 @@
 
   function mountTurnstile(containerEl, statusEl, action) {
     cleanupTurnstile();
+    try { window.JpgoTurnstile?.cleanup?.(); } catch {}
     const sitekey = getTurnstileSiteKey();
     if (!sitekey || !containerEl) {
       return {
