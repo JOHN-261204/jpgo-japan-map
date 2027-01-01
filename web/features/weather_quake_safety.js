@@ -43,32 +43,84 @@
     } catch {}
   }
 
+  const WMO_LABEL_TO_KEY = {
+    "晴": "wxCondClear",
+    "晴朗": "wxCondClear",
+    "多雲時晴": "wxCondPartlyCloudy",
+    "多雲": "wxCondPartlyCloudy",
+    "陰天": "wxCondCloudy",
+    "霧": "wxCondFog",
+    "有雨": "wxCondRain",
+    "降雪": "wxCondSnow",
+    "陣雨": "wxCondShower",
+    "陣雪": "wxCondSnowShower",
+    "雷雨": "wxCondThunder",
+  };
+
+  function trW(key, fallback, vars) {
+    const app = getApp();
+    const safeVars = (vars && typeof vars === "object") ? vars : undefined;
+    const val = typeof app.t === "function" ? app.t(key, safeVars) : "";
+    if (val && val !== key) return val;
+    let out = String(fallback ?? key);
+    if (safeVars) {
+      for (const [k, v] of Object.entries(safeVars)) {
+        out = out.replaceAll(`{${k}}`, String(v ?? ""));
+      }
+    }
+    return out;
+  }
+
+  function localizeBadge(w) {
+    if (!w || typeof w !== "object") return w;
+    const condKey = w.condKey || WMO_LABEL_TO_KEY[w.label] || "";
+    if (!condKey) return w;
+    const label = trW(condKey, w.label);
+    const tMin = Number.isFinite(Number(w.tMin)) ? Math.round(Number(w.tMin)) : null;
+    const tMax = Number.isFinite(Number(w.tMax)) ? Math.round(Number(w.tMax)) : null;
+    const tempTxt = (tMin !== null && tMax !== null) ? `${tMin}°–${tMax}°C` : "";
+    const popTxt = (w.pop != null && Number.isFinite(Number(w.pop))) ? `${Math.round(Number(w.pop))}%` : "";
+    return {
+      ...w,
+      condKey,
+      label,
+      text: [w.icon, label, tempTxt, popTxt ? `☔${popTxt}` : ""].filter(Boolean).join(" "),
+    };
+  }
+
   function wmoToBadge(code, pop, tMax, tMin) {
     const c = Number(code || 0);
     const p = Number.isFinite(Number(pop)) ? Math.round(Number(pop)) : null;
     let icon = "☀️";
-    let label = "晴";
+    let condKey = "wxCondClear";
+    let fallback = "晴";
     let isRainy = false;
-    if (c === 0) { icon = "☀️"; label = "晴朗"; }
-    else if (c <= 2) { icon = "⛅"; label = "多雲時晴"; }
-    else if (c === 3) { icon = "☁️"; label = "陰天"; }
-    else if (c === 45 || c === 48) { icon = "🌫️"; label = "霧"; }
-    else if (c >= 51 && c <= 67) { icon = "🌧️"; label = "有雨"; isRainy = true; }
-    else if (c >= 71 && c <= 77) { icon = "❄️"; label = "降雪"; }
-    else if (c >= 80 && c <= 82) { icon = "🌦️"; label = "陣雨"; isRainy = true; }
-    else if (c >= 85 && c <= 86) { icon = "🌨️"; label = "陣雪"; }
-    else if (c >= 95) { icon = "⛈️"; label = "雷雨"; isRainy = true; }
+    if (c === 0) { icon = "☀️"; condKey = "wxCondClear"; fallback = "晴朗"; }
+    else if (c <= 2) { icon = "⛅"; condKey = "wxCondPartlyCloudy"; fallback = "多雲時晴"; }
+    else if (c === 3) { icon = "☁️"; condKey = "wxCondCloudy"; fallback = "陰天"; }
+    else if (c === 45 || c === 48) { icon = "🌫️"; condKey = "wxCondFog"; fallback = "霧"; }
+    else if (c >= 51 && c <= 67) { icon = "🌧️"; condKey = "wxCondRain"; fallback = "有雨"; isRainy = true; }
+    else if (c >= 71 && c <= 77) { icon = "❄️"; condKey = "wxCondSnow"; fallback = "降雪"; }
+    else if (c >= 80 && c <= 82) { icon = "🌦️"; condKey = "wxCondShower"; fallback = "陣雨"; isRainy = true; }
+    else if (c >= 85 && c <= 86) { icon = "🌨️"; condKey = "wxCondSnowShower"; fallback = "陣雪"; }
+    else if (c >= 95) { icon = "⛈️"; condKey = "wxCondThunder"; fallback = "雷雨"; isRainy = true; }
     if (p != null && p >= 55) isRainy = true;
 
-    const tempTxt = (Number.isFinite(Number(tMax)) && Number.isFinite(Number(tMin)))
-      ? `${Math.round(Number(tMin))}°–${Math.round(Number(tMax))}°C`
+    const label = trW(condKey, fallback);
+    const tMaxVal = Number.isFinite(Number(tMax)) ? Number(tMax) : null;
+    const tMinVal = Number.isFinite(Number(tMin)) ? Number(tMin) : null;
+    const tempTxt = (tMaxVal !== null && tMinVal !== null)
+      ? `${Math.round(tMinVal)}°–${Math.round(tMaxVal)}°C`
       : "";
     const popTxt = p != null ? `${p}%` : "";
     return {
       icon,
+      condKey,
       label,
       isRainy,
       pop: p,
+      tMax: tMaxVal,
+      tMin: tMinVal,
       text: [icon, label, tempTxt, popTxt ? `☔${popTxt}` : ""].filter(Boolean).join(" "),
     };
   }
@@ -147,14 +199,14 @@
 
   function getDayWeather(dayIdx, isoDate) {
     if (mockWeatherByDay) {
-      if (mockWeatherByDay[dayIdx]) return mockWeatherByDay[dayIdx];
-      if (isoDate && mockWeatherByDay[isoDate]) return mockWeatherByDay[isoDate];
+      if (mockWeatherByDay[dayIdx]) return localizeBadge(mockWeatherByDay[dayIdx]);
+      if (isoDate && mockWeatherByDay[isoDate]) return localizeBadge(mockWeatherByDay[isoDate]);
     }
     const app = getApp();
     const coord = getDayRepCoord(app.state?.plan, dayIdx);
     if (!coord || !isoDate) return null;
     const hit = weatherMemCache.get(coordCacheKey(coord.lat, coord.lng));
-    return hit?.byDate?.[isoDate] || null;
+    return hit?.byDate?.[isoDate] ? localizeBadge(hit.byDate[isoDate]) : null;
   }
 
   function renderDayWeatherIntoDom(dayIdx, isoDate) {
@@ -171,7 +223,7 @@
     const indoorSet = app.INDOOR_CATS || new Set(["咖啡・甜點・烘焙", "購物・古著・選物・商圈", "拉麵・麵類", "壽司・海鮮・和食・餐酒", "燒肉・肉料理・炸物", "溫泉・住宿飯店"]);
     const hasOutdoor = stops.some(p => !indoorSet.has(p.cat));
     const swapBtn = (w.isRainy && hasOutdoor)
-      ? `<button class="mini-btn weather-rain-swap-btn" type="button" onclick="event.stopPropagation(); window.JpgoWeather.swapRainyDayToIndoor(${dayIdx})">☔ 一鍵換室內</button>`
+      ? `<button class="mini-btn weather-rain-swap-btn" type="button" onclick="event.stopPropagation(); window.JpgoWeather.swapRainyDayToIndoor(${dayIdx})">${esc(trW("wxRainSwapBtn", "☔ 一鍵換室內"))}</button>`
       : "";
     let crossDayBtn = "";
     if (w.isRainy && hasOutdoor && app.state?.plan?.days?.length >= 2 && window.JpgoWeatherReschedule?.planCrossDayReschedule) {
@@ -207,7 +259,7 @@
     app.savePlanDraft?.();
     app.renderPlanUI?.();
     app.renderPlanMapAndRoutes?.(false);
-    app.showToast?.(`↩️ 已復原 Day ${dayIdx + 1} 原本的戶外行程！`);
+    app.showToast?.(trW("wxRainUndoToast", "↩️ 已復原 Day {d} 原本的戶外行程！", { d: dayIdx + 1 }));
     return true;
   }
 
@@ -241,7 +293,7 @@
         stay: app.state.plan.stay || null,
       });
       app.state.plan.days[dayIdx] = nextIds;
-      const msg = `☔ 已將 Day ${dayIdx + 1} 共 ${swapped} 個戶外站替換為附近室內避雨點！（可點 ↩️ 復原）`;
+      const msg = trW("wxRainSwappedToast", "☔ 已將 Day {d} 共 {n} 個戶外站替換為附近室內避雨點！（可點 ↩️ 復原）", { d: dayIdx + 1, n: swapped });
       if (typeof window.planCommitEdit === "function") {
         window.planCommitEdit(msg);
       } else {
@@ -252,7 +304,7 @@
         app.showToast?.(msg);
       }
     } else {
-      app.showToast?.("Day " + (dayIdx + 1) + " 已無需替換或附近暫無空餘室內點");
+      app.showToast?.(trW("wxRainNoSwapToast", "Day {d} 已無需替換或附近暫無空餘室內點", { d: dayIdx + 1 }));
     }
     return swapped;
   }

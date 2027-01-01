@@ -432,7 +432,7 @@
           : tr("lastTrainLiveCountdown", "距建議離站 {m} 分（{leave}）", { m: rep.liveMarginMin, leave: rep.leaveByStr }))
       : tr("lastTrainOkShort", "建議 {leave} 前離站 · 參考末班 ~{cutoff}", { leave: rep.leaveByStr, cutoff: rep.cutoffStr });
     return `
-      <div class="today-last-train-strip ${cls}" onclick="window.JpgoLastTrain.openModal(${dayIdx})" role="button" tabindex="0">
+      <div class="today-last-train-strip ${cls}" onclick="window.JpgoLastTrain.openModal(${dayIdx})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.JpgoLastTrain.openModal(${dayIdx});}" role="button" tabindex="0">
         <span>🌙 ${esc(msg)}</span>
         <span class="today-last-train-link">${esc(tr("lastTrainCheckBtn", "查末班 ↗"))}</span>
       </div>
@@ -447,8 +447,8 @@
     if (!plan?.days?.length) {
       box.innerHTML = `
         <div class="jpgo-modal-head">
-          <span>${esc(tr("lastTrainModalTitle", "🌙 末班車守護"))}</span>
-          <button class="mini-btn" type="button" onclick="window.JPGO_APP.closeFeatureModal()">✕</button>
+          <span id="jpgoFeatureModalTitle">${esc(tr("lastTrainModalTitle", "🌙 末班車守護"))}</span>
+          <button class="mini-btn" type="button" aria-label="${esc(tr("modalCloseAria", "關閉視窗"))}" onclick="window.JPGO_APP.closeFeatureModal()">✕</button>
         </div>
         <div class="jpgo-modal-body"><div class="health-empty-ok">${esc(tr("planNeedPlanErr", "請先產生行程"))}</div></div>
       `;
@@ -458,8 +458,8 @@
     if (getActiveMode(plan) === "drive") {
       box.innerHTML = `
         <div class="jpgo-modal-head">
-          <span>${esc(tr("lastTrainModalTitle", "🌙 末班車守護"))}</span>
-          <button class="mini-btn" type="button" onclick="window.JPGO_APP.closeFeatureModal()">✕</button>
+          <span id="jpgoFeatureModalTitle">${esc(tr("lastTrainModalTitle", "🌙 末班車守護"))}</span>
+          <button class="mini-btn" type="button" aria-label="${esc(tr("modalCloseAria", "關閉視窗"))}" onclick="window.JPGO_APP.closeFeatureModal()">✕</button>
         </div>
         <div class="jpgo-modal-body" style="gap:10px;">
           <div class="health-empty-ok">${esc(tr("lastTrainDriveIsolated", "🚗 目前為自駕模式，末班車守護專供大眾運輸／套票行程使用（避免誤提醒）。"))}</div>
@@ -496,7 +496,7 @@
           ${stHtml}
           <div class="lt-actions-row">
             ${r.yahooUrl ? `<a class="mini-btn" href="${esc(r.yahooUrl)}" target="_blank" rel="noopener noreferrer">🚃 Yahoo!乗換 ↗</a>` : ""}
-            ${r.gmapsUrl ? `<a class="mini-btn" href="${esc(r.gmapsUrl)}" target="_blank" rel="noopener noreferrer">🗺️ GMap 末班 ↗</a>` : ""}
+            ${r.gmapsUrl ? `<a class="mini-btn" href="${esc(r.gmapsUrl)}" target="_blank" rel="noopener noreferrer">${esc(tr("lastTrainGmapsBtn", "🗺️ GMap 末班 ↗"))}</a>` : ""}
             ${(r.level === "danger" || r.level === "warn") ? `<button class="mini-btn" type="button" onclick="window.JpgoLastTrain.shiftDayEarlier(${r.dayIdx}, -30)">${esc(tr("lastTrainEarlierBtn", "⏪ 提早 30 分"))}</button>` : ""}
             ${(r.level === "danger" || r.level === "warn") && r.stopCount >= 2 ? `<button class="mini-btn" type="button" onclick="window.JpgoLastTrain.trimLastStop(${r.dayIdx})">${esc(tr("lastTrainTrimBtn", "✂️ 移出末站"))}</button>` : ""}
           </div>
@@ -506,8 +506,8 @@
 
     box.innerHTML = `
       <div class="jpgo-modal-head">
-        <span>${esc(tr("lastTrainModalTitle", "🌙 末班車守護"))}</span>
-        <button class="mini-btn" type="button" onclick="window.JPGO_APP.closeFeatureModal()">✕</button>
+        <span id="jpgoFeatureModalTitle">${esc(tr("lastTrainModalTitle", "🌙 末班車守護"))}</span>
+        <button class="mini-btn" type="button" aria-label="${esc(tr("modalCloseAria", "關閉視窗"))}" onclick="window.JPGO_APP.closeFeatureModal()">✕</button>
       </div>
       <div class="jpgo-modal-body" style="gap:9px;">
         <div class="wallet-privacy-bar">${esc(tr("lastTrainDisclaimer", "ℹ️ 以下為各城市典型參考末班車區間（非精準即時時刻表），實際末班請點擊 Yahoo!乗換案内／Google Maps 確認。"))}</div>
@@ -765,8 +765,8 @@
     if (!plan?.days?.length) {
       box.innerHTML = `
         <div class="jpgo-modal-head">
-          <span>${esc(tr("gapFillerModalTitle", "⏳ 空檔填補器"))}</span>
-          <button class="mini-btn" type="button" onclick="window.JPGO_APP.closeFeatureModal()">✕</button>
+          <span id="jpgoFeatureModalTitle">${esc(tr("gapFillerModalTitle", "⏳ 空檔填補器"))}</span>
+          <button class="mini-btn" type="button" aria-label="${esc(tr("modalCloseAria", "關閉視窗"))}" onclick="window.JPGO_APP.closeFeatureModal()">✕</button>
         </div>
         <div class="jpgo-modal-body"><div class="health-empty-ok">${esc(tr("planNeedPlanErr", "請先產生行程"))}</div></div>
       `;
@@ -834,8 +834,8 @@
 
     box.innerHTML = `
       <div class="jpgo-modal-head">
-        <span>${esc(tr("gapFillerModalTitle", "⏳ 空檔填補器"))}</span>
-        <button class="mini-btn" type="button" onclick="window.JPGO_APP.closeFeatureModal()">✕</button>
+        <span id="jpgoFeatureModalTitle">${esc(tr("gapFillerModalTitle", "⏳ 空檔填補器"))}</span>
+        <button class="mini-btn" type="button" aria-label="${esc(tr("modalCloseAria", "關閉視窗"))}" onclick="window.JPGO_APP.closeFeatureModal()">✕</button>
       </div>
       <div class="jpgo-modal-body" style="gap:9px;">
         <div class="wallet-privacy-bar">${esc(tr("gapFillerHint", "💡 僅推薦尚未排入、靠近動線且通過營業時間防雷檢查的精選地點（依距離與資料完整度排序）。"))}</div>
@@ -1139,8 +1139,8 @@
     if (!plan?.days?.length) {
       box.innerHTML = `
         <div class="jpgo-modal-head">
-          <span>${esc(tr("wxReschedModalTitle", "☀️ 天氣跨天自動重排"))}</span>
-          <button class="mini-btn" type="button" onclick="window.JPGO_APP.closeFeatureModal()">✕</button>
+          <span id="jpgoFeatureModalTitle">${esc(tr("wxReschedModalTitle", "☀️ 天氣跨天自動重排"))}</span>
+          <button class="mini-btn" type="button" aria-label="${esc(tr("modalCloseAria", "關閉視窗"))}" onclick="window.JPGO_APP.closeFeatureModal()">✕</button>
         </div>
         <div class="jpgo-modal-body"><div class="health-empty-ok">${esc(tr("planNeedPlanErr", "請先產生行程"))}</div></div>
       `;
@@ -1183,7 +1183,7 @@
           return `
             <div class="wx-swap-row">
               <div class="wx-swap-head">🔄 ${esc(tr("wxReschedDaySwapHead", "整天對調：Day {r} ⇄ Day {d}", { r: s.rainDayIdx + 1, d: s.dryDayIdx + 1 }))}</div>
-              <div class="wx-swap-meta">${esc(s.rainWeather?.text || "")} (${s.rainOutdoorBefore} outdoor) ⇄ ${esc(s.dryWeather?.text || "")} (${s.dryOutdoorBefore} outdoor)</div>
+              <div class="wx-swap-meta">${esc(s.rainWeather?.text || "")} (${esc(tr("wxReschedOutdoorCount", "{n} 個戶外", { n: s.rainOutdoorBefore }))}) ⇄ ${esc(s.dryWeather?.text || "")} (${esc(tr("wxReschedOutdoorCount", "{n} 個戶外", { n: s.dryOutdoorBefore }))})</div>
             </div>
           `;
         }
@@ -1222,8 +1222,8 @@
 
     box.innerHTML = `
       <div class="jpgo-modal-head">
-        <span>${esc(tr("wxReschedModalTitle", "☀️ 天氣跨天自動重排"))}</span>
-        <button class="mini-btn" type="button" onclick="window.JPGO_APP.closeFeatureModal()">✕</button>
+        <span id="jpgoFeatureModalTitle">${esc(tr("wxReschedModalTitle", "☀️ 天氣跨天自動重排"))}</span>
+        <button class="mini-btn" type="button" aria-label="${esc(tr("modalCloseAria", "關閉視窗"))}" onclick="window.JPGO_APP.closeFeatureModal()">✕</button>
       </div>
       <div class="jpgo-modal-body" style="gap:9px;">
         <div class="wallet-privacy-bar">${esc(tr("wxReschedHint", "🌤️ 此處僅顯示乾跑預覽，不會直接改動行程；確認後才套用並自動重排順路順序。"))}</div>

@@ -624,8 +624,8 @@
 
     box.innerHTML = `
       <div class="jpgo-modal-head">
-        <span>${esc(tr("stopNoteModalTitle", "📝 每站筆記・必點・預約編號"))}</span>
-        <button class="jpgo-modal-close" type="button" onclick="window.JPGO_APP?.closeFeatureModal?.()">✕</button>
+        <span id="jpgoFeatureModalTitle">${esc(tr("stopNoteModalTitle", "📝 每站筆記・必點・預約編號"))}</span>
+        <button class="jpgo-modal-close" type="button" aria-label="${esc(tr("modalCloseAria", "關閉視窗"))}" onclick="window.JPGO_APP?.closeFeatureModal?.()">✕</button>
       </div>
       <div class="jpgo-modal-body" style="gap:10px;">
         <div class="wallet-privacy-bar">${esc(tr("stopNoteSyncHint", "💾 儲存後會同步寫入草稿、.ics 日曆、A4 離線手冊、蘋果記事本與 ?p2= 分享連結。"))}</div>
@@ -687,7 +687,7 @@
       cat: drIsFoodStop(p) ? "attraction" : "attraction",
       dayIdx: d,
       code: resRef,
-      note: [mustOrder ? `必點：${mustOrder}` : "", note].filter(Boolean).join(" / "),
+      note: [mustOrder ? `${tr("stopNoteMustLabel", "必點／必買")}：${mustOrder}` : "", note].filter(Boolean).join(" / "),
     });
     app.showToast?.(tr("stopNoteWalletSavedToast", "🎫 已將預約編號同步存入離線保險箱！"));
   }
@@ -700,8 +700,8 @@
     if (!plan?.days?.length) {
       box.innerHTML = `
         <div class="jpgo-modal-head">
-          <span>${esc(tr("stopNoteAllModalTitle", "📝 行程筆記總覽"))}</span>
-          <button class="jpgo-modal-close" type="button" onclick="window.JPGO_APP?.closeFeatureModal?.()">✕</button>
+          <span id="jpgoFeatureModalTitle">${esc(tr("stopNoteAllModalTitle", "📝 行程筆記總覽"))}</span>
+          <button class="jpgo-modal-close" type="button" aria-label="${esc(tr("modalCloseAria", "關閉視窗"))}" onclick="window.JPGO_APP?.closeFeatureModal?.()">✕</button>
         </div>
         <div class="jpgo-modal-body">
           <div class="wallet-empty">${esc(tr("planNeedPlanErr", "請先生成行程"))}</div>
@@ -727,7 +727,7 @@
         ? [n.resRef ? `🔖 ${n.resRef}` : "", n.mustOrder ? `🍽️ ${n.mustOrder}` : "", n.note ? `📝 ${n.note}` : ""].filter(Boolean).join(" · ")
         : tr("stopNoteEmptyRow", "尚未填寫筆記");
       return `
-        <div class="drive-modal-row" style="cursor:pointer;" onclick="window.JpgoStopNotes.openEditor(${dIdx}, ${Number(p.id)})">
+        <div class="drive-modal-row" style="cursor:pointer;" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.JpgoStopNotes.openEditor(${dIdx}, ${Number(p.id)});}" onclick="window.JpgoStopNotes.openEditor(${dIdx}, ${Number(p.id)})">
           <div class="drive-modal-row-title">
             <strong>Day ${dIdx + 1} · ${esc(nm)}</strong>
             <span>${n ? "✏️" : "＋"}</span>
@@ -739,8 +739,8 @@
 
     box.innerHTML = `
       <div class="jpgo-modal-head">
-        <span>${esc(tr("stopNoteAllModalTitle", "📝 行程筆記總覽"))}（${notedCount}/${items.length}）</span>
-        <button class="jpgo-modal-close" type="button" onclick="window.JPGO_APP?.closeFeatureModal?.()">✕</button>
+        <span id="jpgoFeatureModalTitle">${esc(tr("stopNoteAllModalTitle", "📝 行程筆記總覽"))} (${notedCount}/${items.length})</span>
+        <button class="jpgo-modal-close" type="button" aria-label="${esc(tr("modalCloseAria", "關閉視窗"))}" onclick="window.JPGO_APP?.closeFeatureModal?.()">✕</button>
       </div>
       <div class="jpgo-modal-body" style="gap:8px;">
         <div class="wallet-privacy-bar">${esc(tr("stopNoteSyncHint", "💾 儲存後會同步寫入草稿、.ics 日曆、A4 離線手冊、蘋果記事本與 ?p2= 分享連結。"))}</div>
@@ -965,8 +965,8 @@
 
     box.innerHTML = `
       <div class="jpgo-modal-head">
-        <span>${esc(tr("diningModalTitle", "🍽️ 訂位連結＆日文範本產生器"))}</span>
-        <button class="jpgo-modal-close" type="button" onclick="window.JPGO_APP?.closeFeatureModal?.()">✕</button>
+        <span id="jpgoFeatureModalTitle">${esc(tr("diningModalTitle", "🍽️ 訂位連結＆日文範本產生器"))}</span>
+        <button class="jpgo-modal-close" type="button" aria-label="${esc(tr("modalCloseAria", "關閉視窗"))}" onclick="window.JPGO_APP?.closeFeatureModal?.()">✕</button>
       </div>
       <div class="jpgo-modal-body" style="gap:9px;">
         ${selectHtml}
@@ -1390,8 +1390,8 @@
     const recId = tiRecommendAirportExpress(code, plan, plan?.days?.[0]?.map(id => app.placeById?.get?.(id)).filter(Boolean) || [], null);
     box.innerHTML = `
       <div class="jpgo-modal-head">
-        <span>${esc(tr("airportExpressModalTitle", "🚄 機場特急比較卡"))}</span>
-        <button class="jpgo-modal-close" type="button" onclick="window.JPGO_APP?.closeFeatureModal?.()">✕</button>
+        <span id="jpgoFeatureModalTitle">${esc(tr("airportExpressModalTitle", "🚄 機場特急比較卡"))}</span>
+        <button class="jpgo-modal-close" type="button" aria-label="${esc(tr("modalCloseAria", "關閉視窗"))}" onclick="window.JPGO_APP?.closeFeatureModal?.()">✕</button>
       </div>
       <div class="jpgo-modal-body" style="gap:10px;">
         <div class="wallet-filter-pills">

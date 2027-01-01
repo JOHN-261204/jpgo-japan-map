@@ -39,6 +39,7 @@
       --border-strong: #cbd5e1;
       --text: #0f172a;
       --muted: #64748b;
+      --text-muted: var(--muted);
       --accent: #0284c7;
       --accent-soft: rgba(2, 132, 199, 0.12);
       --accent-2: #e11d48;
@@ -3095,7 +3096,7 @@
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 4px 16px rgba(255, 0, 43, 0.42);
     }
     .speed-yt-big-play:active { transform: scale(0.98); }
-    @media (max-width: 860px) {
+    @media (max-width: 860px) and (min-width: 821px) {
       .speed-yt-dock { padding: 7px 10px; }
       .speed-yt-frame-wrap { width: 136px; height: 77px; }
       .speed-yt-dock.is-compact .speed-yt-frame-wrap { width: 96px; height: 54px; }
@@ -3647,7 +3648,7 @@
     .swap-cand-main { flex: 1; min-width: 0; }
     .swap-cand-name { font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .swap-cand-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; line-height: 1.35; }
-    .swap-hrs-ok { color: #059669; font-weight: 700; }
+    .swap-hrs-ok { color: #047857; font-weight: 700; }
     [data-theme="dark"] .swap-hrs-ok { color: #34d399; }
     .swap-hrs-unk { color: var(--text-muted); }
     .today-mode-card {
@@ -3966,10 +3967,11 @@
       font-weight: 700;
       color: #0369a1;
     }
-    .day-weather-pill.is-rainy { background: rgba(217, 119, 6, 0.14); border-color: rgba(217, 119, 6, 0.45); color: #b45309; }
+    .day-weather-pill.is-rainy { background: rgba(217, 119, 6, 0.14); border-color: rgba(217, 119, 6, 0.45); color: #92400e; }
     [data-theme="dark"] .day-weather-pill { color: #7dd3fc; }
     [data-theme="dark"] .day-weather-pill.is-rainy { color: #fcd34d; }
-    .weather-rain-swap-btn { border-color: rgba(14, 165, 233, 0.5) !important; color: #0284c7 !important; font-weight: 800; }
+    .weather-rain-swap-btn { border-color: rgba(3, 105, 161, 0.5) !important; color: #0369a1 !important; font-weight: 800; }
+    [data-theme="dark"] .weather-rain-swap-btn { color: #7dd3fc !important; border-color: rgba(56, 189, 248, 0.55) !important; }
     .budget-stack-bar { display: flex; height: 14px; border-radius: 999px; overflow: hidden; gap: 1px; background: var(--chip-bg); }
     .budget-stack-bar span { display: block; height: 100%; }
     .split-settle-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 5px 8px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--border); font-size: 12px; }
@@ -4752,7 +4754,7 @@
     .stop-note-chip.is-ref {
       border-color: rgba(217, 119, 6, 0.5);
       background: rgba(245, 158, 11, 0.14);
-      color: #b45309;
+      color: #92400e;
     }
     [data-theme="dark"] .stop-note-chip.is-ref { color: #fcd34d; background: rgba(245, 158, 11, 0.22); }
     .stop-note-chip.is-must {
@@ -5743,10 +5745,16 @@
         justify-content: space-between;
         gap: 6px;
       }
+      .speed-yt-frame-wrap {
+        width: 136px;
+        height: 77px;
+        transition: none;
+      }
       .speed-yt-dock.is-compact .speed-yt-frame-wrap {
         width: 64px;
         height: 36px;
         border-radius: 6px;
+        transition: none;
       }
       .speed-yt-big-play {
         min-height: 36px;
@@ -5924,14 +5932,19 @@
     .wx-day-chip.is-dry { border-color: rgba(245, 158, 11, 0.5); background: rgba(254, 243, 199, 0.65); color: #92400e; }
     [data-theme="dark"] .wx-day-chip.is-rainy { background: rgba(3, 105, 161, 0.28); color: #bae6fd; }
     [data-theme="dark"] .wx-day-chip.is-dry { background: rgba(146, 64, 14, 0.28); color: #fde68a; }
+    .today-last-train-strip.is-warn .today-last-train-link,
+    .today-last-train-strip.is-danger .today-last-train-link { color: inherit; text-decoration: underline; }
     .wx-summary-bar {
       padding: 7px 10px;
       border-radius: 9px;
       background: var(--accent-soft);
-      color: var(--accent);
+      color: #0369a1;
       font-size: 12px;
       font-weight: 800;
     }
+    [data-theme="dark"] .wx-summary-bar { color: #7dd3fc; }
+    [data-speed-mode="olive"] .wx-summary-bar { color: #364015; }
+    [data-theme="dark"][data-speed-mode="olive"] .wx-summary-bar { color: #d9f99d; }
     .wx-swap-row {
       display: grid;
       grid-template-columns: 1fr auto 1fr;
@@ -5946,11 +5959,38 @@
     .wx-swap-side { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
     .wx-swap-side strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .wx-swap-side small { font-size: 10px; color: var(--muted); }
-    .wx-swap-side.is-rain span { color: #0284c7; font-weight: 800; font-size: 11px; }
-    .wx-swap-side.is-dry span { color: #d97706; font-weight: 800; font-size: 11px; }
+    .wx-swap-side.is-rain span { color: #0369a1; font-weight: 800; font-size: 11px; }
+    .wx-swap-side.is-dry span { color: #b45309; font-weight: 800; font-size: 11px; }
+    [data-theme="dark"] .wx-swap-side.is-rain span { color: #7dd3fc; }
+    [data-theme="dark"] .wx-swap-side.is-dry span { color: #fcd34d; }
     .wx-swap-arrow { font-size: 16px; font-weight: 900; color: var(--accent); }
     .wx-swap-head { grid-column: 1 / -1; font-weight: 800; }
     .wx-swap-meta { grid-column: 1 / -1; font-size: 11px; color: var(--muted); }
+
+    /* v69 5-Language Mobile Layout, Touch Targets & Focus Accessibility */
+    .jpgo-modal-head { gap: 8px; }
+    .jpgo-modal-head > span { min-width: 0; overflow-wrap: anywhere; line-height: 1.3; }
+    .jpgo-modal-head .mini-btn,
+    .jpgo-modal-head .jpgo-modal-close { flex-shrink: 0; min-width: 32px; min-height: 32px; }
+    .gap-filler-day-pill { line-height: 1.35; min-height: 38px; }
+    .gap-filler-day-pill > span:first-child { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+    .swap-cand-row .btn { flex-shrink: 0; white-space: nowrap; min-height: 36px; }
+    .swap-cand-sub { overflow-wrap: anywhere; }
+    .lt-detail-line { overflow-wrap: anywhere; }
+    .lt-station-pill { max-width: 100%; flex-wrap: wrap; }
+    .today-last-train-strip:focus-visible,
+    .gap-filler-day-pill:focus-visible,
+    .stop-note-chip:focus-visible,
+    .drive-modal-row[role="button"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    @media (max-width: 480px) {
+      .last-train-banner { flex-wrap: wrap; }
+      .lt-metrics-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .wx-swap-row { grid-template-columns: 1fr; gap: 5px; }
+      .wx-swap-arrow { text-align: center; transform: rotate(90deg); line-height: 1; font-size: 14px; }
+      .wx-swap-side strong { white-space: normal; overflow-wrap: anywhere; }
+      .lt-actions-row .mini-btn,
+      .wallet-filter-pills .mini-btn { min-height: 34px; padding: 5px 9px; }
+    }
   </style>
 </head>
 <body>
@@ -6035,7 +6075,7 @@
     </div>
     <div class="float-banner quake" id="jpgoQuakeBanner" style="display:none;"></div>
     <div class="float-banner update-ready" id="jpgoUpdateBanner" style="display:none;">
-      <span id="jpgoUpdateBannerText" data-i18n="updateReadyBanner">✨ 已更新至最新版本 (v68)，重新載入立即套用</span>
+      <span id="jpgoUpdateBannerText" data-i18n="updateReadyBanner">✨ 已更新至最新版本 (v69)，重新載入立即套用</span>
       <button class="btn" id="btnApplySwUpdate" type="button" onclick="window.jpgoApplySwUpdate()" data-i18n="btnReloadNow" style="background:#fff;color:#0369a1;font-weight:800;">🔄 立即更新</button>
     </div>
   </div>
@@ -6613,7 +6653,7 @@
   <div class="toast" id="toast"></div>
 
   <!-- v39 Universal Feature Modal (IG Poster / Custom Stop / Live HUD / Conquest PNG) -->
-  <div class="jpgo-modal-backdrop" id="jpgoFeatureModal" role="dialog" aria-modal="true" onclick="if(event.target===this) window.JPGO_APP?.closeFeatureModal?.()">
+  <div class="jpgo-modal-backdrop" id="jpgoFeatureModal" role="dialog" aria-modal="true" aria-labelledby="jpgoFeatureModalTitle" onclick="if(event.target===this) window.JPGO_APP?.closeFeatureModal?.()">
     <div class="jpgo-modal-box" id="jpgoFeatureModalBody"></div>
   </div>
 
@@ -6631,28 +6671,28 @@
   <script src="./vendor/leaflet/leaflet.js"></script>
   <script src="./vendor/markercluster/leaflet.markercluster.js"></script>
   <script src="./vendor/leaflet-heat/leaflet-heat.js"></script>
-  <script src="./places_data.js?v=68"></script>
-  <script src="./pilgrimage_data.js?v=68"></script>
-  <script src="./features/subway_corridor.js?v=68"></script>
-  <script src="./features/vrptw_solver.js?v=68"></script>
-  <script src="./features/trip_doctor.js?v=68"></script>
-  <script src="./features/today_shop_tools.js?v=68"></script>
-  <script src="./features/wallet_drive_tools.js?v=68"></script>
-  <script src="./features/ai_booking_editor.js?v=68"></script>
-  <script src="./features/stop_notes_transit.js?v=68"></script>
-  <script src="./features/kv_collab_verify.js?v=68"></script>
-  <script src="./features/adaptive_ux.js?v=68"></script>
-  <script src="./features/smart_copilot.js?v=68"></script>
-  <script src="./features/osm_hours_pass_roi.js?v=68"></script>
-  <script src="./features/live_hud_and_extras.js?v=68"></script>
-  <script src="./features/season_astro_dice.js?v=68"></script>
-  <script src="./features/flight_hp_multiday.js?v=68"></script>
-  <script src="./features/import_templates.js?v=68"></script>
-  <script src="./features/weather_quake_safety.js?v=68"></script>
-  <script src="./features/group_diet_access.js?v=68"></script>
-  <script src="./features/embed_integrations.js?v=68"></script>
+  <script src="./places_data.js?v=69"></script>
+  <script src="./pilgrimage_data.js?v=69"></script>
+  <script src="./features/subway_corridor.js?v=69"></script>
+  <script src="./features/vrptw_solver.js?v=69"></script>
+  <script src="./features/trip_doctor.js?v=69"></script>
+  <script src="./features/today_shop_tools.js?v=69"></script>
+  <script src="./features/wallet_drive_tools.js?v=69"></script>
+  <script src="./features/ai_booking_editor.js?v=69"></script>
+  <script src="./features/stop_notes_transit.js?v=69"></script>
+  <script src="./features/kv_collab_verify.js?v=69"></script>
+  <script src="./features/adaptive_ux.js?v=69"></script>
+  <script src="./features/smart_copilot.js?v=69"></script>
+  <script src="./features/osm_hours_pass_roi.js?v=69"></script>
+  <script src="./features/live_hud_and_extras.js?v=69"></script>
+  <script src="./features/season_astro_dice.js?v=69"></script>
+  <script src="./features/flight_hp_multiday.js?v=69"></script>
+  <script src="./features/import_templates.js?v=69"></script>
+  <script src="./features/weather_quake_safety.js?v=69"></script>
+  <script src="./features/group_diet_access.js?v=69"></script>
+  <script src="./features/embed_integrations.js?v=69"></script>
   <script>
-    const APP_VERSION_NUM = 68;
+    const APP_VERSION_NUM = 69;
     const APP_VERSION_TAG = `v${APP_VERSION_NUM}`;
     const LAZY_FEATURE_FILES = [
       "jp_pref_svg.js",
@@ -6744,6 +6784,7 @@
     // 📝 版本更新日誌（精簡紀錄 v1 ~ 最新版，每次更新新增一行即可）
     // ============================================================
     const CHANGELOG_ITEMS = [
+      { v: "v69", zh: "🛠️ 細節穩定性＋五語系體驗／無障礙打磨正式上線：① 🎵 **手機 BGM 縮圖框媒體查詢隔離**：將平板斷點調整為 `821px–860px` 並於手機 `<=820px` 關閉縮圖尺寸過渡動畫，讓 `390×844` 下的 `.speed-yt-frame-wrap` 穩定貼合 **`64×36`**；② ↩️ **修復 `v66` `undoLastRemovedStop()` 偶發重排站序**：移除還原時對 `recomputePlanContinuity()` 的誤呼叫，改為完整快照並精準還原原本站序、自訂時刻、住宿錨點與檢視天數；③ 🌐 **四大神器五語系＋WCAG AA 對比度＋鍵盤 ARIA 全面打磨**（每站筆記／末班車守護／空檔填補／天氣跨天重排）：補齊 **16 組**五語系翻譯鍵（含天氣狀態與雨天換室內按鈕／提示，總計 **1,005** 鍵）、補定義遺失的 `--text-muted`、強化亮暗色與軍綠模式對比度達 WCAG AA 標準、補齊 `#jpgoFeatureModalTitle` 與關閉鈕 `aria-label` 及鍵盤 Enter/Space 操作，並將窄螢幕 (`<=480px`) 末班指標與天氣對調卡升級為 `2×2`／上下堆疊排版！", en: "🛠️ v69 Stability, 5-Language Localization & Accessibility Polish: (1) 🎵 **Isolated mobile BGM compact media query**: narrowed the tablet breakpoint to `821px–860px` and disabled width/height transition on `<=820px` so `.speed-yt-frame-wrap` locks cleanly at **`64×36`** on `390×844`; (2) ↩️ **Fixed `v66` `undoLastRemovedStop()` order drift**: stopped calling `recomputePlanContinuity()` on undo and restored exact stop order, custom times, night stays & view state verbatim; (3) 🌐 **5-Language, WCAG AA Contrast & ARIA Polish** (Stop Notes / Last-Train / Gap Filler / Weather Reschedule): added **16** localized keys (weather conditions, indoor swap button/toasts & close-button ARIA — **1,005** keys total), defined the orphaned `--text-muted` CSS variable, upgraded light/dark/olive contrast ratios to WCAG AA, added `#jpgoFeatureModalTitle` & keyboard Enter/Space support, and optimized `<=480px` grids (`2×2` Last-Train metrics & stacked weather swap cards)!", ja: "🛠️ v69 安定性＆5言語・アクセシビリティ磨き上げ：① 🎵 **モバイル BGM サムネイルのメディアクエリ分離**：タブレット幅を `821px–860px` に限定し、`<=820px` の遷移アニメを無効化して `390×844` で `.speed-yt-frame-wrap` を **`64×36`** に安定固定；② ↩️ **`v66` `undoLastRemovedStop()` の順序ズレ修正**：復元時の `recomputePlanContinuity()` 呼出を廃止し、元の順序・カスタム時刻・宿泊アンカー・表示状態を完全復元；③ 🌐 **4 大機能の 5 言語・WCAG AA コントラスト・ARIA 強化**（各地点メモ／終電／空き時間／天気入替）：天気状態や屋内入替文言など **16 キー**追加（計 **1,005** キー）、未定義だった `--text-muted` を補完、明暗・オリーブ各テーマのコントラストを WCAG AA 水準へ改善、`#jpgoFeatureModalTitle` と閉じるボタン `aria-label`・キーボード操作を整備し、`<=480px` では終電指標 `2×2`・天気入替カード縦積みに最適化！", ko: "🛠️ v69 안정성 및 5개 언어·접근성 완성도 개선: ① 🎵 **모바일 BGM 썸네일 미디어쿼리 분리**: 태블릿 구간을 `821px–860px`로 제한하고 `<=820px` 전환 애니메이션을 꺼서 `390×844`에서 `.speed-yt-frame-wrap`을 **`64×36`**으로 안정 고정; ② ↩️ **`v66` `undoLastRemovedStop()` 순서 흔들림 수정**: 복원 시 `recomputePlanContinuity()` 호출을 제거하고 원래 순서·사용자 지정 시간·숙소 앵커·보기 상태를 정확히 복원; ③ 🌐 **4대 기능 5개 언어·WCAG AA 대비·ARIA 강화**(장소 메모/막차/빈 시간/날씨 재배치): 날씨 상태 및 실내 교체 문구 등 **16개 키** 추가(총 **1,005**키), 누락된 `--text-muted` 정의, 라이트/다크/올리브 대비를 WCAG AA 수준으로 상향, `#jpgoFeatureModalTitle` 및 닫기 `aria-label`·키보드 조작을 추가하고 `<=480px`에서 막차 지표 `2×2`·날씨 교체 카드 세로 스택으로 최적화!", "zh-CN": "🛠️ 细节稳定性＋五语系体验／无障碍打磨正式上线：① 🎵 **手机 BGM 缩图框媒体查询隔离**：将平板断点调整为 `821px–860px` 并于手机 `<=820px` 关闭缩图尺寸过渡动画，让 `390×844` 下的 `.speed-yt-frame-wrap` 稳定贴合 **`64×36`**；② ↩️ **修复 `v66` `undoLastRemovedStop()` 偶发重排站序**：移除还原时对 `recomputePlanContinuity()` 的误调用，改为完整快照并精准还原原本站序、自订时刻、住宿锚点与检视天数；③ 🌐 **四大神器五语系＋WCAG AA 对比度＋键盘 ARIA 全面打磨**（每站笔记／末班车守护／空档填补／天气跨天重排）：补齐 **16 组**五语系翻译键（含天气状态与雨天换室内按钮／提示，总计 **1,005** 键）、补定义遗失的 `--text-muted`、强化亮暗色与军绿模式对比度达 WCAG AA 标准、补齐 `#jpgoFeatureModalTitle` 与关闭钮 `aria-label` 及键盘 Enter/Space 操作，并将窄屏幕 (`<=480px`) 末班指标与天气对调卡升级为 `2×2`／上下堆叠排版！" },
       { v: "v68", zh: "🌙 零成本競品殺手級三神器＋`v67` 手機實測 3 項細節打磨正式上線（旅行百寶箱擴充至 **27** 工具、萬用指令列擴充至 **44** 項）：① 🌙 **末班車守護（大眾運輸／套票模式專屬，嚴格隔離自駕）**：依所在位置、最近地鐵站與回住宿距離估算典型參考末班車區間與建議離站時刻，提供 Yahoo!乗換案内／Google Maps 末班查驗連結、即時倒數提醒，以及「⏪ 提早 30 分／✂️ 移出末站」一鍵緩解與精準復原（絕不捏造精準時刻表分鐘數）；② ⏳ **空檔填補器**：自動偵測每日站間空檔與提早結束時段，篩選附近未排入且通過營業時間防雷檢查的咖啡／美食／景點（可依分類篩選），一鍵精準插入並支援復原；③ ☀️ **依 Open-Meteo 天氣預報跨天自動重排**：偵測雨天戶外站與晴天室內站，採同區且不撞公休的**純乾跑 Diff 預覽**對調（含前後統計、一鍵套用與完整復原）；④ ✨ **順修 3 項 `v67` 手機實測細節**：手機 BGM 展開預設採精簡條狀並強化捲動安全不壓抽屜內容；明確區分 `#subTabPlanner` 選中（實心）vs 未選中（淡底外框）視覺層次；強化 Service Worker `SKIP_WAITING` 更新重整防重入與 `pageshow` 抽屜／地圖尺寸保底修復！", en: "🌙 v68 Zero-Cost Travel Copilot Trio & 3 `v67` Mobile Polish Fixes (Toolbox expanded to **27** tools, Command Bar **44** items): (1) 🌙 **Last-Train Guardian (Pass/Transit mode only, strictly isolated from self-drive)**: estimates realistic reference last-train windows from nearest subway station & distance back to stay, links directly to Yahoo! Transit / Google Maps live checks, shows evening countdowns in Today Mode & Live HUD, and offers 1-tap `Shift -30m` / `Move Last Stop` with exact Undo (zero fabricated timetables); (2) ⏳ **Free-Time Gap Filler**: detects between-stop idle gaps and early finishes, recommends nearby unvisited & open cafes/food/sights with category filters, 1-tap insertion & Undo; (3) ☀️ **Open-Meteo Weather Cross-Day Auto Re-Scheduler**: pairs rainy-day outdoor stops with dry-day indoor stops in the same area (checking closed days) via a **dry-run Diff preview**, 1-tap Apply & exact Undo; (4) ✨ **3 `v67` Mobile QA Fixes**: auto-compact mobile BGM dock so sheet content stays clear; distinct inactive outline vs. active solid styling for `#subTabPlanner`; hardened Service Worker `SKIP_WAITING` update reload guard & `pageshow` sheet/map sizing safety!", ja: "🌙 v68 ゼロコスト旅の 3 大新機能＋`v67` モバイル実測 3 点改善（ツール箱 **27** 機能・コマンドバー **44** 項目）：① 🌙 **終電ガーディアン（鉄道パス限定・車モード完全分離）**：最寄り駅と宿までの距離から参考終電ウィンドウと推奨出発時刻を算出し、Yahoo!乗換案内／Google マップ確認リンク、当日カウントダウン、ワンタップ緩和（-30分／最終スポット移動）＋元に戻すに対応（架空の時刻表は生成なし）；② ⏳ **空き時間ギャップ補完**：スポット間の空き時間と早終わりを自動検出し、周辺未訪問＆営業中のカフェ／グルメ／観光スポットを分類別にワンタップ挿入＆復元；③ ☀️ **Open-Meteo 天気クロスデイ自動入替**：雨天の屋外スポットと晴天の屋内スポットを同エリア・定休日回避で**ドライラン Diff プレビュー**確認後に入替＆復元；④ ✨ **`v67` モバイル改善 3 点**：BGM ドックのモバイル自動コンパクト化；`#subTabPlanner` の選択中（塗り）／未選択（アウトライン）を明確化；Service Worker `SKIP_WAITING` 更新リロード保護と `pageshow` シート復元ガードを強化！", ko: "🌙 v68 무비용 여행 코파일럿 3종 + `v67` 모바일 실측 3건 개선(도구함 **27개**·명령바 **44개**): ① 🌙 **막차 가디언(대중교통/패스 전용, 자가용 엄격 분리)**: 최근접 지하철역과 숙소 거리로 참고 막차 구간과 출발 권장 시각을 계산하고 Yahoo! 환승안내·Google 지도 확인 링크, 실시간 카운트다운, 원클릭 완화(-30분/마지막 장소 이동) 및 실행 취소를 제공(가짜 시간표 미생성); ② ⏳ **빈 시간 틈새 채우기**: 일정 사이 공백과 조기 종료를 자동 감지해 근처 미방문·영업 중 카페/맛집/명소를 분류별로 원클릭 삽입 및 복원; ③ ☀️ **Open-Meteo 날씨 교차 일자 자동 재배치**: 우천 야외 장소와 맑은 날 실내 장소를 같은 권역·휴무일 회피 조건으로 **드라이런 Diff 미리보기** 후 적용 및 복원; ④ ✨ **`v67` 모바일 3건 개선**: 모바일 BGM 도크 자동 컴팩트화; `#subTabPlanner` 선택(솔리드)/비선택(아웃라인) 명확 구분; Service Worker `SKIP_WAITING` 새로고침 보호 및 `pageshow` 시트 복원 안전장치 강화!", "zh-CN": "🌙 零成本竞品杀手级三神器＋`v67` 手机实测 3 项细节打磨正式上线（旅行百宝箱扩充至 **27** 工具、万能指令列扩充至 **44** 项）：① 🌙 **末班车守护（公共交通／套票模式专属，严格隔离自驾）**：依所在位置、最近地铁站与回住宿距离估算典型参考末班车区间与建议离站时刻，提供 Yahoo!乗換案内／Google Maps 末班查验链接、实时倒数提醒，以及「⏪ 提早 30 分／✂️ 移出末站」一键缓解与精准复原（绝不编造精准时刻表分钟数）；② ⏳ **空档填补器**：自动检测每日站间空档与提早结束时段，筛选附近未排入且通过营业时间防雷检查的咖啡／美食／景点（可依分类筛选），一键精准插入并支持复原；③ ☀️ **依 Open-Meteo 天气预报跨天自动重排**：检测雨天户外站与晴天室内站，采同区且不撞公休的**纯干跑 Diff 预览**对调（含前后统计、一键套用与完整复原）；④ ✨ **顺修 3 项 `v67` 手机实测细节**：手机 BGM 展开预设采精简条状并强化滚动安全不压抽屉内容；明确区分 `#subTabPlanner` 选中（实心）vs 未选中（淡底外框）视觉层次；强化 Service Worker `SKIP_WAITING` 更新重整防重入与 `pageshow` 抽屉／地图尺寸保底修复！" },
       { v: "v67", zh: "🧭 介面直覺化三大升級正式上線（維持開站預設藍色介面與零外部依賴）：① 🏠 **依旅程狀態自動切換首頁**：自動偵測行程與出發日（JST），**無行程**顯示引導啟動頁；**行前**切換整備看板（倒數 `D-N`、健檢分／票券／筆記 3 指標與 2×2 整備捷徑）；**旅途中**自動變身今日模式主畫面（下一站導航、現場救火 HUD、打卡與順延 30 分鐘）；**行後**切換回顧分享頁（IG 戰報海報、路線回放、照片對行程、年度回顧與行程廣場）；② ⚡ **頂部萬用指令列「我想要…」(`Ctrl/Cmd+K`)**：零依賴五語模糊搜尋直達全部 **24 項百寶箱工具＋15+ 項核心動作**（共 41 項），支援鍵盤上下鍵／Enter／Esc 操作，手機版底部抽屜把手列亦常駐 `⚡` 一鍵開啟；③ 🎛️ **自動規劃表單瘦身「基本 3 欄＋進階折疊」＋情境智慧卡片（上限 3 張）**：最上方僅留「地區／天數／行程強度」與超大生成鈕，套票／機場／航班／住宿／AI 許願收進折疊區並動態顯示「已自訂 N 項」徽章；行程結果上方依當下狀態自動排序顯示最多 **3 張**高優先級情境提醒卡（雨天備案、健檢衝突、膝蓋紅燈、冬季雪胎、尖峰通勤、連假預警等），嚴格區隔自駕與大眾運輸模式！", en: "🧭 v67 UI Intuitiveness Upgrade (preserving default light blue cold-boot theme & zero external dependencies): (1) 🏠 **Journey-Phase Adaptive Home**: automatically switches `#tripList` home by JST trip dates — **No Plan** (guided launch), **Pre-Trip** (readiness dashboard with `D-N` countdown, Health/Tickets/Notes chips & 2×2 shortcuts), **On-Trip** (Today Mode main screen with Next Stop nav, Live HUD, check-in & +30m delay), **Post-Trip** (IG Poster, Route Replay, Photo EXIF, Wrapped & Plaza sharing); (2) ⚡ **Universal Top Command Bar \"I want to…\" (`Ctrl/Cmd+K`)**: zero-dep 5-language fuzzy search jumping straight to all **24 Toolbox tools + core actions** (41 commands) with arrow/Enter/Esc keyboard control and an always-reachable mobile `⚡` handle button; (3) 🎛️ **Progressive-Disclosure 3-Field Planner + Contextual Smart Cards (Max 3)**: surfaces only Area, Days & Intensity above the mega generate CTA while tucking Pass, Airports, Flights, Stays & AI Wish inside a collapsible Advanced drawer with a live override badge; shows up to **3** priority-ranked contextual smart cards (rain swap, health conflicts, low knee HP, winter snow tires, weekday rush hour, holiday surges) with strict drive vs. transit isolation!", ja: "🧭 v67 UI 直感化アップグレード（初期ブルーテーマ・ゼロ依存を維持）：① 🏠 **旅程フェーズ別の自動ホーム切替**（JST基準）：**未作成**＝ガイド起動、**出発前**＝準備ボード（`D-N` カウントダウン・健診スコア／チケット／メモ指標）、**旅行中**＝今日モード主画面（次の目的地ナビ・現地HUD・チェックイン・30分遅延）、**帰国後**＝振り返り・共有画面；② ⚡ **トップ万能コマンドバー「やりたいこと…」（`Ctrl/Cmd+K`）**：5言語ファジー検索で全 **24 ツール＋主要操作**（計41件）へ即ジャンプ（モバイルハンドルにも `⚡` 常駐）；③ 🎛️ **基本 3 項目＋詳細条件折りたたみ＋状況スマートカード（最大 3 枚）**：地域・日数・強度の3項目と生成ボタンを上部に集約し、パス・空港・便・宿・AI願い事は折りたたみ内へ整理（カスタム件数バッジ付き）。雨天代替・健診警告・体力・雪タイヤ・通勤ラッシュ・連休などを優先順で最大3枚表示（車モード／鉄道モード厳密分離）！", ko: "🧭 v67 UI 직관화 업그레이드(기본 블루 테마 및 무의존성 유지): ① 🏠 **여정 단계별 자동 홈 전환**(JST 기준): **일정 없음**=가이드 시작, **출발 전**=준비 대시보드(`D-N` 카운트다운·점검/티켓/메모 지표), **여행 중**=오늘 모드 메인 화면(다음 장소 내비·현장 HUD·체크인·30분 지연), **여행 후**=회고 및 공유 화면; ② ⚡ **상단 만능 명령바 「원하는 작업…」（`Ctrl/Cmd+K`）**: 5개 언어 퍼지 검색으로 **24개 도구+주요 동작**(총 41개) 즉시 실행(모바일 핸들에도 `⚡` 상시 배치); ③ 🎛️ **기본 3칸 + 고급 조건 접기 + 상황 스마트 카드(최대 3장)**: 지역·일수·강도 3개 필드와 생성 버튼을 전면에 배치하고 패스·공항·항공편·숙소·AI 소원은 접힘 영역으로 정리(커스텀 개수 배지 표시). 우천 실내 교체·건강검진 충돌·무릎 HP·스노우타이어·출퇴근 혼잡·연휴 경고를 우선순위로 최대 3장 표시(자가용/대중교통 엄격 분리)!", "zh-CN": "🧭 界面直觉化三大升级正式上线（维持开站默认蓝色界面与零外部依赖）：① 🏠 **依旅程状态自动切换首页**：自动检测行程与出发日（JST），**无行程**显示引导启动页；**行前**切换整备看板（倒数 `D-N`、健检分／票券／笔记 3 指标与 2×2 整备快捷入口）；**旅途中**自动变身今日模式主画面（下一站导航、现场救火 HUD、打卡与顺延 30 分钟）；**行后**切换回顾分享页（IG 战报海报、路线回放、照片对行程、年度回顾与行程广场）；② ⚡ **顶部万能指令列「我想要…」(`Ctrl/Cmd+K`)**：零依赖五语模糊搜索直达全部 **24 项百宝箱工具＋15+ 项核心动作**（共 41 项），支持键盘上下键／Enter／Esc 操作，手机版底部抽屉把手列亦常驻 `⚡` 一键开启；③ 🎛️ **自动规划表单瘦身「基本 3 栏＋进阶折叠」＋情境智慧卡片（上限 3 张）**：最上方仅留「地区／天数／行程强度」与超大生成钮，套票／机场／航班／住宿／AI 许愿收进折叠区并动态显示「已自订 N 项」徽章；行程结果上方依当下状态自动排序显示最多 **3 张**高优先级情境提醒卡（雨天备案、健检冲突、膝盖红灯、冬季雪胎、高峰通勤、连假预警等），严格区隔自驾与公共交通模式！" },
       { v: "v66", zh: "🧹 修復 `v65` 巡檢抓到的 5 個真實 Bug＋5 項視覺與整潔瑕疵，並完成行程操作列與單站按鈕大瘦身：① 🐛 **修復 5 個 `v65` 真實 Bug**：`POST /api/room` 將 `shortCode` 直接寫入房間紀錄杜絕換房複製錯短網址；新增 `GET /api/short-link?code=` 讓加入協作房直接支援 `/s/xxxxx` 短網址；補齊協作房 `?p2=` 筆記還原、`recomputePlanContinuity()`、進站橫幅重繪與清除行程同步清房；短網址產生完成後真正自動複製到剪貼簿；投票／留言／推送加上並發防連點鎖，並修復投稿與驗證模組切換時 Turnstile widget 互清漏放；② ✨ **修復 5 項視覺／整潔瑕疵**：拉開 `🕒` 與車站標籤間距；全面將 Windows 缺字的 `🪄` 換成 `✨`；移除 IG 海報重複的 `JPGO` 字樣；調整 `#langSelect` 垂直置中；刪除 `i18n_ko_zhcn.js` 重複的 `toolboxToggleLabel`、`sw.js` 廢棄 CDN 分支，並讓 `worker.js` Issue 頁尾動態帶入版號；③ 🎛️ **行程操作列 16 → 4 大按鈕瘦身**：收合為「`📤 分享 ▾`／`✏️ 編輯 ▾`／`🚨 出發`／`⋯`」（保留全部 16 項功能與 ID）；④ 📱 **每站 8 個小按鈕收成 `⋯` 底部選單＋手機左右滑動手勢**：點開可一鍵改天、筆記、改時間、Google 日曆、上下移、替換、雨天替換與移除；手機支援**左滑刪除（含 `↩️ 復原` Toast）**、**右滑換天**！", en: "🧹 v66 Fixed 5 Real `v65` Bugs, 5 Visual/Hygiene Defects & Streamlined Planner Controls: (1) 🐛 **5 Real `v65` Bug Fixes**: persisted `shortCode` inside each room record so switching rooms never copies a stale short URL; added `GET /api/short-link?code=` so `/s/xxxxx` invite links join rooms seamlessly; restored `?p2=` stop notes, `recomputePlanContinuity()`, boot collab banner & clear-room cleanup; auto-copied newly generated short URLs to clipboard; added vote/action concurrency lock & cross-module Turnstile cleanup; (2) ✨ **5 Visual/Hygiene Fixes**: added spacing between `🕒` and station pill; replaced missing-glyph `🪄` with `✨`; removed duplicated `JPGO` badge prefix on IG Poster; vertically centered `#langSelect`; removed duplicate `toolboxToggleLabel`, dead CDN SW branch & hardcoded Worker issue footer versions; (3) 🎛️ **Grouped 16-Button Planner Bar into 4 Controls** (`📤 Share ▾` / `✏️ Edit ▾` / `🚨 Go Live` / `⋯`, keeping every button ID intact); (4) 📱 **Per-Stop `⋯` Bottom Action Sheet + Mobile Swipe Gestures**: 1-tap Move Day pills, notes, time editor, GCal, reorder, swap, rain swap & remove — plus **swipe-left to delete (with Undo toast)** and **swipe-right to move day**!", ja: "🧹 v66 `v65` 点検で見つかった実バグ 5 件＋表示／衛生改善 5 件を修正し、操作 UI をスリム化：① 🐛 **実バグ 5 件修正**：ルームに `shortCode` を永続保存して切替時の誤リンク防止；`GET /api/short-link?code=` を追加し `/s/xxxxx` 招待リンク参加に対応；`?p2=` メモ復元・`recomputePlanContinuity()`・初期バナー表示・クリア時ルーム解除を補完；短縮URL生成後の自動コピー実装；投票連打ロックと Turnstile モジュール間クリーンアップ；② ✨ **表示／衛生 5 件修正**：`🕒` と駅タグの間隔調整；文字化けする `🪄` を `✨` へ置換；IG ポスターの重複 `JPGO` 削除；`#langSelect` 縦位置中央調整；重複 i18n キー・未使用 CDN の SW 分岐・固定版号フッター削除；③ 🎛️ **16 ボタンを 4 操作へ整理**（`📤 共有 ▾`／`✏️ 編集 ▾`／`🚨 出発`／`⋯`、全ID維持）；④ 📱 **スポット別 8 ボタンを `⋯` ボトムシート化＋左右スワイプ操作**（**左スワイプで削除＋元に戻す**・**右スワイプで日移動**）！", ko: "🧹 v66 `v65` 점검에서 발견된 실제 버그 5건 + 시각/정리 결함 5건 수정 및 UI 슬림화: ① 🐛 **실제 버그 5건 수정**: 방 레코드에 `shortCode` 영구 저장(방 전환 시 이전 단축 URL 복사 방지), `GET /api/short-link?code=` 추가로 `/s/xxxxx` 초대 링크 참여 지원, `?p2=` 메모 복원·`recomputePlanContinuity()`·부팅 배너·일정 삭제 시 방 초기화, 단축 URL 생성 시 실제 자동 복사, 투표 중복 클릭 잠금 및 Turnstile 교차 정리; ② ✨ **시각/정리 5건 수정**: `🕒`와 역 태그 간격 조정, 깨지는 `🪄`를 `✨`로 교체, 포스터 중복 `JPGO` 제거, `#langSelect` 세로 중앙 정렬, 중복 i18n 키·미사용 CDN SW 분기·구버전 푸터 정리; ③ 🎛️ **16개 버튼을 4개 컨트롤로 통합**(`📤 공유 ▾` / `✏️ 편집 ▾` / `🚨 출발` / `⋯`, 기존 ID 유지); ④ 📱 **장소별 8개 소형 버튼을 `⋯` 하단 시트 + 모바일 스와이프로 축소**(**왼쪽 스와이프 삭제+실행 취소**, **오른쪽 스와이프 일자 이동**)!", "zh-CN": "🧹 修复 `v65` 巡检抓到的 5 个真实 Bug＋5 项视觉与整洁瑕疵，并完成行程操作列与单站按钮大瘦身：① 🐛 **修复 5 个 `v65` 真实 Bug**：`POST /api/room` 将 `shortCode` 直接写入房间记录杜绝换房复制错短网址；新增 `GET /api/short-link?code=` 让加入协作房直接支持 `/s/xxxxx` 短网址；补齐协作房 `?p2=` 笔记还原、`recomputePlanContinuity()`、进站横幅重绘与清除行程同步清房；短网址生成完成后真正自动复制到剪贴板；投票／留言／推送加上并发防连点锁，并修复投稿与验证模块切换时 Turnstile widget 互清漏放；② ✨ **修复 5 项视觉／整洁瑕疵**：拉开 `🕒` 与车站标签间距；全面将 Windows 缺字的 `🪄` 换成 `✨`；移除 IG 海报重复的 `JPGO` 字样；调整 `#langSelect` 垂直居中；删除 `i18n_ko_zhcn.js` 重复的 `toolboxToggleLabel`、`sw.js` 废弃 CDN 分支，并让 `worker.js` Issue 页尾动态带入版本号；③ 🎛️ **行程操作列 16 → 4 大按钮瘦身**：收合为「`📤 分享 ▾`／`✏️ 编辑 ▾`／`🚨 出发`／`⋯`」（保留全部 16 项功能与 ID）；④ 📱 **每站 8 个小按钮收成 `⋯` 底部菜单＋手机左右滑动手势**：点开可一键改天、笔记、改时间、Google 日历、上下移、替换、雨天替换与移除；手机支持**左滑删除（含 `↩️ 复原` Toast）**、**右滑换天**！" },
@@ -7586,6 +7627,22 @@
         wxReschedApplyBtn: "✅ 套用跨天對調（可一鍵復原）",
         wxReschedHint: "🌤️ 此處僅顯示乾跑預覽，不會直接改動行程；確認後才套用並自動重排順路順序。",
         wxReschedUndoBtn: "↩️ 復原跨天重排",
+        modalCloseAria: "關閉視窗",
+        lastTrainGmapsBtn: "🗺️ GMap 末班 ↗",
+        wxReschedOutdoorCount: "{n} 個戶外",
+        wxRainSwapBtn: "☔ 一鍵換室內",
+        wxRainUndoToast: "↩️ 已復原 Day {d} 原本的戶外行程！",
+        wxRainSwappedToast: "☔ 已將 Day {d} 共 {n} 個戶外站替換為附近室內避雨點！（可點 ↩️ 復原）",
+        wxRainNoSwapToast: "Day {d} 已無需替換或附近暫無空餘室內點",
+        wxCondClear: "晴朗",
+        wxCondPartlyCloudy: "多雲時晴",
+        wxCondCloudy: "陰天",
+        wxCondFog: "霧",
+        wxCondRain: "有雨",
+        wxCondSnow: "降雪",
+        wxCondShower: "陣雨",
+        wxCondSnowShower: "陣雪",
+        wxCondThunder: "雷雨",
         embedModalTitle: "部落客／KOL 嵌入地圖產生器",
         btnOpenWebcal: "🔔 訂閱日曆",
         webcalModalTitle: "日曆訂閱 (webcal://) 與離線匯入",
@@ -8577,6 +8634,22 @@
         wxReschedApplyBtn: "✅ Apply swap (1-tap Undo)",
         wxReschedHint: "🌤️ Dry-run preview only — nothing changes until you confirm. Re-optimizes order automatically.",
         wxReschedUndoBtn: "↩️ Undo reschedule",
+        modalCloseAria: "Close dialog",
+        lastTrainGmapsBtn: "🗺️ GMap Transit ↗",
+        wxReschedOutdoorCount: "{n} outdoor",
+        wxRainSwapBtn: "☔ Indoor Swap",
+        wxRainUndoToast: "↩️ Restored Day {d} original outdoor stops!",
+        wxRainSwappedToast: "☔ Swapped {n} outdoor stop(s) on Day {d} to nearby indoor spots! (Tap ↩️ to undo)",
+        wxRainNoSwapToast: "Day {d} needs no swap or has no spare indoor spots nearby",
+        wxCondClear: "Clear",
+        wxCondPartlyCloudy: "Partly Cloudy",
+        wxCondCloudy: "Cloudy",
+        wxCondFog: "Fog",
+        wxCondRain: "Rain",
+        wxCondSnow: "Snow",
+        wxCondShower: "Showers",
+        wxCondSnowShower: "Snow Showers",
+        wxCondThunder: "Thunderstorm",
         embedModalTitle: "Blogger / KOL Map Embed Generator",
         btnOpenWebcal: "🔔 Subscribe",
         webcalModalTitle: "Live Calendar Feed (webcal://) & .ics",
@@ -9568,6 +9641,22 @@
         wxReschedApplyBtn: "✅ 入替を適用（ワンタップ復元）",
         wxReschedHint: "🌤️ ここではドライラン差分のみ表示します。確認後に適用・最適化します。",
         wxReschedUndoBtn: "↩️ 入替を元に戻す",
+        modalCloseAria: "ダイアログを閉じる",
+        lastTrainGmapsBtn: "🗺️ GMap 終電 ↗",
+        wxReschedOutdoorCount: "屋外 {n} 件",
+        wxRainSwapBtn: "☔ 屋内へ入替",
+        wxRainUndoToast: "↩️ Day {d} の元の屋外ルートを復元しました！",
+        wxRainSwappedToast: "☔ Day {d} の屋外 {n} 件を近くの屋内スポットへ入替しました！（↩️で復元可）",
+        wxRainNoSwapToast: "Day {d} は入替不要、または付近に屋内候補がありません",
+        wxCondClear: "晴れ",
+        wxCondPartlyCloudy: "晴れ時々曇り",
+        wxCondCloudy: "曇り",
+        wxCondFog: "霧",
+        wxCondRain: "雨",
+        wxCondSnow: "雪",
+        wxCondShower: "にわか雨",
+        wxCondSnowShower: "にわか雪",
+        wxCondThunder: "雷雨",
         embedModalTitle: "ブログ・SNS向け iframe 埋込生成器",
         btnOpenWebcal: "🔔 カレンダー購読",
         webcalModalTitle: "動的カレンダー購読 (webcal://) & .ics",
@@ -16824,6 +16913,10 @@
     let lastRemovedStopUndo = null;
     window.planRemoveStop = function(dayIdx, stopIdx) {
       if (!state.plan || !state.plan.days[dayIdx]) return;
+      const removedId = state.plan.days[dayIdx][stopIdx];
+      if (state.planCustomTimes && removedId !== undefined) {
+        delete state.planCustomTimes[`${dayIdx}:${removedId}`];
+      }
       state.plan.days[dayIdx].splice(stopIdx, 1);
       state.plan.days = state.plan.days.filter(d => d.length > 0);
       if (state.plan.days.length === 0) {
@@ -16838,16 +16931,17 @@
       updateSheetHandleLabel();
     };
     window.planRemoveStopWithUndo = function(dayIdx, stopIdx) {
-      if (!state.plan || !state.plan.days?.[dayIdx]) return;
+      if (!state.plan || !Array.isArray(state.plan.days?.[dayIdx]) || stopIdx < 0 || stopIdx >= state.plan.days[dayIdx].length) return;
       const placeId = state.plan.days[dayIdx][stopIdx];
       const p = placeById.get(placeId);
-      const isLastStopOfTrip = state.plan.days.length === 1 && state.plan.days[0].length === 1;
       lastRemovedStopUndo = {
         dayIdx,
         stopIdx,
         placeId,
-        dayBecameEmpty: state.plan.days[dayIdx].length <= 1,
-        prevPlanSnapshot: isLastStopOfTrip ? JSON.parse(JSON.stringify(state.plan)) : null,
+        prevPlanSnapshot: JSON.parse(JSON.stringify(state.plan)),
+        prevCustomTimes: JSON.parse(JSON.stringify(state.planCustomTimes || {})),
+        prevActiveDay: state.planActiveDay,
+        prevMapOnly: Boolean(state.planMapOnly),
       };
       window.planRemoveStop(dayIdx, stopIdx);
       savePlanDraft();
@@ -16856,22 +16950,19 @@
     };
     window.undoLastRemovedStop = function() {
       const u = lastRemovedStopUndo;
-      if (!u) return false;
+      if (!u || !u.prevPlanSnapshot) return false;
       lastRemovedStopUndo = null;
-      if (u.prevPlanSnapshot) {
-        state.plan = u.prevPlanSnapshot;
-      } else if (state.plan && Array.isArray(state.plan.days)) {
-        if (u.dayBecameEmpty) {
-          state.plan.days.splice(Math.min(u.dayIdx, state.plan.days.length), 0, [u.placeId]);
-        } else if (state.plan.days[u.dayIdx]) {
-          state.plan.days[u.dayIdx].splice(Math.min(u.stopIdx, state.plan.days[u.dayIdx].length), 0, u.placeId);
-        } else {
-          state.plan.days.push([u.placeId]);
-        }
+      const restored = JSON.parse(JSON.stringify(u.prevPlanSnapshot));
+      if (!state.plan) {
+        state.plan = restored;
       } else {
-        return false;
+        state.plan.days = restored.days;
+        if ("nightStays" in restored) state.plan.nightStays = restored.nightStays;
+        if ("stay" in restored) state.plan.stay = restored.stay;
       }
-      try { recomputePlanContinuity(state.plan); } catch {}
+      state.planCustomTimes = JSON.parse(JSON.stringify(u.prevCustomTimes || {}));
+      state.planActiveDay = Number.isFinite(Number(u.prevActiveDay)) ? Number(u.prevActiveDay) : -1;
+      state.planMapOnly = Boolean(u.prevMapOnly);
       savePlanDraft();
       renderPlanUI();
       renderPlanMapAndRoutes(false);

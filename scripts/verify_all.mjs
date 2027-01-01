@@ -2227,6 +2227,168 @@ async function run() {
     };
   }
 
+  // ============================================================
+  // O. v69+ Mobile BGM 64x36 Cascade Fix, Exact undoLastRemovedStop, 5-Lang & A11y Contrast Audit
+  // ============================================================
+  let v69Stats = null;
+  if (verNum >= 69) {
+    // 1. Mobile BGM media query isolation & zero-transition 64x36 guard
+    assert(!/@media\s*\(max-width:\s*860px\)\s*\{/.test(indexHtml), "Bare overlapping @media (max-width: 860px) still exists");
+    const tabletIdx = indexHtml.indexOf("@media (max-width: 860px) and (min-width: 821px)");
+    const mobBgmIdx = indexHtml.indexOf("/* v68 Mobile BGM compact flow & scroll safety */");
+    assert(tabletIdx > 0 && mobBgmIdx > tabletIdx, "Tablet 821-860px media query must precede mobile <=820px BGM block");
+    const mobBgmSlice = indexHtml.slice(mobBgmIdx, mobBgmIdx + 1200);
+    assert(
+      /\.speed-yt-dock\.is-compact\s+\.speed-yt-frame-wrap\s*\{[\s\S]*?width:\s*64px;[\s\S]*?height:\s*36px;[\s\S]*?transition:\s*none;/.test(mobBgmSlice),
+      "Mobile <=820px compact BGM frame rule missing 64x36 or transition: none"
+    );
+    assert(
+      /\.speed-yt-frame-wrap\s*\{[\s\S]*?width:\s*136px;[\s\S]*?height:\s*77px;[\s\S]*?transition:\s*none;/.test(mobBgmSlice),
+      "Mobile <=820px expanded BGM frame rule missing transition: none"
+    );
+
+    // 2. Deterministic undoLastRemovedStop() exact-order & custom-time preservation stress test
+    const undoFnSrc = String(ctx.undoLastRemovedStop);
+    assert(!undoFnSrc.includes("recomputePlanContinuity"), "undoLastRemovedStop must NOT call recomputePlanContinuity");
+    const savedPlan69 = app.state.plan;
+    const savedStart69 = app.state.planStartDate;
+    const savedTimes69 = JSON.parse(JSON.stringify(app.state.planCustomTimes || {}));
+    const savedActive69 = app.state.planActiveDay;
+    const savedMapOnly69 = app.state.planMapOnly;
+    try {
+      app.state.planStartDate = "2026-11-10";
+      app.state.planTravelMode = "pass";
+      app.state.planSource = "area";
+      app.state.planCustomTimes = {};
+      getOrCreateEl("planAreaSelect").value = "pref:京都府";
+      getOrCreateEl("planDaysSelect").value = "3";
+      getOrCreateEl("planPaceSelect").value = "6";
+      app.generateTripPlan();
+      assert(app.state.plan?.days?.length === 3 && app.state.plan.days[0].length >= 4, "v69 Kyoto fixture invalid");
+
+      // Deliberately reverse Day 0 so any accidental optimizeDayOrder() immediately breaks exact equality!
+      app.state.plan.days[0].reverse();
+      const d0 = app.state.plan.days[0];
+      const midIdx = Math.floor(d0.length / 2);
+      const lastIdx = d0.length - 1;
+      app.state.planCustomTimes[`0:${d0[0]}`] = { startMin: 9 * 60 + 15, endMin: 10 * 60 + 5 };
+      app.state.planCustomTimes[`0:${d0[midIdx]}`] = { startMin: 13 * 60 + 10, endMin: 14 * 60 + 20 };
+      app.state.planActiveDay = 0;
+
+      const expDays = JSON.stringify(app.state.plan.days);
+      const expTimes = JSON.stringify(app.state.planCustomTimes);
+      const expStays = JSON.stringify(app.state.plan.nightStays || null);
+
+      for (const rmIdx of [0, midIdx, lastIdx]) {
+        const rmId = app.state.plan.days[0][rmIdx];
+        ctx.planRemoveStopWithUndo(0, rmIdx);
+        assert(!app.state.plan.days[0].includes(rmId), `Stop ${rmId} not removed at idx ${rmIdx}`);
+        assert(!app.state.planCustomTimes[`0:${rmId}`], `Custom time for removed stop ${rmId} was not cleared`);
+        assert(ctx.undoLastRemovedStop() === true, `undoLastRemovedStop failed for idx ${rmIdx}`);
+        assert(JSON.stringify(app.state.plan.days) === expDays, `undoLastRemovedStop drifted day order at idx ${rmIdx}`);
+        assert(JSON.stringify(app.state.planCustomTimes) === expTimes, `undoLastRemovedStop drifted customTimes at idx ${rmIdx}`);
+        assert(JSON.stringify(app.state.plan.nightStays || null) === expStays, `undoLastRemovedStop drifted nightStays at idx ${rmIdx}`);
+        assert(app.state.planActiveDay === 0, `undoLastRemovedStop drifted planActiveDay at idx ${rmIdx}`);
+      }
+
+      // Sole stop inside a 1-stop day of a multi-day trip
+      app.state.plan.days = [[d0[0]], [d0[1], d0[2]]];
+      const expSingleDayInMulti = JSON.stringify(app.state.plan.days);
+      app.state.planActiveDay = 0;
+      ctx.planRemoveStopWithUndo(0, 0);
+      assert(app.state.plan.days.length === 1, "Removing sole stop in Day 0 should collapse empty day");
+      assert(ctx.undoLastRemovedStop() === true && JSON.stringify(app.state.plan.days) === expSingleDayInMulti && app.state.planActiveDay === 0, "Undo failed to restore collapsed day exactly");
+
+      // Sole stop of entire 1-day 1-stop trip
+      app.state.plan.days = [[d0[0]]];
+      const expSingleTrip = JSON.stringify(app.state.plan.days);
+      ctx.planRemoveStopWithUndo(0, 0);
+      assert(app.state.plan === null, "Removing sole stop of entire trip should null state.plan");
+      assert(ctx.undoLastRemovedStop() === true && app.state.plan && JSON.stringify(app.state.plan.days) === expSingleTrip, "Undo failed to restore nulled single-stop trip");
+
+      // 3. 5-language localization, ARIA modal labels & contrast audit across the 4 focus features
+      const indoorSet69 = app.INDOOR_CATS;
+      const kyOut69 = app.PLACES.filter(p => p.pref === "京都府" && !indoorSet69.has(p.cat) && !p.oh).slice(0, 3);
+      const kyIn69 = app.PLACES.filter(p => p.pref === "京都府" && indoorSet69.has(p.cat) && !p.oh).slice(0, 3);
+      app.state.plan = {
+        title: "v69 5-Lang Audit",
+        days: [[kyOut69[0].id, kyOut69[1].id], [kyIn69[0].id, kyIn69[1].id]],
+        travelMode: "pass",
+        passIds: [],
+        resolvedPassIds: [],
+        drivePreset: "",
+      };
+      app.state.planCustomTimes = {};
+      app.state.planActiveDay = -1;
+      const modalBody69 = getOrCreateEl("jpgoFeatureModalBody");
+      const wxSlot0 = getOrCreateEl("planDayWeather_0");
+      ctx.JpgoWeather.setMockForecast({
+        0: ctx.JpgoWeather.wmoToBadge(61, 80, 18, 12),
+        1: ctx.JpgoWeather.wmoToBadge(0, 10, 22, 13),
+      });
+
+      for (const lk of langs) {
+        vm.runInContext(`applyLanguage(${JSON.stringify(lk)}, false, false, false)`, ctx);
+        const w0 = ctx.JpgoWeather.getDayWeather(0, "2026-11-10");
+        ctx.JpgoWeather.renderDayWeatherIntoDom(0, "2026-11-10");
+        const wxDom = wxSlot0.innerHTML;
+        if (lk !== "zh") assert(!wxDom.includes("一鍵換室內"), `Hardcoded 一鍵換室內 leaked in ${lk}`);
+        if (lk === "en") assert(!/[\u4e00-\u9fff]/.test(w0.text), `CJK leaked in EN weather badge: ${w0.text}`);
+
+        ctx.JpgoStopNotes.openEditor(0, kyOut69[0].id);
+        assert(modalBody69.innerHTML.includes('id="jpgoFeatureModalTitle"') && modalBody69.innerHTML.includes("aria-label="), `StopNotes editor missing ARIA in ${lk}`);
+
+        ctx.JpgoStopNotes.openAllNotesModal();
+        assert(modalBody69.innerHTML.includes('id="jpgoFeatureModalTitle"') && modalBody69.innerHTML.includes("aria-label="), `StopNotes overview missing ARIA in ${lk}`);
+
+        ctx.JpgoLastTrain.openModal(0);
+        assert(modalBody69.innerHTML.includes('id="jpgoFeatureModalTitle"') && modalBody69.innerHTML.includes("aria-label="), `LastTrain modal missing ARIA in ${lk}`);
+        if (lk === "en" || lk === "ja" || lk === "ko") {
+          assert(!modalBody69.innerHTML.includes("GMap 末班"), `Hardcoded GMap 末班 leaked in ${lk}`);
+        }
+
+        ctx.JpgoGapFiller.openModal(0);
+        assert(modalBody69.innerHTML.includes('id="jpgoFeatureModalTitle"') && modalBody69.innerHTML.includes("aria-label="), `GapFiller modal missing ARIA in ${lk}`);
+
+        ctx.JpgoWeatherReschedule.openModal();
+        assert(modalBody69.innerHTML.includes('id="jpgoFeatureModalTitle"') && modalBody69.innerHTML.includes("aria-label="), `WeatherReschedule modal missing ARIA in ${lk}`);
+        if (lk !== "en") assert(!modalBody69.innerHTML.includes(" outdoor)"), `Hardcoded outdoor) leaked in ${lk}`);
+      }
+      app.closeFeatureModal();
+
+      // Static CSS & ARIA tokens
+      for (const tok of [
+        "--text-muted: var(--muted);",
+        'aria-labelledby="jpgoFeatureModalTitle"',
+        ".swap-hrs-ok { color: #047857;",
+        '[data-theme="dark"] .weather-rain-swap-btn',
+        '[data-theme="dark"] .wx-swap-side.is-rain span',
+        '[data-theme="dark"] .wx-swap-side.is-dry span',
+        '[data-theme="dark"] .wx-summary-bar',
+        "@media (max-width: 480px)",
+        ".lt-metrics-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }",
+        ".wx-swap-row { grid-template-columns: 1fr;",
+      ]) {
+        assert(indexHtml.includes(tok), `web/index.html missing v69 a11y/contrast token: ${tok}`);
+      }
+    } finally {
+      ctx.JpgoWeather.clearMockForecast();
+      vm.runInContext(`applyLanguage("zh", false, false, false)`, ctx);
+      app.state.plan = savedPlan69;
+      app.state.planStartDate = savedStart69;
+      app.state.planCustomTimes = savedTimes69;
+      app.state.planActiveDay = savedActive69;
+      app.state.planMapOnly = savedMapOnly69;
+    }
+
+    v69Stats = {
+      mobileBgm64x36CascadeIsolatedOk: true,
+      undoLastRemovedStopExactOrderOk: true,
+      fiveLangAndAriaModalAuditOk: true,
+      wcagContrastAndNarrowLayoutOk: true,
+    };
+  }
+
   assert(fatalErrors.length === 0, `Fatal async errors:\n${fatalErrors.join("\n")}`);
 
   const summary = {
@@ -2249,6 +2411,7 @@ async function run() {
     v66: v66Stats,
     v67: v67Stats,
     v68: v68Stats,
+    v69: v69Stats,
   };
   console.log("VERIFY_ALL_PASSED " + JSON.stringify(summary));
   process.exit(0);

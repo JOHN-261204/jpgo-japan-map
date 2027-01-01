@@ -1170,6 +1170,22 @@
     wxReschedApplyBtn: "✅ 교체 적용(원클릭 복원)",
     wxReschedHint: "🌤️ 드라이런 미리보기만 표시하며 확인 전까지 일정이 바뀌지 않습니다.",
     wxReschedUndoBtn: "↩️ 재배치 취소",
+    modalCloseAria: "창 닫기",
+    lastTrainGmapsBtn: "🗺️ GMap 막차 ↗",
+    wxReschedOutdoorCount: "야외 {n}곳",
+    wxRainSwapBtn: "☔ 실내로 변경",
+    wxRainUndoToast: "↩️ Day {d} 원래 야외 일정을 복원했습니다!",
+    wxRainSwappedToast: "☔ Day {d} 야외 {n}곳을 인근 실내 장소로 변경했습니다! (↩️로 복원)",
+    wxRainNoSwapToast: "Day {d}는 교체가 필요 없거나 인근에 여유 실내 장소가 없습니다",
+    wxCondClear: "맑음",
+    wxCondPartlyCloudy: "구름 조금",
+    wxCondCloudy: "흐림",
+    wxCondFog: "안개",
+    wxCondRain: "비",
+    wxCondSnow: "눈",
+    wxCondShower: "소나기",
+    wxCondSnowShower: "눈보라",
+    wxCondThunder: "뇌우",
   };
 
   window.JPGO_I18N_EXTRA = {
