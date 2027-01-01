@@ -2368,8 +2368,23 @@ async function run() {
         "@media (max-width: 480px)",
         ".lt-metrics-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }",
         ".wx-swap-row { grid-template-columns: 1fr;",
+        ":not(.stop-sheet-danger)",
+        "body.jpgo-modal-open .speed-yt-dock",
+        "body.jpgo-modal-open .speed-yt-frame-wrap",
       ]) {
         assert(indexHtml.includes(tok), `web/index.html missing v69 a11y/contrast token: ${tok}`);
+      }
+      assert(/\.stop-sheet-act\s*\{[\s\S]*?white-space:\s*normal;/.test(indexHtml), ".stop-sheet-act missing white-space: normal");
+      assert(/\.btn\.stop-sheet-danger\s*\{[\s\S]*?#e11d48/.test(indexHtml), ".btn.stop-sheet-danger missing crimson gradient");
+
+      ctx.openStopActionSheet(0, 0, true);
+      assert(modalBody69.innerHTML.includes('id="jpgoFeatureModalTitle"') && modalBody69.innerHTML.includes("aria-label="), "openStopActionSheet missing ARIA title/close label");
+      if (ctx.document?.body?.classList?.contains) {
+        assert(ctx.document.body.classList.contains("jpgo-modal-open") === true, "openFeatureModal did not add body.jpgo-modal-open");
+      }
+      app.closeFeatureModal();
+      if (ctx.document?.body?.classList?.contains) {
+        assert(ctx.document.body.classList.contains("jpgo-modal-open") === false, "closeFeatureModal did not remove body.jpgo-modal-open");
       }
     } finally {
       ctx.JpgoWeather.clearMockForecast();
