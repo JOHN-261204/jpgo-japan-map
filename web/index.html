@@ -4535,6 +4535,238 @@
       word-break: break-word;
     }
     .booking-section code { font-size: 11.5px; font-weight: 800; color: var(--accent); }
+
+    /* v63 Per-Stop Notes, Dining Reservation Templates, Timed Transit Handoff & Airport Express */
+    .stop-note-chips {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+      min-width: 0;
+    }
+    .stop-note-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .stop-note-chip.is-ref {
+      border-color: rgba(217, 119, 6, 0.5);
+      background: rgba(245, 158, 11, 0.14);
+      color: #b45309;
+    }
+    [data-theme="dark"] .stop-note-chip.is-ref { color: #fcd34d; background: rgba(245, 158, 11, 0.22); }
+    .stop-note-chip.is-must {
+      border-color: rgba(13, 148, 136, 0.5);
+      background: rgba(20, 184, 166, 0.12);
+      color: #0f766e;
+    }
+    [data-theme="dark"] .stop-note-chip.is-must { color: #5eead4; background: rgba(20, 184, 166, 0.20); }
+    .stop-note-chip.is-memo {
+      border-color: rgba(59, 130, 246, 0.45);
+      background: rgba(59, 130, 246, 0.10);
+      color: #1d4ed8;
+    }
+    [data-theme="dark"] .stop-note-chip.is-memo { color: #93c5fd; background: rgba(59, 130, 246, 0.20); }
+    .plan-stop-dining-bar {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+      min-width: 0;
+    }
+    .dining-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 10.5px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+      max-width: 100%;
+    }
+    .dining-pill.is-tabelog {
+      border-color: rgba(234, 88, 12, 0.45);
+      background: rgba(249, 115, 22, 0.11);
+      color: #c2410c;
+    }
+    [data-theme="dark"] .dining-pill.is-tabelog { color: #fdba74; background: rgba(249, 115, 22, 0.20); }
+    .dining-pill.is-tc {
+      border-color: rgba(14, 165, 233, 0.45);
+      background: rgba(14, 165, 233, 0.10);
+      color: #0369a1;
+    }
+    [data-theme="dark"] .dining-pill.is-tc { color: #7dd3fc; background: rgba(14, 165, 233, 0.20); }
+    .dining-pill.is-hp {
+      border-color: rgba(220, 38, 38, 0.4);
+      background: rgba(239, 68, 68, 0.09);
+      color: #b91c1c;
+    }
+    [data-theme="dark"] .dining-pill.is-hp { color: #fca5a5; background: rgba(239, 68, 68, 0.20); }
+    .dining-pill.is-tmpl,
+    .dining-pill.is-active {
+      border-color: var(--accent);
+      background: rgba(37, 99, 235, 0.14);
+      color: var(--accent);
+    }
+    .dining-tmpl-chips {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+    .dining-tmpl-out {
+      margin: 0;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-solid);
+      color: var(--text);
+      font-size: 12px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: inherit;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+    .plan-leg-divider.has-transit {
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 3px 0 3px 26px;
+    }
+    .transit-leg-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 10px;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .transit-leg-pill.is-yahoo {
+      border-color: rgba(225, 29, 72, 0.4);
+      background: rgba(244, 63, 94, 0.09);
+      color: #be123c;
+    }
+    [data-theme="dark"] .transit-leg-pill.is-yahoo { color: #fda4af; background: rgba(244, 63, 94, 0.20); }
+    .transit-leg-pill.is-gmap {
+      border-color: rgba(2, 132, 199, 0.42);
+      background: rgba(14, 165, 233, 0.10);
+      color: #0369a1;
+    }
+    [data-theme="dark"] .transit-leg-pill.is-gmap { color: #7dd3fc; background: rgba(14, 165, 233, 0.20); }
+    .transit-leg-pill.is-rush {
+      border-color: rgba(234, 88, 12, 0.55);
+      background: rgba(249, 115, 22, 0.16);
+      color: #c2410c;
+    }
+    [data-theme="dark"] .transit-leg-pill.is-rush { color: #fdba74; background: rgba(249, 115, 22, 0.26); }
+    .transit-rush-banner {
+      padding: 6px 9px;
+      border-radius: 9px;
+      border: 1px solid rgba(234, 88, 12, 0.45);
+      background: rgba(249, 115, 22, 0.10);
+      color: #9a3412;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.42;
+      box-sizing: border-box;
+    }
+    [data-theme="dark"] .transit-rush-banner { color: #fed7aa; background: rgba(249, 115, 22, 0.18); }
+    .airport-express-card {
+      border-radius: 9px;
+      border: 1px solid rgba(2, 132, 199, 0.38);
+      background: rgba(14, 165, 233, 0.08);
+      padding: 6px 8px;
+      font-size: 11.5px;
+      min-width: 0;
+      box-sizing: border-box;
+    }
+    .airport-express-summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .airport-express-summary::-webkit-details-marker { display: none; }
+    .airport-express-rec {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #0369a1;
+      white-space: nowrap;
+    }
+    [data-theme="dark"] .airport-express-rec { color: #7dd3fc; }
+    .airport-express-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 7px;
+      margin-top: 7px;
+      min-width: 0;
+    }
+    .airport-express-col {
+      padding: 7px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-solid);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 11px;
+      line-height: 1.38;
+      min-width: 0;
+      box-sizing: border-box;
+    }
+    .airport-express-col.is-rec {
+      border-color: rgba(14, 165, 233, 0.65);
+      box-shadow: inset 0 0 0 1px rgba(14, 165, 233, 0.3);
+    }
+    .airport-express-col-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+    }
+    .airport-express-badge {
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(14, 165, 233, 0.16);
+      color: #0369a1;
+      font-size: 9.5px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    [data-theme="dark"] .airport-express-badge { color: #7dd3fc; }
+    .airport-express-line { word-break: break-word; }
   </style>
 </head>
 <body>
@@ -4960,7 +5192,7 @@
                 <button class="mini-btn" id="btnQuickLiveHud" type="button" data-i18n="btnOpenLiveHud">🚨 現場模式</button>
               </div>
               <button class="toolbox-drawer-toggle" id="btnToolboxToggle" type="button" aria-expanded="false" aria-controls="planToolboxDrawer">
-                <span data-i18n="toolboxToggleLabel">🧰 更多旅行百寶箱（19 工具）</span>
+                <span data-i18n="toolboxToggleLabel">🧰 更多旅行百寶箱（22 工具）</span>
                 <span id="toolboxArrow" aria-hidden="true">▾</span>
               </button>
               <div class="plan-toolbox-drawer" id="planToolboxDrawer">
@@ -4971,6 +5203,7 @@
                     <button class="toolbox-tile" type="button" onclick="window.JpgoHealth?.openModal?.()" data-i18n="btnOpenHealthCheck" data-tool-q="健檢 健检 健康 檢查 衝突 公休 地雷 health check diagnostic doctor 診断 診斷 衝突 점검 진단">🩺 行程健檢</button>
                     <button class="toolbox-tile" id="btnOpenBookingParser" type="button" data-i18n="btnOpenBookingParser" data-tool-q="確認信 确认信 機票 机票 訂房 订房 航班 解析 pnr agoda booking confirmation flight hotel parse 予約 航空券 ホテル 解析 예약 항공 숙소">📩 解析確認信</button>
                     <button class="toolbox-tile" id="btnOpenChatEdit" type="button" data-i18n="btnOpenChatEdit" data-tool-q="對話 对话 修改 一句話 一句话 調整 调整 改行程 換室內 ai chat edit diff undo modify 変更 編集 수정 편집">🪄 對話改行程</button>
+                    <button class="toolbox-tile" id="btnOpenStopNotes" type="button" data-i18n="btnOpenStopNotes" data-tool-q="筆記 笔记 必點 必点 必買 預約編號 预约编号 訂位代號 memo note must order reservation ref メモ 予約番号 메모 예약번호">📝 每站筆記</button>
                     <button class="toolbox-tile" id="btnOpenPacking" type="button" data-i18n="btnOpenPacking" data-tool-q="行李 清單 行前 檢查 打包 packing checklist 持ち物 パッキング 준비물 짐">🧳 行李清單</button>
                     <button class="toolbox-tile" id="btnOpenBudget" type="button" data-i18n="btnOpenBudget" data-tool-q="預算 预算 花費 旅費 錢 試算 budget cost money expense 予算 旅費 예산 비용">💰 預算試算</button>
                     <button class="toolbox-tile" id="btnOpenSnapshots" type="button" data-i18n="btnOpenSnapshots" data-tool-q="快照 比較 比较 版本 備份 ab compare snapshot version スナップショット 比較 스냅샷 비교">🗂️ 快照比較</button>
@@ -4988,6 +5221,8 @@
                     <button class="toolbox-tile" id="btnOpenWallet" type="button" data-i18n="btnOpenWallet" data-tool-q="票券 票卷 qr 憑證 凭证 保險箱 保险箱 visit japan web smartex 新幹線 門票 门票 離線 ticket pass vault voucher チケット 金庫 티켓 보관함">🎫 票券保險箱</button>
                     <button class="toolbox-tile" id="btnOpenCoupons" type="button" data-i18n="btnOpenCoupons" data-tool-q="優惠券 优惠券 折價 折价 免稅 免税 唐吉訶德 唐吉诃德 bic camera 松本清 藥妝 药妆 百貨 百货 coupon discount tax free donki クーポン 割引 쿠폰 할인">🏷️ 官方優惠券</button>
                     <button class="toolbox-tile" id="btnOpenDriveKit" type="button" data-i18n="btnOpenDriveKit" data-tool-q="自駕 自驾 租車 租车 車機 车机 電話 电话 mapcode 雪胎 停車場 停车场 駐車場 drive car navi phone parking snow tire ドライブ 車ナビ 駐車場 렌터카 내비 주차장">🚗 自駕車機組</button>
+                    <button class="toolbox-tile" id="btnOpenDiningReserve" type="button" data-i18n="btnOpenDiningReserve" data-tool-q="訂位 订位 餐廳 餐厅 日文 範本 范本 tabelog tablecheck hotpepper reservation template dining 予約 食べログ ホットペッパー 예약 타베로그">🍽️ 日文訂位</button>
+                    <button class="toolbox-tile" id="btnOpenAirportExpress" type="button" data-i18n="btnOpenAirportExpress" data-tool-q="機場 机场 特急 skyliner nex haruka rapit 成田 關西 关西 轉乘 转乘 airport express train nrt kix スカイライナー はるか ラピート 공항 특급">🚄 機場特急</button>
                   </div>
                 </div>
                 <div class="toolbox-stage" data-toolbox-stage="post">
@@ -5171,24 +5406,25 @@
   <script src="./vendor/leaflet/leaflet.js"></script>
   <script src="./vendor/markercluster/leaflet.markercluster.js"></script>
   <script src="./vendor/leaflet-heat/leaflet-heat.js"></script>
-  <script src="./places_data.js?v=62"></script>
-  <script src="./pilgrimage_data.js?v=62"></script>
-  <script src="./features/subway_corridor.js?v=62"></script>
-  <script src="./features/vrptw_solver.js?v=62"></script>
-  <script src="./features/trip_doctor.js?v=62"></script>
-  <script src="./features/today_shop_tools.js?v=62"></script>
-  <script src="./features/wallet_drive_tools.js?v=62"></script>
-  <script src="./features/ai_booking_editor.js?v=62"></script>
-  <script src="./features/osm_hours_pass_roi.js?v=62"></script>
-  <script src="./features/live_hud_and_extras.js?v=62"></script>
-  <script src="./features/season_astro_dice.js?v=62"></script>
-  <script src="./features/flight_hp_multiday.js?v=62"></script>
-  <script src="./features/import_templates.js?v=62"></script>
-  <script src="./features/weather_quake_safety.js?v=62"></script>
-  <script src="./features/group_diet_access.js?v=62"></script>
-  <script src="./features/embed_integrations.js?v=62"></script>
+  <script src="./places_data.js?v=63"></script>
+  <script src="./pilgrimage_data.js?v=63"></script>
+  <script src="./features/subway_corridor.js?v=63"></script>
+  <script src="./features/vrptw_solver.js?v=63"></script>
+  <script src="./features/trip_doctor.js?v=63"></script>
+  <script src="./features/today_shop_tools.js?v=63"></script>
+  <script src="./features/wallet_drive_tools.js?v=63"></script>
+  <script src="./features/ai_booking_editor.js?v=63"></script>
+  <script src="./features/stop_notes_transit.js?v=63"></script>
+  <script src="./features/osm_hours_pass_roi.js?v=63"></script>
+  <script src="./features/live_hud_and_extras.js?v=63"></script>
+  <script src="./features/season_astro_dice.js?v=63"></script>
+  <script src="./features/flight_hp_multiday.js?v=63"></script>
+  <script src="./features/import_templates.js?v=63"></script>
+  <script src="./features/weather_quake_safety.js?v=63"></script>
+  <script src="./features/group_diet_access.js?v=63"></script>
+  <script src="./features/embed_integrations.js?v=63"></script>
   <script>
-    const APP_VERSION_NUM = 62;
+    const APP_VERSION_NUM = 63;
     const APP_VERSION_TAG = `v${APP_VERSION_NUM}`;
     const LAZY_FEATURE_FILES = [
       "jp_pref_svg.js",
@@ -5279,6 +5515,7 @@
     // 📝 版本更新日誌（精簡紀錄 v1 ~ 最新版，每次更新新增一行即可）
     // ============================================================
     const CHANGELOG_ITEMS = [
+      { v: "v63", zh: "📝 全新「環節 3」行中細節與轉乘神器全面上線（旅行百寶箱擴充至 **22** 項工具，純前端零成本）：① 📝 **每站個人筆記／必點清單／預約編號跨全域同步**（儲存後自動寫入草稿、`.ics` 日曆、單站 Google 日曆、A4 列印／單檔離線 HTML 手冊、蘋果記事本與 `?p2=` 壓縮分享連結，預約代號並可一鍵同步存入 `v61` 離線票券保險箱）；② 🍽️ **餐飲訂位直連＋日文訂位範本產生器**：餐飲站自動附 **Tabelog／TableCheck／HotPepper** 官方搜尋入口，內建 IG／Email・飯店代訂・現場候位三情境日文範本與 7 項禁忌／過敏標籤（一鍵複製）；③ 🚃 **出發時刻連動 Yahoo!乗換案内／Google Maps 大眾運輸交接**（套票／大眾運輸模式專屬，與自駕嚴格隔離；自動對齊最近日文站名與真實機場站名並帶入 JST 出發時刻）；④ 🚇 **東京／大阪平日尖峰時段擁擠提醒＋機場特急比較卡**（自動偵測 `07:30–09:30`／`17:30–19:30` 滿員電車並於成田 `NRT` 比較 **Skyliner vs N'EX**、關西 `KIX` 比較 **HARUKA vs Rapi:t** 並依套票與首站座標標註推薦）！", en: "📝 v63 Wave 3 Stop Notes, Dining Templates & Timed Transit Upgrades (Toolbox expanded to **22** tools, 100% client-side zero cost): (1) 📝 **Per-stop notes / must-order / reservation ref sync** across local draft, `.ics`, Google Calendar, A4/offline HTML booklet, Apple Notes & compact `?p2=` share links (plus 1-tap send to the `v61` Offline Ticket Vault); (2) 🍽️ **Dining reservation links & Japanese template generator**: official **Tabelog / TableCheck / HotPepper** search links on food stops + 3-scenario polite Japanese templates (IG/Email, hotel concierge, walk-in) with 7 allergy/seating tags; (3) 🚃 **Departure-time-aware Yahoo! Transit & Google Maps handoff** (transit/pass mode only, isolated from self-drive; resolves real JP station/airport names & JST Unix timestamps); (4) 🚇 **Tokyo/Osaka weekday rush-hour warnings & Airport Express comparison cards** (`NRT`: **Skyliner vs N'EX**, `KIX`: **HARUKA vs Rapi:t** with smart pass/location recommendation)!", ja: "📝 v63 第3弾 現地メモ・予約テンプレ・時刻連動乗換機能（ツール箱 **22** 機能へ拡張・完全無料）：① 📝 **スポット別メモ／必食リスト／予約番号の完全同期**（下書き・`.ics`・Google カレンダー・A4／オフラインHTML・Appleメモ・`?p2=` 共有URLへ自動反映、`v61` チケット金庫へもワンタップ転送）；② 🍽️ **飲食店予約リンク＆日本語予約テンプレ生成**：**食べログ／TableCheck／ホットペッパー**公式検索リンク＋IG・DM／ホテル代行／飛び込み入店の3シーン丁寧語テンプレと7種タグ；③ 🚃 **出発時刻連動 Yahoo!乗換案内／Google マップ乗換遷移**（鉄道パスモード限定・車モードと完全分離）；④ 🚇 **東京／大阪の平日ラッシュ警告＆空港特急比較カード**（`NRT`: **Skyliner vs N'EX**、`KIX`: **HARUKA vs Rapi:t** を最適おすすめ表示）！", ko: "📝 v63 3단계 메모·예약 템플릿·시각 연동 환승 업그레이드(도구함 **22개**로 확장, 완전 무료): ① 📝 **장소별 개인 메모·필수 메뉴·예약번호 통합 동기화**(임시저장·`.ics`·Google 캘린더·A4/오프라인 HTML·Apple 메모·`?p2=` 공유 링크 연동 및 `v61` 티켓 보관함 원클릭 전송); ② 🍽️ **맛집 예약 링크 & 일본어 예약 템플릿**: **Tabelog/TableCheck/HotPepper** 공식 검색 링크＋DM·호텔 대행·현장 대기 3가지 일본어 템플릿 및 7종 알레르기/좌석 태그; ③ 🚃 **출발 시각 연동 Yahoo! 환승안내·Google 지도 대중교통 핸드오프**(패스 모드 전용, 자가용 모드 분리); ④ 🚇 **도쿄/오사카 평일 혼잡 시간대 경고 & 공항 특급 비교 카드**(`NRT`: **Skyliner vs N'EX**, `KIX`: **HARUKA vs Rapi:t** 맞춤 추천)!", "zh-CN": "📝 全新「环节 3」行中细节与换乘神器全面上线（旅行百宝箱扩充至 **22** 项工具，纯前端零成本）：① 📝 **每站个人笔记／必点清单／预约编号跨全域同步**（保存后自动写入草稿、`.ics` 日历、单站 Google 日历、A4 打印／单档离线 HTML 手册、苹果备忘录与 `?p2=` 压缩分享链接，并可一键存入 `v61` 离线票券保险箱）；② 🍽️ **餐饮订位直连＋日文订位模板生成器**：餐饮站自动附 **Tabelog／TableCheck／HotPepper** 官方搜索入口，内建 IG／Email・酒店代订・现场候位三情境日文模板与 7 项忌口／过敏标签；③ 🚃 **出发时刻联动 Yahoo!乗換案内／Google Maps 换乘交接**（套票／公共交通模式专属，与自驾严格隔离）；④ 🚇 **东京／大阪平日早晚高峰拥挤提醒＋机场特快比较卡**（成田 `NRT` 比较 **Skyliner vs N'EX**、关西 `KIX` 比较 **HARUKA vs Rapi:t** 并标出本趟推荐）！" },
       { v: "v62", zh: "🤖 全新「環節 2」Workers AI 免費智慧排程雙神器上線（旅行百寶箱擴充至 **19** 項工具）：① 📩 **貼機票／訂房確認信自動解析**（`POST /api/parse-booking`＋離線 Regex 備援）：直接貼上星宇／長榮／華航、Agoda、Booking、新幹線 SmartEX 或門票確認信，自動抓出起訖機場、落地／起飛時間、出發日與天數、飯店名稱與訂位代號 PNR，一鍵套用排程並同步寫入 `v61` **離線票券保險箱**；② 🪄 **一句話對話式改行程**（`POST /api/edit-plan`＋離線 Regex 備援）：支援「Day 2 改成輕鬆 4 站」、「Day 1 下午換室內」、「把 Day 1 第 2 站移到 Day 3」、「把 Day 1 第 1 站改 10:30」、刪站與替換景點；採**純乾跑 Diff 預覽**確認後才套用，並附**一鍵復原**精準還原原本站序、自訂時間與每日強度！", en: "🤖 v62 Wave 2 Workers AI Smart Planning Upgrades (Toolbox expanded to **19** tools): (1) 📩 **Booking Confirmation Auto-Parser** (`POST /api/parse-booking` + offline Regex fallback): paste airline, hotel, Shinkansen SmartEX, or ticket emails to extract JP airports, arrival/departure times, dates/days, stays, and PNRs — 1-tap apply to Planner and save refs directly into `v61` **Offline Ticket Vault**; (2) 🪄 **Conversational 1-Line Plan Editor** (`POST /api/edit-plan` + offline Regex fallback): edit via natural commands (`set Day 2 to 4 relaxed stops`, `swap Day 1 afternoon indoors`, `move Day 1 stop 2 to Day 3`, `set time 10:30`), featuring a **dry-run Diff preview** before applying and exact **1-tap Undo**!", ja: "🤖 v62 第2弾 Workers AI 予約解析＆対話リプラン機能（ツール箱 **19** 機能へ拡張）：① 📩 **航空券・ホテル確認メール自動解析**（`POST /api/parse-booking`＋オフライン Regex 備援）：便名・空港・発着時刻・宿泊先・予約番号 PNR を自動抽出し、ワンタップで旅程反映＆`v61` **オフラインチケット金庫**へ保存；② 🪄 **ひとこと対話式プラン編集**（`POST /api/edit-plan`＋オフライン Regex 備援）：「Day 2 を4件に変更」「Day 1 午後を屋内へ」「時間変更」「日移動」などを**ドライラン Diff プレビュー**確認後に適用＆**ワンタップ元に戻す**に対応！", ko: "🤖 v62 2단계 Workers AI 스마트 플래닝 업그레이드(도구함 **19개**로 확장): ① 📩 **항공권·숙소 확인 메일 자동 파싱**(`POST /api/parse-booking`+오프라인 Regex 폴백): 공항·출도착 시각·날짜·숙소·예약번호 PNR를 자동 추출해 원클릭으로 일정 적용 및 `v61` **오프라인 티켓 보관함** 저장; ② 🪄 **한 줄 대화형 일정 편집**(`POST /api/edit-plan`+오프라인 Regex 폴백): 강도 변경·실내 교체·일자 이동·시간 변경·삭제를 **드라이런 Diff 미리보기** 확인 후 적용하고 **원클릭 실행 취소**로 정확히 복원!", "zh-CN": "🤖 全新「环节 2」Workers AI 免费智慧排程双神器上线（旅行百宝箱扩充至 **19** 项工具）：① 📩 **贴机票／订房确认信自动解析**（`POST /api/parse-booking`＋离线 Regex 备用）：直接贴上航班、酒店、新干线 SmartEX 或门票确认信，自动抓取起讫机场、起降时间、出发日与天数、酒店及 PNR，一键套用排程并同步写入 `v61` **离线票券保险箱**；② 🪄 **一句话对话式改行程**（`POST /api/edit-plan`＋离线 Regex 备用）：支持改强度、下午换室内、移天数、改时间、删站与替换景点；采用**纯干跑 Diff 预览**确认后才套用，并附**一键复原**精准还原原状！" },
       { v: "v61", zh: "🎫 全新「環節 1」三大零成本旅遊神器正式上線（旅行百寶箱擴充至 **17** 項工具）：① 🔒 **離線票券／QR 保險箱**（100% 僅存裝置本機 IndexedDB，絕不上傳伺服器）：可收納 Visit Japan Web QR、新幹線 SmartEX、USJ／teamLab 門票截圖與訂位代號並綁定特定 Day；附一鍵「**🎫 亮出憑證**」全螢幕高對比純白卡片檢視器（支援暗色模式防反光、螢幕常亮與左右切換），並直連「今日模式」與「現場 HUD」；② 🏷️ **官方優惠券＆免稅速查表**：彙整唐吉訶德、BicCamera、Yodobashi、松本清、札幌藥妝、Sundrug、大丸／高島屋／三越伊勢丹與機場免稅店共 10 大官方入口與免稅門檻疊加規則（零盜圖，一鍵跳免稅湊單計算機）；③ 🚗 **日本自駕車機求生組**（僅在自駕模式啟用，與地鐵模式嚴格隔離）：每站自動整理標準化日本車機電話（OSM 一鍵複製）、GPS 座標（一鍵複製）、官方 Mapion 座標直連查詢真正 DENSO MapCode（絕不亂編假碼）、附近 `駐車場` 搜尋、北海道／東北／北陸等 18 縣 11–4 月冬季雪胎警示，並同步匯入 A4 列印與離線 HTML 手冊！", en: "🎫 v61 Wave 1 Zero-Cost Travel Toolkit (Toolbox expanded to **17** tools): (1) 🔒 **Offline Ticket / QR Vault** (100% local IndexedDB, zero server upload): store Visit Japan Web QR, Shinkansen SmartEX, USJ/teamLab tickets & PNRs bound to any Day, with a pure-white high-contrast full-screen **`🎫 Show Pass`** viewer (wake-lock + prev/next) linked straight from Today Mode & Live HUD; (2) 🏷️ **Official Coupon & Tax-Free Cheat Sheet**: 10 official brand links & stacked discount tiers (Don Quijote, BicCamera, Yodobashi, Matsumoto Kiyoshi, SATUDORA, Sundrug, Daimaru/Takashimaya/Mitsukoshi, airport duty-free — zero pirated images); (3) 🚗 **Japan Self-Drive Car-Nav Survival Kit** (drive-mode only, strictly isolated from subway mode): 1-tap OSM domestic car-nav phone copy, GPS copy, official Mapion coordinate jump for authentic Denso MapCodes (zero fabricated offline codes), nearby parking search, Nov–Apr snow-tire warnings across 18 snowy prefectures, and automatic inclusion in A4 print / offline HTML booklets!", ja: "🎫 v61 第1弾 ゼロコスト旅の新機能3種（ツール箱 **17** 機能へ拡張）：① 🔒 **オフラインチケット／QR 金庫**（端末ローカル IndexedDB 保存・サーバー送信なし）：Visit Japan Web QR・新幹線・パークチケット等を日別に保存し、暗色モードでも見やすい純白フルスクリーン「**🎫 提示する**」ビューアを今日モード＆現地HUDから即起動；② 🏷️ **公式クーポン＆免税早見表**：ドンキ・ビック・ヨドバシ・マツキヨ・サツドラ・サンドラッグ・大丸/高島屋/三越伊勢丹・空港免税の10公式リンク＆割引条件；③ 🚗 **日本レンタカー車ナビサバイバル組**（車モード限定）：OSM 国内電話番号＆GPS ワンタップコピー、本物の DENSO MapCode を調べる公式 Mapion 座標リンク（偽コード生成なし）、周辺駐車場検索、11〜4月の雪国18県スタッドレス警告、A4印刷・オフライン冊子への自動出力！", ko: "🎫 v61 1단계 무비용 여행 신기능 3종(도구함 **17개**로 확장): ① 🔒 **오프라인 티켓·QR 보관함**(100% 로컬 IndexedDB 저장, 서버 업로드 없음): Visit Japan Web QR, 신칸센, 테마파크 티켓을 일자별로 보관하고 다크모드에서도 선명한 순백 전체화면 「**🎫 티켓 보기**」 뷰어를 오늘 모드·현지 HUD에서 바로 실행; ② 🏷️ **공식 쿠폰 & 면세 치트시트**: 돈키호테·빅카메라·요도바시·마츠키요·삿포로드럭·선드러그·다이마루/다카시마야/미쓰코시·공항 면세 10대 공식 링크 및 할인 조건; ③ 🚗 **일본 렌터카 내비 생존 키트**(자가용 모드 전용): OSM 일본 전화번호·GPS 원클릭 복사, 공식 Mapion 좌표 링크로 정품 DENSO MapCode 조회(가짜 코드 미생성), 주변 주차장 검색, 11~4월 설국 18개 지역 스노우타이어 경고 및 A4 인쇄/오프라인 책자 자동 포함!", "zh-CN": "🎫 全新「环节 1」三大零成本旅游神器正式上线（旅行百宝箱扩充至 **17** 项工具）：① 🔒 **离线票券／QR 保险箱**（100% 仅存设备本机 IndexedDB，绝不上传服务器）：可收纳 Visit Japan Web QR、新干线 SmartEX、USJ／teamLab 门票截图与订位代号并绑定特定 Day，附一键「**🎫 亮出凭证**」全屏高对比纯白卡片查看器并直连今日模式与现场 HUD；② 🏷️ **官方优惠券＆免税速查表**：汇总唐吉诃德、BicCamera、Yodobashi、松本清、札幌药妆、Sundrug、大丸／高岛屋／三越伊势丹与机场免税店共 10 大官方入口与叠加规则（零盗图）；③ 🚗 **日本自驾车机求生组**（仅自驾模式启用，与地铁模式严格隔离）：每站提供 OSM 日本车机电话一键复制、GPS 一键复制、官方 Mapion 坐标直连查询真正 DENSO MapCode（绝不编造假码）、附近 `駐車場` 搜索、18 县 11–4 月冬季雪胎警示，并同步写入 A4 打印与离线 HTML 手册！" },
       { v: "v60", zh: "🛠️ 修復手機收合抽屜時 YouTube 跨網域 iframe 合成層仍覆蓋底部導覽列的破版問題：改為將收合狀態的 BGM 容器離屏移至 `1×1`（含 `.speed-yt-frame-wrap` 與 `iframe` 同步縮為 `1px × 1px` 並關閉過渡動畫），同時保留背景音訊播放不中斷且零遮擋頁籤！", en: "🛠️ Hotfix for collapsed mobile bottom-sheet YouTube OOPIF overlay bleed: moved the collapsed BGM dock off-screen (`1×1`) and shrunk `.speed-yt-frame-wrap` + `iframe` to `1px × 1px` without transitions so background audio stays alive with zero bottom-tab overlap!", ja: "🛠️ モバイルで下部シートを折りたたんだ際に YouTube iframe が下部タブバーへ重なる不具合を修正：折りたたみ時は BGM コンテナと iframe をオフスクリーン `1×1`（アニメーション無効）へ退避し、バックグラウンド再生を維持したまま重なりを解消！", ko: "🛠️ 모바일 하단 시트 접기 시 YouTube iframe이 하단 탭을 가리던 문제 수정: 접힌 상태에서 BGM 도크와 iframe을 화면 밖 `1×1`(전환 효과 제거)로 이동해 배경 재생을 유지하면서 겹침을 완전히 제거했습니다!", "zh-CN": "🛠️ 修复手机收合抽屉时 YouTube 跨域 iframe 合成层仍覆盖底部导航栏的破版问题：改为将收合状态的 BGM 容器与 `iframe` 移至离屏 `1×1` 并关闭过渡动画，保留背景音频播放不中断且零遮挡页签！" },
@@ -5743,6 +5980,51 @@
         btnPlannerPasteBooking: "📩 貼機票／訂房確認信自動解析",
         btnOpenBookingParser: "📩 解析確認信",
         btnOpenChatEdit: "🪄 對話改行程",
+        btnOpenStopNotes: "📝 每站筆記",
+        btnOpenDiningReserve: "🍽️ 日文訂位",
+        btnOpenAirportExpress: "🚄 機場特急",
+        stopNoteModalTitle: "📝 每站筆記・必點・預約編號",
+        stopNoteAllModalTitle: "📝 行程筆記總覽",
+        stopNoteSyncHint: "💾 儲存後會同步寫入草稿、.ics 日曆、A4 離線手冊、蘋果記事本與 ?p2= 分享連結。",
+        stopNoteRefLabel: "預約編號",
+        stopNoteRefPh: "例：TB-88241 / 18:30 靠窗位",
+        stopNoteMustLabel: "必點／必買",
+        stopNoteMustPh: "例：海膽丼、期間限定布丁、御守",
+        stopNoteMemoLabel: "個人筆記",
+        stopNoteMemoPh: "例：現金支付、先抽整理券、建議坐左側",
+        stopNoteSaveBtn: "💾 儲存並同步",
+        stopNoteToWalletBtn: "🎫 預約號存保險箱",
+        stopNoteDeleteBtn: "🗑️ 清除",
+        stopNoteSavedToast: "✅ 已儲存筆記並同步至草稿／匯出！",
+        stopNoteDeletedToast: "🗑️ 已清除此站筆記",
+        stopNoteRefEmptyWarn: "⚠️ 請先填寫預約編號再存進保險箱",
+        stopNoteWalletSavedToast: "🎫 已將預約編號同步存入離線保險箱！",
+        stopNoteEmptyRow: "尚未填寫筆記",
+        planStopNoteBtnTitle: "編輯此站筆記、必點清單與預約編號",
+        diningReserveBtn: "🗣️ 日文訂位",
+        diningModalTitle: "🍽️ 訂位連結＆日文範本產生器",
+        diningDateLabel: "日期",
+        diningTimeLabel: "時間",
+        diningAdultsLabel: "大人",
+        diningKidsLabel: "小孩",
+        diningGuestLabel: "訂位姓名",
+        diningRestNameLabel: "店名",
+        diningChanDm: "📩 IG／Email",
+        diningChanPhone: "📞 飯店代訂",
+        diningChanWalkin: "🚶 現場候位",
+        diningCopyBtn: "📋 複製日文訂位訊息",
+        diningCopiedToast: "📋 已複製日文訂位訊息！",
+        transitYahooBtn: "🚃 Yahoo!乗換 ↗",
+        transitGmapBtn: "🗺️ GMap轉乘 ↗",
+        transitRushShort: "🚇 尖峰",
+        transitCityTokyo: "東京",
+        transitCityOsaka: "大阪",
+        transitRushBanner: "⚠️ {city}平日尖峰提醒（{times}）：避開 07:30–09:30／17:30–19:30 滿員電車，大行李建議提早／延後 30 分或走弱冷房・端車廂。",
+        airportExpressModalTitle: "🚄 機場特急比較卡",
+        airportExpressRecBadge: "★ 本趟推薦",
+        airportExpressRecSummary: "推薦：{name}",
+        airportExpressOfficialBtn: "官網購票 ↗",
+        airportExpressTip: "💡 票價與班次為參考區間，出發前請點上方官網確認最新時刻表與外國人優惠方案。",
         bookingModalTitle: "📩 貼機票／訂房確認信自動解析",
         bookingModalDesc: "貼上航空公司、Agoda、Booking、新幹線或門票確認信文字，AI 自動抓取機場、起降時間、飯店與訂位代號（支援離線 Regex 備援）。",
         bookingInputPlaceholder: "貼上確認信文字（例：JX820 TPE 10:40 -> KIX 14:20、Hotel、Check-in、PNR...）",
@@ -5824,7 +6106,7 @@
         installNudgeBtn: "立即安裝",
         icsPreTripSummary: "✈️ [出發前檢查] 護照・Visit Japan Web・網卡・充電器",
         icsPreTripDesc: "JPGO 出發前最終檢查：護照效期、Visit Japan Web QR Code、eSIM／漫遊、行動電源與訂房／套票憑證。",
-        toolboxToggleLabel: "🧰 更多旅行百寶箱（19 工具）",
+        toolboxToggleLabel: "🧰 更多旅行百寶箱（22 工具）",
         toolboxSearchPlaceholder: "🔎 搜尋工具（如：分帳、行李、回放、素食…）",
         toolboxStagePre: "🗓️ 行前規劃與整備",
         toolboxStageLive: "📍 日本現場神救援",
@@ -6455,6 +6737,51 @@
         btnPlannerPasteBooking: "📩 Parse Flight / Hotel Email",
         btnOpenBookingParser: "📩 Parse Booking",
         btnOpenChatEdit: "🪄 AI Chat Edit",
+        btnOpenStopNotes: "📝 Stop Notes",
+        btnOpenDiningReserve: "🍽️ JP Booking",
+        btnOpenAirportExpress: "🚄 Airport Rail",
+        stopNoteModalTitle: "📝 Stop Notes · Must-Order · Booking Ref",
+        stopNoteAllModalTitle: "📝 Trip Notes Overview",
+        stopNoteSyncHint: "💾 Saved notes sync across drafts, .ics, Google Calendar, A4/offline HTML, Apple Notes & ?p2= share links.",
+        stopNoteRefLabel: "Booking Ref",
+        stopNoteRefPh: "e.g. TB-88241 / 18:30 window seat",
+        stopNoteMustLabel: "Must-Order / Buy",
+        stopNoteMustPh: "e.g. Uni bowl, seasonal pudding, charm",
+        stopNoteMemoLabel: "Personal Note",
+        stopNoteMemoPh: "e.g. Cash only, grab numbered ticket early",
+        stopNoteSaveBtn: "💾 Save & Sync",
+        stopNoteToWalletBtn: "🎫 Send Ref to Vault",
+        stopNoteDeleteBtn: "🗑️ Clear",
+        stopNoteSavedToast: "✅ Note saved & synced to exports!",
+        stopNoteDeletedToast: "🗑️ Stop note cleared",
+        stopNoteRefEmptyWarn: "⚠️ Enter a booking ref before saving to Vault",
+        stopNoteWalletSavedToast: "🎫 Booking ref saved to Offline Vault!",
+        stopNoteEmptyRow: "No notes yet",
+        planStopNoteBtnTitle: "Edit personal note, must-order & booking ref",
+        diningReserveBtn: "🗣️ JP Booking",
+        diningModalTitle: "🍽️ Dining Links & Japanese Template",
+        diningDateLabel: "Date",
+        diningTimeLabel: "Time",
+        diningAdultsLabel: "Adults",
+        diningKidsLabel: "Kids",
+        diningGuestLabel: "Guest Name",
+        diningRestNameLabel: "Restaurant",
+        diningChanDm: "📩 IG / Email",
+        diningChanPhone: "📞 Hotel Concierge",
+        diningChanWalkin: "🚶 Walk-In Card",
+        diningCopyBtn: "📋 Copy Japanese Message",
+        diningCopiedToast: "📋 Copied Japanese booking message!",
+        transitYahooBtn: "🚃 Yahoo! Transit ↗",
+        transitGmapBtn: "🗺️ GMap Transit ↗",
+        transitRushShort: "🚇 Rush Hr",
+        transitCityTokyo: "Tokyo",
+        transitCityOsaka: "Osaka",
+        transitRushBanner: "⚠️ {city} weekday rush hour ({times}): avoid 07:30–09:30 / 17:30–19:30 packed trains; shift ±30m with big luggage or board end cars.",
+        airportExpressModalTitle: "🚄 Airport Express Comparison",
+        airportExpressRecBadge: "★ Best Match",
+        airportExpressRecSummary: "Pick: {name}",
+        airportExpressOfficialBtn: "Official Site ↗",
+        airportExpressTip: "💡 Fares & headways are estimates—verify latest schedules & visitor discounts on the official sites above.",
         bookingModalTitle: "📩 Auto-Parse Flight & Hotel Confirmations",
         bookingModalDesc: "Paste airline, Agoda, Booking, Shinkansen, or ticket confirmation text to extract airports, times, stays, and PNRs (with offline Regex fallback).",
         bookingInputPlaceholder: "Paste confirmation text (e.g. JX820 TPE 10:40 -> KIX 14:20, Hotel, Check-in, PNR...)",
@@ -6536,7 +6863,7 @@
         installNudgeBtn: "Install Now",
         icsPreTripSummary: "✈️ [Pre-Trip Check] Passport · Visit Japan Web · SIM · Charger",
         icsPreTripDesc: "JPGO final pre-trip check: passport validity, Visit Japan Web QR, eSIM/data, power bank, and hotel/pass vouchers.",
-        toolboxToggleLabel: "🧰 More Travel Toolbox (19 Tools)",
+        toolboxToggleLabel: "🧰 More Travel Toolbox (22 Tools)",
         toolboxSearchPlaceholder: "🔎 Search tools (e.g. split, packing, replay, vegan…)",
         toolboxStagePre: "🗓️ Pre-Trip Planning & Prep",
         toolboxStageLive: "📍 On-Trip Helpers",
@@ -7167,6 +7494,51 @@
         btnPlannerPasteBooking: "📩 航空券・宿泊確認メール解析",
         btnOpenBookingParser: "📩 予約解析",
         btnOpenChatEdit: "🪄 対話で編集",
+        btnOpenStopNotes: "📝 各地点メモ",
+        btnOpenDiningReserve: "🍽️ 予約テンプレ",
+        btnOpenAirportExpress: "🚄 空港特急比較",
+        stopNoteModalTitle: "📝 地点メモ・必食・予約番号",
+        stopNoteAllModalTitle: "📝 旅程メモ一覧",
+        stopNoteSyncHint: "💾 保存すると下書き・.ics・Googleカレンダー・A4/オフラインHTML・Appleメモ・?p2= 共有URLへ自動同期されます。",
+        stopNoteRefLabel: "予約番号",
+        stopNoteRefPh: "例：TB-88241 / 18:30 窓側席",
+        stopNoteMustLabel: "必食・必買",
+        stopNoteMustPh: "例：ウニ丼、季節限定プリン、お守り",
+        stopNoteMemoLabel: "個人メモ",
+        stopNoteMemoPh: "例：現金のみ、整理券あり、左手席がおすすめ",
+        stopNoteSaveBtn: "💾 保存して同期",
+        stopNoteToWalletBtn: "🎫 予約番号を金庫へ",
+        stopNoteDeleteBtn: "🗑️ 削除",
+        stopNoteSavedToast: "✅ メモを保存して出力へ同期しました！",
+        stopNoteDeletedToast: "🗑️ この地点のメモを削除しました",
+        stopNoteRefEmptyWarn: "⚠️ 先に予約番号を入力してください",
+        stopNoteWalletSavedToast: "🎫 予約番号をオフライン金庫へ保存しました！",
+        stopNoteEmptyRow: "まだメモはありません",
+        planStopNoteBtnTitle: "この地点のメモ・必食リスト・予約番号を編集",
+        diningReserveBtn: "🗣️ 予約テンプレ",
+        diningModalTitle: "🍽️ 飲食店予約リンク＆日本語テンプレ",
+        diningDateLabel: "日付",
+        diningTimeLabel: "時間",
+        diningAdultsLabel: "大人",
+        diningKidsLabel: "子供",
+        diningGuestLabel: "お名前",
+        diningRestNameLabel: "店名",
+        diningChanDm: "📩 IG・メール",
+        diningChanPhone: "📞 ホテル代行",
+        diningChanWalkin: "🚶 当日入店",
+        diningCopyBtn: "📋 日本語メッセージをコピー",
+        diningCopiedToast: "📋 日本語予約テンプレをコピーしました！",
+        transitYahooBtn: "🚃 Yahoo!乗換 ↗",
+        transitGmapBtn: "🗺️ GMap乗換 ↗",
+        transitRushShort: "🚇 ラッシュ",
+        transitCityTokyo: "東京",
+        transitCityOsaka: "大阪",
+        transitRushBanner: "⚠️ {city}の平日ラッシュ注意（{times}）：07:30–09:30／17:30–19:30 の満員電車に注意。大きな荷物は±30分ずらすか端の車両がおすすめ。",
+        airportExpressModalTitle: "🚄 空港特急比較カード",
+        airportExpressRecBadge: "★ おすすめ",
+        airportExpressRecSummary: "推奨：{name}",
+        airportExpressOfficialBtn: "公式サイト ↗",
+        airportExpressTip: "💡 運賃・本数は目安です。出発前に上記公式サイトで最新ダイヤと訪日割引をご確認ください。",
         bookingModalTitle: "📩 航空券・ホテル確認メール自動解析",
         bookingModalDesc: "航空会社・Agoda・Booking・新幹線・チケットの確認メールを貼ると、空港・時刻・宿泊・予約番号を自動抽出（オフラインRegex備援あり）。",
         bookingInputPlaceholder: "確認メールを貼付（例：JX820 TPE 10:40 -> KIX 14:20、Hotel、Check-in、PNR…）",
@@ -7248,7 +7620,7 @@
         installNudgeBtn: "インストール",
         icsPreTripSummary: "✈️ [出発前チェック] パスポート・Visit Japan Web・通信・充電器",
         icsPreTripDesc: "JPGO 最終確認：パスポート有効期限、Visit Japan Web QR、eSIM、モバイルバッテリー、予約控え。",
-        toolboxToggleLabel: "🧰 旅の便利ツール箱（19機能）",
+        toolboxToggleLabel: "🧰 旅の便利ツール箱（22機能）",
         toolboxSearchPlaceholder: "🔎 ツール検索（例：ワリカン、持ち物、動画、菜食…）",
         toolboxStagePre: "🗓️ 出発前の計画・準備",
         toolboxStageLive: "📍 現地での便利ツール",
@@ -8156,6 +8528,7 @@
       planSeasonBoost: true,
       planIcsIncludeTransit: false,
       planCustomTimes: {},
+      planStopNotes: {},
       editingStopTimeKey: null,
       icsGuideOpen: false,
       bgmMuted: false,
@@ -8892,6 +9265,7 @@
           planDepartTime: state.planDepartTime || "",
           planDayPaces: state.planDayPaces || {},
           planCustomTimes: state.planCustomTimes || {},
+          planStopNotes: state.planStopNotes || {},
         }));
       } catch {}
     }
@@ -8922,6 +9296,10 @@
         if (typeof raw.planDepartTime === "string") state.planDepartTime = raw.planDepartTime;
         if (raw.planDayPaces && typeof raw.planDayPaces === "object") state.planDayPaces = raw.planDayPaces;
         if (raw.planCustomTimes && typeof raw.planCustomTimes === "object") state.planCustomTimes = raw.planCustomTimes;
+        if (raw.planStopNotes && typeof raw.planStopNotes === "object") {
+          state.planStopNotes = raw.planStopNotes;
+          try { window.JpgoStopNotes?.mergeNotes?.(raw.planStopNotes, true); } catch {}
+        }
         state.planActiveDay = -1;
         state.planRoutesRendered = false;
         state.collapsedPlanDays = new Set();
@@ -9219,13 +9597,24 @@
       return out;
     }
 
-    function packPlanDaysToBytes(days) {
+    function packPlanDaysToBytes(days, stopNotesMap = null) {
       const cleanDays = (days || [])
         .filter(d => Array.isArray(d) && d.length > 0)
         .slice(0, 15)
         .map(d => d.map(Number).filter(n => Number.isInteger(n) && n > 0 && n <= 0xFFFFFFFF).slice(0, 60));
+      let notesBytes = null;
+      if (stopNotesMap && typeof stopNotesMap === "object" && window.JpgoStopNotes?.exportNotesForPlan) {
+        const exported = window.JpgoStopNotes.exportNotesForPlan(cleanDays, stopNotesMap);
+        if (Object.keys(exported).length > 0 && typeof TextEncoder === "function") {
+          const encoded = new TextEncoder().encode(JSON.stringify(exported));
+          if (encoded.length > 0 && encoded.length <= 65535) {
+            notesBytes = encoded;
+          }
+        }
+      }
       let totalBytes = 1;
       for (const d of cleanDays) totalBytes += 1 + d.length * 4;
+      if (notesBytes) totalBytes += 4 + notesBytes.length;
       const buf = new Uint8Array(totalBytes);
       const view = new DataView(buf.buffer);
       let off = 0;
@@ -9237,20 +9626,27 @@
           off += 4;
         }
       }
+      if (notesBytes) {
+        buf[off++] = 0x4E; // 'N'
+        buf[off++] = 0x31; // '1'
+        view.setUint16(off, notesBytes.length, false);
+        off += 2;
+        buf.set(notesBytes, off);
+      }
       return buf;
     }
 
-    function unpackPlanDaysFromBytes(bytes) {
-      if (!bytes || bytes.length < 1) return [];
+    function unpackPlanPayloadFromBytes(bytes) {
+      if (!bytes || bytes.length < 1) return { days: [], notes: null };
       const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
       let off = 0;
       const dayCount = bytes[off++];
-      if (dayCount < 1 || dayCount > 15) return [];
+      if (dayCount < 1 || dayCount > 15) return { days: [], notes: null };
       const out = [];
       for (let i = 0; i < dayCount; i++) {
-        if (off >= bytes.length) return [];
+        if (off >= bytes.length) return { days: [], notes: null };
         const len = bytes[off++];
-        if (len > 60 || off + len * 4 > bytes.length) return [];
+        if (len > 60 || off + len * 4 > bytes.length) return { days: [], notes: null };
         const ids = [];
         const seen = new Set();
         for (let j = 0; j < len; j++) {
@@ -9263,29 +9659,50 @@
         }
         if (ids.length > 0) out.push(ids);
       }
-      return out;
+      let notes = null;
+      if (off + 4 <= bytes.length && bytes[off] === 0x4E && bytes[off + 1] === 0x31) {
+        const nLen = view.getUint16(off + 2, false);
+        off += 4;
+        if (nLen > 0 && off + nLen <= bytes.length && typeof TextDecoder === "function") {
+          try {
+            const parsed = JSON.parse(new TextDecoder().decode(bytes.subarray(off, off + nLen)));
+            if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+              notes = parsed;
+            }
+          } catch {}
+        }
+      }
+      return { days: out, notes };
     }
 
-    function encodePlanCompactSync(days) {
-      return "b." + bytesToBase64Url(packPlanDaysToBytes(days));
+    function unpackPlanDaysFromBytes(bytes) {
+      return unpackPlanPayloadFromBytes(bytes).days;
     }
 
-    function decodePlanCompactSync(str) {
-      if (!str || typeof str !== "string" || !str.startsWith("b.")) return [];
+    function encodePlanCompactSync(days, stopNotesMap = null) {
+      return "b." + bytesToBase64Url(packPlanDaysToBytes(days, stopNotesMap));
+    }
+
+    function decodePlanCompactFullSync(str) {
+      if (!str || typeof str !== "string" || !str.startsWith("b.")) return { days: [], notes: null };
       try {
-        return unpackPlanDaysFromBytes(base64UrlToBytes(str.slice(2)));
+        return unpackPlanPayloadFromBytes(base64UrlToBytes(str.slice(2)));
       } catch {
-        return [];
+        return { days: [], notes: null };
       }
     }
 
-    async function encodePlanCompactAsync(days) {
-      const syncTok = encodePlanCompactSync(days);
+    function decodePlanCompactSync(str) {
+      return decodePlanCompactFullSync(str).days;
+    }
+
+    async function encodePlanCompactAsync(days, stopNotesMap = null) {
+      const syncTok = encodePlanCompactSync(days, stopNotesMap);
       if (typeof CompressionStream !== "function" || typeof Response !== "function" || typeof Blob !== "function") {
         return syncTok;
       }
       try {
-        const rawBytes = packPlanDaysToBytes(days);
+        const rawBytes = packPlanDaysToBytes(days, stopNotesMap);
         const cs = new CompressionStream("deflate-raw");
         const stream = new Blob([rawBytes]).stream().pipeThrough(cs);
         const ab = await new Response(stream).arrayBuffer();
@@ -9296,22 +9713,26 @@
       }
     }
 
-    async function decodePlanCompactAsync(str) {
-      if (!str || typeof str !== "string") return [];
-      if (str.startsWith("b.")) return decodePlanCompactSync(str);
-      if (!str.startsWith("z.")) return [];
+    async function decodePlanCompactFullAsync(str) {
+      if (!str || typeof str !== "string") return { days: [], notes: null };
+      if (str.startsWith("b.")) return decodePlanCompactFullSync(str);
+      if (!str.startsWith("z.")) return { days: [], notes: null };
       if (typeof DecompressionStream !== "function" || typeof Response !== "function" || typeof Blob !== "function") {
-        return [];
+        return { days: [], notes: null };
       }
       try {
         const compBytes = base64UrlToBytes(str.slice(2));
         const ds = new DecompressionStream("deflate-raw");
         const stream = new Blob([compBytes]).stream().pipeThrough(ds);
         const ab = await new Response(stream).arrayBuffer();
-        return unpackPlanDaysFromBytes(new Uint8Array(ab));
+        return unpackPlanPayloadFromBytes(new Uint8Array(ab));
       } catch {
-        return [];
+        return { days: [], notes: null };
       }
+    }
+
+    async function decodePlanCompactAsync(str) {
+      return (await decodePlanCompactFullAsync(str)).days;
     }
 
     function populatePlanAreaSelect() {
@@ -10851,10 +11272,23 @@
           `;
         }
 
+        const activeDayMode = (state.plan && state.plan.travelMode) || state.planTravelMode;
         const startAnchorHtml = startAnchor ? (() => {
           const firstLeg = metrics.legs && metrics.legs[0];
+          const firstDepartMin = sched.events?.[0]?.kind === "start"
+            ? sched.events[0].endMin
+            : (sched.stopEvents?.[0] ? Math.max(0, sched.stopEvents[0].startMin - 20) : null);
           const firstLegHtml = firstLeg
-            ? `<div class="plan-leg-divider">↓ ${firstLeg.km.toFixed(1)} km · ~${firstLeg.min} min</div>`
+            ? (window.JpgoTransitIntel?.renderLegDividerHtml
+              ? window.JpgoTransitIntel.renderLegDividerHtml({
+                  activeMode: activeDayMode,
+                  leg: firstLeg,
+                  fromPt: startAnchor,
+                  toPt: stops[0] || endAnchor,
+                  dateIso: dayDateInfo.iso,
+                  departMin: firstDepartMin,
+                })
+              : `<div class="plan-leg-divider">↓ ${firstLeg.km.toFixed(1)} km · ~${firstLeg.min} min</div>`)
             : "";
           if (startAnchor.kind === "airport") {
             const autoTag = (state.plan.arriveAirportAuto ?? state.plan.airportAuto) ? `<span class="plan-stay-auto-badge">${escapeHtml(t("planAirportAutoBadge"))}</span>` : "";
@@ -10898,12 +11332,23 @@
 
         const rowsHtml = stops.map((p, sIdx) => {
           const slot = getStopSlotLabel(p, sIdx, stops.length);
+          const stopEv = sched.stopEvents && sched.stopEvents[sIdx];
           const legIdx = startAnchor ? sIdx + 1 : sIdx;
           const leg = metrics.legs && metrics.legs[legIdx];
+          const nextPt = sIdx < stops.length - 1 ? stops[sIdx + 1] : endAnchor;
           const legHtml = leg
-            ? `<div class="plan-leg-divider">↓ ${leg.km.toFixed(1)} km · ~${leg.min} min</div>`
+            ? (window.JpgoTransitIntel?.renderLegDividerHtml
+              ? window.JpgoTransitIntel.renderLegDividerHtml({
+                  activeMode: activeDayMode,
+                  leg,
+                  fromPt: p,
+                  toPt: nextPt,
+                  dateIso: dayDateInfo.iso,
+                  departMin: stopEv ? stopEv.endMin : null,
+                })
+              : `<div class="plan-leg-divider">↓ ${leg.km.toFixed(1)} km · ~${leg.min} min</div>`)
             : "";
-          const activeMode = (state.plan && state.plan.travelMode) || state.planTravelMode;
+          const activeMode = activeDayMode;
           let spotBadgeHtml = "";
           if (activeMode === "pass") {
             const activePasses = (state.plan?.resolvedPassIds || [])
@@ -10922,7 +11367,6 @@
           } else if (nearestAnyHubKm(p) >= 2.2 || p.cat === "自然風景・公園・展望" || p.cat === "溫泉・住宿飯店") {
             spotBadgeHtml = `<span class="plan-spot-badge drive">${escapeHtml(t("planStopDrivePill"))}</span>`;
           }
-          const stopEv = sched.stopEvents && sched.stopEvents[sIdx];
           const timeKey = `${dayIdx}:${p.id}`;
           const isCustomTime = Boolean(state.planCustomTimes && state.planCustomTimes[timeKey]);
           const timePillHtml = stopEv
@@ -10959,6 +11403,13 @@
           const driveStopHtml = (activeMode === "drive" && window.JpgoDriveKit?.renderStopDriveBarHtml)
             ? window.JpgoDriveKit.renderStopDriveBarHtml(p)
             : "";
+          const hasStopNote = Boolean(window.JpgoStopNotes?.getNote?.(p.id));
+          const stopNoteHtml = window.JpgoStopNotes?.renderStopNoteBadgeHtml
+            ? window.JpgoStopNotes.renderStopNoteBadgeHtml(p.id, dayIdx)
+            : "";
+          const diningBarHtml = window.JpgoDiningReserve?.renderStopDiningBarHtml
+            ? window.JpgoDiningReserve.renderStopDiningBarHtml(p, dayIdx, stopEv, dayDateInfo.iso)
+            : "";
           return `
             <div class="plan-stop-row" data-day="${dayIdx}" data-idx="${sIdx}" draggable="true" onclick="focusPlaceById(${p.id})">
               <span class="plan-drag-handle" onclick="event.stopPropagation()" title="${escapeHtml(t("planDragHandleTitle"))}">⠿</span>
@@ -10967,9 +11418,12 @@
                 <div class="plan-stop-name">${escapeHtml(displayPlaceTitle(p))}${wcBadgeHtml}${spotBadgeHtml}${goldenBadgeHtml}</div>
                 <div class="plan-stop-sub">${timePillHtml}${escapeHtml(slot)} · ${escapeHtml(displayPref(p.pref))} · ${CAT_ICONS[p.cat] || "📍"} ${escapeHtml(displayCat(p.cat))}${p.oh ? ` · 🕒` : ""}${stationTagHtml}</div>
                 ${hoursWarnHtml}
+                ${stopNoteHtml}
+                ${diningBarHtml}
                 ${driveStopHtml}
               </div>
               <div class="plan-stop-tools" onclick="event.stopPropagation()">
+                <button class="mini-btn ${hasStopNote ? "on-starred" : ""}" type="button" title="${escapeHtml(t("planStopNoteBtnTitle"))}" onclick="window.JpgoStopNotes?.openEditor?.(${dayIdx}, ${p.id})">📝</button>
                 ${stopGcalUrl ? `<a class="mini-btn" href="${escapeHtml(stopGcalUrl)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(t("planStopGcalTitle"))}">📅</a>` : ""}
                 ${sIdx > 0 ? `<button class="mini-btn" type="button" title="${escapeHtml(t("planMoveUpTitle"))}" onclick="planMoveStop(${dayIdx}, ${sIdx}, -1)">↑</button>` : ""}
                 ${sIdx < stops.length - 1 ? `<button class="mini-btn" type="button" title="${escapeHtml(t("planMoveDownTitle"))}" onclick="planMoveStop(${dayIdx}, ${sIdx}, 1)">↓</button>` : ""}
@@ -11029,8 +11483,14 @@
         const subwayDayHtml = (dayMode === "pass" && window.JpgoSubway?.renderDayCorridorHtml)
           ? window.JpgoSubway.renderDayCorridorHtml(stops)
           : "";
-        const driveDayHtml = (dayMode === "drive" && window.JpgoDriveKit?.renderDayBannerHtml)
+        const driveDayHtml = (activeDayMode === "drive" && window.JpgoDriveKit?.renderDayBannerHtml)
           ? window.JpgoDriveKit.renderDayBannerHtml(dayIdx, stops, dayDateInfo.iso)
+          : "";
+        const airportExpressHtml = (activeDayMode === "pass" && window.JpgoTransitIntel?.renderAirportExpressDayHtml)
+          ? window.JpgoTransitIntel.renderAirportExpressDayHtml(dayIdx, sched, state.plan, activeDayMode)
+          : "";
+        const rushBannerHtml = (activeDayMode === "pass" && window.JpgoTransitIntel?.renderDayRushBannerHtml)
+          ? window.JpgoTransitIntel.renderDayRushBannerHtml(dayIdx, sched, activeDayMode)
           : "";
         return `
           <div class="plan-day-card" data-day-card="${dayIdx}">
@@ -11051,6 +11511,8 @@
             </div>
             ${subwayDayHtml}
             ${driveDayHtml}
+            ${airportExpressHtml}
+            ${rushBannerHtml}
             ${flightNoteHtml}
             ${luggageHtml}
             <div class="plan-day-weather-slot" id="planDayWeather_${dayIdx}"></div>
@@ -13139,6 +13601,7 @@
               `地區分類：${displayPref(p.pref)}・${displayCat(p.cat)}`,
               p.oh ? `營業時間：${p.oh}` : "",
               p.note ? `備註：${p.note}` : "",
+              ...(window.JpgoStopNotes?.formatStopNoteLines?.(p.id) || []),
               nextLeg ? `前往下一站：約 ${nextLeg.km.toFixed(1)} km（約 ${nextLeg.min} 分鐘）` : "",
               `Google Maps：${mapUrl}`,
             ].filter(Boolean).join("\n"),
@@ -13479,7 +13942,8 @@
         sched.stops.forEach((p, idx) => {
           const slot = getStopSlotLabel(p, idx, sched.stops.length);
           const u = compact ? buildCoordMapsUrl(p.lat, p.lng) : (p.url || buildCoordMapsUrl(p.lat, p.lng));
-          lines.push(`${idx + 1}. [${slot}] ${displayPlaceTitle(p)} — ${u}`);
+          const noteSum = compact ? "" : (window.JpgoStopNotes?.formatStopNoteInlineSummary?.(p.id) || "");
+          lines.push(`${idx + 1}. [${slot}] ${displayPlaceTitle(p)}${noteSum ? ` ${noteSum}` : ""} — ${u}`);
         });
         if (sched.gmapsUrl) {
           lines.push("", `🧭 整天導航路線：${sched.gmapsUrl}`);
@@ -13550,6 +14014,8 @@
           const timeStr = ev ? `${formatMinToHHMM(ev.startMin)}–${formatMinToHHMM(ev.endMin)} ` : "";
           const mapUrl = p.url || buildCoordMapsUrl(p.lat, p.lng);
           lines.push(`☐ ${sIdx + 1}. ${timeStr}${displayPlaceTitle(p)} (${displayPref(p.pref)})`);
+          const noteLines = window.JpgoStopNotes?.formatStopNoteLines?.(p.id) || [];
+          noteLines.forEach(nl => lines.push(`   ${nl}`));
           lines.push(`   ${mapUrl}`);
         });
         if (sched.endAnchor) {
@@ -14383,11 +14849,21 @@
       };
       if (rawP2) {
         if (rawP2.startsWith("b.")) {
-          const days = decodePlanCompactSync(rawP2);
-          if (days.length > 0) loadSharedPlanDays(days);
+          const decoded = decodePlanCompactFullSync(rawP2);
+          if (decoded.days.length > 0) {
+            if (decoded.notes) {
+              try { window.JpgoStopNotes?.mergeNotes?.(decoded.notes, true); } catch {}
+            }
+            loadSharedPlanDays(decoded.days);
+          }
         } else if (rawP2.startsWith("z.")) {
-          decodePlanCompactAsync(rawP2).then(days => {
-            if (days.length > 0) loadSharedPlanDays(days);
+          decodePlanCompactFullAsync(rawP2).then(decoded => {
+            if (decoded.days.length > 0) {
+              if (decoded.notes) {
+                try { window.JpgoStopNotes?.mergeNotes?.(decoded.notes, true); } catch {}
+              }
+              loadSharedPlanDays(decoded.days);
+            }
           }).catch(() => {});
         }
       } else {
@@ -15412,10 +15888,11 @@
     document.getElementById("btnResetPlanTimes").onclick = () => resetAllPlanCustomTimes();
     function buildPlanShareUrl() {
       if (!state.plan || !state.plan.days.length) return "";
+      const hasNotes = Boolean(window.JpgoStopNotes?.hasNotesForPlan?.(state.plan.days, state.planStopNotes));
       const legacy = encodePlanDays(state.plan.days);
-      const compact = encodePlanCompactSync(state.plan.days);
+      const compact = encodePlanCompactSync(state.plan.days, hasNotes ? state.planStopNotes : null);
       const u = new URL(`${location.origin}${location.pathname}`);
-      if (compact.length < legacy.length + 2) u.searchParams.set("p2", compact);
+      if (hasNotes || compact.length < legacy.length + 2) u.searchParams.set("p2", compact);
       else u.searchParams.set("plan", legacy);
       const title = (document.getElementById("tripTitleInput")?.value || "").trim() || state.plan.title;
       if (title) u.searchParams.set("name", title);
@@ -15424,10 +15901,11 @@
     }
     async function buildPlanShareUrlAsync() {
       if (!state.plan || !state.plan.days.length) return "";
+      const hasNotes = Boolean(window.JpgoStopNotes?.hasNotesForPlan?.(state.plan.days, state.planStopNotes));
       const legacy = encodePlanDays(state.plan.days);
-      const compact = await encodePlanCompactAsync(state.plan.days);
+      const compact = await encodePlanCompactAsync(state.plan.days, hasNotes ? state.planStopNotes : null);
       const u = new URL(`${location.origin}${location.pathname}`);
-      if (compact.length < legacy.length + 2) u.searchParams.set("p2", compact);
+      if (hasNotes || compact.length < legacy.length + 2) u.searchParams.set("p2", compact);
       else u.searchParams.set("plan", legacy);
       const title = (document.getElementById("tripTitleInput")?.value || "").trim() || state.plan.title;
       if (title) u.searchParams.set("name", title);
@@ -15931,8 +16409,13 @@
       encodePlanDays,
       encodePlanCompactSync,
       decodePlanCompactSync,
+      decodePlanCompactFullSync,
       encodePlanCompactAsync,
       decodePlanCompactAsync,
+      decodePlanCompactFullAsync,
+      formatMinToHHMM,
+      displayAirportName,
+      buildAppleNotesText,
       ensureRegionDetails,
       buildShareTripUrl,
       buildPlanShareUrl,
@@ -16098,6 +16581,12 @@
     if (btnOpenBookingParser) btnOpenBookingParser.onclick = () => window.JpgoBookingParser?.openModal?.();
     const btnOpenChatEdit = document.getElementById("btnOpenChatEdit");
     if (btnOpenChatEdit) btnOpenChatEdit.onclick = () => window.JpgoPlanChatEdit?.openModal?.();
+    const btnOpenStopNotes = document.getElementById("btnOpenStopNotes");
+    if (btnOpenStopNotes) btnOpenStopNotes.onclick = () => window.JpgoStopNotes?.openAllNotesModal?.();
+    const btnOpenDiningReserve = document.getElementById("btnOpenDiningReserve");
+    if (btnOpenDiningReserve) btnOpenDiningReserve.onclick = () => window.JpgoDiningReserve?.openModal?.();
+    const btnOpenAirportExpress = document.getElementById("btnOpenAirportExpress");
+    if (btnOpenAirportExpress) btnOpenAirportExpress.onclick = () => window.JpgoTransitIntel?.openAirportExpressModal?.();
     const btnStatsEmbedGen = document.getElementById("btnStatsEmbedGen");
     if (btnStatsEmbedGen) btnStatsEmbedGen.onclick = () => window.JpgoEmbed?.openModal?.();
     const btnOpenWebcal = document.getElementById("btnOpenWebcal");

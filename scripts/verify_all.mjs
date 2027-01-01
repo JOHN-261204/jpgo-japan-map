@@ -1288,6 +1288,163 @@ async function run() {
     };
   }
 
+  // ============================================================
+  // I. v63+ Stop Notes Sync, Dining Templates, Timed Transit & Airport Express
+  // ============================================================
+  let v63Stats = null;
+  if (verNum >= 63) {
+    assert(indexHtml.includes('id="btnOpenStopNotes"'), "Missing #btnOpenStopNotes");
+    assert(indexHtml.includes('id="btnOpenDiningReserve"'), "Missing #btnOpenDiningReserve");
+    assert(indexHtml.includes('id="btnOpenAirportExpress"'), "Missing #btnOpenAirportExpress");
+    assert(ctx.JpgoStopNotes && ctx.JpgoDiningReserve && ctx.JpgoTransitIntel, "Missing JpgoStopNotes / JpgoDiningReserve / JpgoTransitIntel");
+
+    const sn = ctx.JpgoStopNotes;
+    const dr = ctx.JpgoDiningReserve;
+    const ti = ctx.JpgoTransitIntel;
+
+    // 1. Per-stop notes sync across draft, .ics, Apple Notes, A4 booklet & ?p2= (b. + z.)
+    sn.clearAllNotes(true);
+    app.state.planArriveTime = "";
+    app.state.planDepartTime = "";
+    getOrCreateEl("planArriveTimeInput").value = "";
+    getOrCreateEl("planDepartTimeInput").value = "";
+    app.state.planCustomTimes = {};
+    app.state.planDayPaces = {};
+    app.state.planArriveAirportCode = "NRT";
+    getOrCreateEl("planArriveAirportSelect").value = "NRT";
+    app.state.planDepartAirportCode = "same";
+    getOrCreateEl("planDepartAirportSelect").value = "same";
+    app.state.planStartDate = "2026-11-10"; // Tuesday (weekday)
+    getOrCreateEl("planStartDateInput").value = "2026-11-10";
+    getOrCreateEl("planAreaSelect").value = "pref:東京都";
+    getOrCreateEl("planDaysSelect").value = "3";
+    getOrCreateEl("planPaceSelect").value = "6";
+    app.state.planTravelMode = "pass";
+    app.state.planSource = "area";
+    app.generateTripPlan();
+
+    const firstStopId = app.state.plan.days[0][0];
+    assert(firstStopId > 0, "Expected valid firstStopId in Tokyo plan");
+    sn.setNote(firstStopId, { resRef: "TB-6399", mustOrder: "海膽丼", note: "靠窗位 cash only" }, true);
+    assert(sn.getNote(firstStopId).resRef === "TB-6399", "Stop note resRef did not save");
+
+    // Draft save & restore round-trip
+    app.savePlanDraft();
+    const savedPlanRef = app.state.plan;
+    app.state.plan = null;
+    app.state.planStopNotes = {};
+    sn.clearAllNotes(true);
+    // Re-seed draft JSON with note since clearAllNotes re-saved without plan
+    const draftRaw = JSON.parse(ctx.localStorage.getItem("jpgo_plan_draft_v1") || ctx.localStorage.getItem("JPGO_PLAN_DRAFT_V1") || "null");
+    if (draftRaw) {
+      draftRaw.planStopNotes = { [String(firstStopId)]: { resRef: "TB-6399", mustOrder: "海膽丼", note: "靠窗位 cash only" } };
+      ctx.localStorage.setItem(ctx.localStorage.getItem("jpgo_plan_draft_v1") ? "jpgo_plan_draft_v1" : "JPGO_PLAN_DRAFT_V1", JSON.stringify(draftRaw));
+    }
+    app.state.plan = savedPlanRef;
+    sn.setNote(firstStopId, { resRef: "TB-6399", mustOrder: "海膽丼", note: "靠窗位 cash only" }, false);
+
+    // Verify rendered stop note chips + .ics + Apple Notes + A4 offline booklet
+    const renderedTokyo = getOrCreateEl("planDaysContainer").innerHTML;
+    assert(renderedTokyo.includes("stop-note-chips") && renderedTokyo.includes("TB-6399"), "Day card missing stop-note-chips");
+    const icsOut = app.buildPlanIcsContent(app.state.plan, "2026-11-10", false);
+    const icsUnfolded = icsOut ? icsOut.icsText.replace(/\r\n[ \t]/g, "") : "";
+    assert(icsUnfolded.includes("TB-6399") && icsUnfolded.includes("海膽丼") && icsUnfolded.includes("靠窗位"), "ICS export missing stop notes");
+    const notesTxt = app.buildAppleNotesText(app.state.plan);
+    assert(notesTxt.includes("TB-6399") && notesTxt.includes("海膽丼"), "Apple Notes export missing stop notes");
+    const a4Html = ctx.JpgoPrintOffline.buildStandaloneHtml(app.state.plan);
+    assert(a4Html.includes("TB-6399") && a4Html.includes("海膽丼") && a4Html.includes("靠窗位"), "A4 offline booklet missing stop notes");
+
+    // Verify ?p2= sync (b.) & async deflate-raw (z.) round-trip WITH notes and backward compatibility
+    const bNotesTok = app.encodePlanCompactSync(app.state.plan.days, app.state.planStopNotes);
+    const bFull = app.decodePlanCompactFullSync(bNotesTok);
+    assert(JSON.stringify(bFull.days) === JSON.stringify(app.state.plan.days), "b. ?p2= days mismatch with notes");
+    assert(bFull.notes && bFull.notes[String(firstStopId)]?.r === "TB-6399" && bFull.notes[String(firstStopId)]?.m === "海膽丼", "b. ?p2= notes round-trip failed");
+    assert(JSON.stringify(app.decodePlanCompactSync(bNotesTok)) === JSON.stringify(app.state.plan.days), "b. decodePlanCompactSync compat failed");
+
+    const zNotesTok = await app.encodePlanCompactAsync(app.state.plan.days, app.state.planStopNotes);
+    const zFull = await app.decodePlanCompactFullAsync(zNotesTok);
+    assert(JSON.stringify(zFull.days) === JSON.stringify(app.state.plan.days), "z. ?p2= days mismatch with notes");
+    assert(zFull.notes && zFull.notes[String(firstStopId)]?.r === "TB-6399", "z. ?p2= notes round-trip failed");
+    assert(JSON.stringify(await app.decodePlanCompactAsync(zNotesTok)) === JSON.stringify(app.state.plan.days), "z. decodePlanCompactAsync compat failed");
+
+    const shareUrl63 = await app.buildPlanShareUrlAsync();
+    assert(shareUrl63.includes("p2="), "buildPlanShareUrlAsync must emit ?p2= when notes exist");
+
+    // Zero-notes ?p2= stays byte-compatible (notes === null)
+    const plainTok = app.encodePlanCompactSync(app.state.plan.days);
+    assert(app.decodePlanCompactFullSync(plainTok).notes === null, "Plain ?p2= without notes should decode notes=null");
+
+    // 2. Dining reservation links & 3-scenario Japanese templates
+    const foodSample = app.PLACES.find(p => dr.isFoodStop(p) && p.pref === "東京都");
+    const nonFoodSample = app.PLACES.find(p => !dr.isFoodStop(p) && p.pref === "東京都");
+    assert(foodSample && nonFoodSample, "Missing food / non-food Tokyo sample places");
+    assert(dr.buildTabelogUrl(foodSample).startsWith("https://tabelog.com/rstLst/?") && dr.buildTabelogUrl(foodSample).includes("sw="), "Invalid Tabelog URL");
+    assert(dr.buildTableCheckUrl(foodSample).includes("tablecheck.com/") && dr.buildTableCheckUrl(foodSample).includes("query="), "Invalid TableCheck URL");
+    assert(dr.buildHotPepperUrl(foodSample).startsWith("https://www.hotpepper.jp/CSP/psh010/doBasic?FWT="), "Invalid HotPepper URL");
+    assert(dr.renderStopDiningBarHtml(nonFoodSample, 0) === "", "Non-food stop must not render dining bar");
+
+    const tDm = dr.buildReservationTemplate({ restaurantName: "すし屋テスト", dateIso: "2026-11-10", timeHHMM: "18:30", adults: 2, kids: 1, guestName: "LIN", channel: "dm", tags: ["nonsmoking", "shellfish_allergy"] });
+    const tPh = dr.buildReservationTemplate({ restaurantName: "すし屋テスト", dateIso: "2026-11-10", timeHHMM: "18:30", adults: 2, channel: "phone", hotelName: "Cross Hotel", tags: ["no_beef"] });
+    const tWk = dr.buildReservationTemplate({ restaurantName: "すし屋テスト", dateIso: "2026-11-10", timeHHMM: "18:30", adults: 2, channel: "walkin", tags: ["no_raw"] });
+    assert(tDm.jpText.includes("2026年11月10日（火）18:30") && tDm.jpText.includes("大人2名・子供1名") && tDm.jpText.includes("禁煙席") && tDm.jpText.includes("甲殻類アレルギー"), "DM template missing fields");
+    assert(tPh.jpText.includes("代行") && tPh.jpText.includes("Cross Hotel") && tPh.jpText.includes("牛肉"), "Phone template missing fields");
+    assert(tWk.jpText.includes("予約はしておりません") && tWk.jpText.includes("生もの"), "Walk-in template missing fields");
+
+    // 3. Timed transit handoff, rush-hour warnings & airport express comparison (NRT/KIX)
+    const yUrl = ti.buildYahooTransitUrl({ kind: "airport", code: "NRT", lat: 35.772, lng: 140.3929 }, { pref: "東京都", lat: 35.7138, lng: 139.7773, title: "上野" }, "2026-11-10", 9 * 60 + 25);
+    assert(yUrl.startsWith("https://transit.yahoo.co.jp/search/result?"), "Bad Yahoo Transit URL base");
+    assert(yUrl.includes("ym=202611") && yUrl.includes("d=10") && yUrl.includes("hh=09") && yUrl.includes("m1=2") && yUrl.includes("m2=5") && yUrl.includes("type=1"), `Bad Yahoo Transit params: ${yUrl}`);
+    assert(decodeURIComponent(yUrl).includes("成田空港"), `Yahoo URL missing JP airport station: ${yUrl}`);
+
+    const gUrl = ti.buildGmapsTransitUrl({ lat: 35.772, lng: 140.3929 }, { lat: 35.7138, lng: 139.7773 }, "2026-11-10", 9 * 60 + 25);
+    const expectedUnix = Math.floor(Date.UTC(2026, 10, 10, 0, 25, 0) / 1000);
+    assert(gUrl.includes("travelmode=transit") && gUrl.includes(`departure_time=${expectedUnix}`), `Bad GMap transit URL/timestamp: ${gUrl}`);
+
+    assert(ti.checkLegRushHour({ pref: "東京都", lat: 35.68, lng: 139.76 }, { pref: "東京都", lat: 35.71, lng: 139.77 }, "2026-11-10", 8 * 60 + 30).isRush === true, "Tokyo weekday 08:30 should trigger rush");
+    assert(ti.checkLegRushHour({ pref: "東京都", lat: 35.68, lng: 139.76 }, { pref: "東京都", lat: 35.71, lng: 139.77 }, "2026-11-10", 18 * 60 + 15).isRush === true, "Tokyo weekday 18:15 should trigger rush");
+    assert(ti.checkLegRushHour({ pref: "大阪府", lat: 34.70, lng: 135.49 }, { pref: "大阪府", lat: 34.66, lng: 135.50 }, "2026-11-10", 8 * 60 + 15).isRush === true, "Osaka weekday 08:15 should trigger rush");
+    assert(ti.checkLegRushHour({ pref: "東京都", lat: 35.68, lng: 139.76 }, { pref: "東京都", lat: 35.71, lng: 139.77 }, "2026-11-14", 8 * 60 + 30).isRush === false, "Saturday must not trigger rush");
+    assert(ti.checkLegRushHour({ pref: "北海道", lat: 43.06, lng: 141.35 }, { pref: "北海道", lat: 43.05, lng: 141.36 }, "2026-11-10", 8 * 60 + 30).isRush === false, "Hokkaido must not trigger rush");
+
+    assert(renderedTokyo.includes("transit-leg-pill") && renderedTokyo.includes("transit.yahoo.co.jp"), "Tokyo pass plan missing transit-leg-pill Yahoo link");
+    assert(renderedTokyo.includes("airport-express-card") && renderedTokyo.includes("Skyliner") && (renderedTokyo.includes("N'EX") || renderedTokyo.includes("N&#39;EX")), "Tokyo NRT pass plan missing NRT express card");
+    assert(renderedTokyo.includes("transit-rush-banner"), "Tokyo weekday pass plan missing rush-hour banner");
+
+    // KIX pass plan shows HARUKA vs Rapi:t
+    app.state.planArriveAirportCode = "KIX";
+    getOrCreateEl("planArriveAirportSelect").value = "KIX";
+    app.state.planDepartAirportCode = "same";
+    getOrCreateEl("planDepartAirportSelect").value = "same";
+    getOrCreateEl("planAreaSelect").value = "pref:大阪府";
+    app.state.planTravelMode = "pass";
+    app.generateTripPlan();
+    const renderedOsaka = getOrCreateEl("planDaysContainer").innerHTML;
+    assert(renderedOsaka.includes("airport-express-card") && renderedOsaka.includes("HARUKA") && renderedOsaka.includes("Rapi:t"), "Osaka KIX pass plan missing KIX express card");
+
+    // Strict isolation: drive mode suppresses transit pills, rush banner & airport express card
+    app.state.planTravelMode = "drive";
+    app.generateTripPlan();
+    const renderedDrive = getOrCreateEl("planDaysContainer").innerHTML;
+    assert(!renderedDrive.includes("transit-leg-pill"), "Drive mode must not render transit-leg-pill");
+    assert(!renderedDrive.includes("transit-rush-banner"), "Drive mode must not render transit-rush-banner");
+    assert(!renderedDrive.includes("airport-express-card"), "Drive mode must not render airport-express-card");
+
+    // Clean up test notes & reset airport code
+    sn.clearAllNotes(true);
+    app.state.planArriveAirportCode = "auto";
+    getOrCreateEl("planArriveAirportSelect").value = "auto";
+
+    v63Stats = {
+      stopNotesSyncAllExportsOk: true,
+      p2NotesRoundTripAndCompatOk: true,
+      diningLinksAndTemplatesOk: true,
+      timedYahooAndGmapOk: true,
+      rushHourDetectionOk: true,
+      nrtKixExpressCardsOk: true,
+      drivePassTransitIsolationOk: true,
+    };
+  }
+
   assert(fatalErrors.length === 0, `Fatal async errors:\n${fatalErrors.join("\n")}`);
 
   const summary = {
@@ -1304,6 +1461,7 @@ async function run() {
     v59: v59Stats,
     v61: v61Stats,
     v62: v62Stats,
+    v63: v63Stats,
   };
   console.log("VERIFY_ALL_PASSED " + JSON.stringify(summary));
   process.exit(0);

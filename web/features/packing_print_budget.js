@@ -191,7 +191,7 @@
             <td style="width:32px;text-align:center;font-weight:700;">${sIdx + 1}</td>
             <td><strong>${esc(p.title)}</strong>${p.ja && p.ja !== p.title ? `<br/><span style="color:#64748b;font-size:11px;">${esc(p.ja)}</span>` : ""}</td>
             <td style="width:120px;font-size:11px;">${esc(p.pref)}<br/>${esc(p.cat)}</td>
-            <td style="width:140px;font-size:11px;">${esc(p.oh || "-")}${p.note ? `<br/><em>${esc(p.note.slice(0, 60))}</em>` : ""}</td>
+            <td style="width:140px;font-size:11px;">${esc(p.oh || "-")}${p.note ? `<br/><em>${esc(p.note.slice(0, 60))}</em>` : ""}${window.JpgoStopNotes?.formatStopNotePrintHtml?.(p.id) || ""}</td>
             <td style="width:68px;text-align:center;"><a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">地圖↗</a></td>
           </tr>
         `;

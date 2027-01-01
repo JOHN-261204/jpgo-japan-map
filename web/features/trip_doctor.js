@@ -2,7 +2,7 @@
 (() => {
   "use strict";
 
-  const APP_VERSION = "v62";
+  const APP_VERSION = "v63";
 
   function getApp() {
     return window.JPGO_APP || {};
