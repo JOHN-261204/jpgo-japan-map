@@ -29,5 +29,11 @@
   },
   "ai": {
     "binding": "AI"
-  }
+  },
+  "kv_namespaces": [
+    {
+      "binding": "JPGO_KV",
+      "id": "d7faa6b5a49f4ce19997eb00087ac7a9"
+    }
+  ]
 }

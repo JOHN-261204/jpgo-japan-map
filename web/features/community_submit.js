@@ -20,6 +20,150 @@
     return window.JPGO_APP || {};
   }
 
+  function tr(key, fallback) {
+    const val = getApp().t?.(key);
+    return val && val !== key ? val : fallback;
+  }
+
+  function getTurnstileSiteKey() {
+    return String(getApp().SITE_CONFIG?.turnstileSiteKey || "").trim();
+  }
+
+  let turnstileLoadPromise = null;
+  let activeTurnstileWidgetId = null;
+
+  function cleanupTurnstile() {
+    if (activeTurnstileWidgetId !== null) {
+      const idToRemove = activeTurnstileWidgetId;
+      activeTurnstileWidgetId = null;
+      try { window.turnstile?.remove?.(idToRemove); } catch {}
+    }
+  }
+
+  function ensureTurnstileScript() {
+    if (typeof window === "undefined" || typeof document === "undefined") return Promise.resolve(false);
+    const proto = typeof location !== "undefined" ? String(location.protocol || "") : "";
+    if (proto !== "http:" && proto !== "https:") return Promise.resolve(false);
+    if (window.turnstile && typeof window.turnstile.render === "function") return Promise.resolve(true);
+    if (turnstileLoadPromise) return turnstileLoadPromise;
+    turnstileLoadPromise = new Promise(resolve => {
+      let settled = false;
+      const done = ok => {
+        if (settled) return;
+        settled = true;
+        if (timer) clearTimeout(timer);
+        if (!ok) turnstileLoadPromise = null;
+        resolve(Boolean(ok && window.turnstile && typeof window.turnstile.render === "function"));
+      };
+      const timer = setTimeout(() => done(false), 12000);
+      const existing = document.querySelector('script[src*="challenges.cloudflare.com/turnstile/v0/api.js"]');
+      if (existing) {
+        existing.addEventListener("load", () => done(true), { once: true });
+        existing.addEventListener("error", () => done(false), { once: true });
+        return;
+      }
+      const s = document.createElement("script");
+      s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+      s.async = true;
+      s.defer = true;
+      s.onload = () => done(true);
+      s.onerror = () => done(false);
+      document.head.appendChild(s);
+    });
+    return turnstileLoadPromise;
+  }
+
+  function mountTurnstile(containerEl, statusEl, action) {
+    cleanupTurnstile();
+    const sitekey = getTurnstileSiteKey();
+    if (!sitekey || !containerEl) {
+      return {
+        isEnabled: () => false,
+        getToken: () => "",
+        reset: () => {},
+        destroy: () => {},
+      };
+    }
+    let token = "";
+    let widgetId = null;
+    let destroyed = false;
+
+    const setStatus = (msg, isErr) => {
+      if (!statusEl) return;
+      statusEl.textContent = msg || "";
+      statusEl.classList.toggle("is-err", Boolean(isErr && msg));
+    };
+
+    setStatus(tr("turnstileLoading", "⏳ 載入人機驗證中..."), false);
+
+    ensureTurnstileScript().then(ready => {
+      if (destroyed || !containerEl.isConnected) return;
+      if (!ready || !window.turnstile || typeof window.turnstile.render !== "function") {
+        setStatus(tr("turnstileFailed", "⚠️ 人機驗證載入失敗，請檢查網路或暫時關閉阻擋器後重試"), true);
+        return;
+      }
+      try {
+        const theme = document.documentElement?.getAttribute?.("data-theme") === "dark" ? "dark" : "light";
+        const curLang = getApp().getCurrentLang?.() || "zh";
+        const tsLang = { zh: "zh-tw", "zh-CN": "zh-cn", en: "en", ja: "ja", ko: "ko" }[curLang] || "auto";
+        widgetId = window.turnstile.render(containerEl, {
+          sitekey,
+          action,
+          theme,
+          language: tsLang,
+          size: "flexible",
+          callback(tok) {
+            token = String(tok || "");
+            setStatus("", false);
+          },
+          "expired-callback"() {
+            token = "";
+            setStatus(tr("turnstileExpired", "⏳ 人機驗證已逾時，請重新驗證"), true);
+          },
+          "timeout-callback"() {
+            token = "";
+            setStatus(tr("turnstileExpired", "⏳ 人機驗證已逾時，請重新驗證"), true);
+          },
+          "error-callback"() {
+            token = "";
+            setStatus(tr("turnstileFailed", "⚠️ 人機驗證載入失敗，請檢查網路或暫時關閉阻擋器後重試"), true);
+          },
+        });
+        activeTurnstileWidgetId = widgetId;
+        setStatus("", false);
+      } catch {
+        setStatus(tr("turnstileFailed", "⚠️ 人機驗證載入失敗，請檢查網路或暫時關閉阻擋器後重試"), true);
+      }
+    });
+
+    return {
+      isEnabled: () => Boolean(sitekey),
+      getToken: () => {
+        if (token) return token;
+        if (widgetId !== null && window.turnstile?.getResponse) {
+          try { return String(window.turnstile.getResponse(widgetId) || ""); } catch {}
+        }
+        return "";
+      },
+      reset: () => {
+        token = "";
+        if (widgetId !== null && window.turnstile?.reset) {
+          try { window.turnstile.reset(widgetId); } catch {}
+        }
+      },
+      destroy: () => {
+        destroyed = true;
+        token = "";
+        if (widgetId !== null) {
+          const idToRemove = widgetId;
+          widgetId = null;
+          if (activeTurnstileWidgetId === idToRemove) activeTurnstileWidgetId = null;
+          try { window.turnstile?.remove?.(idToRemove); } catch {}
+        }
+      },
+    };
+  }
+
   function esc(s) {
     return getApp().escapeHtml ? getApp().escapeHtml(s) : String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
   }
@@ -130,6 +274,10 @@
         </label>
         <input id="subSpotHp" type="text" autocomplete="off" tabindex="-1" style="display:none;" aria-hidden="true" />
         <div style="font-size:10.5px;color:var(--muted);">※ 僅收集公開地標座標與文字，不接受上傳圖片，保護版權與網站速度。</div>
+        <div id="subSpotTurnstileWrap" class="jpgo-turnstile-wrap">
+          <div id="subSpotTurnstile"></div>
+          <div id="subSpotTurnstileStatus" class="jpgo-turnstile-status"></div>
+        </div>
         <button class="btn btn-primary" id="btnSubSpotSend" type="button" style="min-height:40px;font-weight:800;">🚀 送出私房景點投稿</button>
         <div id="subSpotResult"></div>
       </div>
@@ -142,6 +290,8 @@
     const prefEl = document.getElementById("subSpotPref");
     const dupBox = document.getElementById("subSpotDupWarn");
     const outBox = document.getElementById("subSpotResult");
+    const tsStatusEl = document.getElementById("subSpotTurnstileStatus");
+    const tsCtrl = mountTurnstile(document.getElementById("subSpotTurnstile"), tsStatusEl, "submit_spot");
 
     function refreshDupBanner() {
       const hit = findNearbyDuplicate(latEl.value, lngEl.value, 50);
@@ -219,6 +369,13 @@
           return app.showToast?.(`⚠️ 50m 內已有「${dup.place.title}」，請確認是否重複`);
         }
 
+        const turnstileToken = tsCtrl.getToken();
+        if (tsCtrl.isEnabled() && !turnstileToken) {
+          const msg = tr("turnstileRequired", "⚠️ 請先完成下方人機驗證後再送出");
+          if (tsStatusEl) { tsStatusEl.textContent = msg; tsStatusEl.classList.add("is-err"); }
+          return app.showToast?.(msg);
+        }
+
         const authorRaw = document.getElementById("subSpotAuthor")?.value?.trim() || "";
         const payload = {
           title,
@@ -231,6 +388,7 @@
           contributor: authorRaw.startsWith("@") ? "" : authorRaw,
           contributorHandle: authorRaw.startsWith("@") ? authorRaw : "",
           website_hp: document.getElementById("subSpotHp")?.value || "",
+          turnstileToken,
         };
 
         sendBtn.disabled = true;
@@ -263,6 +421,7 @@
         } catch {
           outBox.innerHTML = `<div style="font-size:12px;color:#e11d48;">⚠️ 網路錯誤，請稍後再試。</div>`;
         } finally {
+          tsCtrl.reset();
           sendBtn.disabled = false;
           sendBtn.textContent = "🚀 送出私房景點投稿";
         }
@@ -299,6 +458,7 @@
   }
 
   async function openPlazaModal() {
+    cleanupTurnstile();
     const app = getApp();
     const modal = app.openFeatureModal?.("plaza");
     if (!modal) return;
@@ -360,37 +520,66 @@
       body.innerHTML = `
         <div class="hud-card" style="gap:6px;">
           <input id="plazaPubAuthor" type="text" maxlength="32" placeholder="你的暱稱（選填，例：東京拉麵控）" style="padding:6px 8px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface-2);color:var(--text);" />
+          <input id="plazaPubHp" type="text" autocomplete="off" tabindex="-1" style="display:none;" aria-hidden="true" />
+          <div id="plazaTurnstileWrap" class="jpgo-turnstile-wrap">
+            <div id="plazaTurnstile"></div>
+            <div id="plazaTurnstileStatus" class="jpgo-turnstile-status"></div>
+          </div>
           <button class="btn btn-primary" type="button" id="btnPlazaPublish">🚀 公開分享我目前的行程</button>
         </div>
         <div style="display:flex;flex-direction:column;gap:6px;">${cardsHtml}</div>
       `;
+
+      const plazaTsStatusEl = document.getElementById("plazaTurnstileStatus");
+      const plazaTsCtrl = mountTurnstile(document.getElementById("plazaTurnstile"), plazaTsStatusEl, "plaza_publish");
 
       const pubBtn = document.getElementById("btnPlazaPublish");
       if (pubBtn) {
         pubBtn.onclick = async () => {
           const plan = app.state?.plan;
           if (!plan || !plan.days?.length) return app.showToast?.("請先生成或編排一趟行程");
+          const turnstileToken = plazaTsCtrl.getToken();
+          if (plazaTsCtrl.isEnabled() && !turnstileToken) {
+            const msg = tr("turnstileRequired", "⚠️ 請先完成下方人機驗證後再送出");
+            if (plazaTsStatusEl) { plazaTsStatusEl.textContent = msg; plazaTsStatusEl.classList.add("is-err"); }
+            return app.showToast?.(msg);
+          }
           const shareUrl = buildCurrentShareUrl();
           const u = new URL(shareUrl);
           const firstSpot = app.placeById?.get(plan.days[0]?.[0]);
-          const res = await fetch("/api/plaza", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              title: plan.title || `${firstSpot?.pref || "日本"} ${plan.days.length} 日遊`,
-              pref: firstSpot?.pref && firstSpot.pref !== "自訂" ? firstSpot.pref : "",
-              days: plan.days,
-              pace: Number(app.state?.planPace) || 6,
-              author: document.getElementById("plazaPubAuthor")?.value?.trim() || "旅人",
-              shareQuery: u.search.slice(1),
-            }),
-          });
-          const out = await res.json();
-          if (out?.ok) {
-            app.showToast?.("✅ 已發布至公開行程廣場！");
-            openPlazaModal();
-          } else {
-            app.showToast?.(`⚠️ ${out?.error || "發布失敗"}`);
+          pubBtn.disabled = true;
+          let succeeded = false;
+          try {
+            const res = await fetch("/api/plaza", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                title: plan.title || `${firstSpot?.pref || "日本"} ${plan.days.length} 日遊`,
+                pref: firstSpot?.pref && firstSpot.pref !== "自訂" ? firstSpot.pref : "",
+                days: plan.days,
+                pace: Number(app.state?.planPace) || 6,
+                author: document.getElementById("plazaPubAuthor")?.value?.trim() || "旅人",
+                shareQuery: u.search.slice(1),
+                website_hp: document.getElementById("plazaPubHp")?.value || "",
+                turnstileToken,
+              }),
+            });
+            const out = await res.json();
+            if (out?.ok) {
+              succeeded = true;
+              app.showToast?.("✅ 已發布至公開行程廣場！");
+              plazaTsCtrl.destroy();
+              openPlazaModal();
+            } else {
+              app.showToast?.(`⚠️ ${out?.error || "發布失敗"}`);
+            }
+          } catch {
+            app.showToast?.("⚠️ 網路錯誤，請稍後再試。");
+          } finally {
+            if (!succeeded) {
+              pubBtn.disabled = false;
+              plazaTsCtrl.reset();
+            }
           }
         };
       }
@@ -423,6 +612,8 @@
     openForCustomStop,
     findNearbyDuplicate,
     inferPrefFromCoords,
+    cleanupTurnstile,
+    getTurnstileSiteKey,
   };
   window.JpgoPlaza = {
     openModal: openPlazaModal,

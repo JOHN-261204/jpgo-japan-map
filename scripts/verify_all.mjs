@@ -1445,6 +1445,122 @@ async function run() {
     };
   }
 
+  // ============================================================
+  // J. v64+ 5 Free Infrastructure Services (Analytics, GSC, KV, GitHub, Turnstile)
+  // ============================================================
+  let v64Stats = null;
+  if (verNum >= 64) {
+    assert(
+      indexHtml.includes('<meta name="google-site-verification" content="nmInY1SeyAXaZwHk8UgLyeSjtStyzh2onmTYLddjMW8" />'),
+      "Missing Google Search Console verification meta tag in web/index.html"
+    );
+    assert(
+      indexHtml.includes("static.cloudflareinsights.com/beacon.min.js") && indexHtml.includes("3373cf1a518d437b81f09ea6d693c697"),
+      "Missing Cloudflare Web Analytics beacon snippet in web/index.html"
+    );
+    const wranglerSrc = readUtf8("wrangler.jsonc");
+    assert(
+      wranglerSrc.includes('"JPGO_KV"') && wranglerSrc.includes("d7faa6b5a49f4ce19997eb00087ac7a9"),
+      "wrangler.jsonc missing JPGO_KV binding"
+    );
+    assert(
+      app.SITE_CONFIG?.turnstileSiteKey === "0x4AAAAAAHL5TXEBZi7izf4U",
+      "SITE_CONFIG.turnstileSiteKey mismatch"
+    );
+    const commSrc = readUtf8("web/features/community_submit.js");
+    for (const needle of ['id="subSpotTurnstile"', 'id="plazaTurnstile"', "turnstileToken", '"submit_spot"', '"plaza_publish"', "window.turnstile?.reset"]) {
+      assert(commSrc.includes(needle), `community_submit.js missing ${needle}`);
+    }
+
+    // Worker Turnstile siteverify tests (action + hostname + fail-closed + zero-secret fallback)
+    const workerMod = await import(pathToFileURL(path.join(ROOT, "src/worker.js")).href);
+    const worker = workerMod.default;
+    const kvStore = new Map();
+    const mockKv = {
+      get: async k => (kvStore.has(k) ? kvStore.get(k) : null),
+      put: async (k, v) => { kvStore.set(k, String(v)); },
+    };
+    const origFetch = globalThis.fetch;
+    let mockVerifyPayload = null;
+    globalThis.fetch = async (url, init) => {
+      if (String(url).includes("challenges.cloudflare.com/turnstile/v0/siteverify")) {
+        return new Response(JSON.stringify(mockVerifyPayload), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+      return origFetch(url, init);
+    };
+    const origWarn = console.warn;
+    console.warn = () => {};
+    try {
+      const envTs = { TURNSTILE_SECRET_KEY: "test-secret-do-not-use", JPGO_KV: mockKv };
+      const spotBody = { title: "Test Spot", lat: 35.6595, lng: 139.7005, pref: "東京都" };
+      const plazaBody = { title: "Test Plaza Trip", days: [[1, 2]], pref: "東京都", pace: 6, author: "Tester" };
+
+      const postJson = (ep, body, ip, env) => worker.fetch(new Request(`https://jpgo.test${ep}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "CF-Connecting-IP": ip },
+        body: JSON.stringify(body),
+      }), env, {});
+
+      // 1. Missing token -> 403 on submit-spot and plaza
+      const rNoTokSpot = await postJson("/api/submit-spot", spotBody, "203.0.113.64", envTs);
+      assert(rNoTokSpot.status === 403, `submit-spot without token returned ${rNoTokSpot.status}`);
+      const rNoTokPlaza = await postJson("/api/plaza", plazaBody, "203.0.113.65", envTs);
+      assert(rNoTokPlaza.status === 403, `plaza without token returned ${rNoTokPlaza.status}`);
+
+      // 2. success: false -> 403
+      mockVerifyPayload = { success: false, "error-codes": ["invalid-input-response"] };
+      const rBadTok = await postJson("/api/submit-spot", { ...spotBody, turnstileToken: "bad-tok" }, "203.0.113.66", envTs);
+      assert(rBadTok.status === 403, `submit-spot invalid token returned ${rBadTok.status}`);
+
+      // 3. Action mismatch -> 403
+      mockVerifyPayload = { success: true, action: "plaza_publish", hostname: "jpgo-japan-map.jl-dev3702.workers.dev" };
+      const rBadAct = await postJson("/api/submit-spot", { ...spotBody, turnstileToken: "tok-act" }, "203.0.113.67", envTs);
+      assert(rBadAct.status === 403, `submit-spot wrong action returned ${rBadAct.status}`);
+
+      // 4. Hostname mismatch -> 403
+      mockVerifyPayload = { success: true, action: "submit_spot", hostname: "evil.example" };
+      const rBadHost = await postJson("/api/submit-spot", { ...spotBody, turnstileToken: "tok-host" }, "203.0.113.68", envTs);
+      assert(rBadHost.status === 403, `submit-spot wrong hostname returned ${rBadHost.status}`);
+
+      // 5. Valid submit-spot -> 200 github_prefill
+      mockVerifyPayload = { success: true, action: "submit_spot", hostname: "jpgo-japan-map.jl-dev3702.workers.dev" };
+      const rOkSpot = await postJson("/api/submit-spot", { ...spotBody, turnstileToken: "tok-ok-spot" }, "203.0.113.69", envTs);
+      const jOkSpot = await rOkSpot.json();
+      assert(rOkSpot.status === 200 && jOkSpot.ok === true && jOkSpot.mode === "github_prefill", `valid submit-spot failed: ${rOkSpot.status} ${JSON.stringify(jOkSpot)}`);
+
+      // 6. Valid plaza -> 200 kv
+      mockVerifyPayload = { success: true, action: "plaza_publish", hostname: "jpgo-japan-map.jl-dev3702.workers.dev" };
+      const rOkPlaza = await postJson("/api/plaza", { ...plazaBody, turnstileToken: "tok-ok-plaza" }, "203.0.113.70", envTs);
+      const jOkPlaza = await rOkPlaza.json();
+      assert(rOkPlaza.status === 200 && jOkPlaza.ok === true && jOkPlaza.mode === "kv", `valid plaza failed: ${rOkPlaza.status} ${JSON.stringify(jOkPlaza)}`);
+
+      // 7. Zero-secret fallback -> 200
+      const rNoSec = await postJson("/api/submit-spot", spotBody, "203.0.113.71", {});
+      const jNoSec = await rNoSec.json();
+      assert(rNoSec.status === 200 && jNoSec.ok === true && jNoSec.mode === "github_prefill", `zero-secret fallback failed: ${rNoSec.status}`);
+
+      // 8. SSR SEO page includes Web Analytics beacon
+      const seoGuideHtml = await (await worker.fetch(new Request("https://jpgo.test/guide"), {}, {})).text();
+      assert(seoGuideHtml.includes("static.cloudflareinsights.com/beacon.min.js") && seoGuideHtml.includes("3373cf1a518d437b81f09ea6d693c697"), "SSR /guide missing Web Analytics beacon");
+    } finally {
+      console.warn = origWarn;
+      globalThis.fetch = origFetch;
+    }
+
+    v64Stats = {
+      gscMetaOk: true,
+      webAnalyticsBeaconOk: true,
+      wranglerKvBindingOk: true,
+      turnstileFrontendHooksOk: true,
+      workerTurnstileSiteverifyStrictOk: true,
+      workerZeroSecretFallbackOk: true,
+      seoBeaconOk: true,
+    };
+  }
+
   assert(fatalErrors.length === 0, `Fatal async errors:\n${fatalErrors.join("\n")}`);
 
   const summary = {
@@ -1462,6 +1578,7 @@ async function run() {
     v61: v61Stats,
     v62: v62Stats,
     v63: v63Stats,
+    v64: v64Stats,
   };
   console.log("VERIFY_ALL_PASSED " + JSON.stringify(summary));
   process.exit(0);

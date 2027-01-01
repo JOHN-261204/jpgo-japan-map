@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>JPGO｜日本玩爆地圖 — 全日本 47 都道府縣景點美食資料庫</title>
   <meta name="description" content="涵蓋全日本 47 都道府縣、3,836 筆精選景點、美食、溫泉、動漫聖地與秘境的互動旅遊地圖 App，支援亮暗雙色主題、離線瀏覽與一鍵行程分享。" />
+  <meta name="google-site-verification" content="nmInY1SeyAXaZwHk8UgLyeSjtStyzh2onmTYLddjMW8" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="JPGO｜日本玩爆地圖 — 全日本 47 都道府縣景點美食資料庫" />
   <meta property="og:description" content="3,836 筆日本私房景點與美食互動地圖 App：依都道府縣、美食類別、雷達半徑快速找點，支援聖地巡禮與行程網址分享。" />
@@ -3118,6 +3119,23 @@
       display: flex;
       flex-direction: column;
     }
+    .jpgo-turnstile-wrap {
+      width: 100%;
+      min-height: 65px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      overflow: hidden;
+    }
+    .jpgo-turnstile-status {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+    .jpgo-turnstile-status.is-err {
+      color: #e11d48;
+      font-weight: 700;
+    }
     .roi-meter-box {
       margin-top: 6px;
       padding: 8px 10px;
@@ -5406,25 +5424,25 @@
   <script src="./vendor/leaflet/leaflet.js"></script>
   <script src="./vendor/markercluster/leaflet.markercluster.js"></script>
   <script src="./vendor/leaflet-heat/leaflet-heat.js"></script>
-  <script src="./places_data.js?v=63"></script>
-  <script src="./pilgrimage_data.js?v=63"></script>
-  <script src="./features/subway_corridor.js?v=63"></script>
-  <script src="./features/vrptw_solver.js?v=63"></script>
-  <script src="./features/trip_doctor.js?v=63"></script>
-  <script src="./features/today_shop_tools.js?v=63"></script>
-  <script src="./features/wallet_drive_tools.js?v=63"></script>
-  <script src="./features/ai_booking_editor.js?v=63"></script>
-  <script src="./features/stop_notes_transit.js?v=63"></script>
-  <script src="./features/osm_hours_pass_roi.js?v=63"></script>
-  <script src="./features/live_hud_and_extras.js?v=63"></script>
-  <script src="./features/season_astro_dice.js?v=63"></script>
-  <script src="./features/flight_hp_multiday.js?v=63"></script>
-  <script src="./features/import_templates.js?v=63"></script>
-  <script src="./features/weather_quake_safety.js?v=63"></script>
-  <script src="./features/group_diet_access.js?v=63"></script>
-  <script src="./features/embed_integrations.js?v=63"></script>
+  <script src="./places_data.js?v=64"></script>
+  <script src="./pilgrimage_data.js?v=64"></script>
+  <script src="./features/subway_corridor.js?v=64"></script>
+  <script src="./features/vrptw_solver.js?v=64"></script>
+  <script src="./features/trip_doctor.js?v=64"></script>
+  <script src="./features/today_shop_tools.js?v=64"></script>
+  <script src="./features/wallet_drive_tools.js?v=64"></script>
+  <script src="./features/ai_booking_editor.js?v=64"></script>
+  <script src="./features/stop_notes_transit.js?v=64"></script>
+  <script src="./features/osm_hours_pass_roi.js?v=64"></script>
+  <script src="./features/live_hud_and_extras.js?v=64"></script>
+  <script src="./features/season_astro_dice.js?v=64"></script>
+  <script src="./features/flight_hp_multiday.js?v=64"></script>
+  <script src="./features/import_templates.js?v=64"></script>
+  <script src="./features/weather_quake_safety.js?v=64"></script>
+  <script src="./features/group_diet_access.js?v=64"></script>
+  <script src="./features/embed_integrations.js?v=64"></script>
   <script>
-    const APP_VERSION_NUM = 63;
+    const APP_VERSION_NUM = 64;
     const APP_VERSION_TAG = `v${APP_VERSION_NUM}`;
     const LAZY_FEATURE_FILES = [
       "jp_pref_svg.js",
@@ -5469,6 +5487,7 @@
       exportPrefix: "JPGO_日本玩爆地圖",
       githubUrl: "https://github.com/JOHN-261204/jpgo-japan-map",
       githubLabel: "GitHub",
+      turnstileSiteKey: "0x4AAAAAAHL5TXEBZi7izf4U",
       affiliates: {
         // Set enabled: true and insert your partner IDs when ready (#41 honest affiliate links)
         enabled: false,
@@ -5515,6 +5534,7 @@
     // 📝 版本更新日誌（精簡紀錄 v1 ~ 最新版，每次更新新增一行即可）
     // ============================================================
     const CHANGELOG_ITEMS = [
+      { v: "v64", zh: "🏗️ 完成 5 項免費基礎設施正式整合與上線（安全・統計・同步一次到位）：① 📊 **Cloudflare Web Analytics 零 Cookie 匿名流量統計**（首頁與 288 頁 SSR SEO 攻略頁全覆蓋）；② 🔎 **Google Search Console 網站驗證標籤**已寫入首頁 `<head>`；③ 💾 **Cloudflare KV `JPGO_KV` 永久同步進 `wrangler.jsonc`**（正式解鎖 `webcal://` 動態日曆訂閱與旅人公開行程廣場）；④ 🐞 **GitHub Issue 自動建單**（`GITHUB_REPORT_TOKEN` 已於線上啟用，景點投稿與回報免手動貼文）；⑤ 🛡️ **Cloudflare Turnstile 防機器人驗證**（按需動態載入於「投稿私房景點」與「公開行程廣場」，單次 token 送出後自動重設，後端嚴格校驗 `action` 與正式網域 `hostname`）！", en: "🏗️ v64 Full Integration of 5 Free Infrastructure Services (Security, Analytics & Sync): (1) 📊 **Cloudflare Web Analytics** cookieless privacy-first traffic stats on both the main app and all 288 SSR SEO guide pages; (2) 🔎 **Google Search Console verification `<meta>`** embedded in homepage `<head>`; (3) 💾 **`JPGO_KV` permanently committed to `wrangler.jsonc`** (unlocking `webcal://` live calendar subscriptions and the public Itinerary Plaza); (4) 🐞 **Automated GitHub Issue creation** via `GITHUB_REPORT_TOKEN` for spot submissions & reports; (5) 🛡️ **Cloudflare Turnstile bot protection** lazy-loaded on Spot Submission & Itinerary Plaza modals with single-use token reset and strict backend `action` + `hostname` verification!", ja: "🏗️ v64 無料インフラ 5 項目を正式統合・本番反映：① 📊 **Cloudflare Web Analytics**（Cookie 不要の匿名アクセス解析をトップページと 288 ページの SSR SEO 攻略ページへ導入）；② 🔎 **Google Search Console 認証メタタグ**を `<head>` に配置；③ 💾 **`JPGO_KV` を `wrangler.jsonc` に正式反映**（`webcal://` 動的カレンダー購読と公開プラン広場を有効化）；④ 🐞 **GitHub Issue 自動起票**（`GITHUB_REPORT_TOKEN` 本番連携済み）；⑤ 🛡️ **Cloudflare Turnstile Bot 対策**（スポット投稿・公開プラン広場モーダルでのみ遅延読込、ワンタイム token 自動リセットとバックエンドでの `action`・`hostname` 厳密検証）！", ko: "🏗️ v64 무료 인프라 5종 정식 통합 및 배포 완료: ① 📊 **Cloudflare Web Analytics** 무쿠키 익명 트래픽 통계(메인 및 288개 SSR SEO 가이드 페이지 적용); ② 🔎 **Google Search Console 인증 `<meta>` 태그**를 `<head>`에 반영; ③ 💾 **`JPGO_KV`를 `wrangler.jsonc`에 영구 반영**(`webcal://` 실시간 캘린더 구독 및 공개 일정 광장 활성화); ④ 🐞 **GitHub Issue 자동 생성**(`GITHUB_REPORT_TOKEN` 운영 연동 완료); ⑤ 🛡️ **Cloudflare Turnstile 봇 방지 검증**(명소 제보·공개 일정 광장 모달에서만 지연 로드, 1회용 token 자동 초기화 및 서버 `action`·`hostname` 엄격 검증)!", "zh-CN": "🏗️ 完成 5 项免费基础设施正式整合与上线（安全・统计・同步一次到位）：① 📊 **Cloudflare Web Analytics 零 Cookie 匿名流量统计**（首页与 288 页 SSR SEO 攻略页全覆盖）；② 🔎 **Google Search Console 网站验证标签**已写入首页 `<head>`；③ 💾 **Cloudflare KV `JPGO_KV` 永久同步进 `wrangler.jsonc`**（正式解锁 `webcal://` 动态日历订阅与旅人公开行程广场）；④ 🐞 **GitHub Issue 自动建单**（`GITHUB_REPORT_TOKEN` 已在线上启用，景点投稿与回报免手动贴文）；⑤ 🛡️ **Cloudflare Turnstile 防机器人验证**（按需动态加载于「投稿私房景点」与「公开行程广场」，单次 token 送出后自动重设，后端严格校验 `action` 与正式网域 `hostname`）！" },
       { v: "v63", zh: "📝 全新「環節 3」行中細節與轉乘神器全面上線（旅行百寶箱擴充至 **22** 項工具，純前端零成本）：① 📝 **每站個人筆記／必點清單／預約編號跨全域同步**（儲存後自動寫入草稿、`.ics` 日曆、單站 Google 日曆、A4 列印／單檔離線 HTML 手冊、蘋果記事本與 `?p2=` 壓縮分享連結，預約代號並可一鍵同步存入 `v61` 離線票券保險箱）；② 🍽️ **餐飲訂位直連＋日文訂位範本產生器**：餐飲站自動附 **Tabelog／TableCheck／HotPepper** 官方搜尋入口，內建 IG／Email・飯店代訂・現場候位三情境日文範本與 7 項禁忌／過敏標籤（一鍵複製）；③ 🚃 **出發時刻連動 Yahoo!乗換案内／Google Maps 大眾運輸交接**（套票／大眾運輸模式專屬，與自駕嚴格隔離；自動對齊最近日文站名與真實機場站名並帶入 JST 出發時刻）；④ 🚇 **東京／大阪平日尖峰時段擁擠提醒＋機場特急比較卡**（自動偵測 `07:30–09:30`／`17:30–19:30` 滿員電車並於成田 `NRT` 比較 **Skyliner vs N'EX**、關西 `KIX` 比較 **HARUKA vs Rapi:t** 並依套票與首站座標標註推薦）！", en: "📝 v63 Wave 3 Stop Notes, Dining Templates & Timed Transit Upgrades (Toolbox expanded to **22** tools, 100% client-side zero cost): (1) 📝 **Per-stop notes / must-order / reservation ref sync** across local draft, `.ics`, Google Calendar, A4/offline HTML booklet, Apple Notes & compact `?p2=` share links (plus 1-tap send to the `v61` Offline Ticket Vault); (2) 🍽️ **Dining reservation links & Japanese template generator**: official **Tabelog / TableCheck / HotPepper** search links on food stops + 3-scenario polite Japanese templates (IG/Email, hotel concierge, walk-in) with 7 allergy/seating tags; (3) 🚃 **Departure-time-aware Yahoo! Transit & Google Maps handoff** (transit/pass mode only, isolated from self-drive; resolves real JP station/airport names & JST Unix timestamps); (4) 🚇 **Tokyo/Osaka weekday rush-hour warnings & Airport Express comparison cards** (`NRT`: **Skyliner vs N'EX**, `KIX`: **HARUKA vs Rapi:t** with smart pass/location recommendation)!", ja: "📝 v63 第3弾 現地メモ・予約テンプレ・時刻連動乗換機能（ツール箱 **22** 機能へ拡張・完全無料）：① 📝 **スポット別メモ／必食リスト／予約番号の完全同期**（下書き・`.ics`・Google カレンダー・A4／オフラインHTML・Appleメモ・`?p2=` 共有URLへ自動反映、`v61` チケット金庫へもワンタップ転送）；② 🍽️ **飲食店予約リンク＆日本語予約テンプレ生成**：**食べログ／TableCheck／ホットペッパー**公式検索リンク＋IG・DM／ホテル代行／飛び込み入店の3シーン丁寧語テンプレと7種タグ；③ 🚃 **出発時刻連動 Yahoo!乗換案内／Google マップ乗換遷移**（鉄道パスモード限定・車モードと完全分離）；④ 🚇 **東京／大阪の平日ラッシュ警告＆空港特急比較カード**（`NRT`: **Skyliner vs N'EX**、`KIX`: **HARUKA vs Rapi:t** を最適おすすめ表示）！", ko: "📝 v63 3단계 메모·예약 템플릿·시각 연동 환승 업그레이드(도구함 **22개**로 확장, 완전 무료): ① 📝 **장소별 개인 메모·필수 메뉴·예약번호 통합 동기화**(임시저장·`.ics`·Google 캘린더·A4/오프라인 HTML·Apple 메모·`?p2=` 공유 링크 연동 및 `v61` 티켓 보관함 원클릭 전송); ② 🍽️ **맛집 예약 링크 & 일본어 예약 템플릿**: **Tabelog/TableCheck/HotPepper** 공식 검색 링크＋DM·호텔 대행·현장 대기 3가지 일본어 템플릿 및 7종 알레르기/좌석 태그; ③ 🚃 **출발 시각 연동 Yahoo! 환승안내·Google 지도 대중교통 핸드오프**(패스 모드 전용, 자가용 모드 분리); ④ 🚇 **도쿄/오사카 평일 혼잡 시간대 경고 & 공항 특급 비교 카드**(`NRT`: **Skyliner vs N'EX**, `KIX`: **HARUKA vs Rapi:t** 맞춤 추천)!", "zh-CN": "📝 全新「环节 3」行中细节与换乘神器全面上线（旅行百宝箱扩充至 **22** 项工具，纯前端零成本）：① 📝 **每站个人笔记／必点清单／预约编号跨全域同步**（保存后自动写入草稿、`.ics` 日历、单站 Google 日历、A4 打印／单档离线 HTML 手册、苹果备忘录与 `?p2=` 压缩分享链接，并可一键存入 `v61` 离线票券保险箱）；② 🍽️ **餐饮订位直连＋日文订位模板生成器**：餐饮站自动附 **Tabelog／TableCheck／HotPepper** 官方搜索入口，内建 IG／Email・酒店代订・现场候位三情境日文模板与 7 项忌口／过敏标签；③ 🚃 **出发时刻联动 Yahoo!乗換案内／Google Maps 换乘交接**（套票／公共交通模式专属，与自驾严格隔离）；④ 🚇 **东京／大阪平日早晚高峰拥挤提醒＋机场特快比较卡**（成田 `NRT` 比较 **Skyliner vs N'EX**、关西 `KIX` 比较 **HARUKA vs Rapi:t** 并标出本趟推荐）！" },
       { v: "v62", zh: "🤖 全新「環節 2」Workers AI 免費智慧排程雙神器上線（旅行百寶箱擴充至 **19** 項工具）：① 📩 **貼機票／訂房確認信自動解析**（`POST /api/parse-booking`＋離線 Regex 備援）：直接貼上星宇／長榮／華航、Agoda、Booking、新幹線 SmartEX 或門票確認信，自動抓出起訖機場、落地／起飛時間、出發日與天數、飯店名稱與訂位代號 PNR，一鍵套用排程並同步寫入 `v61` **離線票券保險箱**；② 🪄 **一句話對話式改行程**（`POST /api/edit-plan`＋離線 Regex 備援）：支援「Day 2 改成輕鬆 4 站」、「Day 1 下午換室內」、「把 Day 1 第 2 站移到 Day 3」、「把 Day 1 第 1 站改 10:30」、刪站與替換景點；採**純乾跑 Diff 預覽**確認後才套用，並附**一鍵復原**精準還原原本站序、自訂時間與每日強度！", en: "🤖 v62 Wave 2 Workers AI Smart Planning Upgrades (Toolbox expanded to **19** tools): (1) 📩 **Booking Confirmation Auto-Parser** (`POST /api/parse-booking` + offline Regex fallback): paste airline, hotel, Shinkansen SmartEX, or ticket emails to extract JP airports, arrival/departure times, dates/days, stays, and PNRs — 1-tap apply to Planner and save refs directly into `v61` **Offline Ticket Vault**; (2) 🪄 **Conversational 1-Line Plan Editor** (`POST /api/edit-plan` + offline Regex fallback): edit via natural commands (`set Day 2 to 4 relaxed stops`, `swap Day 1 afternoon indoors`, `move Day 1 stop 2 to Day 3`, `set time 10:30`), featuring a **dry-run Diff preview** before applying and exact **1-tap Undo**!", ja: "🤖 v62 第2弾 Workers AI 予約解析＆対話リプラン機能（ツール箱 **19** 機能へ拡張）：① 📩 **航空券・ホテル確認メール自動解析**（`POST /api/parse-booking`＋オフライン Regex 備援）：便名・空港・発着時刻・宿泊先・予約番号 PNR を自動抽出し、ワンタップで旅程反映＆`v61` **オフラインチケット金庫**へ保存；② 🪄 **ひとこと対話式プラン編集**（`POST /api/edit-plan`＋オフライン Regex 備援）：「Day 2 を4件に変更」「Day 1 午後を屋内へ」「時間変更」「日移動」などを**ドライラン Diff プレビュー**確認後に適用＆**ワンタップ元に戻す**に対応！", ko: "🤖 v62 2단계 Workers AI 스마트 플래닝 업그레이드(도구함 **19개**로 확장): ① 📩 **항공권·숙소 확인 메일 자동 파싱**(`POST /api/parse-booking`+오프라인 Regex 폴백): 공항·출도착 시각·날짜·숙소·예약번호 PNR를 자동 추출해 원클릭으로 일정 적용 및 `v61` **오프라인 티켓 보관함** 저장; ② 🪄 **한 줄 대화형 일정 편집**(`POST /api/edit-plan`+오프라인 Regex 폴백): 강도 변경·실내 교체·일자 이동·시간 변경·삭제를 **드라이런 Diff 미리보기** 확인 후 적용하고 **원클릭 실행 취소**로 정확히 복원!", "zh-CN": "🤖 全新「环节 2」Workers AI 免费智慧排程双神器上线（旅行百宝箱扩充至 **19** 项工具）：① 📩 **贴机票／订房确认信自动解析**（`POST /api/parse-booking`＋离线 Regex 备用）：直接贴上航班、酒店、新干线 SmartEX 或门票确认信，自动抓取起讫机场、起降时间、出发日与天数、酒店及 PNR，一键套用排程并同步写入 `v61` **离线票券保险箱**；② 🪄 **一句话对话式改行程**（`POST /api/edit-plan`＋离线 Regex 备用）：支持改强度、下午换室内、移天数、改时间、删站与替换景点；采用**纯干跑 Diff 预览**确认后才套用，并附**一键复原**精准还原原状！" },
       { v: "v61", zh: "🎫 全新「環節 1」三大零成本旅遊神器正式上線（旅行百寶箱擴充至 **17** 項工具）：① 🔒 **離線票券／QR 保險箱**（100% 僅存裝置本機 IndexedDB，絕不上傳伺服器）：可收納 Visit Japan Web QR、新幹線 SmartEX、USJ／teamLab 門票截圖與訂位代號並綁定特定 Day；附一鍵「**🎫 亮出憑證**」全螢幕高對比純白卡片檢視器（支援暗色模式防反光、螢幕常亮與左右切換），並直連「今日模式」與「現場 HUD」；② 🏷️ **官方優惠券＆免稅速查表**：彙整唐吉訶德、BicCamera、Yodobashi、松本清、札幌藥妝、Sundrug、大丸／高島屋／三越伊勢丹與機場免稅店共 10 大官方入口與免稅門檻疊加規則（零盜圖，一鍵跳免稅湊單計算機）；③ 🚗 **日本自駕車機求生組**（僅在自駕模式啟用，與地鐵模式嚴格隔離）：每站自動整理標準化日本車機電話（OSM 一鍵複製）、GPS 座標（一鍵複製）、官方 Mapion 座標直連查詢真正 DENSO MapCode（絕不亂編假碼）、附近 `駐車場` 搜尋、北海道／東北／北陸等 18 縣 11–4 月冬季雪胎警示，並同步匯入 A4 列印與離線 HTML 手冊！", en: "🎫 v61 Wave 1 Zero-Cost Travel Toolkit (Toolbox expanded to **17** tools): (1) 🔒 **Offline Ticket / QR Vault** (100% local IndexedDB, zero server upload): store Visit Japan Web QR, Shinkansen SmartEX, USJ/teamLab tickets & PNRs bound to any Day, with a pure-white high-contrast full-screen **`🎫 Show Pass`** viewer (wake-lock + prev/next) linked straight from Today Mode & Live HUD; (2) 🏷️ **Official Coupon & Tax-Free Cheat Sheet**: 10 official brand links & stacked discount tiers (Don Quijote, BicCamera, Yodobashi, Matsumoto Kiyoshi, SATUDORA, Sundrug, Daimaru/Takashimaya/Mitsukoshi, airport duty-free — zero pirated images); (3) 🚗 **Japan Self-Drive Car-Nav Survival Kit** (drive-mode only, strictly isolated from subway mode): 1-tap OSM domestic car-nav phone copy, GPS copy, official Mapion coordinate jump for authentic Denso MapCodes (zero fabricated offline codes), nearby parking search, Nov–Apr snow-tire warnings across 18 snowy prefectures, and automatic inclusion in A4 print / offline HTML booklets!", ja: "🎫 v61 第1弾 ゼロコスト旅の新機能3種（ツール箱 **17** 機能へ拡張）：① 🔒 **オフラインチケット／QR 金庫**（端末ローカル IndexedDB 保存・サーバー送信なし）：Visit Japan Web QR・新幹線・パークチケット等を日別に保存し、暗色モードでも見やすい純白フルスクリーン「**🎫 提示する**」ビューアを今日モード＆現地HUDから即起動；② 🏷️ **公式クーポン＆免税早見表**：ドンキ・ビック・ヨドバシ・マツキヨ・サツドラ・サンドラッグ・大丸/高島屋/三越伊勢丹・空港免税の10公式リンク＆割引条件；③ 🚗 **日本レンタカー車ナビサバイバル組**（車モード限定）：OSM 国内電話番号＆GPS ワンタップコピー、本物の DENSO MapCode を調べる公式 Mapion 座標リンク（偽コード生成なし）、周辺駐車場検索、11〜4月の雪国18県スタッドレス警告、A4印刷・オフライン冊子への自動出力！", ko: "🎫 v61 1단계 무비용 여행 신기능 3종(도구함 **17개**로 확장): ① 🔒 **오프라인 티켓·QR 보관함**(100% 로컬 IndexedDB 저장, 서버 업로드 없음): Visit Japan Web QR, 신칸센, 테마파크 티켓을 일자별로 보관하고 다크모드에서도 선명한 순백 전체화면 「**🎫 티켓 보기**」 뷰어를 오늘 모드·현지 HUD에서 바로 실행; ② 🏷️ **공식 쿠폰 & 면세 치트시트**: 돈키호테·빅카메라·요도바시·마츠키요·삿포로드럭·선드러그·다이마루/다카시마야/미쓰코시·공항 면세 10대 공식 링크 및 할인 조건; ③ 🚗 **일본 렌터카 내비 생존 키트**(자가용 모드 전용): OSM 일본 전화번호·GPS 원클릭 복사, 공식 Mapion 좌표 링크로 정품 DENSO MapCode 조회(가짜 코드 미생성), 주변 주차장 검색, 11~4월 설국 18개 지역 스노우타이어 경고 및 A4 인쇄/오프라인 책자 자동 포함!", "zh-CN": "🎫 全新「环节 1」三大零成本旅游神器正式上线（旅行百宝箱扩充至 **17** 项工具）：① 🔒 **离线票券／QR 保险箱**（100% 仅存设备本机 IndexedDB，绝不上传服务器）：可收纳 Visit Japan Web QR、新干线 SmartEX、USJ／teamLab 门票截图与订位代号并绑定特定 Day，附一键「**🎫 亮出凭证**」全屏高对比纯白卡片查看器并直连今日模式与现场 HUD；② 🏷️ **官方优惠券＆免税速查表**：汇总唐吉诃德、BicCamera、Yodobashi、松本清、札幌药妆、Sundrug、大丸／高岛屋／三越伊势丹与机场免税店共 10 大官方入口与叠加规则（零盗图）；③ 🚗 **日本自驾车机求生组**（仅自驾模式启用，与地铁模式严格隔离）：每站提供 OSM 日本车机电话一键复制、GPS 一键复制、官方 Mapion 坐标直连查询真正 DENSO MapCode（绝不编造假码）、附近 `駐車場` 搜索、18 县 11–4 月冬季雪胎警示，并同步写入 A4 打印与离线 HTML 手册！" },
@@ -6117,6 +6137,10 @@
         subwayTransferCount: "{n} 次轉乘",
         spotSubmitModalTitle: "投稿私房景點（審核制公開收錄）",
         plazaModalTitle: "旅人公開行程廣場",
+        turnstileLoading: "⏳ 載入人機驗證中...",
+        turnstileRequired: "⚠️ 請先完成下方人機驗證後再送出",
+        turnstileExpired: "⏳ 人機驗證已逾時，請重新驗證",
+        turnstileFailed: "⚠️ 人機驗證載入失敗，請檢查網路或暫時關閉阻擋器後重試",
         spotContributorBadge: "旅人 {by} 推薦",
         embedModalTitle: "部落客／KOL 嵌入地圖產生器",
         btnOpenWebcal: "🔔 訂閱日曆",
@@ -6874,6 +6898,10 @@
         subwayTransferCount: "{n} transfer(s)",
         spotSubmitModalTitle: "Submit a Hidden Gem Spot (Reviewed)",
         plazaModalTitle: "Public Traveler Itinerary Plaza",
+        turnstileLoading: "⏳ Loading human verification...",
+        turnstileRequired: "⚠️ Please complete the verification check below first",
+        turnstileExpired: "⏳ Verification expired, please verify again",
+        turnstileFailed: "⚠️ Verification failed to load. Check your network or blocker and retry",
         spotContributorBadge: "Recommended by {by}",
         embedModalTitle: "Blogger / KOL Map Embed Generator",
         btnOpenWebcal: "🔔 Subscribe",
@@ -7631,6 +7659,10 @@
         subwayTransferCount: "乗換{n}回",
         spotSubmitModalTitle: "穴場スポットを投稿（審査制）",
         plazaModalTitle: "公開プラン広場",
+        turnstileLoading: "⏳ 人間認証を読み込み中...",
+        turnstileRequired: "⚠️ 下の人間認証を完了してから送信してください",
+        turnstileExpired: "⏳ 認証の有効期限が切れました。再試行してください",
+        turnstileFailed: "⚠️ 認証の読み込みに失敗しました。通信環境をご確認のうえ再試行してください",
         spotContributorBadge: "旅人 {by} おすすめ",
         embedModalTitle: "ブログ・SNS向け iframe 埋込生成器",
         btnOpenWebcal: "🔔 カレンダー購読",
@@ -16450,6 +16482,7 @@
         return box;
       },
       closeFeatureModal: () => {
+        try { window.JpgoSpotSubmit?.cleanupTurnstile?.(); } catch {}
         const back = document.getElementById("jpgoFeatureModal");
         if (!back) return;
         back.classList.remove("open", "is-live-hud");
@@ -16617,5 +16650,6 @@
     try { window.JpgoQuake?.initPoll?.(); } catch {}
     try { window.JpgoTaxFx?.loadRates?.(); } catch {}
   </script>
+  <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "3373cf1a518d437b81f09ea6d693c697"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

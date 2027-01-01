@@ -4,7 +4,9 @@ import { SEO_PREFS, SEO_CATS, SEO_COMBOS, SEO_ANIME, SEO_PASSES, SEO_TOTAL_PLACE
 // - KV namespace binding "JPGO_KV" (#23 webcal:// live calendar subscription feed)
 // - Worker secret "GITHUB_REPORT_TOKEN" (#39 automatic GitHub Issue creation for spot reports)
 // - Optional var "GITHUB_REPO" (default: "JOHN-261204/jpgo-japan-map")
-const CACHE_VERSION = "v63";
+const CACHE_VERSION = "v64";
+const DEFAULT_TURNSTILE_HOSTNAMES = ["jpgo-japan-map.jl-dev3702.workers.dev"];
+const CF_WEB_ANALYTICS_SNIPPET = `<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "3373cf1a518d437b81f09ea6d693c697"}'></script><!-- End Cloudflare Web Analytics -->`;
 const MAX_BODY_BYTES = 20000;
 const MAX_EDIT_BODY_BYTES = 40000;
 const MAX_CAL_BODY_BYTES = 65536;
@@ -872,21 +874,47 @@ async function checkRateLimit(request, env, bucket, limit10m, limit1h) {
   return { ok: true, ip };
 }
 
-async function verifyTurnstileIfConfigured(token, ip, env) {
+async function verifyTurnstileIfConfigured(token, ip, env, expectedAction = "") {
   const secret = String(env?.TURNSTILE_SECRET_KEY || "").trim();
   if (!secret) return { ok: true, checked: false };
-  const tok = String(token || "").trim();
-  if (!tok) return { ok: false, checked: true, error: "Turnstile verification required" };
+  const tok = typeof token === "string" ? token.trim() : "";
+  if (!tok || tok.length > 2048) return { ok: false, checked: true, error: "Turnstile verification required" };
+  const rawHosts = String(env?.TURNSTILE_HOSTNAMES || "")
+    .split(",")
+    .map(h => h.trim().toLowerCase())
+    .filter(Boolean);
+  const allowedHosts = new Set(rawHosts.length ? rawHosts : DEFAULT_TURNSTILE_HOSTNAMES);
+  const ctrl = typeof AbortController === "function" ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), 10000) : null;
   try {
     const body = new URLSearchParams({ secret, response: tok, remoteip: ip || "" });
     const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: body.toString(),
+      signal: ctrl ? ctrl.signal : undefined,
     });
+    if (timer) clearTimeout(timer);
+    if (!res.ok) {
+      console.warn(JSON.stringify({ event: "turnstile_fail", action: expectedAction, status: res.status, codes: [], hostOk: false }));
+      return { ok: false, checked: true, error: "Turnstile check failed" };
+    }
     const data = await res.json();
-    return { ok: Boolean(data?.success), checked: true, error: data?.success ? "" : "Turnstile check failed" };
+    const actionOk = !expectedAction || data?.action === expectedAction;
+    const hostOk = typeof data?.hostname === "string" && allowedHosts.has(data.hostname.toLowerCase());
+    if (data?.success === true && actionOk && hostOk) {
+      return { ok: true, checked: true, error: "" };
+    }
+    console.warn(JSON.stringify({
+      event: "turnstile_fail",
+      action: expectedAction,
+      status: res.status,
+      codes: Array.isArray(data?.["error-codes"]) ? data["error-codes"] : [],
+      hostOk,
+    }));
+    return { ok: false, checked: true, error: "Turnstile check failed" };
   } catch {
+    if (timer) clearTimeout(timer);
     return { ok: false, checked: true, error: "Turnstile verification error" };
   }
 }
@@ -900,7 +928,7 @@ async function handleSubmitSpot(src, env, _ctx, request) {
   if (!rl.ok) {
     return { ok: false, rateLimited: true, error: "Too many submissions, please try again later.", _status: 429 };
   }
-  const ts = await verifyTurnstileIfConfigured(src?.turnstileToken, rl.ip, env);
+  const ts = await verifyTurnstileIfConfigured(src?.turnstileToken, rl.ip, env, "submit_spot");
   if (!ts.ok) {
     return { ok: false, error: ts.error || "Verification failed", _status: 403 };
   }
@@ -986,7 +1014,7 @@ async function handlePlazaPublish(src, env, _ctx, request) {
   if (!rl.ok) {
     return { ok: false, rateLimited: true, error: "Too many plaza posts, please try again later.", _status: 429 };
   }
-  const ts = await verifyTurnstileIfConfigured(src?.turnstileToken, rl.ip, env);
+  const ts = await verifyTurnstileIfConfigured(src?.turnstileToken, rl.ip, env, "plaza_publish");
   if (!ts.ok) return { ok: false, error: ts.error || "Verification failed", _status: 403 };
 
   const title = sanitizeText(src?.title, 60);
@@ -1087,6 +1115,7 @@ function renderSeoShell({ title, desc, canonical, jsonLd, bodyHtml, ogImage }) {
 </head>
 <body>
   ${bodyHtml}
+  ${CF_WEB_ANALYTICS_SNIPPET}
 </body>
 </html>`;
 }
