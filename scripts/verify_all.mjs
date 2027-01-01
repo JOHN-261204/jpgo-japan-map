@@ -2501,6 +2501,7 @@ async function run() {
         assert(wxModalHtml.includes("wx-summary-bar"), `Missing .wx-summary-bar in ${lk}`);
         assert(wxModalHtml.includes("wx-swap-row"), `Missing .wx-swap-row in ${lk}`);
         if (lk === "en") assert(!/[\u4e00-\u9fff]/.test(wxModalHtml.replace(/<strong>[\s\S]*?<\/strong>/g, "").replace(/<[^>]+>/g, "")), `CJK leaked in EN wx modal chrome`);
+        if (lk === "zh-CN") assert(!/[減準緩乾]/.test(wxModalHtml.replace(/<strong>[\s\S]*?<\/strong>/g, "").replace(/<[^>]+>/g, "")), `Traditional chars leaked in zh-CN wx modal chrome`);
       }
 
       // Exit simulation -> confirm cleared
