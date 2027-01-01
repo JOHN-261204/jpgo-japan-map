@@ -5131,6 +5131,546 @@
       background: linear-gradient(135deg, #e11d48, #be123c);
       border-color: transparent;
     }
+
+    /* v67: Top "我想要…" Command Trigger, Command Palette, Adaptive Home, Progressive Planner & Smart Cards */
+    .cmd-trigger-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 11px;
+      border: 1px solid rgba(14, 165, 233, 0.35);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: transform 0.14s ease, filter 0.14s ease, background 0.18s ease;
+    }
+    .cmd-trigger-pill:hover { filter: brightness(0.96); transform: translateY(-1px); }
+    .cmd-kbd {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .mob-cmd-pill {
+      display: none;
+      padding: 2px 7px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-color: rgba(14, 165, 233, 0.35);
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    @media (max-width: 760px) {
+      .cmd-kbd { display: none; }
+      .mob-cmd-pill { display: inline-flex; align-items: center; }
+    }
+    @media (max-width: 640px) {
+      .top-search-pill {
+        gap: 4px;
+        padding: 5px 6px;
+      }
+      .top-search-pill .icon-btn {
+        width: 30px;
+        height: 30px;
+        font-size: 14px;
+      }
+      .top-search-pill .lang-select {
+        padding: 4px 4px;
+        font-size: 11px;
+        max-width: 58px;
+      }
+      .cmd-trigger-pill {
+        padding: 5px 7px;
+        font-size: 11.5px;
+        border-radius: 9px;
+      }
+      .search-input-wrap input {
+        padding: 5px 24px 5px 26px;
+        font-size: 12.5px;
+      }
+      .search-icon {
+        left: 7px;
+        font-size: 12px;
+      }
+    }
+
+    /* Command Palette Spotlight Overlay */
+    .jpgo-cmd-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 2600;
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding: calc(10vh + var(--safe-top)) 12px 16px;
+      background: rgba(15, 23, 42, 0.48);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+    .jpgo-cmd-backdrop.open { display: flex; }
+    .jpgo-cmd-panel {
+      width: min(540px, 100%);
+      max-height: min(72dvh, 580px);
+      display: flex;
+      flex-direction: column;
+      background: var(--surface-solid);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 24px 60px rgba(2, 6, 23, 0.34);
+      overflow: hidden;
+    }
+    .jpgo-cmd-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .jpgo-cmd-head-ico { font-size: 16px; flex-shrink: 0; }
+    .jpgo-cmd-head input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .jpgo-cmd-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--chip-bg);
+    }
+    .jpgo-cmd-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .jpgo-cmd-group {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--muted);
+      padding: 8px 8px 3px;
+      letter-spacing: 0.02em;
+    }
+    .jpgo-cmd-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+    }
+    .jpgo-cmd-item:hover,
+    .jpgo-cmd-item.is-active {
+      background: var(--accent-soft);
+      border-color: rgba(14, 165, 233, 0.35);
+    }
+    .jpgo-cmd-ico {
+      font-size: 17px;
+      width: 24px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .jpgo-cmd-meta {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .jpgo-cmd-title {
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .jpgo-cmd-hint {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.3;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .jpgo-cmd-enter {
+      font-size: 11px;
+      color: var(--muted);
+      flex-shrink: 0;
+      opacity: 0.65;
+    }
+    .jpgo-cmd-empty {
+      padding: 24px 14px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+    .jpgo-cmd-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-top: 1px solid var(--border);
+      font-size: 10.5px;
+      color: var(--muted);
+      background: var(--chip-bg);
+    }
+
+    /* Journey-Phase Adaptive Home Card */
+    .phase-home-card {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-solid);
+      box-shadow: var(--shadow-sm);
+      text-align: left;
+    }
+    .phase-home-card.phase-pre {
+      border-color: rgba(2, 132, 199, 0.35);
+      background: linear-gradient(180deg, var(--accent-soft) 0%, var(--surface-solid) 60%);
+    }
+    .phase-home-card.phase-live {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.12) 0%, var(--surface-solid) 65%);
+    }
+    .phase-home-card.phase-post {
+      border-color: rgba(168, 85, 247, 0.4);
+      background: linear-gradient(180deg, rgba(168, 85, 247, 0.1) 0%, var(--surface-solid) 65%);
+    }
+    .phase-home-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .phase-home-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    .phase-home-badge.is-live { color: #059669; }
+    [data-theme="dark"] .phase-home-badge.is-live { color: #34d399; }
+    .phase-live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.28);
+      animation: jpgoPulseDot 1.8s ease-in-out infinite;
+    }
+    @keyframes jpgoPulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.65; transform: scale(0.88); }
+    }
+    .phase-cmd-chip {
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--accent);
+      background: var(--surface-solid);
+    }
+    .phase-home-title {
+      font-size: 15px;
+      font-weight: 900;
+      line-height: 1.3;
+      color: var(--text);
+    }
+    .phase-home-meta {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: -5px;
+    }
+    .phase-readiness-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .phase-ready-chip {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      padding: 7px 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-solid);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .phase-ready-chip.is-ok { border-color: rgba(16, 185, 129, 0.45); }
+    .phase-ready-chip.is-warn { border-color: rgba(245, 158, 11, 0.55); }
+    .phase-ready-chip.is-danger { border-color: rgba(225, 29, 72, 0.55); }
+    .phase-ready-val { font-size: 13px; font-weight: 900; }
+    .phase-ready-lbl { font-size: 10.5px; color: var(--muted); font-weight: 600; }
+    .phase-prog-pill {
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .phase-progress-bar {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--chip-bg);
+      overflow: hidden;
+    }
+    .phase-progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #10b981, #0ea5e9);
+      transition: width 0.25s ease;
+    }
+    .phase-spotlight {
+      padding: 9px 11px;
+      border-radius: 11px;
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .phase-spotlight.is-done {
+      font-size: 13px;
+      font-weight: 800;
+      color: #059669;
+      text-align: center;
+    }
+    .phase-spotlight-lbl { font-size: 11px; font-weight: 700; color: var(--muted); }
+    .phase-spotlight-title { font-size: 14.5px; font-weight: 900; color: var(--text); line-height: 1.3; }
+    .phase-spotlight-time { font-size: 12px; font-weight: 700; color: var(--accent); }
+    .phase-hero-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+    .phase-hero-row .btn {
+      justify-content: center;
+      font-weight: 800;
+      min-height: 40px;
+      text-decoration: none;
+    }
+    .phase-hud-btn {
+      background: linear-gradient(135deg, #e11d48, #be123c) !important;
+      color: #fff !important;
+      border-color: transparent !important;
+    }
+    .phase-primary-cta {
+      width: 100%;
+      justify-content: center;
+      min-height: 40px;
+      font-weight: 900;
+    }
+    .phase-action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .phase-action-grid .btn {
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .phase-post-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .phase-sub-link {
+      background: transparent;
+      border: none;
+      color: var(--accent);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 2px;
+      cursor: pointer;
+      text-align: center;
+    }
+    .phase-sub-link:hover { text-decoration: underline; }
+
+    /* Progressive-Disclosure Planner Form */
+    .planner-basic-fields {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .planner-adv-details {
+      border: 1px dashed var(--border);
+      border-radius: 11px;
+      background: var(--chip-bg);
+      padding: 0;
+      overflow: hidden;
+    }
+    .planner-adv-summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 11px;
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text);
+      user-select: none;
+    }
+    .planner-adv-summary::-webkit-details-marker { display: none; }
+    .planner-adv-summary-lbl {
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .planner-adv-badge {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .planner-adv-badge.is-custom {
+      background: var(--accent-soft);
+      border-color: rgba(14, 165, 233, 0.4);
+      color: var(--accent);
+    }
+    .planner-adv-arrow {
+      font-size: 12px;
+      color: var(--muted);
+      transition: transform 0.16s ease;
+      flex-shrink: 0;
+    }
+    .planner-adv-details[open] .planner-adv-arrow {
+      transform: rotate(180deg);
+    }
+    .planner-adv-body {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding: 4px 10px 10px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-solid);
+    }
+
+    /* Contextual Smart Cards (Max 3) */
+    .smart-cards-strip {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .smart-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      background: var(--surface-solid);
+      box-shadow: var(--shadow-sm);
+    }
+    .smart-card.is-danger { border-left-color: #e11d48; background: rgba(225, 29, 72, 0.06); }
+    .smart-card.is-warn { border-left-color: #f59e0b; background: rgba(245, 158, 11, 0.07); }
+    .smart-card.is-info { border-left-color: var(--accent); }
+    .smart-card-main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .smart-card-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.3;
+    }
+    .smart-card-desc {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.3;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .smart-card-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .smart-card-cta {
+      font-weight: 800;
+      font-size: 11px;
+      padding: 4px 8px;
+      white-space: nowrap;
+      color: var(--accent);
+      border-color: rgba(14, 165, 233, 0.35);
+      background: var(--surface-solid);
+    }
+    .smart-card-close {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .smart-card-close:hover { background: var(--chip-bg); color: var(--text); }
   </style>
 </head>
 <body>
@@ -5144,6 +5684,10 @@
         <input id="searchInput" type="text" data-i18n-placeholder="searchPlaceholder" placeholder="搜尋店名、都道府縣、料理、筆記（例：拉麵、京都）..." />
         <button class="search-clear" id="searchClear" type="button" data-i18n-title="clearSearch" title="清除搜尋">✕</button>
       </div>
+      <button class="cmd-trigger-pill" id="btnOpenCmdBar" type="button" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" data-i18n-title="cmdBarBtnTitle" title="開啟萬用指令列 (Ctrl/Cmd+K)">
+        <span class="cmd-trigger-txt" data-i18n="cmdBarTriggerText">⚡ 我想要…</span>
+        <kbd class="cmd-kbd">Ctrl K</kbd>
+      </button>
       <select class="lang-select" id="langSelect" data-i18n-title="langToggleTitle" title="切換語言 (繁中 / 简中 / EN / 日本語 / 한국어)" aria-label="Language">
         <option value="zh">繁中</option>
         <option value="zh-CN">简中</option>
@@ -5224,6 +5768,7 @@
       <div class="handle-row">
         <span id="sheetHandleTitle">🇯🇵 JPGO｜篩選中...</span>
         <span class="handle-right">
+          <button class="mini-btn mob-cmd-pill" id="btnMobCmdBar" type="button" data-i18n-title="cmdBarBtnTitle" title="開啟萬用指令列">⚡</button>
           <button class="mini-btn mob-bgm-pill" id="btnMobBgmToggle" type="button" style="display:none;white-space:nowrap;">🔇 BGM 靜音</button>
           <span class="handle-hint" id="sheetHandleHint">拖拉或點擊切換高度</span>
         </span>
@@ -5364,79 +5909,21 @@
 
       <div class="trip-planner-wrap" id="tripPlannerWrap" style="display:none;">
         <div class="planner-card">
-          <div class="planner-field plan-wish-box" id="planWishBox">
-            <label for="planWishInput" data-i18n="planWishLabel">🧠 一句話許願排行程（AI 自動填好地區／天數／套票／機場）</label>
-            <div class="plan-wish-row">
-              <input id="planWishInput" type="text" data-i18n-placeholder="planWishPlaceholder" placeholder="例：關西5天、關西進神戶出、想吃拉麵泡溫泉..." />
-              <button class="btn planner-cta-btn" id="btnPlanWish" type="button" data-i18n="btnPlanWish">✨ 許願排程</button>
-            </div>
-          </div>
-
-          <div class="planner-field">
-            <label data-i18n="planTravelModeLabel">🚄 出行方式</label>
-            <div class="planner-seg plan-travel-mode">
-              <button class="btn active" id="planTravelPass" type="button" data-i18n="planTravelPass">🎫 套票優先（大眾運輸）</button>
-              <button class="btn" id="planTravelDrive" type="button" data-i18n="planTravelDrive">🚗 自駕推薦版本</button>
-            </div>
-          </div>
-
-          <div class="planner-field">
-            <label data-i18n="planSourceLabel">📌 規劃來源</label>
-            <div class="planner-seg">
-              <button class="btn active" id="planModeArea" type="button" data-i18n="planModeArea">🌏 選地區自動挑點</button>
-              <button class="btn" id="planModeStarred" type="button" data-i18n="planModeStarred">⭐ 用我的行程排</button>
-            </div>
-          </div>
-
-          <div class="planner-field" id="planPassRow">
-            <label for="planPassSelect" data-i18n="planPassLabel">🎫 指定／疊加交通觀光套票（可選多張重疊搭配）</label>
-            <select id="planPassSelect"></select>
-            <div class="plan-pass-chips" id="planPassChips"></div>
-          </div>
-
-          <div class="planner-field" id="planDriveRow" style="display:none;">
-            <label for="planDriveSelect" data-i18n="planDriveLabel">🛣️ 自駕推薦路線（或自選地區）</label>
-            <select id="planDriveSelect"></select>
-          </div>
-
-          <div class="planner-grid" id="planAreaRow">
+          <div class="planner-basic-fields" id="plannerBasicFields" data-basic-count="3">
             <div class="planner-field">
-              <label for="planAreaSelect" data-i18n="planAreaLabel">地區／都道府縣</label>
-              <select id="planAreaSelect"></select>
+              <div class="planner-seg plan-travel-mode">
+                <button class="btn active" id="planTravelPass" type="button" data-i18n="planTravelPass">🎫 套票優先（大眾運輸）</button>
+                <button class="btn" id="planTravelDrive" type="button" data-i18n="planTravelDrive">🚗 自駕推薦版本</button>
+              </div>
             </div>
-            <div class="planner-field">
-              <label for="planStyleSelect" data-i18n="planStyleLabel">主題偏好</label>
-              <select id="planStyleSelect">
-                <option value="sights_food" selected data-i18n="planStyle_sights_food">🗾 景點＋美食爽吃</option>
-                <option value="balanced" data-i18n="planStyle_balanced">✨ 綜合精選（美食+景點）</option>
-                <option value="food" data-i18n="planStyle_food">🍜 美食吃爆（拉麵/燒肉/壽司）</option>
-                <option value="culture" data-i18n="planStyle_culture">⛩️ 神社風景文化巡禮</option>
-                <option value="cafe_shop" data-i18n="planStyle_cafe_shop">☕ 咖啡甜點＋選物逛街</option>
-                <option value="onsen" data-i18n="planStyle_onsen">♨️ 溫泉旅宿＋慢活景觀</option>
-              </select>
-            </div>
-          </div>
 
-          <div class="planner-field planner-pace-spotlight">
-            <div class="planner-pace-spotlight-head">
-              <label for="planPaceSelect" data-i18n="planPaceLabel">🎯 行程強度 (每日站數)</label>
-              <button class="mini-btn" id="btnSpeedBgmToggle" type="button" style="display:none;white-space:nowrap;">🔊 BGM 50%</button>
+            <div class="planner-grid" id="planAreaRow" style="grid-template-columns:1fr;">
+              <div class="planner-field">
+                <label for="planAreaSelect" data-i18n="planAreaLabel">地區／都道府縣</label>
+                <select id="planAreaSelect"></select>
+              </div>
             </div>
-            <select id="planPaceSelect">
-              <option value="1" data-i18n="planPace_1">精神萎靡、陽痿、自由行廢人 (1)</option>
-              <option value="2" data-i18n="planPace_2">輪椅無障礙、空間認知障礙(2)</option>
-              <option value="4" data-i18n="planPace_4">ADHD專注渙散 (4)</option>
-              <option value="6" data-i18n="planPace_6">不負此行 (6)</option>
-              <option value="8" data-i18n="planPace_8">時間管理大師 (8)</option>
-              <option value="10" class="pace-opt-march" selected data-i18n="planPace_10">特種兵行軍 (10)</option>
-              <option value="15" class="pace-opt-march" data-i18n="planPace_15">調查兵團 牆外大調查 (15)</option>
-              <option value="20" class="pace-opt-speed" data-i18n="planPace_20">⚡ 甲亢哥(20)</option>
-              <option value="30" class="pace-opt-shadow" data-i18n="planPace_30">🔥 影分身之術、瞬間移動(30)</option>
-            </select>
-            <div id="planStarredPaceHint" class="plan-starred-pace-hint" style="display:none;"></div>
-          </div>
 
-          <div class="planner-grid">
             <div class="planner-field">
               <label for="planDaysSelect" data-i18n="planDaysLabel">天數</label>
               <select id="planDaysSelect">
@@ -5457,71 +5944,140 @@
                 <option value="15">15</option>
               </select>
             </div>
-            <div class="planner-field">
-              <label for="planRouteModeSelect" data-i18n="planModeLabel">交通畫線</label>
-              <select id="planRouteModeSelect">
-                <option value="driving" selected data-i18n="planMode_driving">🚗 車行/大眾估算</option>
-                <option value="foot" data-i18n="planMode_foot">🚶 步行街景路線</option>
+
+            <div class="planner-field planner-pace-spotlight">
+              <div class="planner-pace-spotlight-head">
+                <label for="planPaceSelect" data-i18n="planPaceLabel">🎯 行程強度 (每日站數)</label>
+                <button class="mini-btn" id="btnSpeedBgmToggle" type="button" style="display:none;white-space:nowrap;">🔊 BGM 50%</button>
+              </div>
+              <select id="planPaceSelect">
+                <option value="1" data-i18n="planPace_1">精神萎靡、陽痿、自由行廢人 (1)</option>
+                <option value="2" data-i18n="planPace_2">輪椅無障礙、空間認知障礙(2)</option>
+                <option value="4" data-i18n="planPace_4">ADHD專注渙散 (4)</option>
+                <option value="6" data-i18n="planPace_6">不負此行 (6)</option>
+                <option value="8" data-i18n="planPace_8">時間管理大師 (8)</option>
+                <option value="10" class="pace-opt-march" selected data-i18n="planPace_10">特種兵行軍 (10)</option>
+                <option value="15" class="pace-opt-march" data-i18n="planPace_15">調查兵團 牆外大調查 (15)</option>
+                <option value="20" class="pace-opt-speed" data-i18n="planPace_20">⚡ 甲亢哥(20)</option>
+                <option value="30" class="pace-opt-shadow" data-i18n="planPace_30">🔥 影分身之術、瞬間移動(30)</option>
               </select>
+              <div id="planStarredPaceHint" class="plan-starred-pace-hint" style="display:none;"></div>
             </div>
           </div>
 
-          <label class="plan-stay-ret-lbl" style="padding:2px 2px 0;">
-            <input type="checkbox" id="planSeasonBoostChk" checked />
-            <span data-i18n="planSeasonBoostLabel">🌸 依出發月份自動加權櫻花／楓葉／雪季與花火景點</span>
-          </label>
+          <details class="planner-adv-details" id="plannerAdvancedDetails">
+            <summary class="planner-adv-summary" id="plannerAdvancedSummary">
+              <span class="planner-adv-summary-lbl" data-i18n="plannerAdvSummaryLabel">⚙️ 進階條件（套票・機場・航班・住宿・AI 許願）</span>
+              <span class="planner-adv-badge" id="plannerAdvBadge" data-i18n="plannerAdvBadgeDefault">預設</span>
+              <span class="planner-adv-arrow" aria-hidden="true">▾</span>
+            </summary>
+            <div class="planner-adv-body">
+              <div class="planner-field plan-wish-box" id="planWishBox">
+                <label for="planWishInput" data-i18n="planWishLabel">🧠 一句話許願排行程（AI 自動填好地區／天數／套票／機場）</label>
+                <div class="plan-wish-row">
+                  <input id="planWishInput" type="text" data-i18n-placeholder="planWishPlaceholder" placeholder="例：關西5天、關西進神戶出、想吃拉麵泡溫泉..." />
+                  <button class="btn planner-cta-btn" id="btnPlanWish" type="button" data-i18n="btnPlanWish">✨ 許願排程</button>
+                </div>
+              </div>
 
-          <div class="planner-grid" id="planAirportRow">
-            <div class="planner-field">
-              <label for="planArriveAirportSelect" data-i18n="planArriveAirportLabel">🛬 抵達機場（Day 1 起點）</label>
-              <select id="planArriveAirportSelect"></select>
-            </div>
-            <div class="planner-field">
-              <label for="planDepartAirportSelect" data-i18n="planDepartAirportLabel">🛫 離開機場（最後一天終點）</label>
-              <select id="planDepartAirportSelect"></select>
-            </div>
-          </div>
+              <div class="planner-field">
+                <label data-i18n="planSourceLabel">📌 規劃來源</label>
+                <div class="planner-seg">
+                  <button class="btn active" id="planModeArea" type="button" data-i18n="planModeArea">🌏 選地區自動挑點</button>
+                  <button class="btn" id="planModeStarred" type="button" data-i18n="planModeStarred">⭐ 用我的行程排</button>
+                </div>
+              </div>
 
-          <div class="planner-grid flight-time-grid" id="planFlightTimeRow">
-            <div class="planner-field">
-              <label for="planArriveTimeInput" data-i18n="planArriveTimeLabel">✈️ 落地時間（選填，留60m通關）</label>
-              <input type="time" id="planArriveTimeInput" />
-            </div>
-            <div class="planner-field">
-              <label for="planDepartTimeInput" data-i18n="planDepartTimeLabel">🛫 起飛時間（選填，留2.5h報到）</label>
-              <input type="time" id="planDepartTimeInput" />
-            </div>
-          </div>
-          <div id="planFlightActiveNotice" class="plan-flight-active-notice" style="display:none;"></div>
-          <button class="btn" id="btnPlannerPasteBooking" type="button" style="width:100%;font-size:12px;" data-i18n="btnPlannerPasteBooking">📩 貼機票／訂房確認信自動解析</button>
+              <div class="planner-field" id="planPassRow">
+                <label for="planPassSelect" data-i18n="planPassLabel">🎫 指定／疊加交通觀光套票（可選多張重疊搭配）</label>
+                <select id="planPassSelect"></select>
+                <div class="plan-pass-chips" id="planPassChips"></div>
+              </div>
 
-          <div class="planner-field plan-stay-box" id="planStayField">
-            <div class="plan-stay-top-bar">
-              <label for="planStayInput" data-i18n="planStayLabel">🏨 住宿出發點（選填，留空則自動選起點）</label>
-              <label class="plan-stay-ret-lbl">
-                <input type="checkbox" id="planAutoStayChk" checked />
-                <span data-i18n="planAutoStayLabel">✨ 未填自動安插順路住宿</span>
+              <div class="planner-field" id="planDriveRow" style="display:none;">
+                <label for="planDriveSelect" data-i18n="planDriveLabel">🛣️ 自駕推薦路線（或自選地區）</label>
+                <select id="planDriveSelect"></select>
+              </div>
+
+              <div class="planner-grid">
+                <div class="planner-field">
+                  <label for="planStyleSelect" data-i18n="planStyleLabel">主題偏好</label>
+                  <select id="planStyleSelect">
+                    <option value="sights_food" selected data-i18n="planStyle_sights_food">🗾 景點＋美食爽吃</option>
+                    <option value="balanced" data-i18n="planStyle_balanced">✨ 綜合精選（美食+景點）</option>
+                    <option value="food" data-i18n="planStyle_food">🍜 美食吃爆（拉麵/燒肉/壽司）</option>
+                    <option value="culture" data-i18n="planStyle_culture">⛩️ 神社風景文化巡禮</option>
+                    <option value="cafe_shop" data-i18n="planStyle_cafe_shop">☕ 咖啡甜點＋選物逛街</option>
+                    <option value="onsen" data-i18n="planStyle_onsen">♨️ 溫泉旅宿＋慢活景觀</option>
+                  </select>
+                </div>
+                <div class="planner-field">
+                  <label for="planRouteModeSelect" data-i18n="planModeLabel">交通畫線</label>
+                  <select id="planRouteModeSelect">
+                    <option value="driving" selected data-i18n="planMode_driving">🚗 車行/大眾估算</option>
+                    <option value="foot" data-i18n="planMode_foot">🚶 步行街景路線</option>
+                  </select>
+                </div>
+              </div>
+
+              <label class="plan-stay-ret-lbl" style="padding:2px 2px 0;">
+                <input type="checkbox" id="planSeasonBoostChk" checked />
+                <span data-i18n="planSeasonBoostLabel">🌸 依出發月份自動加權櫻花／楓葉／雪季與花火景點</span>
               </label>
+
+              <div class="planner-grid" id="planAirportRow">
+                <div class="planner-field">
+                  <label for="planArriveAirportSelect" data-i18n="planArriveAirportLabel">🛬 抵達機場（Day 1 起點）</label>
+                  <select id="planArriveAirportSelect"></select>
+                </div>
+                <div class="planner-field">
+                  <label for="planDepartAirportSelect" data-i18n="planDepartAirportLabel">🛫 離開機場（最後一天終點）</label>
+                  <select id="planDepartAirportSelect"></select>
+                </div>
+              </div>
+
+              <div class="planner-grid flight-time-grid" id="planFlightTimeRow">
+                <div class="planner-field">
+                  <label for="planArriveTimeInput" data-i18n="planArriveTimeLabel">✈️ 落地時間（選填，留60m通關）</label>
+                  <input type="time" id="planArriveTimeInput" />
+                </div>
+                <div class="planner-field">
+                  <label for="planDepartTimeInput" data-i18n="planDepartTimeLabel">🛫 起飛時間（選填，留2.5h報到）</label>
+                  <input type="time" id="planDepartTimeInput" />
+                </div>
+              </div>
+              <div id="planFlightActiveNotice" class="plan-flight-active-notice" style="display:none;"></div>
+              <button class="btn" id="btnPlannerPasteBooking" type="button" style="width:100%;font-size:12px;" data-i18n="btnPlannerPasteBooking">📩 貼機票／訂房確認信自動解析</button>
+
+              <div class="planner-field plan-stay-box" id="planStayField">
+                <div class="plan-stay-top-bar">
+                  <label for="planStayInput" data-i18n="planStayLabel">🏨 住宿出發點（選填，留空則自動選起點）</label>
+                  <label class="plan-stay-ret-lbl">
+                    <input type="checkbox" id="planAutoStayChk" checked />
+                    <span data-i18n="planAutoStayLabel">✨ 未填自動安插順路住宿</span>
+                  </label>
+                </div>
+                <div class="plan-stay-night-row">
+                  <select id="planStayTargetSelect"></select>
+                  <label class="plan-stay-ret-lbl">
+                    <input type="checkbox" id="planReturnToStayTopChk" checked />
+                    <span data-i18n="planStayReturnLabel">晚上回住宿點</span>
+                  </label>
+                </div>
+                <div class="plan-stay-input-row">
+                  <input id="planStayInput" type="text" data-i18n-placeholder="planStayPlaceholder" placeholder="搜飯店/車站，或貼 35.0037, 135.7588 / Google Maps 連結..." />
+                  <button class="btn" id="btnStaySearch" type="button" data-i18n="planStayBtnSearch" data-i18n-title="planStaySearchTitle" title="搜尋住宿或車站位置">🔍 搜尋</button>
+                </div>
+                <div class="plan-stay-methods">
+                  <button class="btn" id="btnStayPickMap" type="button" data-i18n="planStayPickMap">🗺️ 點地圖設住宿</button>
+                  <button class="btn" id="btnStayPickDb" type="button" data-i18n="planStayBtnPickDb">🏨 挑收錄住宿</button>
+                  <button class="btn" id="btnStayPasteLink" type="button" data-i18n="planStayBtnPaste">📋 貼座標／連結</button>
+                </div>
+                <div class="plan-stay-results" id="planStayResults"></div>
+                <div class="plan-stay-active" id="planStayActive"></div>
+              </div>
             </div>
-            <div class="plan-stay-night-row">
-              <select id="planStayTargetSelect"></select>
-              <label class="plan-stay-ret-lbl">
-                <input type="checkbox" id="planReturnToStayTopChk" checked />
-                <span data-i18n="planStayReturnLabel">晚上回住宿點</span>
-              </label>
-            </div>
-            <div class="plan-stay-input-row">
-              <input id="planStayInput" type="text" data-i18n-placeholder="planStayPlaceholder" placeholder="搜飯店/車站，或貼 35.0037, 135.7588 / Google Maps 連結..." />
-              <button class="btn" id="btnStaySearch" type="button" data-i18n="planStayBtnSearch" data-i18n-title="planStaySearchTitle" title="搜尋住宿或車站位置">🔍 搜尋</button>
-            </div>
-            <div class="plan-stay-methods">
-              <button class="btn" id="btnStayPickMap" type="button" data-i18n="planStayPickMap">🗺️ 點地圖設住宿</button>
-              <button class="btn" id="btnStayPickDb" type="button" data-i18n="planStayBtnPickDb">🏨 挑收錄住宿</button>
-              <button class="btn" id="btnStayPasteLink" type="button" data-i18n="planStayBtnPaste">📋 貼座標／連結</button>
-            </div>
-            <div class="plan-stay-results" id="planStayResults"></div>
-            <div class="plan-stay-active" id="planStayActive"></div>
-          </div>
+          </details>
 
           <button class="btn btn-primary planner-cta-btn planner-generate-mega" id="btnGeneratePlan" type="button" data-i18n="btnGeneratePlan">✨ 一鍵生成分天順路行程</button>
         </div>
@@ -5641,6 +6197,7 @@
             <div class="plan-route-status" id="planRouteStatus"></div>
           </div>
 
+          <div class="smart-cards-strip" id="jpgoSmartCards" style="display:none;"></div>
           <div class="jpgo-season-banner" id="planSeasonHolidayBanner" style="display:none;"></div>
           <div class="plan-concept-card" id="planConceptCard" style="display:none;"></div>
           <div class="jpgo-collab-banner" id="planCollabBanner" style="display:none;"></div>
@@ -5783,29 +6340,35 @@
   <!-- v61 Full-Screen High-Contrast Ticket / QR Pass Viewer -->
   <div id="jpgoPassFullscreen" class="wallet-pass-fullscreen" role="dialog" aria-modal="true" style="display:none;"></div>
 
+  <!-- v67 Universal Command Palette ("我想要…", Ctrl/Cmd+K) -->
+  <div class="jpgo-cmd-backdrop" id="jpgoCmdPalette" role="dialog" aria-modal="true" aria-labelledby="jpgoCmdInput" onclick="if(event.target===this) window.JpgoCommandBar?.close?.()">
+    <div class="jpgo-cmd-panel" id="jpgoCmdPanel"></div>
+  </div>
+
   <script src="./vendor/leaflet/leaflet.js"></script>
   <script src="./vendor/markercluster/leaflet.markercluster.js"></script>
   <script src="./vendor/leaflet-heat/leaflet-heat.js"></script>
-  <script src="./places_data.js?v=66"></script>
-  <script src="./pilgrimage_data.js?v=66"></script>
-  <script src="./features/subway_corridor.js?v=66"></script>
-  <script src="./features/vrptw_solver.js?v=66"></script>
-  <script src="./features/trip_doctor.js?v=66"></script>
-  <script src="./features/today_shop_tools.js?v=66"></script>
-  <script src="./features/wallet_drive_tools.js?v=66"></script>
-  <script src="./features/ai_booking_editor.js?v=66"></script>
-  <script src="./features/stop_notes_transit.js?v=66"></script>
-  <script src="./features/kv_collab_verify.js?v=66"></script>
-  <script src="./features/osm_hours_pass_roi.js?v=66"></script>
-  <script src="./features/live_hud_and_extras.js?v=66"></script>
-  <script src="./features/season_astro_dice.js?v=66"></script>
-  <script src="./features/flight_hp_multiday.js?v=66"></script>
-  <script src="./features/import_templates.js?v=66"></script>
-  <script src="./features/weather_quake_safety.js?v=66"></script>
-  <script src="./features/group_diet_access.js?v=66"></script>
-  <script src="./features/embed_integrations.js?v=66"></script>
+  <script src="./places_data.js?v=67"></script>
+  <script src="./pilgrimage_data.js?v=67"></script>
+  <script src="./features/subway_corridor.js?v=67"></script>
+  <script src="./features/vrptw_solver.js?v=67"></script>
+  <script src="./features/trip_doctor.js?v=67"></script>
+  <script src="./features/today_shop_tools.js?v=67"></script>
+  <script src="./features/wallet_drive_tools.js?v=67"></script>
+  <script src="./features/ai_booking_editor.js?v=67"></script>
+  <script src="./features/stop_notes_transit.js?v=67"></script>
+  <script src="./features/kv_collab_verify.js?v=67"></script>
+  <script src="./features/adaptive_ux.js?v=67"></script>
+  <script src="./features/osm_hours_pass_roi.js?v=67"></script>
+  <script src="./features/live_hud_and_extras.js?v=67"></script>
+  <script src="./features/season_astro_dice.js?v=67"></script>
+  <script src="./features/flight_hp_multiday.js?v=67"></script>
+  <script src="./features/import_templates.js?v=67"></script>
+  <script src="./features/weather_quake_safety.js?v=67"></script>
+  <script src="./features/group_diet_access.js?v=67"></script>
+  <script src="./features/embed_integrations.js?v=67"></script>
   <script>
-    const APP_VERSION_NUM = 66;
+    const APP_VERSION_NUM = 67;
     const APP_VERSION_TAG = `v${APP_VERSION_NUM}`;
     const LAZY_FEATURE_FILES = [
       "jp_pref_svg.js",
@@ -5897,6 +6460,7 @@
     // 📝 版本更新日誌（精簡紀錄 v1 ~ 最新版，每次更新新增一行即可）
     // ============================================================
     const CHANGELOG_ITEMS = [
+      { v: "v67", zh: "🧭 介面直覺化三大升級正式上線（維持開站預設藍色介面與零外部依賴）：① 🏠 **依旅程狀態自動切換首頁**：自動偵測行程與出發日（JST），**無行程**顯示引導啟動頁；**行前**切換整備看板（倒數 `D-N`、健檢分／票券／筆記 3 指標與 2×2 整備捷徑）；**旅途中**自動變身今日模式主畫面（下一站導航、現場救火 HUD、打卡與順延 30 分鐘）；**行後**切換回顧分享頁（IG 戰報海報、路線回放、照片對行程、年度回顧與行程廣場）；② ⚡ **頂部萬用指令列「我想要…」(`Ctrl/Cmd+K`)**：零依賴五語模糊搜尋直達全部 **24 項百寶箱工具＋15+ 項核心動作**（共 41 項），支援鍵盤上下鍵／Enter／Esc 操作，手機版底部抽屜把手列亦常駐 `⚡` 一鍵開啟；③ 🎛️ **自動規劃表單瘦身「基本 3 欄＋進階折疊」＋情境智慧卡片（上限 3 張）**：最上方僅留「地區／天數／行程強度」與超大生成鈕，套票／機場／航班／住宿／AI 許願收進折疊區並動態顯示「已自訂 N 項」徽章；行程結果上方依當下狀態自動排序顯示最多 **3 張**高優先級情境提醒卡（雨天備案、健檢衝突、膝蓋紅燈、冬季雪胎、尖峰通勤、連假預警等），嚴格區隔自駕與大眾運輸模式！", en: "🧭 v67 UI Intuitiveness Upgrade (preserving default light blue cold-boot theme & zero external dependencies): (1) 🏠 **Journey-Phase Adaptive Home**: automatically switches `#tripList` home by JST trip dates — **No Plan** (guided launch), **Pre-Trip** (readiness dashboard with `D-N` countdown, Health/Tickets/Notes chips & 2×2 shortcuts), **On-Trip** (Today Mode main screen with Next Stop nav, Live HUD, check-in & +30m delay), **Post-Trip** (IG Poster, Route Replay, Photo EXIF, Wrapped & Plaza sharing); (2) ⚡ **Universal Top Command Bar \"I want to…\" (`Ctrl/Cmd+K`)**: zero-dep 5-language fuzzy search jumping straight to all **24 Toolbox tools + core actions** (41 commands) with arrow/Enter/Esc keyboard control and an always-reachable mobile `⚡` handle button; (3) 🎛️ **Progressive-Disclosure 3-Field Planner + Contextual Smart Cards (Max 3)**: surfaces only Area, Days & Intensity above the mega generate CTA while tucking Pass, Airports, Flights, Stays & AI Wish inside a collapsible Advanced drawer with a live override badge; shows up to **3** priority-ranked contextual smart cards (rain swap, health conflicts, low knee HP, winter snow tires, weekday rush hour, holiday surges) with strict drive vs. transit isolation!", ja: "🧭 v67 UI 直感化アップグレード（初期ブルーテーマ・ゼロ依存を維持）：① 🏠 **旅程フェーズ別の自動ホーム切替**（JST基準）：**未作成**＝ガイド起動、**出発前**＝準備ボード（`D-N` カウントダウン・健診スコア／チケット／メモ指標）、**旅行中**＝今日モード主画面（次の目的地ナビ・現地HUD・チェックイン・30分遅延）、**帰国後**＝振り返り・共有画面；② ⚡ **トップ万能コマンドバー「やりたいこと…」（`Ctrl/Cmd+K`）**：5言語ファジー検索で全 **24 ツール＋主要操作**（計41件）へ即ジャンプ（モバイルハンドルにも `⚡` 常駐）；③ 🎛️ **基本 3 項目＋詳細条件折りたたみ＋状況スマートカード（最大 3 枚）**：地域・日数・強度の3項目と生成ボタンを上部に集約し、パス・空港・便・宿・AI願い事は折りたたみ内へ整理（カスタム件数バッジ付き）。雨天代替・健診警告・体力・雪タイヤ・通勤ラッシュ・連休などを優先順で最大3枚表示（車モード／鉄道モード厳密分離）！", ko: "🧭 v67 UI 직관화 업그레이드(기본 블루 테마 및 무의존성 유지): ① 🏠 **여정 단계별 자동 홈 전환**(JST 기준): **일정 없음**=가이드 시작, **출발 전**=준비 대시보드(`D-N` 카운트다운·점검/티켓/메모 지표), **여행 중**=오늘 모드 메인 화면(다음 장소 내비·현장 HUD·체크인·30분 지연), **여행 후**=회고 및 공유 화면; ② ⚡ **상단 만능 명령바 「원하는 작업…」（`Ctrl/Cmd+K`）**: 5개 언어 퍼지 검색으로 **24개 도구+주요 동작**(총 41개) 즉시 실행(모바일 핸들에도 `⚡` 상시 배치); ③ 🎛️ **기본 3칸 + 고급 조건 접기 + 상황 스마트 카드(최대 3장)**: 지역·일수·강도 3개 필드와 생성 버튼을 전면에 배치하고 패스·공항·항공편·숙소·AI 소원은 접힘 영역으로 정리(커스텀 개수 배지 표시). 우천 실내 교체·건강검진 충돌·무릎 HP·스노우타이어·출퇴근 혼잡·연휴 경고를 우선순위로 최대 3장 표시(자가용/대중교통 엄격 분리)!", "zh-CN": "🧭 界面直觉化三大升级正式上线（维持开站默认蓝色界面与零外部依赖）：① 🏠 **依旅程状态自动切换首页**：自动检测行程与出发日（JST），**无行程**显示引导启动页；**行前**切换整备看板（倒数 `D-N`、健检分／票券／笔记 3 指标与 2×2 整备快捷入口）；**旅途中**自动变身今日模式主画面（下一站导航、现场救火 HUD、打卡与顺延 30 分钟）；**行后**切换回顾分享页（IG 战报海报、路线回放、照片对行程、年度回顾与行程广场）；② ⚡ **顶部万能指令列「我想要…」(`Ctrl/Cmd+K`)**：零依赖五语模糊搜索直达全部 **24 项百宝箱工具＋15+ 项核心动作**（共 41 项），支持键盘上下键／Enter／Esc 操作，手机版底部抽屉把手列亦常驻 `⚡` 一键开启；③ 🎛️ **自动规划表单瘦身「基本 3 栏＋进阶折叠」＋情境智慧卡片（上限 3 张）**：最上方仅留「地区／天数／行程强度」与超大生成钮，套票／机场／航班／住宿／AI 许愿收进折叠区并动态显示「已自订 N 项」徽章；行程结果上方依当下状态自动排序显示最多 **3 张**高优先级情境提醒卡（雨天备案、健检冲突、膝盖红灯、冬季雪胎、高峰通勤、连假预警等），严格区隔自驾与公共交通模式！" },
       { v: "v66", zh: "🧹 修復 `v65` 巡檢抓到的 5 個真實 Bug＋5 項視覺與整潔瑕疵，並完成行程操作列與單站按鈕大瘦身：① 🐛 **修復 5 個 `v65` 真實 Bug**：`POST /api/room` 將 `shortCode` 直接寫入房間紀錄杜絕換房複製錯短網址；新增 `GET /api/short-link?code=` 讓加入協作房直接支援 `/s/xxxxx` 短網址；補齊協作房 `?p2=` 筆記還原、`recomputePlanContinuity()`、進站橫幅重繪與清除行程同步清房；短網址產生完成後真正自動複製到剪貼簿；投票／留言／推送加上並發防連點鎖，並修復投稿與驗證模組切換時 Turnstile widget 互清漏放；② ✨ **修復 5 項視覺／整潔瑕疵**：拉開 `🕒` 與車站標籤間距；全面將 Windows 缺字的 `🪄` 換成 `✨`；移除 IG 海報重複的 `JPGO` 字樣；調整 `#langSelect` 垂直置中；刪除 `i18n_ko_zhcn.js` 重複的 `toolboxToggleLabel`、`sw.js` 廢棄 CDN 分支，並讓 `worker.js` Issue 頁尾動態帶入版號；③ 🎛️ **行程操作列 16 → 4 大按鈕瘦身**：收合為「`📤 分享 ▾`／`✏️ 編輯 ▾`／`🚨 出發`／`⋯`」（保留全部 16 項功能與 ID）；④ 📱 **每站 8 個小按鈕收成 `⋯` 底部選單＋手機左右滑動手勢**：點開可一鍵改天、筆記、改時間、Google 日曆、上下移、替換、雨天替換與移除；手機支援**左滑刪除（含 `↩️ 復原` Toast）**、**右滑換天**！", en: "🧹 v66 Fixed 5 Real `v65` Bugs, 5 Visual/Hygiene Defects & Streamlined Planner Controls: (1) 🐛 **5 Real `v65` Bug Fixes**: persisted `shortCode` inside each room record so switching rooms never copies a stale short URL; added `GET /api/short-link?code=` so `/s/xxxxx` invite links join rooms seamlessly; restored `?p2=` stop notes, `recomputePlanContinuity()`, boot collab banner & clear-room cleanup; auto-copied newly generated short URLs to clipboard; added vote/action concurrency lock & cross-module Turnstile cleanup; (2) ✨ **5 Visual/Hygiene Fixes**: added spacing between `🕒` and station pill; replaced missing-glyph `🪄` with `✨`; removed duplicated `JPGO` badge prefix on IG Poster; vertically centered `#langSelect`; removed duplicate `toolboxToggleLabel`, dead CDN SW branch & hardcoded Worker issue footer versions; (3) 🎛️ **Grouped 16-Button Planner Bar into 4 Controls** (`📤 Share ▾` / `✏️ Edit ▾` / `🚨 Go Live` / `⋯`, keeping every button ID intact); (4) 📱 **Per-Stop `⋯` Bottom Action Sheet + Mobile Swipe Gestures**: 1-tap Move Day pills, notes, time editor, GCal, reorder, swap, rain swap & remove — plus **swipe-left to delete (with Undo toast)** and **swipe-right to move day**!", ja: "🧹 v66 `v65` 点検で見つかった実バグ 5 件＋表示／衛生改善 5 件を修正し、操作 UI をスリム化：① 🐛 **実バグ 5 件修正**：ルームに `shortCode` を永続保存して切替時の誤リンク防止；`GET /api/short-link?code=` を追加し `/s/xxxxx` 招待リンク参加に対応；`?p2=` メモ復元・`recomputePlanContinuity()`・初期バナー表示・クリア時ルーム解除を補完；短縮URL生成後の自動コピー実装；投票連打ロックと Turnstile モジュール間クリーンアップ；② ✨ **表示／衛生 5 件修正**：`🕒` と駅タグの間隔調整；文字化けする `🪄` を `✨` へ置換；IG ポスターの重複 `JPGO` 削除；`#langSelect` 縦位置中央調整；重複 i18n キー・未使用 CDN の SW 分岐・固定版号フッター削除；③ 🎛️ **16 ボタンを 4 操作へ整理**（`📤 共有 ▾`／`✏️ 編集 ▾`／`🚨 出発`／`⋯`、全ID維持）；④ 📱 **スポット別 8 ボタンを `⋯` ボトムシート化＋左右スワイプ操作**（**左スワイプで削除＋元に戻す**・**右スワイプで日移動**）！", ko: "🧹 v66 `v65` 점검에서 발견된 실제 버그 5건 + 시각/정리 결함 5건 수정 및 UI 슬림화: ① 🐛 **실제 버그 5건 수정**: 방 레코드에 `shortCode` 영구 저장(방 전환 시 이전 단축 URL 복사 방지), `GET /api/short-link?code=` 추가로 `/s/xxxxx` 초대 링크 참여 지원, `?p2=` 메모 복원·`recomputePlanContinuity()`·부팅 배너·일정 삭제 시 방 초기화, 단축 URL 생성 시 실제 자동 복사, 투표 중복 클릭 잠금 및 Turnstile 교차 정리; ② ✨ **시각/정리 5건 수정**: `🕒`와 역 태그 간격 조정, 깨지는 `🪄`를 `✨`로 교체, 포스터 중복 `JPGO` 제거, `#langSelect` 세로 중앙 정렬, 중복 i18n 키·미사용 CDN SW 분기·구버전 푸터 정리; ③ 🎛️ **16개 버튼을 4개 컨트롤로 통합**(`📤 공유 ▾` / `✏️ 편집 ▾` / `🚨 출발` / `⋯`, 기존 ID 유지); ④ 📱 **장소별 8개 소형 버튼을 `⋯` 하단 시트 + 모바일 스와이프로 축소**(**왼쪽 스와이프 삭제+실행 취소**, **오른쪽 스와이프 일자 이동**)!", "zh-CN": "🧹 修复 `v65` 巡检抓到的 5 个真实 Bug＋5 项视觉与整洁瑕疵，并完成行程操作列与单站按钮大瘦身：① 🐛 **修复 5 个 `v65` 真实 Bug**：`POST /api/room` 将 `shortCode` 直接写入房间记录杜绝换房复制错短网址；新增 `GET /api/short-link?code=` 让加入协作房直接支持 `/s/xxxxx` 短网址；补齐协作房 `?p2=` 笔记还原、`recomputePlanContinuity()`、进站横幅重绘与清除行程同步清房；短网址生成完成后真正自动复制到剪贴板；投票／留言／推送加上并发防连点锁，并修复投稿与验证模块切换时 Turnstile widget 互清漏放；② ✨ **修复 5 项视觉／整洁瑕疵**：拉开 `🕒` 与车站标签间距；全面将 Windows 缺字的 `🪄` 换成 `✨`；移除 IG 海报重复的 `JPGO` 字样；调整 `#langSelect` 垂直居中；删除 `i18n_ko_zhcn.js` 重复的 `toolboxToggleLabel`、`sw.js` 废弃 CDN 分支，并让 `worker.js` Issue 页尾动态带入版本号；③ 🎛️ **行程操作列 16 → 4 大按钮瘦身**：收合为「`📤 分享 ▾`／`✏️ 编辑 ▾`／`🚨 出发`／`⋯`」（保留全部 16 项功能与 ID）；④ 📱 **每站 8 个小按钮收成 `⋯` 底部菜单＋手机左右滑动手势**：点开可一键改天、笔记、改时间、Google 日历、上下移、替换、雨天替换与移除；手机支持**左滑删除（含 `↩️ 复原` Toast）**、**右滑换天**！" },
       { v: "v65", zh: "🚀 解鎖 `JPGO_KV` 三大雲端協作神器＋ 2 項 UI 打磨修復（旅行百寶箱擴充至 **24** 項工具）：① ⚡ **5 碼超短分享網址（`/s/xxxxx`）**（`POST /api/short-link` + `GET /s/:code` 302 轉址，180 天有效，嚴格白名單過濾 query 並保留離線 `?p2=` 備援）；② 🗳️ **免登入旅伴投票共編室**（建立 90 天雲端房間＋5 碼邀請短網址，支援每站 `👍/👎` 投票、留言討論、一鍵推送／套用最新路線並附版本號追蹤）；③ 🛡️ **「實地走過驗證」金盾徽章**（支援景點與公開廣場行程回報，後端嚴格驗證日本境內 500m GPS 距離才升級金星 `🛡️✨`，全部寫入端點皆整合 Cloudflare Turnstile 與限流）；④ 🎨 **修復深色模式 `.btn-primary` 對比度**（白字深藍／深綠／深橙／深紅清晰可讀）；⑤ 🚗 **修復非沖繩縣市切換自駕時誤顯示沖繩文案的問題**（自動依實際縣市與區域產生對應自駕與 ETC 摘要）！", en: "🚀 v65 Unlocking 3 `JPGO_KV` Cloud Collaboration Features + 2 UI Polish Fixes (Toolbox expanded to **24** tools): (1) ⚡ **5-Char Ultra-Short Share Links (`/s/xxxxx`)** (`POST /api/short-link` + `GET /s/:code` 302 redirect, 180-day TTL, strict query allowlist & offline `?p2=` fallback); (2) 🗳️ **Zero-Login Companion Voting & Co-Editing Room** (90-day room + 5-char invite URL, per-stop `👍/👎` voting, comment feed & push/pull itinerary sync with revision tracking); (3) 🛡️ **Field-Walked Gold Shield Badge** (spot & plaza verification with server-side 500m Japan GPS check for `🛡️✨` star shield, all writes protected by Turnstile & rate limits); (4) 🎨 **Dark-mode `.btn-primary` contrast fix** (crisp white text on rich dark accent gradients); (5) 🚗 **Fixed non-Okinawa self-drive banner showing Okinawa copy** (now generates accurate local prefecture/region ETC summaries)!", ja: "🚀 v65 `JPGO_KV` 活用のクラウド協働 3 機能＋UI 改善 2 件（ツール箱 **24** 機能へ拡張）：① ⚡ **5 文字超短縮共有リンク（`/s/xxxxx`）**（`POST /api/short-link`・`GET /s/:code` 302 リダイレクト、180日有効・query ホワイトリスト＆オフライン `?p2=` 備援）；② 🗳️ **ログイン不要の同行者投票・共同編集ルーム**（90日有効ルーム＋5文字招待リンク、スポット別 `👍/👎` 投票・コメント・旅程の送受信同期）；③ 🛡️ **「現地確認済み」ゴールドシールドバッジ**（スポット／広場プラン検証対応、サーバー側 500m GPS 判定で `🛡️✨` に昇格、全書込は Turnstile＆レート制限保護）；④ 🎨 **ダークモード `.btn-primary` コントラスト修正**；⑤ 🚗 **沖縄以外の都道府県で車モード時に沖縄文言が表示される不具合を修正**！", ko: "🚀 v65 `JPGO_KV` 클라우드 협업 3종 + UI 개선 2건(도구함 **24개**로 확장): ① ⚡ **5자리 초단축 공유 링크(`/s/xxxxx`)**(`POST /api/short-link`·`GET /s/:code` 302 리다이렉트, 180일 유효·오프라인 `?p2=` 폴백); ② 🗳️ **무로그인 동행 투표·공동 편집방**(90일 유효·5자리 초대 URL, 장소별 `👍/👎` 투표·댓글·일정 동기화); ③ 🛡️ **현장 방문 인증 골드 실드 배지**(명소/광장 인증, 서버측 500m GPS 판정 시 `🛡️✨` 승격, 모든 쓰기 Turnstile·속도 제한 보호); ④ 🎨 **다크모드 `.btn-primary` 대비 수정**; ⑤ 🚗 **오키나와 외 지역 자가용 전환 시 오키나와 문구 노출 버그 수정**!", "zh-CN": "🚀 解锁 `JPGO_KV` 三大云端协作神器＋ 2 项 UI 打磨修复（旅行百宝箱扩充至 **24** 项工具）：① ⚡ **5 码超短分享网址（`/s/xxxxx`）**（`POST /api/short-link` + `GET /s/:code` 302 跳转，180 天有效，严格白名单过滤 query 并保留离线 `?p2=` 备用）；② 🗳️ **免登录旅伴投票共编室**（建立 90 天云端房间＋5 码邀请短网址，支持每站 `👍/👎` 投票、留言讨论、一键推送／套用最新路线并附版本号追踪）；③ 🛡️ **「实地走过验证」金盾徽章**（支持景点与公开广场行程回报，后端严格验证日本境内 500m GPS 距离才升级金星 `🛡️✨`，全部写入端点均整合 Cloudflare Turnstile 与限流）；④ 🎨 **修复深色模式 `.btn-primary` 对比度**（白字深蓝／深绿／深橙／深红清晰可读）；⑤ 🚗 **修复非冲绳县市切换自驾时误显示冲绳文案的问题**（自动依实际县市与区域生成对应自驾与 ETC 摘要）！" },
       { v: "v64", zh: "🏗️ 完成 5 項免費基礎設施正式整合與上線（安全・統計・同步一次到位）：① 📊 **Cloudflare Web Analytics 零 Cookie 匿名流量統計**（首頁與 288 頁 SSR SEO 攻略頁全覆蓋）；② 🔎 **Google Search Console 網站驗證標籤**已寫入首頁 `<head>`；③ 💾 **Cloudflare KV `JPGO_KV` 永久同步進 `wrangler.jsonc`**（正式解鎖 `webcal://` 動態日曆訂閱與旅人公開行程廣場）；④ 🐞 **GitHub Issue 自動建單**（`GITHUB_REPORT_TOKEN` 已於線上啟用，景點投稿與回報免手動貼文）；⑤ 🛡️ **Cloudflare Turnstile 防機器人驗證**（按需動態載入於「投稿私房景點」與「公開行程廣場」，單次 token 送出後自動重設，後端嚴格校驗 `action` 與正式網域 `hostname`）！", en: "🏗️ v64 Full Integration of 5 Free Infrastructure Services (Security, Analytics & Sync): (1) 📊 **Cloudflare Web Analytics** cookieless privacy-first traffic stats on both the main app and all 288 SSR SEO guide pages; (2) 🔎 **Google Search Console verification `<meta>`** embedded in homepage `<head>`; (3) 💾 **`JPGO_KV` permanently committed to `wrangler.jsonc`** (unlocking `webcal://` live calendar subscriptions and the public Itinerary Plaza); (4) 🐞 **Automated GitHub Issue creation** via `GITHUB_REPORT_TOKEN` for spot submissions & reports; (5) 🛡️ **Cloudflare Turnstile bot protection** lazy-loaded on Spot Submission & Itinerary Plaza modals with single-use token reset and strict backend `action` + `hostname` verification!", ja: "🏗️ v64 無料インフラ 5 項目を正式統合・本番反映：① 📊 **Cloudflare Web Analytics**（Cookie 不要の匿名アクセス解析をトップページと 288 ページの SSR SEO 攻略ページへ導入）；② 🔎 **Google Search Console 認証メタタグ**を `<head>` に配置；③ 💾 **`JPGO_KV` を `wrangler.jsonc` に正式反映**（`webcal://` 動的カレンダー購読と公開プラン広場を有効化）；④ 🐞 **GitHub Issue 自動起票**（`GITHUB_REPORT_TOKEN` 本番連携済み）；⑤ 🛡️ **Cloudflare Turnstile Bot 対策**（スポット投稿・公開プラン広場モーダルでのみ遅延読込、ワンタイム token 自動リセットとバックエンドでの `action`・`hostname` 厳密検証）！", ko: "🏗️ v64 무료 인프라 5종 정식 통합 및 배포 완료: ① 📊 **Cloudflare Web Analytics** 무쿠키 익명 트래픽 통계(메인 및 288개 SSR SEO 가이드 페이지 적용); ② 🔎 **Google Search Console 인증 `<meta>` 태그**를 `<head>`에 반영; ③ 💾 **`JPGO_KV`를 `wrangler.jsonc`에 영구 반영**(`webcal://` 실시간 캘린더 구독 및 공개 일정 광장 활성화); ④ 🐞 **GitHub Issue 자동 생성**(`GITHUB_REPORT_TOKEN` 운영 연동 완료); ⑤ 🛡️ **Cloudflare Turnstile 봇 방지 검증**(명소 제보·공개 일정 광장 모달에서만 지연 로드, 1회용 token 자동 초기화 및 서버 `action`·`hostname` 엄격 검증)!", "zh-CN": "🏗️ 完成 5 项免费基础设施正式整合与上线（安全・统计・同步一次到位）：① 📊 **Cloudflare Web Analytics 零 Cookie 匿名流量统计**（首页与 288 页 SSR SEO 攻略页全覆盖）；② 🔎 **Google Search Console 网站验证标签**已写入首页 `<head>`；③ 💾 **Cloudflare KV `JPGO_KV` 永久同步进 `wrangler.jsonc`**（正式解锁 `webcal://` 动态日历订阅与旅人公开行程广场）；④ 🐞 **GitHub Issue 自動建单**（`GITHUB_REPORT_TOKEN` 已在线上启用，景点投稿与回报免手动贴文）；⑤ 🛡️ **Cloudflare Turnstile 防机器人验证**（按需动态加载于「投稿私房景点」与「公开行程广场」，单次 token 送出后自动重设，后端严格校验 `action` 与正式网域 `hostname`）！" },
@@ -6552,6 +7116,108 @@
         stopRemovedUndoToast: "🗑️ 已移除「{title}」",
         stopRestoredToast: "↩️ 已復原「{title}」",
         planSwipeSingleDayHint: "目前只有 1 天行程，無法換天",
+        cmdBarTriggerText: "⚡ 我想要…",
+        cmdBarShortLabel: "⚡ 我想要…",
+        cmdBarBtnTitle: "開啟萬用指令列 (Ctrl/Cmd+K)",
+        cmdBarPlaceholder: "我想要… 搜工具、票券、健檢、訂位、海報 (Ctrl/Cmd+K)",
+        cmdBarEmptyResult: "找不到符合的功能，試試「票券」「健檢」「匯率」「訂位」「海報」",
+        cmdBarFootHint: "↑↓ 移動 · Enter 執行 · Esc 關閉",
+        cmdBarFootCount: "項工具與動作",
+        cmdGroupRecommended: "✨ 依目前階段推薦",
+        cmdGroupActions: "⚡ 常用快捷動作",
+        cmdChipHealth: "健檢",
+        cmdChipTickets: "票券",
+        cmdChipFx: "匯率",
+        cmdChipPacking: "行李",
+        cmdChipDining: "訂位",
+        cmdChipPoster: "海報",
+        cmdHintHealth: "掃描公休、營業時間、折返與過累衝突",
+        cmdHintCollab: "免登入開房投票、留言與同步行程",
+        cmdHintBooking: "貼機票／訂房信自動填入航班與住宿",
+        cmdHintChatEdit: "一句話修改站數、換室內、改時間附復原",
+        cmdHintStopNotes: "管理必點清單、預約代號與個人備忘",
+        cmdHintPacking: "依天數與天氣產生打包 Checklist",
+        cmdHintBudget: "估算餐飲、住宿、交通與購物總花費",
+        cmdHintSnapshots: "保存 A/B 版本方案隨時還原比較",
+        cmdHintPrint: "匯出 A4 小冊與單檔離線 HTML",
+        cmdHintGroup: "依團員口味分頭行動並排定集合點",
+        cmdHintLiveHud: "急用求救、備案餐廳、日文指讀卡與地震資訊",
+        cmdHintTaxFx: "計算含稅／未稅門檻與即時日圓匯率",
+        cmdHintShopBag: "藥妝免稅門檻湊單與廉航行李重量計算",
+        cmdHintSplit: "免登入多幣別代墊拆帳與結算",
+        cmdHintAccessDiet: "輪椅、素食、清真與過敏原出示卡",
+        cmdHintWheel: "吃什麼／去哪裡選不出來直接轉",
+        cmdHintWallet: "100% 本機離線存 QR 截圖、Visit Japan Web 與 PNR",
+        cmdHintCoupons: "唐吉訶德、BicCamera、藥妝與百貨官方折扣入口",
+        cmdHintDriveKit: "OSM 車機電話、GPS、Mapion MapCode 與雪胎提醒",
+        cmdHintDining: "Tabelog／TableCheck 入口與 3 情境日文範本",
+        cmdHintAirportExpress: "成田 Skyliner vs N'EX・關西 HARUKA vs Rapi:t 比較",
+        cmdHintPhotoExif: "讀取本機照片 GPS EXIF 自動對回各站足跡",
+        cmdHintReplay: "產生動態路線回放動畫影片",
+        cmdHintEmbed: "產生部落格／KOL iframe 嵌入語法",
+        cmdHintShortLink: "產生 /s/xxxxx 180 天有效超短分享網址",
+        cmdHintPlaza: "瀏覽與公開分享旅人精選行程",
+        cmdHintPlanner: "切換到自動排程表單",
+        cmdHintGenerate: "立刻依目前條件生成順路分天行程",
+        cmdHintPoster: "匯出 9:16 真實底圖限動戰報海報 PNG",
+        cmdHintIcs: "下載整趟行程加入 Apple／Google 日曆",
+        cmdHintWebcal: "產生 webcal:// 雲端動態訂閱連結",
+        cmdHintTemplates: "一鍵套用東京／京阪／北海道經典路線",
+        cmdHintImport: "從 Google Takeout 或 IG/Threads 文字匯入",
+        cmdHintDice: "隨機抽出 3 個驚喜景點立刻出發",
+        cmdHintQuiz: "8 題測出你的日本旅遊迷因型態",
+        cmdHintWrapped: "統計你的日本足跡與稱號戰報",
+        cmdHintSubmitSpot: "推薦私房好店投稿進 JPGO 地圖庫",
+        cmdHintTheme: "在清爽亮色與夜間深色之間切換",
+        cmdHintExplore: "瀏覽 3,836 筆全日本景點與美食篩選",
+        cmdHintAnime: "疊加你的名字、孤獨搖滾、灌籃高手聖地",
+        cmdHintStats: "查看 47 縣點亮圖鑑、徽章與更新日誌",
+        phaseEmptyBadge: "✨ 步驟 1 · 開啟你的日本之旅",
+        phasePreCountdown: "🗓️ 行前整備 · 倒數 D-{n}",
+        phasePreBadge: "🗓️ 行前整備看板",
+        phasePreMeta: "{days} 天 · {stops} 站{date}",
+        phaseChipHealth: "健檢分",
+        phaseChipTickets: "離線票券",
+        phaseChipNotes: "每站筆記",
+        phasePreResumeBtn: "📋 繼續編輯行程 →",
+        phaseNewTripToggle: "✨ 另選旅遊模式／開新行程",
+        phaseLiveBadge: "旅途中 · 今日模式 Day {d}/{t}",
+        phaseLiveHudBtn: "🚨 現場救火 HUD",
+        phaseLiveTicketsBtn: "🎫 今日票券",
+        phaseLiveFullPlanBtn: "📋 今日完整行程",
+        phasePostBadge: "🎉 旅程圓滿完成 · 回顧與分享",
+        phasePostMeta: "{days} 天 · {stops} 站 · {done}/{stops} 打卡 · ~{km} km",
+        phasePostPosterBtn: "🃏 生成 IG 限動戰報海報",
+        phasePostViewPlanBtn: "📋 查看原行程",
+        phasePlanNextTrip: "✨ 規劃下一趟旅程",
+        plannerAdvSummaryLabel: "⚙️ 進階條件（套票・機場・航班・住宿・AI 許願）",
+        plannerAdvBadgeDefault: "預設",
+        plannerAdvBadgeCustom: "已自訂 {n} 項",
+        smartCardRainTitle: "Day {d} 預報有雨",
+        smartCardRainDesc: "偵測到戶外景點，一鍵換成附近室內避雨點",
+        smartCardRainCta: "換室內備案",
+        smartCardHealthTitle: "健檢發現 {n} 項衝突（{score} 分）",
+        smartCardHealthCta: "立即修復",
+        smartCardKneeTitle: "Day {d} 體力紅燈（HP {hp}%）",
+        smartCardKneeDesc: "站數偏密或步行距離長，建議安插溫泉／咖啡休養",
+        smartCardKneeCta: "♨️ 救回膝蓋",
+        smartCardSnowTitle: "{month} 月自駕雪胎警示",
+        smartCardSnowDesc: "路線行經 {prefs}，建議加租雪胎或 4WD",
+        smartCardSnowCta: "自駕求生組",
+        smartCardRushTitle: "{city}平日尖峰通勤提醒",
+        smartCardRushDesc: "Day {d} 落在 {times} 滿員時段，大件行李建議錯峰",
+        smartCardRushCta: "機場特急",
+        smartCardHolidayTitle: "撞期日本連假／旺季",
+        smartCardHolidayCta: "日文訂位",
+        smartCardFlightsTitle: "補上航班時間排更準",
+        smartCardFlightsDesc: "貼機票確認信自動扣掉通關與報到緩衝",
+        smartCardFlightsCta: "解析確認信",
+        smartCardWalletTitle: "先收好離線票券 QR",
+        smartCardWalletDesc: "僅存本機離線秒開，過海關／進站不怕沒訊號",
+        smartCardWalletCta: "開啟保險箱",
+        smartCardDiningTitle: "記錄必點與提前訂位",
+        smartCardDiningDesc: "本趟有 {n} 站美食，可存預約代號並同步日曆",
+        smartCardDiningCta: "每站筆記",
         embedModalTitle: "部落客／KOL 嵌入地圖產生器",
         btnOpenWebcal: "🔔 訂閱日曆",
         webcalModalTitle: "日曆訂閱 (webcal://) 與離線匯入",
@@ -7358,6 +8024,108 @@
         stopRemovedUndoToast: "🗑️ Removed \"{title}\"",
         stopRestoredToast: "↩️ Restored \"{title}\"",
         planSwipeSingleDayHint: "Single-day trip — add more days to move",
+        cmdBarTriggerText: "⚡ I want to…",
+        cmdBarShortLabel: "⚡ Commands",
+        cmdBarBtnTitle: "Open universal command bar (Ctrl/Cmd+K)",
+        cmdBarPlaceholder: "I want to… search tools, tickets, health, booking, poster (Ctrl/Cmd+K)",
+        cmdBarEmptyResult: "No matching command. Try \"ticket\", \"health\", \"fx\", \"reserve\", or \"poster\".",
+        cmdBarFootHint: "↑↓ Move · Enter Run · Esc Close",
+        cmdBarFootCount: "tools & actions",
+        cmdGroupRecommended: "✨ Recommended for this stage",
+        cmdGroupActions: "⚡ Quick actions",
+        cmdChipHealth: "Health",
+        cmdChipTickets: "Tickets",
+        cmdChipFx: "FX",
+        cmdChipPacking: "Packing",
+        cmdChipDining: "Reserve",
+        cmdChipPoster: "Poster",
+        cmdHintHealth: "Scan closed days, opening hours & backtracking conflicts",
+        cmdHintCollab: "Zero-login room voting, comments & itinerary sync",
+        cmdHintBooking: "Paste flight/hotel confirmation to auto-fill schedule",
+        cmdHintChatEdit: "Edit stops, swap indoors or shift times in one line",
+        cmdHintStopNotes: "Manage must-order items, booking refs & memos",
+        cmdHintPacking: "Generate packing checklist by trip length & weather",
+        cmdHintBudget: "Estimate dining, stay, transit & shopping budget",
+        cmdHintSnapshots: "Save & compare A/B itinerary versions",
+        cmdHintPrint: "Export A4 booklet & single-file offline HTML",
+        cmdHintGroup: "Split routes by group taste & set meetup points",
+        cmdHintLiveHud: "Emergency card, nearby backups, JP phrases & quakes",
+        cmdHintTaxFx: "Tax-free threshold math & live JPY exchange rates",
+        cmdHintShopBag: "Tax-free bundle tracker & LCC luggage weight check",
+        cmdHintSplit: "Zero-login multi-currency bill splitting & settle",
+        cmdHintAccessDiet: "Wheelchair, vegan, halal & allergy show cards",
+        cmdHintWheel: "Spin to decide where to eat or go next",
+        cmdHintWallet: "100% local offline QR vault, Visit Japan Web & PNR",
+        cmdHintCoupons: "Official links for Donki, BicCamera, drugstores & malls",
+        cmdHintDriveKit: "OSM car-nav phones, GPS, Mapion MapCode & snow tires",
+        cmdHintDining: "Tabelog/TableCheck links & 3 JP reservation templates",
+        cmdHintAirportExpress: "Compare NRT Skyliner vs N'EX & KIX HARUKA vs Rapi:t",
+        cmdHintPhotoExif: "Match local photo GPS EXIF back to visited stops",
+        cmdHintReplay: "Create animated route replay video",
+        cmdHintEmbed: "Generate blog / KOL iframe embed snippet",
+        cmdHintShortLink: "Create /s/xxxxx 180-day ultra-short share link",
+        cmdHintPlaza: "Browse & publish public community itineraries",
+        cmdHintPlanner: "Jump to the auto-planner form",
+        cmdHintGenerate: "Generate a day-by-day route right now",
+        cmdHintPoster: "Export 9:16 real-map IG Story poster PNG",
+        cmdHintIcs: "Download whole trip for Apple / Google Calendar",
+        cmdHintWebcal: "Create live webcal:// calendar subscription",
+        cmdHintTemplates: "Apply curated Tokyo / Kansai / Hokkaido routes",
+        cmdHintImport: "Import Google Takeout CSV or IG/Threads text",
+        cmdHintDice: "Draw 3 surprise spots to visit right now",
+        cmdHintQuiz: "8-question meme travel personality quiz",
+        cmdHintWrapped: "View your Japan travel footprint recap",
+        cmdHintSubmitSpot: "Submit a hidden gem spot to JPGO",
+        cmdHintTheme: "Switch between light and dark theme",
+        cmdHintExplore: "Browse & filter 3,836 Japan spots & eats",
+        cmdHintAnime: "Overlay anime pilgrimage spots on the map",
+        cmdHintStats: "View 47-prefecture map, badges & changelog",
+        phaseEmptyBadge: "✨ Step 1 · Start your Japan trip",
+        phasePreCountdown: "🗓️ Pre-Trip Prep · D-{n}",
+        phasePreBadge: "🗓️ Pre-Trip Readiness",
+        phasePreMeta: "{days} days · {stops} stops{date}",
+        phaseChipHealth: "Health",
+        phaseChipTickets: "Tickets",
+        phaseChipNotes: "Notes",
+        phasePreResumeBtn: "📋 Continue editing trip →",
+        phaseNewTripToggle: "✨ Pick another pace / new trip",
+        phaseLiveBadge: "On Trip · Today Mode Day {d}/{t}",
+        phaseLiveHudBtn: "🚨 Live Rescue HUD",
+        phaseLiveTicketsBtn: "🎫 Today's Tickets",
+        phaseLiveFullPlanBtn: "📋 Full Today Plan",
+        phasePostBadge: "🎉 Trip Completed · Recap & Share",
+        phasePostMeta: "{days}d · {stops} stops · {done}/{stops} visited · ~{km} km",
+        phasePostPosterBtn: "🃏 Create IG Story Poster",
+        phasePostViewPlanBtn: "📋 View Itinerary",
+        phasePlanNextTrip: "✨ Plan Next Trip",
+        plannerAdvSummaryLabel: "⚙️ Advanced (Passes, Airports, Flights, Stay, AI Wish)",
+        plannerAdvBadgeDefault: "Default",
+        plannerAdvBadgeCustom: "{n} customized",
+        smartCardRainTitle: "Rain forecast on Day {d}",
+        smartCardRainDesc: "Outdoor stops detected — swap to nearby indoor picks",
+        smartCardRainCta: "Indoor Swap",
+        smartCardHealthTitle: "{n} health issue(s) ({score} pts)",
+        smartCardHealthCta: "Fix Now",
+        smartCardKneeTitle: "Day {d} low stamina (HP {hp}%)",
+        smartCardKneeDesc: "Dense stops or long walk — add an onsen/cafe break",
+        smartCardKneeCta: "♨️ Rescue",
+        smartCardSnowTitle: "{month} Snow-Tire Alert",
+        smartCardSnowDesc: "Passing {prefs} — consider snow tires / 4WD",
+        smartCardSnowCta: "Drive Kit",
+        smartCardRushTitle: "{city} weekday rush hour",
+        smartCardRushDesc: "Day {d} overlaps {times} — avoid big luggage if able",
+        smartCardRushCta: "Express",
+        smartCardHolidayTitle: "Japan holiday / peak overlap",
+        smartCardHolidayCta: "Reserve",
+        smartCardFlightsTitle: "Add flight times for better pacing",
+        smartCardFlightsDesc: "Paste booking email to reserve customs & check-in",
+        smartCardFlightsCta: "Parse",
+        smartCardWalletTitle: "Save offline QR tickets",
+        smartCardWalletDesc: "Local-only vault works at gates with no signal",
+        smartCardWalletCta: "Open Vault",
+        smartCardDiningTitle: "Track must-orders & bookings",
+        smartCardDiningDesc: "{n} food stops — save booking refs synced to calendar",
+        smartCardDiningCta: "Stop Notes",
         embedModalTitle: "Blogger / KOL Map Embed Generator",
         btnOpenWebcal: "🔔 Subscribe",
         webcalModalTitle: "Live Calendar Feed (webcal://) & .ics",
@@ -8164,6 +8932,108 @@
         stopRemovedUndoToast: "🗑️「{title}」を削除しました",
         stopRestoredToast: "↩️「{title}」を元に戻しました",
         planSwipeSingleDayHint: "1日のみのプランのため移動できません",
+        cmdBarTriggerText: "⚡ やりたいこと…",
+        cmdBarShortLabel: "⚡ コマンド",
+        cmdBarBtnTitle: "万能コマンドバーを開く (Ctrl/Cmd+K)",
+        cmdBarPlaceholder: "やりたいこと… ツール・チケット・健診・予約・ポスター検索 (Ctrl/Cmd+K)",
+        cmdBarEmptyResult: "該当なし。「チケット」「健診」「為替」「予約」「ポスター」などで検索",
+        cmdBarFootHint: "↑↓ 移動 · Enter 実行 · Esc 閉じる",
+        cmdBarFootCount: "件のツール・操作",
+        cmdGroupRecommended: "✨ 今のフェーズにおすすめ",
+        cmdGroupActions: "⚡ よく使う操作",
+        cmdChipHealth: "健診",
+        cmdChipTickets: "チケット",
+        cmdChipFx: "為替",
+        cmdChipPacking: "持ち物",
+        cmdChipDining: "予約",
+        cmdChipPoster: "ポスター",
+        cmdHintHealth: "定休日・営業時間・遠回り・過密を自動診断",
+        cmdHintCollab: "ログイン不要の投票・コメント・旅程同期ルーム",
+        cmdHintBooking: "航空券・宿の確認メールを自動入力",
+        cmdHintChatEdit: "ひとことで件数・屋内切替・時間変更＆元に戻す",
+        cmdHintStopNotes: "必食メモ・予約番号・個人メモを一元管理",
+        cmdHintPacking: "日数と天気に合わせた持ち物リスト生成",
+        cmdHintBudget: "食事・宿泊・交通・買物の予算を試算",
+        cmdHintSnapshots: "A/Bプランを保存していつでも比較・復元",
+        cmdHintPrint: "A4冊子・単体オフラインHTMLを書き出し",
+        cmdHintGroup: "好み別ルート分割と集合ポイント調整",
+        cmdHintLiveHud: "緊急カード・代替店・指差し会話・地震速報",
+        cmdHintTaxFx: "免税計算とリアルタイム円為替チェック",
+        cmdHintShopBag: "免税合算・LCC荷物重量オーバー計算",
+        cmdHintSplit: "ログイン不要の割り勘・精算",
+        cmdHintAccessDiet: "車椅子・菜食・ハラール・アレルギー提示カード",
+        cmdHintWheel: "迷ったときのランチ・行き先ルーレット",
+        cmdHintWallet: "端末内ローカル保存のQR・VJW・PNR金庫",
+        cmdHintCoupons: "ドンキ・ビック・ドラッグストア公式クーポン",
+        cmdHintDriveKit: "OSM電話番号・GPS・Mapion・冬タイヤ警告",
+        cmdHintDining: "食べログ/TableCheck検索＋丁寧語予約テンプレ",
+        cmdHintAirportExpress: "成田 Skyliner/N'EX・関西 HARUKA/Rapi:t 比較",
+        cmdHintPhotoExif: "端末写真のGPS EXIFを旅程へ自動紐づけ",
+        cmdHintReplay: "動的ルート再生動画を作成",
+        cmdHintEmbed: "ブログ/SNS向け iframe 埋込コード生成",
+        cmdHintShortLink: "180日有効の /s/xxxxx 短縮URL発行",
+        cmdHintPlaza: "みんなの公開プラン閲覧・投稿",
+        cmdHintPlanner: "自動プラン作成フォームへ移動",
+        cmdHintGenerate: "現在の条件で今すぐ旅程を生成",
+        cmdHintPoster: "9:16 実地図背景IGポスターPNG書き出し",
+        cmdHintIcs: "Apple/Googleカレンダー用 .ics 出力",
+        cmdHintWebcal: "動的 webcal:// カレンダー購読URL発行",
+        cmdHintTemplates: "定番の東京・関西・北海道ルートを適用",
+        cmdHintImport: "Google Takeout CSV / IGテキスト取込",
+        cmdHintDice: "ランダム3スポットを即抽選",
+        cmdHintQuiz: "8問の旅性格ミーム診断",
+        cmdHintWrapped: "あなたの日本制覇まとめ",
+        cmdHintSubmitSpot: "おすすめスポットをJPGOへ投稿",
+        cmdHintTheme: "ライト／ダークテーマを切替",
+        cmdHintExplore: "3,836件のスポット・グルメ地図検索",
+        cmdHintAnime: "アニメ聖地巡礼マップを重ね表示",
+        cmdHintStats: "47都道府県図鑑・バッジ・更新履歴",
+        phaseEmptyBadge: "✨ ステップ1 · 日本旅をはじめよう",
+        phasePreCountdown: "🗓️ 出発前準備 · あと {n} 日",
+        phasePreBadge: "🗓️ 出発前準備ボード",
+        phasePreMeta: "{days}日間 · {stops}件{date}",
+        phaseChipHealth: "健診点",
+        phaseChipTickets: "チケット",
+        phaseChipNotes: "メモ",
+        phasePreResumeBtn: "📋 旅程の編集を続ける →",
+        phaseNewTripToggle: "✨ 別のペース／新規旅程を作成",
+        phaseLiveBadge: "旅行中 · 今日モード Day {d}/{t}",
+        phaseLiveHudBtn: "🚨 現地レスキューHUD",
+        phaseLiveTicketsBtn: "🎫 今日のチケット",
+        phaseLiveFullPlanBtn: "📋 今日の全行程",
+        phasePostBadge: "🎉 お疲れさま！振り返り＆共有",
+        phasePostMeta: "{days}日 · {stops}件 · {done}/{stops}制覇 · 約{km} km",
+        phasePostPosterBtn: "🃏 IGストーリー戦報ポスター",
+        phasePostViewPlanBtn: "📋 元の旅程を見る",
+        phasePlanNextTrip: "✨ 次の旅を計画する",
+        plannerAdvSummaryLabel: "⚙️ 詳細条件（パス・空港・便・宿・AI願い事）",
+        plannerAdvBadgeDefault: "標準",
+        plannerAdvBadgeCustom: "変更 {n}件",
+        smartCardRainTitle: "Day {d} は雨予報",
+        smartCardRainDesc: "屋外スポットを近くの屋内へ一括入替できます",
+        smartCardRainCta: "屋内へ入替",
+        smartCardHealthTitle: "健診で {n} 件の注意（{score}点）",
+        smartCardHealthCta: "すぐ修復",
+        smartCardKneeTitle: "Day {d} 体力注意（HP {hp}%）",
+        smartCardKneeDesc: "過密または長距離移動。温泉・カフェ休憩推奨",
+        smartCardKneeCta: "♨️ 回復する",
+        smartCardSnowTitle: "{month}月の冬タイヤ警告",
+        smartCardSnowDesc: "{prefs} 経由のためスタッドレス/4WD推奨",
+        smartCardSnowCta: "車ナビ組",
+        smartCardRushTitle: "{city}の平日ラッシュ注意",
+        smartCardRushDesc: "Day {d} が {times} に重複。大型荷物は時間調整推奨",
+        smartCardRushCta: "空港特急",
+        smartCardHolidayTitle: "日本の連休・繁忙期と重複",
+        smartCardHolidayCta: "予約テンプレ",
+        smartCardFlightsTitle: "フライト時刻を追加して精度UP",
+        smartCardFlightsDesc: "確認メールから入国・搭乗余裕を自動確保",
+        smartCardFlightsCta: "メール解析",
+        smartCardWalletTitle: "オフラインQRを先に保管",
+        smartCardWalletDesc: "端末内保存で電波がなくてもすぐ提示",
+        smartCardWalletCta: "金庫を開く",
+        smartCardDiningTitle: "必食メモと予約番号を記録",
+        smartCardDiningDesc: "グルメ {n}件。予約番号はカレンダー同期可",
+        smartCardDiningCta: "メモ管理",
         embedModalTitle: "ブログ・SNS向け iframe 埋込生成器",
         btnOpenWebcal: "🔔 カレンダー購読",
         webcalModalTitle: "動的カレンダー購読 (webcal://) & .ics",
@@ -9206,7 +10076,7 @@
       let moved = false;
 
       handle.addEventListener("touchstart", e => {
-        if (e.target && typeof e.target.closest === "function" && e.target.closest("#btnMobBgmToggle")) return;
+        if (e.target && typeof e.target.closest === "function" && (e.target.closest("#btnMobBgmToggle") || e.target.closest("#btnMobCmdBar"))) return;
         if (!isMobileView() || e.touches.length !== 1) return;
         startY = e.touches[0].clientY;
         startH = sheet.getBoundingClientRect().height;
@@ -9243,7 +10113,7 @@
       });
 
       handle.addEventListener("click", e => {
-        if (e.target && typeof e.target.closest === "function" && e.target.closest("#btnMobBgmToggle")) return;
+        if (e.target && typeof e.target.closest === "function" && (e.target.closest("#btnMobBgmToggle") || e.target.closest("#btnMobCmdBar"))) return;
         if (!isMobileView()) return;
         const order = ["collapsed", "half", "full"];
         const next = order[(order.indexOf(state.mobileSheetState) + 1) % order.length];
@@ -13037,8 +13907,10 @@
       }
       renderFlightActiveNotice();
       syncPlanPaceStyle();
+      try { window.JpgoSmartCards?.updateAdvSummaryBadge?.(); } catch {}
       renderStayUI();
       if (hasPlan) {
+        try { window.JpgoSmartCards?.renderInto?.("jpgoSmartCards", state.plan); } catch {}
         const shBanner = document.getElementById("planSeasonHolidayBanner");
         if (shBanner && window.JpgoSeasonAstro?.renderBannerHtml) {
           shBanner.innerHTML = window.JpgoSeasonAstro.renderBannerHtml(state.plan, state.planStartDate);
@@ -13050,6 +13922,8 @@
         try { window.JpgoPlanChatEdit?.renderInlineBar?.(); } catch {}
         try { window.JpgoWeather?.fetchPlanWeather?.(state.plan, state.planStartDate); } catch {}
       } else {
+        const scEl = document.getElementById("jpgoSmartCards");
+        if (scEl) { scEl.style.display = "none"; scEl.innerHTML = ""; }
         const shBanner = document.getElementById("planSeasonHolidayBanner");
         if (shBanner) shBanner.style.display = "none";
         try { window.JpgoPlanChatEdit?.renderInlineBar?.(); } catch {}
@@ -15471,8 +16345,9 @@
       document.getElementById("subTabPlanner").classList.toggle("active", isPlanner);
       document.getElementById("subTabVisited").classList.toggle("active", state.tripSubTab === "visited");
 
-      if (shareCard) shareCard.style.display = isStarredView ? "flex" : "none";
-      if (nudgeRow) nudgeRow.style.display = isPlanner ? "none" : "flex";
+      const showStarTools = isStarredView && userState.starred.size > 0;
+      if (shareCard) shareCard.style.display = showStarTools ? "flex" : "none";
+      if (nudgeRow) nudgeRow.style.display = (isPlanner || (isStarredView && userState.starred.size === 0)) ? "none" : "flex";
       if (wrap) wrap.style.display = isPlanner ? "none" : "block";
       if (plannerWrap) plannerWrap.style.display = isPlanner ? "flex" : "none";
 
@@ -15512,20 +16387,15 @@
       };
 
       const idSet = isStarredView ? userState.starred : userState.visited;
-      const buildStarterPanelHtml = () => `
+      const buildStarterPanelHtml = () => {
+        if (window.JpgoAdaptiveHome?.buildHomeHtml) {
+          return window.JpgoAdaptiveHome.buildHomeHtml({ buildStarterChooserHtml });
+        }
+        return `
         <button class="planner-hero-cta" id="btnHeroStartPlanner" type="button" onclick="togglePaceModeChooser()">
           <span class="planner-hero-cta-main">${escapeHtml(t("heroPlannerCtaMain"))}</span>
           <span class="planner-hero-cta-sub">${escapeHtml(t("heroPlannerCtaSub"))}</span>
         </button>
-        <div class="quick-fun-row">
-          <button class="btn" type="button" onclick="window.jpgoRunLazy?.(['poster_qr.js','quiz_wrapped.js'], () => window.JpgoQuiz?.openModal?.())">${escapeHtml(t("btnOpenQuiz"))}</button>
-          <button class="btn" type="button" onclick="window.JpgoDice?.openModal?.()">${escapeHtml(t("btnDiceBox"))}</button>
-          <button class="btn" type="button" onclick="window.jpgoRunLazy?.(['poster_qr.js','quiz_wrapped.js'], () => window.JpgoWrapped?.openModal?.())">${escapeHtml(t("btnOpenWrapped"))}</button>
-        </div>
-        <div class="quick-fun-row" style="grid-template-columns:1fr 1fr;">
-          <button class="btn" type="button" onclick="window.JpgoTemplates?.openModal?.()">${escapeHtml(t("btnTemplates"))}</button>
-          <button class="btn" type="button" onclick="window.JpgoImport?.openModal?.()">${escapeHtml(t("btnImportTools"))}</button>
-        </div>
         ${(state.plan && Array.isArray(state.plan.days) && state.plan.days.length > 0) ? `
           <button class="plan-resume-draft-btn" id="btnResumePlanDraft" type="button" onclick="resumeSavedPlanDraft()">
             ${escapeHtml(t("planResumeDraftBtn", { title: state.plan.title || t("subTabPlanner"), days: state.plan.days.length }))}
@@ -15533,6 +16403,7 @@
         ` : ""}
         ${buildStarterChooserHtml()}
       `;
+      };
 
       const items = PLACES.filter(p => idSet.has(p.id));
       wrap.innerHTML = "";
@@ -16696,9 +17567,11 @@
           shBanner.innerHTML = window.JpgoSeasonAstro.renderBannerHtml(state.plan, state.planStartDate);
           shBanner.style.display = shBanner.innerHTML ? "flex" : "none";
         }
+        try { window.JpgoSmartCards?.renderInto?.("jpgoSmartCards", state.plan); } catch {}
         renderPlanDaysOnly();
         try { window.JpgoWeather?.fetchPlanWeather?.(state.plan, state.planStartDate); } catch {}
       }
+      if (state.tripSubTab !== "planner") renderTripList();
       renderStayUI();
     };
     document.getElementById("btnExportPlanIcs").onclick = () => exportPlanToIcs();
@@ -16790,6 +17663,10 @@
       if (state.collapsedPlanDays) state.collapsedPlanDays.clear();
       clearPlanDraft();
       try { window.JpgoCollabRoom?.clearActiveRoom?.(); } catch {}
+      try { window.JpgoAdaptiveHome?.setPreviewPhase?.(null); } catch {}
+      try { window.JpgoSmartCards?.clearDismissed?.(); } catch {}
+      const scClearEl = document.getElementById("jpgoSmartCards");
+      if (scClearEl) { scClearEl.style.display = "none"; scClearEl.innerHTML = ""; }
       planLayerGroup.clearLayers();
       const tb = document.getElementById("planTodayBanner");
       if (tb) { tb.style.display = "none"; tb.innerHTML = ""; }
@@ -17306,6 +18183,17 @@
 
     const btnTopLiveHud = document.getElementById("btnTopLiveHud");
     if (btnTopLiveHud) btnTopLiveHud.onclick = () => window.JpgoLiveHud?.open?.();
+    const btnOpenCmdBar = document.getElementById("btnOpenCmdBar");
+    if (btnOpenCmdBar) btnOpenCmdBar.onclick = () => window.JpgoCommandBar?.open?.();
+    const btnMobCmdBar = document.getElementById("btnMobCmdBar");
+    if (btnMobCmdBar) {
+      btnMobCmdBar.addEventListener("touchstart", e => { e.stopPropagation(); }, { passive: true });
+      btnMobCmdBar.addEventListener("pointerdown", e => { e.stopPropagation(); });
+      btnMobCmdBar.onclick = e => {
+        e.stopPropagation();
+        window.JpgoCommandBar?.open?.();
+      };
+    }
     const btnOpenLiveHud = document.getElementById("btnOpenLiveHud");
     if (btnOpenLiveHud) btnOpenLiveHud.onclick = () => window.JpgoLiveHud?.open?.();
     const btnExportPoster = document.getElementById("btnExportPoster");

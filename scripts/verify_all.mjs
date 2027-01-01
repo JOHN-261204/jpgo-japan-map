@@ -1877,6 +1877,186 @@ async function run() {
     };
   }
 
+  // ============================================================
+  // M. v67+ Adaptive Journey Home, Command Bar (Ctrl/Cmd+K), Progressive 3-Field Planner & Smart Cards (Max 3)
+  // ============================================================
+  let v67Stats = null;
+  if (verNum >= 67) {
+    // 1. Adaptive Home 4-phase detection & render
+    assert(ctx.JpgoAdaptiveHome && typeof ctx.JpgoAdaptiveHome.detectPhase === "function", "Missing JpgoAdaptiveHome");
+    const savedPlan67 = app.state.plan;
+    const savedStart67 = app.state.planStartDate;
+    const savedSubTab67 = app.state.tripSubTab;
+    const savedStarred67 = new Set(app.userState.starred);
+    try {
+      app.userState.starred.clear();
+      app.state.plan = null;
+      app.state.tripSubTab = "starred";
+      ctx.JpgoAdaptiveHome.setPreviewPhase(null);
+      assert(ctx.JpgoAdaptiveHome.detectPhase(null, "").phase === "empty", "detectPhase(null) must be empty");
+      app.renderTripList();
+      const emptyHtml67 = getOrCreateEl("tripList").innerHTML;
+      assert(emptyHtml67.includes("phase-empty") && emptyHtml67.includes("btnHeroStartPlanner"), "Empty home missing phase-empty or #btnHeroStartPlanner");
+      assert(getOrCreateEl("tripShareCard").style.display === "none", "#tripShareCard must be hidden when starred is empty");
+
+      // Generate 3-day Kyoto plan
+      getOrCreateEl("planAreaSelect").value = "pref:京都府";
+      getOrCreateEl("planDaysSelect").value = "3";
+      getOrCreateEl("planPaceSelect").value = "6";
+      app.state.planTravelMode = "pass";
+      app.state.planSource = "area";
+      app.generateTripPlan();
+      const todayIso67 = ctx.JpgoTodayMode.getJapanNowIso().iso;
+
+      // pre phase (+10d)
+      app.state.planStartDate = app.addDaysToIsoDate(todayIso67, 10).iso;
+      assert(ctx.JpgoAdaptiveHome.detectPhase(app.state.plan, app.state.planStartDate, todayIso67).phase === "pre", "detectPhase(+10d) must be pre");
+      app.renderTripList();
+      const preHtml67 = getOrCreateEl("tripList").innerHTML;
+      assert(preHtml67.includes("phase-pre") && preHtml67.includes("phase-readiness-strip") && preHtml67.includes("btnResumePlanDraft"), "Pre-trip home missing readiness strip or #btnResumePlanDraft");
+
+      // live phase (today)
+      app.state.planStartDate = todayIso67;
+      assert(ctx.JpgoAdaptiveHome.detectPhase(app.state.plan, app.state.planStartDate, todayIso67).phase === "live", "detectPhase(today) must be live");
+      app.renderTripList();
+      const liveHtml67 = getOrCreateEl("tripList").innerHTML;
+      assert(liveHtml67.includes("phase-live") && liveHtml67.includes("JpgoLiveHud?.open?.()") && liveHtml67.includes("delayToday"), "Live home missing Today Mode controls");
+
+      // post phase (-10d)
+      app.state.planStartDate = app.addDaysToIsoDate(todayIso67, -10).iso;
+      assert(ctx.JpgoAdaptiveHome.detectPhase(app.state.plan, app.state.planStartDate, todayIso67).phase === "post", "detectPhase(-10d) must be post");
+      app.renderTripList();
+      const postHtml67 = getOrCreateEl("tripList").innerHTML;
+      assert(postHtml67.includes("phase-post") && postHtml67.includes("JpgoPoster") && postHtml67.includes("JpgoRouteReplay") && postHtml67.includes("JpgoPhotoExif") && postHtml67.includes("JpgoWrapped") && postHtml67.includes("JpgoPlaza"), "Post-trip home missing memory/share CTAs");
+
+      // Share card visibility toggles with starred set
+      app.userState.starred.add(app.PLACES[0].id);
+      app.renderTripList();
+      assert(getOrCreateEl("tripShareCard").style.display === "flex", "#tripShareCard must show when starred has items");
+      app.userState.starred.clear();
+      app.renderTripList();
+      assert(getOrCreateEl("tripShareCard").style.display === "none", "#tripShareCard must hide again after clearing starred");
+    } finally {
+      app.state.plan = savedPlan67;
+      app.state.planStartDate = savedStart67;
+      app.state.tripSubTab = savedSubTab67;
+      app.userState.starred.clear();
+      savedStarred67.forEach(id => app.userState.starred.add(id));
+    }
+
+    // 2. Universal Command Bar ("我想要…", Ctrl/Cmd+K)
+    assert(ctx.JpgoCommandBar && typeof ctx.JpgoCommandBar.search === "function", "Missing JpgoCommandBar");
+    for (const id of ["btnOpenCmdBar", "btnMobCmdBar", "jpgoCmdPalette", "jpgoCmdPanel"]) {
+      assert(indexHtml.includes(`id="${id}"`), `Missing v67 command bar element id="${id}"`);
+    }
+    const allCmds = ctx.JpgoCommandBar.getCommands();
+    assert(allCmds.length >= 36, `Expected >= 36 commands, got ${allCmds.length}`);
+    const cmdIds = new Set(allCmds.map(c => c.id));
+    for (const reqId of [
+      "health", "collab", "booking", "chatedit", "stopnotes", "packing", "budget", "snapshots", "print", "group",
+      "livehud", "taxfx", "shopbag", "split", "accessdiet", "wheel", "wallet", "coupons", "drivekit", "dining", "airportexpress",
+      "photoexif", "replay", "embed", "shortlink", "plaza",
+    ]) {
+      assert(cmdIds.has(reqId), `Command bar missing toolbox command: ${reqId}`);
+    }
+    vm.runInContext(`applyLanguage("zh", false, false, false)`, ctx);
+    const searchChecks = [
+      ["票券", "wallet"],
+      ["健檢", "health"],
+      ["tax", "taxfx"],
+      ["予約", "dining"],
+      ["할인", "coupons"],
+      ["海報", "act_poster"],
+      ["分帳", "split"],
+      ["自駕", "drivekit"],
+    ];
+    for (const [q, expectedId] of searchChecks) {
+      const hits = ctx.JpgoCommandBar.search(q);
+      assert(hits.length > 0 && hits.slice(0, 3).some(h => h.id === expectedId), `Command search("${q}") expected ${expectedId} in top 3, got ${hits.slice(0, 3).map(h => h.id).join(",")}`);
+    }
+
+    // Ctrl+K open & Escape close via window keydown listener
+    let prevDefCalled = false;
+    windowListeners.get("keydown")?.forEach(fn => fn({ key: "k", ctrlKey: true, preventDefault() { prevDefCalled = true; }, stopPropagation() {} }));
+    assert(prevDefCalled === true && ctx.JpgoCommandBar.isOpen() === true && getOrCreateEl("jpgoCmdPalette").classList.contains("open"), "Ctrl+K did not open command palette");
+    windowListeners.get("keydown")?.forEach(fn => fn({ key: "Escape", preventDefault() {}, stopPropagation() {} }));
+    assert(ctx.JpgoCommandBar.isOpen() === false && !getOrCreateEl("jpgoCmdPalette").classList.contains("open"), "Escape did not close command palette");
+
+    assert(ctx.JpgoCommandBar.execute("health") === true, "Command bar execute(health) failed");
+    assert(ctx.JpgoCommandBar.execute("wallet") === true, "Command bar execute(wallet) failed");
+    app.closeFeatureModal();
+
+    // 3. Progressive-disclosure planner form (Basic 3 fields + collapsed Advanced <details>)
+    assert(indexHtml.includes('id="plannerBasicFields"') && indexHtml.includes('<details class="planner-adv-details" id="plannerAdvancedDetails">'), "Missing collapsed #plannerAdvancedDetails wrapper");
+    const advOpenIdx = indexHtml.indexOf('id="plannerAdvancedDetails"');
+    const advCloseIdx = indexHtml.indexOf("</details>", advOpenIdx);
+    assert(advOpenIdx > 0 && advCloseIdx > advOpenIdx, "Could not locate #plannerAdvancedDetails bounds");
+    for (const basicId of ["planAreaSelect", "planDaysSelect", "planPaceSelect"]) {
+      const idx = indexHtml.indexOf(`id="${basicId}"`);
+      assert(idx > 0 && idx < advOpenIdx, `Basic field ${basicId} must sit above #plannerAdvancedDetails`);
+    }
+    for (const advId of ["planWishInput", "planPassSelect", "planStyleSelect", "planArriveAirportSelect", "planArriveTimeInput", "planStayInput"]) {
+      const idx = indexHtml.indexOf(`id="${advId}"`);
+      assert(idx > advOpenIdx && idx < advCloseIdx, `Advanced field ${advId} must live inside #plannerAdvancedDetails`);
+    }
+    const savedArr67 = app.state.planArriveTime;
+    const savedPass67 = app.state.planPassIds;
+    app.state.planArriveTime = "14:00";
+    app.state.planPassIds = ["tokyo_subway"];
+    const advTags = ctx.JpgoSmartCards.updateAdvSummaryBadge();
+    assert(advTags.length >= 2 && getOrCreateEl("plannerAdvBadge").classList.contains("is-custom"), `Adv summary badge failed to reflect overrides: ${advTags}`);
+    app.state.planArriveTime = savedArr67;
+    app.state.planPassIds = savedPass67;
+    ctx.JpgoSmartCards.updateAdvSummaryBadge();
+
+    // 4. Contextual Smart Cards (strict max 3 + drive/pass isolation + dismiss/restore)
+    assert(ctx.JpgoSmartCards && typeof ctx.JpgoSmartCards.evaluate === "function", "Missing JpgoSmartCards");
+    ctx.JpgoSmartCards.clearDismissed();
+    app.state.planStartDate = "2026-11-10"; // Tuesday weekday
+    app.state.planArriveTime = "";
+    app.state.planDepartTime = "";
+    getOrCreateEl("planAreaSelect").value = "pref:東京都";
+    getOrCreateEl("planDaysSelect").value = "3";
+    getOrCreateEl("planPaceSelect").value = "15";
+    app.state.planTravelMode = "pass";
+    app.state.planSource = "area";
+    app.generateTripPlan();
+    const passCards = ctx.JpgoSmartCards.evaluate(app.state.plan);
+    assert(passCards.length >= 1 && passCards.length <= 3, `Smart cards count must be 1..3, got ${passCards.length}`);
+    assert(!passCards.some(c => c.id === "snow"), "Pass mode must never emit winter drive snow card");
+    const renderedSc = getOrCreateEl("jpgoSmartCards").innerHTML;
+    assert(renderedSc.includes("data-smart-card="), "#jpgoSmartCards did not render smart card markup");
+
+    // Dismiss & restore check
+    const firstCardId = passCards[0].id;
+    ctx.JpgoSmartCards.dismiss(firstCardId);
+    assert(!ctx.JpgoSmartCards.evaluate(app.state.plan).some(c => c.id === firstCardId), "dismiss() did not hide card");
+    ctx.JpgoSmartCards.clearDismissed();
+
+    // Drive-mode winter Hokkaido plan -> snow alert possible, rush NEVER emitted
+    app.state.planStartDate = "2027-01-15";
+    getOrCreateEl("planAreaSelect").value = "pref:北海道";
+    app.state.planTravelMode = "drive";
+    app.state.planDrivePreset = "";
+    getOrCreateEl("planDriveSelect").value = "";
+    app.generateTripPlan();
+    const driveWinterCards = ctx.JpgoSmartCards.evaluate(app.state.plan);
+    assert(driveWinterCards.length <= 3, `Drive winter cards exceeded 3: ${driveWinterCards.length}`);
+    assert(!driveWinterCards.some(c => c.id === "rush"), "Drive mode must never emit metro rush-hour card");
+
+    // Reset clean test state
+    app.state.planTravelMode = "pass";
+    ctx.JpgoSmartCards.clearDismissed();
+
+    v67Stats = {
+      adaptiveHomeFourPhasesOk: true,
+      commandBarCatalogAndFuzzySearchOk: true,
+      commandBarKeyboardToggleOk: true,
+      progressiveThreeFieldPlannerOk: true,
+      smartCardsMax3AndModeIsolationOk: true,
+    };
+  }
+
   assert(fatalErrors.length === 0, `Fatal async errors:\n${fatalErrors.join("\n")}`);
 
   const summary = {
@@ -1897,6 +2077,7 @@ async function run() {
     v64: v64Stats,
     v65: v65Stats,
     v66: v66Stats,
+    v67: v67Stats,
   };
   console.log("VERIFY_ALL_PASSED " + JSON.stringify(summary));
   process.exit(0);
