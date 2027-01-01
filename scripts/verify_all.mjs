@@ -2404,6 +2404,129 @@ async function run() {
     };
   }
 
+  // ============================================================
+  // P. v70+ Stop-Sheet Emoji Hygiene, Mobile #langSelect Reachability & Rain Simulation Preview
+  // ============================================================
+  let v70Stats = null;
+  if (verNum >= 70) {
+    // 1. Mobile #langSelect overflow fixes & always-reachable #langSelectMobile
+    assert(indexHtml.includes('id="langSelectMobile"'), "web/index.html missing #langSelectMobile");
+    assert(indexHtml.includes('closest("#btnMobBgmToggle")'), "web/index.html missing literal closest(\"#btnMobBgmToggle\")");
+    const langGuardMatches = indexHtml.match(/e\.target\.closest\("#langSelectMobile"\)/g) || [];
+    assert(langGuardMatches.length >= 2, `Expected >=2 #langSelectMobile handle guards, got ${langGuardMatches.length}`);
+    assert(/\.search-input-wrap input\s*\{[\s\S]*?min-width:\s*0;/.test(indexHtml), ".search-input-wrap input missing min-width: 0");
+    assert(/\.top-search-pill \.lang-select\s*\{[\s\S]*?min-width:\s*0;/.test(indexHtml), ".top-search-pill .lang-select missing min-width: 0");
+    assert(/\.lang-select-mob\s*\{/.test(indexHtml), "web/index.html missing .lang-select-mob CSS");
+    assert(/@media\s*\(max-width:\s*430px\)\s*\{[\s\S]*?\.handle-hint\s*\{\s*display:\s*none;\s*\}/.test(indexHtml), "Missing <=430px .handle-hint hide rule");
+
+    // 2. Liquid Glass specificity guard on .weather-cross-day-btn & simulation banner CSS
+    const lgExcludeMatches = indexHtml.match(/:not\(\.weather-cross-day-btn\)/g) || [];
+    assert(lgExcludeMatches.length >= 4, `Expected >=4 :not(.weather-cross-day-btn) Liquid Glass exclusions, got ${lgExcludeMatches.length}`);
+    assert(/\.mini-btn\.weather-cross-day-btn\s*\{[\s\S]*?background:\s*linear-gradient[\s\S]*?color:\s*#ffffff\s*!important;/.test(indexHtml), ".mini-btn.weather-cross-day-btn missing crisp white-on-blue gradient");
+    assert(indexHtml.includes(".wx-sim-banner") && indexHtml.includes(".wx-sim-tag"), "Missing .wx-sim-banner or .wx-sim-tag CSS");
+    assert(!indexHtml.includes('title="Undo rain swap"'), "Hardcoded title=\"Undo rain swap\" still exists in web/index.html");
+
+    // 3. Runtime checks across all 5 languages (stop-sheet emojis, #langSelectMobile sync, rain sim toggle)
+    const savedPlan70 = app.state.plan;
+    const savedStart70 = app.state.planStartDate;
+    const savedTimes70 = JSON.parse(JSON.stringify(app.state.planCustomTimes || {}));
+    const savedActive70 = app.state.planActiveDay;
+    const indoorSet70 = app.INDOOR_CATS;
+    const kyOut70 = app.PLACES.filter(p => p.pref === "京都府" && !indoorSet70.has(p.cat) && !p.oh).slice(0, 3);
+    const kyIn70 = app.PLACES.filter(p => p.pref === "京都府" && indoorSet70.has(p.cat) && !p.oh).slice(0, 3);
+    assert(kyOut70.length >= 2 && kyIn70.length >= 2, "Missing Kyoto fixtures for v70 checks");
+    const customFlagOrig = kyOut70[0].isCustom;
+    try {
+      app.state.plan = {
+        title: "v70 Audit",
+        days: [[kyOut70[0].id, kyOut70[1].id], [kyIn70[0].id, kyIn70[1].id]],
+        travelMode: "pass",
+        passIds: [],
+        resolvedPassIds: [],
+        drivePreset: "",
+      };
+      app.state.planStartDate = "2026-11-10";
+      app.state.planCustomTimes = {};
+      app.state.planActiveDay = -1;
+
+      const modalBody70 = getOrCreateEl("jpgoFeatureModalBody");
+      const wxSlot0 = getOrCreateEl("planDayWeather_0");
+      const langMobEl = getOrCreateEl("langSelectMobile");
+
+      for (const lk of langs) {
+        vm.runInContext(`applyLanguage(${JSON.stringify(lk)}, false, false, false)`, ctx);
+        assert(langMobEl.value === lk, `#langSelectMobile.value expected ${lk}, got ${langMobEl.value}`);
+
+        // Normal stop action sheet — single 🌧️ emoji only
+        ctx.openStopActionSheet(0, 0, true);
+        const sheetNormal = modalBody70.innerHTML;
+        assert(!sheetNormal.includes("🌧️ 🌧️"), `Duplicate 🌧️ in stop sheet (${lk})`);
+        assert(!sheetNormal.includes("🌍 🌍"), `Duplicate 🌍 in stop sheet (${lk})`);
+        assert(sheetNormal.includes("🌧️"), `Missing 🌧️ in stop sheet (${lk})`);
+
+        // Custom stop action sheet — single 🌍 emoji only
+        kyOut70[0].isCustom = true;
+        ctx.openStopActionSheet(0, 0, true);
+        const sheetCustom = modalBody70.innerHTML;
+        assert(!sheetCustom.includes("🌍 🌍"), `Duplicate 🌍 on custom stop sheet (${lk})`);
+        assert(sheetCustom.includes("🌍"), `Missing 🌍 on custom stop sheet (${lk})`);
+        kyOut70[0].isCustom = customFlagOrig;
+      }
+      app.closeFeatureModal();
+
+      // Clear mock forecast -> #btnWxSimRain should appear in Weather Reschedule modal
+      ctx.JpgoWeather.clearRainSimulation(app.state.plan, app.state.planStartDate);
+      assert(ctx.JpgoWeather.isMockForecastActive() === false, "clearRainSimulation did not deactivate mock forecast");
+      ctx.JpgoWeatherReschedule.openModal();
+      assert(modalBody70.innerHTML.includes('id="btnWxSimRain"'), "Missing #btnWxSimRain when no forecast/rain");
+
+      // Enable rain simulation -> check all 5 languages (day slot + modal)
+      assert(ctx.JpgoWeather.enableRainSimulation(app.state.plan, app.state.planStartDate) === true, "enableRainSimulation failed");
+      assert(ctx.JpgoWeather.isMockForecastActive() === true, "isMockForecastActive should be true during rain simulation");
+      for (const lk of langs) {
+        vm.runInContext(`applyLanguage(${JSON.stringify(lk)}, false, false, false)`, ctx);
+        ctx.JpgoWeather.renderDayWeatherIntoDom(0, "2026-11-10");
+        const slotHtml = wxSlot0.innerHTML;
+        assert(slotHtml.includes("day-weather-pill is-rainy"), `Missing .day-weather-pill.is-rainy in ${lk}`);
+        assert(slotHtml.includes("wx-sim-tag"), `Missing .wx-sim-tag in ${lk}`);
+        assert(slotHtml.includes("weather-rain-swap-btn"), `Missing .weather-rain-swap-btn in ${lk}`);
+        assert(slotHtml.includes("weather-cross-day-btn"), `Missing .weather-cross-day-btn in ${lk}`);
+        if (lk !== "zh") assert(!slotHtml.includes("一鍵換室內"), `Hardcoded 一鍵換室內 leaked in ${lk}`);
+        if (lk === "en") assert(!/[\u4e00-\u9fff]/.test(slotHtml.replace(/<[^>]+>/g, "")), `CJK leaked in EN day weather slot: ${slotHtml}`);
+
+        ctx.JpgoWeatherReschedule.openModal();
+        const wxModalHtml = modalBody70.innerHTML;
+        assert(wxModalHtml.includes("wx-sim-banner"), `Missing .wx-sim-banner in ${lk}`);
+        assert(wxModalHtml.includes('id="btnWxClearSim"'), `Missing #btnWxClearSim in ${lk}`);
+        assert(wxModalHtml.includes("wx-summary-bar"), `Missing .wx-summary-bar in ${lk}`);
+        assert(wxModalHtml.includes("wx-swap-row"), `Missing .wx-swap-row in ${lk}`);
+        if (lk === "en") assert(!/[\u4e00-\u9fff]/.test(wxModalHtml.replace(/<strong>[\s\S]*?<\/strong>/g, "").replace(/<[^>]+>/g, "")), `CJK leaked in EN wx modal chrome`);
+      }
+
+      // Exit simulation -> confirm cleared
+      ctx.JpgoWeather.clearRainSimulation(app.state.plan, app.state.planStartDate);
+      assert(ctx.JpgoWeather.isMockForecastActive() === false, "clearRainSimulation failed to turn off mock flag");
+      ctx.JpgoWeatherReschedule.openModal();
+      assert(!modalBody70.innerHTML.includes("wx-sim-banner") && modalBody70.innerHTML.includes('id="btnWxSimRain"'), "Sim banner persisted after clearRainSimulation");
+      app.closeFeatureModal();
+    } finally {
+      kyOut70[0].isCustom = customFlagOrig;
+      ctx.JpgoWeather.clearMockForecast();
+      vm.runInContext(`applyLanguage("zh", false, false, false)`, ctx);
+      app.state.plan = savedPlan70;
+      app.state.planStartDate = savedStart70;
+      app.state.planCustomTimes = savedTimes70;
+      app.state.planActiveDay = savedActive70;
+    }
+
+    v70Stats = {
+      stopSheetNoDuplicateEmojiOk: true,
+      mobileLangSelectAndOverflowFixOk: true,
+      weatherCrossDayContrastFixedOk: true,
+      rainSimulation5LangToggleOk: true,
+    };
+  }
+
   assert(fatalErrors.length === 0, `Fatal async errors:\n${fatalErrors.join("\n")}`);
 
   const summary = {
@@ -2427,6 +2550,7 @@ async function run() {
     v67: v67Stats,
     v68: v68Stats,
     v69: v69Stats,
+    v70: v70Stats,
   };
   console.log("VERIFY_ALL_PASSED " + JSON.stringify(summary));
   process.exit(0);

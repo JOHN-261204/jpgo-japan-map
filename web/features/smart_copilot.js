@@ -1149,6 +1149,10 @@
 
     const preview = planCrossDayReschedule(plan);
     lastPreviewObj = preview;
+    const simActive = Boolean(window.JpgoWeather?.isMockForecastActive?.());
+    const simBannerHtml = simActive
+      ? `<div class="wx-sim-banner"><span>${esc(tr("wxReschedSimBanner", "🧪 目前為雨天模擬預覽（非即時預報），可安全測試室內備案與跨天對調"))}</span><button class="mini-btn" id="btnWxClearSim" type="button" onclick="window.JpgoWeather?.clearRainSimulation?.(); window.JpgoWeatherReschedule?.refreshModal?.()">${esc(tr("wxReschedClearSimBtn", "✕ 結束模擬"))}</button></div>`
+      : "";
 
     const forecastStrip = preview.dayWeather?.length
       ? `<div class="wx-day-strip">${preview.dayWeather.map((w, idx) => `
@@ -1165,10 +1169,16 @@
     } else if (preview.reason === "no_forecast") {
       mainHtml = `
         <div class="health-empty-ok">${esc(tr("wxReschedNoForecast", "目前尚未取得 Open-Meteo 天氣預報（僅支援未來 16 天內出發的日期）。"))}</div>
-        <button class="btn" type="button" onclick="window.JpgoWeatherReschedule.refreshForecastAndRender()">${esc(tr("wxReschedFetchBtn", "🔄 重新抓取預報"))}</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn" type="button" onclick="window.JpgoWeatherReschedule.refreshForecastAndRender()">${esc(tr("wxReschedFetchBtn", "🔄 重新抓取預報"))}</button>
+          <button class="btn" id="btnWxSimRain" type="button" onclick="window.JpgoWeather?.enableRainSimulation?.(); window.JpgoWeatherReschedule?.refreshModal?.()">${esc(tr("wxReschedSimRainBtn", "🌧️ 模擬 Day 1 有雨預演"))}</button>
+        </div>
       `;
     } else if (preview.reason === "no_rain") {
-      mainHtml = `<div class="health-empty-ok">${esc(tr("wxReschedNoRain", "☀️ 預報天數皆無明顯降雨，目前行程無需跨天調整！"))}</div>`;
+      mainHtml = `
+        <div class="health-empty-ok">${esc(tr("wxReschedNoRain", "☀️ 預報天數皆無明顯降雨，目前行程無需跨天調整！"))}</div>
+        <button class="btn" id="btnWxSimRain" type="button" style="align-self:flex-start;" onclick="window.JpgoWeather?.enableRainSimulation?.(); window.JpgoWeatherReschedule?.refreshModal?.()">${esc(tr("wxReschedSimRainBtn", "🌧️ 模擬 Day 1 有雨預演"))}</button>
+      `;
     } else if (preview.reason === "all_rainy") {
       const firstRainIdx = preview.dayWeather.findIndex(w => w?.isRainy);
       mainHtml = `
@@ -1226,6 +1236,7 @@
         <button class="mini-btn" type="button" aria-label="${esc(tr("modalCloseAria", "關閉視窗"))}" onclick="window.JPGO_APP.closeFeatureModal()">✕</button>
       </div>
       <div class="jpgo-modal-body" style="gap:9px;">
+        ${simBannerHtml}
         <div class="wallet-privacy-bar">${esc(tr("wxReschedHint", "🌤️ 此處僅顯示乾跑預覽，不會直接改動行程；確認後才套用並自動重排順路順序。"))}</div>
         ${forecastStrip}
         ${wxCanUndo() ? `<button class="btn" type="button" style="align-self:flex-start;" onclick="window.JpgoWeatherReschedule.undoReschedule()">${esc(tr("wxReschedUndoBtn", "↩️ 復原跨天重排"))}</button>` : ""}
@@ -1250,6 +1261,7 @@
     undoReschedule,
     canUndo: wxCanUndo,
     openModal: wxOpenModal,
+    refreshModal: wxRenderModal,
     refreshForecastAndRender,
   };
 })();

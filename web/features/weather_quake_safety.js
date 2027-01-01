@@ -22,6 +22,46 @@
     mockWeatherByDay = null;
   }
 
+  function isMockForecastActive() {
+    return Boolean(mockWeatherByDay);
+  }
+
+  function enableRainSimulation(plan, startDateIso) {
+    const app = getApp();
+    const targetPlan = plan || app.state?.plan;
+    if (!targetPlan || !Array.isArray(targetPlan.days) || !targetPlan.days.length) return false;
+    const startIso = startDateIso || app.state?.planStartDate || "";
+    const sim = {};
+    for (let i = 0; i < targetPlan.days.length; i++) {
+      sim[i] = i === 0
+        ? wmoToBadge(61, 85, 16, 11)
+        : wmoToBadge(i % 2 === 1 ? 0 : 2, i % 2 === 1 ? 10 : 15, i % 2 === 1 ? 22 : 20, 13);
+    }
+    setMockForecast(sim);
+    for (let i = 0; i < targetPlan.days.length; i++) {
+      const iso = app.addDaysToIsoDate?.(startIso, i)?.iso || "";
+      renderDayWeatherIntoDom(i, iso);
+    }
+    try { window.JpgoSmartCards?.renderInto?.("jpgoSmartCards", targetPlan); } catch {}
+    return true;
+  }
+
+  function clearRainSimulation(plan, startDateIso) {
+    const app = getApp();
+    const targetPlan = plan || app.state?.plan;
+    const startIso = startDateIso || app.state?.planStartDate || "";
+    clearMockForecast();
+    if (targetPlan && Array.isArray(targetPlan.days) && targetPlan.days.length) {
+      for (let i = 0; i < targetPlan.days.length; i++) {
+        const iso = app.addDaysToIsoDate?.(startIso, i)?.iso || "";
+        renderDayWeatherIntoDom(i, iso);
+      }
+      try { fetchPlanWeather(targetPlan, startIso).catch?.(() => {}); } catch {}
+      try { window.JpgoSmartCards?.renderInto?.("jpgoSmartCards", targetPlan); } catch {}
+    }
+    return true;
+  }
+
   function loadWeatherCache() {
     try {
       const obj = JSON.parse(localStorage.getItem(WEATHER_CACHE_KEY) || "{}");
@@ -235,7 +275,10 @@
         }
       } catch {}
     }
-    el.innerHTML = `<span class="day-weather-pill ${w.isRainy ? "is-rainy" : ""}">${esc(w.text)}</span>${swapBtn}${crossDayBtn}`;
+    const simTag = mockWeatherByDay
+      ? `<span class="wx-sim-tag">${esc(trW("wxSimTag", "模擬"))}</span>`
+      : "";
+    el.innerHTML = `<span class="day-weather-pill ${w.isRainy ? "is-rainy" : ""}">${esc(w.text)}</span>${simTag}${swapBtn}${crossDayBtn}`;
   }
 
   const rainSwapBackups = new Map();
@@ -315,6 +358,9 @@
     getDayWeather,
     setMockForecast,
     clearMockForecast,
+    isMockForecastActive,
+    enableRainSimulation,
+    clearRainSimulation,
     renderDayWeatherIntoDom,
     swapRainyDayToIndoor,
     undoRainSwap,

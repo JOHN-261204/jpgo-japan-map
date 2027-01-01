@@ -1186,6 +1186,10 @@
     wxCondShower: "소나기",
     wxCondSnowShower: "눈보라",
     wxCondThunder: "뇌우",
+    wxReschedSimRainBtn: "🌧️ Day 1 비 예보 시뮬레이션",
+    wxReschedClearSimBtn: "✕ 시뮬 종료",
+    wxReschedSimBanner: "🧪 비 예보 시뮬레이션 미리보기(실제 예보 아님) — 실내 교체·교차 재배치를 안전하게 테스트",
+    wxSimTag: "모의",
   };
 
   window.JPGO_I18N_EXTRA = {
