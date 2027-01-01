@@ -497,7 +497,9 @@ async function run() {
 
   const app = ctx.JPGO_APP;
   assert(app && Array.isArray(app.PLACES), "JPGO_APP not initialized");
-  assert(app.PLACES.length === 3714, `Expected 3714 places, got ${app.PLACES.length}`);
+  const masterForCount = JSON.parse(readUtf8("data/places_master.json"));
+  assert(Array.isArray(masterForCount) && masterForCount.length >= 3714, `Bad master length: ${masterForCount?.length}`);
+  assert(app.PLACES.length === masterForCount.length, `Expected ${masterForCount.length} places, got ${app.PLACES.length}`);
 
   // Phase 1 (v52+): verify sync-only boot works cleanly before lazy modules load
   let osmAccessStats = null;
@@ -781,14 +783,20 @@ async function run() {
     const win = ctx.JpgoWheel.spin();
     assert(typeof win === "string" && win.length > 0, "Wheel spin did not return winner");
 
-    // 10. Worker v51 SEO routes (283 pages) & OG tags
+    // 10. Worker v51+ SEO routes & OG tags (dynamic catalog count)
     const workerMod = await import(pathToFileURL(path.join(ROOT, "src/worker.js")).href);
     const worker = workerMod.default;
     const mockEnv = { ASSETS: { fetch: async () => new Response("ok", { status: 200 }) } };
+    const expectedSeoCount =
+      Object.keys(seoMod.SEO_PREFS).length +
+      Object.keys(seoMod.SEO_COMBOS).length +
+      Object.keys(seoMod.SEO_ANIME).length +
+      Object.keys(seoMod.SEO_PASSES).length;
+    assert(expectedSeoCount >= 283, `Unexpected SEO page count in catalog: ${expectedSeoCount}`);
 
     const healthRes = await worker.fetch(new Request("https://jpgo.test/api/health"), mockEnv, {});
     const healthJson = await healthRes.json();
-    assert(healthJson.version === verTag && healthJson.seoPageCount === 283, `Worker v51 health failed: ${JSON.stringify(healthJson)}`);
+    assert(healthJson.version === verTag && healthJson.seoPageCount === expectedSeoCount, `Worker v51+ health failed: ${JSON.stringify(healthJson)} (expected seoPageCount=${expectedSeoCount})`);
 
     const animeRes = await worker.fetch(new Request("https://jpgo.test/guide/anime/bocchi-the-rock"), mockEnv, {});
     const animeHtml = await animeRes.text();
@@ -831,7 +839,7 @@ async function run() {
     const masterPath = path.join(ROOT, "data/places_master.json");
     assert(fs.existsSync(masterPath), "Missing data/places_master.json");
     const master = JSON.parse(fs.readFileSync(masterPath, "utf8"));
-    assert(master.length === 3714, `Bad master length: ${master.length}`);
+    assert(master.length >= 3714 && app.PLACES.length === master.length, `Bad master length: ${master.length}`);
     const regions = ctx.JPGO_SHARD_META?.regions || [];
     assert(regions.length === 8, `Expected 8 regions, got ${regions.length}`);
     for (let i = 0; i < regions.length; i++) {
@@ -963,6 +971,43 @@ async function run() {
     };
   }
 
+  // ============================================================
+  // F. v59+ Mobile BGM Visibility, Recovery & Collapsed Clipping Guards
+  // ============================================================
+  let v59Stats = null;
+  if (verNum >= 59) {
+    assert(indexHtml.includes('id="btnMobBgmToggle"'), "Missing mobile handle BGM button (#btnMobBgmToggle)");
+    const collapsedDockMatch = /\.app-sheet\.state-collapsed\s+\.speed-yt-dock\s*\{([\s\S]*?)\}/.exec(indexHtml);
+    assert(collapsedDockMatch, "Missing .app-sheet.state-collapsed .speed-yt-dock clipping rule");
+    assert(!/display\s*:\s*none/i.test(collapsedDockMatch[1]), "Collapsed dock rule must not use display:none (preserves mobile audio)");
+    assert(indexHtml.includes('closest("#btnMobBgmToggle")'), "Missing #btnMobBgmToggle guard in setupMobileSheetGestures");
+
+    // Verify syncPlanPaceStyle updates both desktop and mobile BGM toggles
+    getOrCreateEl("planPaceSelect").value = "10";
+    app.state.bgmArmed = true;
+    app.state.bgmMuted = false;
+    app.syncPlanPaceStyle(true);
+    const deskBgm = getOrCreateEl("btnSpeedBgmToggle");
+    const mobBgm = getOrCreateEl("btnMobBgmToggle");
+    assert(deskBgm.style.display === "inline-flex" && mobBgm.style.display === "inline-flex", "Both BGM toggle buttons must show for pace 10");
+    assert(mobBgm.classList.contains("is-playing"), "Mobile BGM pill should have is-playing class when active");
+
+    // Verify userPlayNow keeps dock visible
+    ctx.SpeedBgmEngine.userPlayNow();
+    assert(getOrCreateEl("speedYtDock").classList.contains("show"), "speedYtDock must stay visible after userPlayNow()");
+
+    // Mute back cleanly
+    app.state.bgmMuted = true;
+    app.syncPlanPaceStyle(true);
+    assert(mobBgm.classList.contains("is-muted") && !mobBgm.classList.contains("is-playing"), "Mobile BGM pill should reflect muted state");
+
+    v59Stats = {
+      mobBgmPillOk: true,
+      collapsedClipRuleOk: true,
+      userPlayNowDockVisible: true,
+    };
+  }
+
   assert(fatalErrors.length === 0, `Fatal async errors:\n${fatalErrors.join("\n")}`);
 
   const summary = {
@@ -976,6 +1021,7 @@ async function run() {
     v51: v51Stats,
     v52: verNum >= 52 ? { lazyCount: lazyFiles.length, osmAccess: osmAccessStats } : null,
     v57: v57Stats,
+    v59: v59Stats,
   };
   console.log("VERIFY_ALL_PASSED " + JSON.stringify(summary));
   process.exit(0);

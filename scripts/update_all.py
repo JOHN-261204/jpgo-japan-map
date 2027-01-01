@@ -6,7 +6,7 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 SCRIPTS_DIR = BASE_DIR / "scripts"
-PLACES_JS = BASE_DIR / "web" / "places_data.js"
+MASTER_JSON = BASE_DIR / "data" / "places_master.json"
 PILGRIMAGE_JS = BASE_DIR / "web" / "pilgrimage_data.js"
 OSM_ENRICH_PATH = BASE_DIR / "data" / "osm_enrichment.json"
 SUMMARY_PATH = BASE_DIR / "data" / "summary.json"
@@ -18,10 +18,14 @@ def run_step(script_name: str) -> None:
     subprocess.run([sys.executable, str(script_path)], check=True)
 
 
+def run_node_step(script_name: str) -> None:
+    script_path = SCRIPTS_DIR / script_name
+    print(f"\n==> Running node {script_name} ...", flush=True)
+    subprocess.run(["node", str(script_path)], cwd=str(BASE_DIR), check=True)
+
+
 def find_uncached_osm_ids() -> list[int]:
-    raw_js = PLACES_JS.read_text(encoding="utf-8")
-    json_str = re.sub(r"^window\.JAPAN_PLACES\s*=\s*", "", raw_js).rstrip().rstrip(";")
-    places = json.loads(json_str)
+    places = json.loads(MASTER_JSON.read_text(encoding="utf-8"))
 
     cached = {}
     if OSM_ENRICH_PATH.exists():
@@ -34,7 +38,7 @@ def find_uncached_osm_ids() -> list[int]:
 
 
 def main() -> None:
-    # 1. Build places_data.js + japan_places.csv (Takeout + extra_lists/*.csv + custom_places.csv)
+    # 1. Build data/places_master.json + data/japan_places.csv (Takeout + regional lists + extra_lists + custom_places.csv)
     run_step("process_places.py")
 
     # 2. Incrementally enrich only newly added places with OpenStreetMap + Wikidata
@@ -48,8 +52,15 @@ def main() -> None:
     else:
         print("\nAll places are already cached in osm_enrichment.json (0 Overpass calls needed).", flush=True)
 
-    # 3. Rebuild open-source anime pilgrimage dataset (uses Wikimedia cache for existing spots)
-    run_step("build_pilgrimage_data.py")
+    # 3. Emit v57 spatial sharded web/places_data.js + web/data/shard_0..7.js (self-verifies 0 lossless diffs)
+    run_node_step("pack_places_shards.mjs")
+
+    # 4. Rebuild SSR SEO catalog from updated master dataset
+    run_node_step("build_seo_catalog.mjs")
+
+    # 5. Rebuild open-source anime pilgrimage dataset only when requested or missing
+    if "--with-pilgrimage" in sys.argv or not PILGRIMAGE_JS.exists():
+        run_step("build_pilgrimage_data.py")
 
     summary = json.loads(SUMMARY_PATH.read_text(encoding="utf-8"))
     pil_raw = PILGRIMAGE_JS.read_text(encoding="utf-8")

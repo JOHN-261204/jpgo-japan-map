@@ -461,7 +461,7 @@
           <input type="file" id="jpgoExifFileInp" accept="image/jpeg,image/*" multiple style="display:none;" />
           <div style="font-size:20px;">📸</div>
           <div style="font-size:13px;font-weight:800;">點擊或拖曳旅遊原圖到此處（最多 60 張）</div>
-          <div style="font-size:11px;color:var(--muted);">自動比對目前行程與全日本 3,714 個收錄景點</div>
+          <div style="font-size:11px;color:var(--muted);">自動比對目前行程與全日本 ${(app?.PLACES?.length || 3836).toLocaleString()} 個收錄景點</div>
         </label>
         ${exifState.busy ? `<div style="font-size:12px;text-align:center;">⏳ 正在本機解析 EXIF 資訊...</div>` : ""}
         ${exifState.matches.length ? `

@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>JPGO｜日本玩爆地圖 — 全日本 47 都道府縣景點美食資料庫</title>
-  <meta name="description" content="涵蓋全日本 47 都道府縣、3,714 筆精選景點、美食、溫泉、動漫聖地與秘境的互動旅遊地圖 App，支援亮暗雙色主題、離線瀏覽與一鍵行程分享。" />
+  <meta name="description" content="涵蓋全日本 47 都道府縣、3,836 筆精選景點、美食、溫泉、動漫聖地與秘境的互動旅遊地圖 App，支援亮暗雙色主題、離線瀏覽與一鍵行程分享。" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="JPGO｜日本玩爆地圖 — 全日本 47 都道府縣景點美食資料庫" />
-  <meta property="og:description" content="3,714 筆日本私房景點與美食互動地圖 App：依都道府縣、美食類別、雷達半徑快速找點，支援聖地巡禮與行程網址分享。" />
+  <meta property="og:description" content="3,836 筆日本私房景點與美食互動地圖 App：依都道府縣、美食類別、雷達半徑快速找點，支援聖地巡禮與行程網址分享。" />
   <meta property="og:image" content="https://jpgo-japan-map.jl-dev3702.workers.dev/og/default.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -2344,6 +2344,17 @@
         height: 48dvh;
       }
       .app-sheet.state-collapsed { height: 50px; }
+      .app-sheet.state-collapsed .speed-yt-dock {
+        height: 0 !important;
+        min-height: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border: 0 !important;
+        overflow: hidden !important;
+        opacity: 0 !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+      }
       .app-sheet.state-half { height: 47dvh; }
       .app-sheet.state-full { height: calc(100dvh - var(--tabbar-h) - var(--safe-bottom) - 56px - var(--safe-top)); }
 
@@ -2373,13 +2384,40 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
+        gap: 8px;
         font-size: 12.5px;
         font-weight: 700;
+      }
+      #sheetHandleTitle {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .handle-right {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+      }
+      .mob-bgm-pill {
+        padding: 3px 9px;
+        font-size: 11px;
+        font-weight: 700;
+        border-radius: 999px;
+        min-height: 26px;
+        line-height: 1.2;
+      }
+      .mob-bgm-pill.is-playing {
+        border-color: color-mix(in srgb, var(--accent) 62%, var(--border));
+        color: var(--accent);
+        background: color-mix(in srgb, var(--accent) 14%, var(--surface-solid));
       }
       .handle-hint {
         font-size: 11px;
         color: var(--muted);
         font-weight: 500;
+        white-space: nowrap;
       }
 
       .mobile-tabbar {
@@ -4162,7 +4200,10 @@
       <div class="handle-pill"></div>
       <div class="handle-row">
         <span id="sheetHandleTitle">🇯🇵 JPGO｜篩選中...</span>
-        <span class="handle-hint" id="sheetHandleHint">拖拉或點擊切換高度</span>
+        <span class="handle-right">
+          <button class="mini-btn mob-bgm-pill" id="btnMobBgmToggle" type="button" style="display:none;white-space:nowrap;">🔇 BGM 靜音</button>
+          <span class="handle-hint" id="sheetHandleHint">拖拉或點擊切換高度</span>
+        </span>
       </div>
     </div>
 
@@ -4462,7 +4503,7 @@
         </div>
 
         <div class="planner-card" id="planEmptyHint" style="font-size:12px; color:var(--muted); line-height:1.55;" data-i18n-html="planEmptyHintHtml">
-          可自動從 3,714 筆資料庫挑點分天＋排最順路線，支援「🎫 套票優先（JR／地鐵／巴士觀光券）」與「🚗 自駕推薦」雙模式，並畫出 OSRM 真實街道線及複製給 AI 補齊時刻／停車攻略！
+          可自動從 3,836 筆資料庫挑點分天＋排最順路線，支援「🎫 套票優先（JR／地鐵／巴士觀光券）」與「🚗 自駕推薦」雙模式，並畫出 OSRM 真實街道線及複製給 AI 補齊時刻／停車攻略！
         </div>
 
         <div id="planResultWrap" style="display:none; flex-direction:column; gap:9px;">
@@ -4693,22 +4734,22 @@
   <script src="./vendor/leaflet/leaflet.js"></script>
   <script src="./vendor/markercluster/leaflet.markercluster.js"></script>
   <script src="./vendor/leaflet-heat/leaflet-heat.js"></script>
-  <script src="./places_data.js?v=58"></script>
-  <script src="./pilgrimage_data.js?v=58"></script>
-  <script src="./features/subway_corridor.js?v=58"></script>
-  <script src="./features/vrptw_solver.js?v=58"></script>
-  <script src="./features/trip_doctor.js?v=58"></script>
-  <script src="./features/today_shop_tools.js?v=58"></script>
-  <script src="./features/osm_hours_pass_roi.js?v=58"></script>
-  <script src="./features/live_hud_and_extras.js?v=58"></script>
-  <script src="./features/season_astro_dice.js?v=58"></script>
-  <script src="./features/flight_hp_multiday.js?v=58"></script>
-  <script src="./features/import_templates.js?v=58"></script>
-  <script src="./features/weather_quake_safety.js?v=58"></script>
-  <script src="./features/group_diet_access.js?v=58"></script>
-  <script src="./features/embed_integrations.js?v=58"></script>
+  <script src="./places_data.js?v=59"></script>
+  <script src="./pilgrimage_data.js?v=59"></script>
+  <script src="./features/subway_corridor.js?v=59"></script>
+  <script src="./features/vrptw_solver.js?v=59"></script>
+  <script src="./features/trip_doctor.js?v=59"></script>
+  <script src="./features/today_shop_tools.js?v=59"></script>
+  <script src="./features/osm_hours_pass_roi.js?v=59"></script>
+  <script src="./features/live_hud_and_extras.js?v=59"></script>
+  <script src="./features/season_astro_dice.js?v=59"></script>
+  <script src="./features/flight_hp_multiday.js?v=59"></script>
+  <script src="./features/import_templates.js?v=59"></script>
+  <script src="./features/weather_quake_safety.js?v=59"></script>
+  <script src="./features/group_diet_access.js?v=59"></script>
+  <script src="./features/embed_integrations.js?v=59"></script>
   <script>
-    const APP_VERSION_NUM = 58;
+    const APP_VERSION_NUM = 59;
     const APP_VERSION_TAG = `v${APP_VERSION_NUM}`;
     const LAZY_FEATURE_FILES = [
       "jp_pref_svg.js",
@@ -4799,6 +4840,7 @@
     // 📝 版本更新日誌（精簡紀錄 v1 ~ 最新版，每次更新新增一行即可）
     // ============================================================
     const CHANGELOG_ITEMS = [
+      { v: "v59", zh: "📍 批次匯入 Google Takeout 最新景點（3,714 → **3,836** 筆，零流失）＋ 📱 手機版 BGM 四大問題全面修復：① 🗺️ 合併 `日本玩爆.exe`（+92 筆）與 9 份分區清單（+30 筆）共新增 **122 筆**日本景點（47/47 都道府縣 100% 定位、舊有 3,714 個穩定 ID 零移除、不影響已存行程與分享連結），增量補抓 OSM 營業資訊／官網／電話／照片／無障礙標籤並重建 288 頁 SSR SEO 目錄；② ⚙️ 升級 `update_all.py`／`process_places.py`／`enrich_osm.py` 支援 CSV 欄位防呆、區域清單合併與自動銜接 v57 空間分片無損打包（首屏核心僅 **277 KB** / Brotli **105 KB**，0 誤差）；③ 🎵 手機底部抽屜把手列新增常駐 `🔇/🔊 BGM` 快捷鈕（點按不誤觸拖拉收合，開站預設仍保留藍色介面）；④ 🛠️ 修復手機收合抽屜時 YouTube 播放器溢出蓋住底部頁籤的問題（改為無縫裁切保留背景音訊）、取消 7 秒逾時永久隱藏鎖死並支援點擊一鍵重試恢復、補齊自動播放遭攔截時的「▶ 點這裡播放」大按鈕保底顯示！", en: "📍 Google Takeout Batch Spot Import (3,714 → **3,836** places, 0 removed) & 📱 4 Mobile BGM Fixes: (1) 🗺️ Merged `日本玩爆.exe` (+92) and 9 regional lists (+30) for **+122 new Japan places** (47/47 prefectures 100% geocoded, all 3,714 existing stable IDs preserved so saved trips & share links never break), incrementally enriched with OpenStreetMap details & rebuilt 288 SSR SEO pages; (2) ⚙️ Upgraded `update_all.py` / `process_places.py` / `enrich_osm.py` with CSV column guards, regional list merging, and automatic v57 spatial sharding + SEO catalog generation (**277 KB** raw / **105 KB** brotli, 0 diffs); (3) 🎵 Added an always-visible `🔇/🔊 BGM` quick pill in the mobile sheet handle (isolated from drag/cycle gestures, preserving the default blue initial theme); (4) 🛠️ Fixed collapsed mobile bottom-sheet YouTube iframe bleed over nav tabs (seamless clipping keeps audio alive), removed permanent 7s timeout lockout with 1-tap retry recovery, and guaranteed the large Play CTA shows whenever mobile autoplay is blocked!", ja: "📍 Google Takeout 最新スポット一括取り込み（3,714 → **3,836** 件・欠落0）＆ 📱 モバイル版 BGM 4大不具合修正：① 🗺️ `日本玩爆.exe`（+92）と9つの地域リスト（+30）を統合し **122件追加**（47都道府県100%測位・既存3,714件のID完全維持で保存済旅程や共有URLはそのまま利用可能）、新規分のみ OSM 情報を差分取得し SSR SEO を 288 ページへ更新；② ⚙️ `update_all.py` を v57 シャーディング＆SEO生成パイプラインへ統合（初期コア **277 KB** / Brotli **105 KB**、誤差0）；③ 🎵 モバイル下部シートのハンドルに常駐 `🔇/🔊 BGM` ボタンを追加（ドラッグ誤爆防止・初期ブルーUI維持）；④ 🛠️ シート折畳み時の YouTube iframe はみ出しを解消（音声は維持）、7秒タイムアウトによる永久非表示を廃止して再試行復旧に対応、自動再生ブロック時の大きな再生ボタン表示を保証！", ko: "📍 Google Takeout 최신 명소 일괄 업데이트(3,714 → **3,836**곳, 유실 0) & 📱 모바일 BGM 4대 문제 완전 수정: ① 🗺️ `日本玩爆.exe`(+92) 및 9개 지역 리스트(+30) 통합으로 **+122곳 추가**(47개 도도부현 100% 좌표 매핑, 기존 3,714개 ID 유지), 신규 항목만 OSM 증분 수집 및 SSR SEO 288페이지 갱신; ② ⚙️ `update_all.py`에 v57 공간 샤딩 및 SEO 카탈로그 자동 생성 통합(초기 코어 **277 KB** / Brotli **105 KB**, 오차 0); ③ 🎵 모바일 하단 시트 핸들에 상시 `🔇/🔊 BGM` 퀵 버튼 추가(드래그 오작동 차단·기본 블루 테마 유지); ④ 🛠️ 시트 접기 시 YouTube iframe 하단 탭 겹침 수정(오디오 유지), 7초 타임아웃 영구 숨김 제거 및 원클릭 재시도 복구, 모바일 자동재생 차단 시 대형 재생 버튼 보장!", "zh-CN": "📍 批量导入 Google Takeout 最新景点（3,714 → **3,836** 笔，零流失）＋ 📱 手机版 BGM 四大问题全面修复：① 🗺️ 合并 `日本玩爆.exe`（+92 笔）与 9 份分区清单（+30 笔）共新增 **122 笔**日本景点（47/47 都道府县 100% 定位、旧有 3,714 个稳定 ID 零移除），增量补抓 OSM 信息并重建 288 页 SSR SEO 目录；② ⚙️ 升级 `update_all.py`／`process_places.py`／`enrich_osm.py` 支持 CSV 防呆与自动衔接 v57 空间分片打包（首屏核心 **277 KB** / Brotli **105 KB**，0 误差）；③ 🎵 手机抽屉把手列新增常驻 `🔇/🔊 BGM` 快捷钮（不误触拖动，保留默认蓝色界面）；④ 🛠️ 修复收合抽屉时 YouTube 播放器溢出遮挡底部页签（保留背景音频）、取消 7 秒超时永久隐藏锁定并支持一键重试恢复、补齐自动播放被拦截时的大播放按钮保底显示！" },
       { v: "v58", zh: "🗺️ 緊急修復海報／回放影片背景地圖 `API KEY REQUIRED` 浮水印問題：① 因 CARTO 圖磚近期改回傳 HTTP 200 灰色 `API KEY REQUIRED` 浮水印圖，導致「IG 限動戰報海報（9:16）」與「路線回放影片」未觸發備援而直接蓋上浮水印；② 全面替換為免金鑰、零成本且支援 CORS 匯出的 **Esri World Street Map**（彩色）、**Esri Dark Gray Canvas＋Reference 標籤圖層**（暗黑）、**日本國土地理院 GSI Pale**（預設日本圖）並加上交叉備援（GSI Std / Esri / OSM）；③ 同步移除 CARTO 預連線並加入自動化靜態回歸防呆，確保未來不再誤用需金鑰的圖磚。", en: "🗺️ Hotfix for Poster & Route Replay background map `API KEY REQUIRED` watermark: (1) CARTO tiles began returning HTTP 200 grey watermark PNGs, bypassing fallback on IG Story Poster (9:16) and Relive Route Replay video; (2) Migrated all shared tile styles to zero-key, CORS-safe **Esri World Street Map** (color), **Esri Dark Gray Canvas + Reference labels** (dark), and **GSI Pale** (Japan) with cross-provider fallback (GSI Std / Esri / OSM); (3) Removed CARTO preconnect and added a static regression guard against CARTO URLs.", ja: "🗺️ ポスター／ルート再生動画の背景地図 `API KEY REQUIRED` 透かし不具合を修正：① CARTO タイルが HTTP 200 のグレー透かし画像を返すようになりフォールバックが動作しなかった問題を特定；② 共有タイルエンジンを無料・APIキー不要・CORS対応の **Esri World Street Map**（カラー）、**Esri Dark Gray Canvas＋Reference ラベル**（ダーク）、**国土地理院 GSI Pale** に切替え、相互フォールバックを実装；③ CARTO の preconnect を削除し、再発防止の静的回帰チェックを追加。", ko: "🗺️ 포스터/경로 재생 영상 배경 지도 `API KEY REQUIRED` 워터마크 긴급 수정: ① CARTO 타일이 HTTP 200 회색 워터마크 이미지를 반환하여 폴백이 동작하지 않던 문제 해결; ② 공유 타일 엔진을 무료·무키·CORS 안전 **Esri World Street Map**(컬러), **Esri Dark Gray Canvas+Reference 라벨**(다크), **국토지리원 GSI Pale**로 교체 및 교차 폴백 적용; ③ CARTO preconnect 제거 및 정적 회귀 방지 검사 추가.", "zh-CN": "🗺️ 紧急修复海报／回放视频背景地图 `API KEY REQUIRED` 水印问题：① 因 CARTO 图砖近期改返回 HTTP 200 灰色水印图，导致「IG 限动战报海报（9:16）」与「路线回放视频」未触发备用而直接盖上水印；② 全面替换为免密钥、零成本且支持 CORS 导出的 **Esri World Street Map**（彩色）、**Esri Dark Gray Canvas＋Reference 标签图层**（暗黑）、**日本国土地理院 GSI Pale** 并加入交叉备用（GSI Std / Esri / OSM）；③ 同步移除 CARTO 预连接并加入静态回归防呆检查。" },
       { v: "v57", zh: "🚀 SpaceX 第一性原理架構大升級（全零成本上線 8 大硬核進化）：① 📦 `places_data.js` 空間分片＋無損打包（首屏從 `1.17 MB` 暴瘦至 **`268 KB`** / Brotli **`101 KB`**，`-77.1%` 原始體積，8 大區域明細按需懶載並自動回填圖片／電話／備註，3,714 點 0 欄位誤差）；② 🧠 全新 `vrptw_solver.js` 營業時間窗 × 順線聯合求解器＋日本黃金時段節奏曲線（排程當下自動跨日對調公休點、對齊午餐／神社避人潮／日落展望台／晚餐居酒屋，10 城平均健檢分大幅飆升、營業衝突劇降）；③ 🚇 地鐵引擎升級為真實加權轉乘圖 **Dijkstra**（含站間車程＋轉乘懲罰）並在地圖疊上各路線真實彩色 Polyline 走廊（自駕模式嚴格隔離）；④ ⏱️ 今日模式閉環即時重算（「`⏱️ 我晚了 30 分`」順延並標記恐打烊站點＋附近有開備胎／移到明天、「`⏭️ 跳過這站重算`」與「`↩️ 復原重算`」）；⑤ 🔗 免 KV 超短壓縮分享連結（`?p2=` 二進位＋`CompressionStream('deflate-raw')`，相容舊版 `?plan=`）；⑥ 📷 Live HUD 新增「菜單／食券機翻譯」分頁（內建 40 詞離線速查＋雲端免費 Workers AI 視覺辨識 `POST /api/translate-menu`）；⑦ 💴 預算儀表板新增「現金攜帶建議 & 只收現金風險」＋ 輪椅模式（`pace=2`）優先挑 OSM 無障礙景點並標記 `♿` 徽章；⑧ 📊 強化自動化回歸與 `P8`～`P10` 形式不變量驗證並輸出遙測基準！", en: "🚀 v57 First-Principles Zero-Cost Architecture Upgrade (8 Major Upgrades): (1) 📦 Spatial sharding & lossless packing for `places_data.js` (cold boot slashed from `1.17 MB` → **`268 KB`** raw / **`101 KB`** brotli, `-77.1%`, 8 lazy regional detail shards with 0 lossless diffs across all 3,714 places); (2) 🧠 New `vrptw_solver.js` joint opening-hours × corridor × Japan golden-hour rhythm solver (cross-day closed-day swap + lunch/shrine/sunset/izakaya curves, slashing opening-hours conflicts); (3) 🚇 Upgraded `subway_corridor.js` to weighted station-graph **Dijkstra** + colored Metro polyline overlay on the map (strictly disabled in self-drive mode); (4) ⏱️ Today-Mode live closed-loop re-optimizer (`I'm 30m late`, `Skip & re-optimize`, `Undo`, plus at-risk backup swap / defer to tomorrow); (5) 🔗 Zero-KV compact `?p2=` binary + `deflate-raw` short share URLs (backward compatible with `?plan=`); (6) 📷 Live HUD Menu / Ticket-Machine Translator tab (40-term offline glossary + free Workers AI vision endpoint `POST /api/translate-menu`); (7) 💴 Budget Cash-Only Risk & recommended JPY cash buffer + wheelchair-mode OSM `wc=yes` boost & `♿` badges; (8) 📊 Automated telemetry benchmarks & formal invariants `P8–P10`!", ja: "🚀 v57 ゼロコスト基盤アーキテクチャ刷新（8大強化）：① 📦 `places_data.js` 地域シャーディング＆可逆圧縮（初期読込 `1.17 MB` → **`268 KB`** / Brotli **`101 KB`**、`-77.1%`、全3,714件誤差0）；② 🧠 `vrptw_solver.js` 営業時間×ルート×日本時間リズム統合ソルバー（定休日自動入替＆昼食／神社／夕景／居酒屋最適化）；③ 🚇 地下鉄エンジンを重み付き **Dijkstra** 乗換グラフへ進化＋路線別カラーPolylineを重ね表示（車モードでは無効）；④ ⏱️ 今日モード即時再計算（`30分遅れ`・`スキップして再計算`・`元に戻す`・閉店リスク代替提案）；⑤ 🔗 KV不要の短縮共有URL（`?p2=` バイナリ＋`deflate-raw`、旧 `?plan=` 互換）；⑥ 📷 現地HUD「メニュー・券売機翻訳」タブ（オフライン40語辞書＋無料 Workers AI `POST /api/translate-menu`）；⑦ 💴 予算画面に「現金のみリスク＆推奨現金目安」＋車椅子モードのOSMバリアフリー優先＆`♿`表示；⑧ 📊 ベンチマーク自動計測＆形式不変量 `P8〜P10` 追加！", ko: "🚀 v57 무비용 아키텍처 대진화 (8대 핵심 업그레이드): ① 📦 `places_data.js` 지역 샤딩 및 무손실 압축(초기 로딩 `1.17 MB` → **`268 KB`** / Brotli **`101 KB`**, `-77.1%`, 3,714곳 오차 0); ② 🧠 `vrptw_solver.js` 영업시간×동선×일본 시간대 리듬 통합 솔버(휴무일 자동 교체·점심/신사/노을/이자카야 최적화); ③ 🚇 지하철 엔진 가중치 **Dijkstra** 환승 그래프 업그레이드 및 노선 색상 Polyline 지도 오버레이(자가용 모드 비활성); ④ ⏱️ 오늘 모드 실시간 재계산(`30분 지연`·`건너뛰고 재계산`·`실행 취소` 및 마감 위험 대체 추천); ⑤ 🔗 KV 없는 초단축 공유 URL(`?p2=` 바이너리+`deflate-raw`, 기존 `?plan=` 호환); ⑥ 📷 현지 HUD 메뉴·식권기 번역 탭(오프라인 40단어 사전+무료 Workers AI `POST /api/translate-menu`); ⑦ 💴 예산 화면 현금 전용 위험도·권장 엔화 현금 및 휠체어 모드 OSM `wc=yes` 우선 배정·`♿` 배지; ⑧ 📊 자동 텔레메트리 벤치마크 및 형식 불변식 `P8–P10` 추가!", "zh-CN": "🚀 SpaceX 第一性原理架构大升级（全零成本上线 8 大硬核进化）：① 📦 `places_data.js` 空间分片＋无损打包（首屏从 `1.17 MB` 暴瘦至 **`268 KB`** / Brotli **`101 KB`**，`-77.1%`，8 大区域按需懒载，3,714 点 0 误差）；② 🧠 全新 `vrptw_solver.js` 营业时间窗 × 顺线联合求解器＋日本黄金时段节奏曲线（跨日对调公休点，大幅降低营业冲突）；③ 🚇 地铁引擎升级为加权换乘图 **Dijkstra** 并在地图叠加彩色 Polyline 走廊（自驾模式严格隔离）；④ ⏱️ 今日模式闭环实时重算（「我晚了 30 分」「跳过这站重算」「复原重算」及打烊风险替代）；⑤ 🔗 免 KV 超短压缩分享链接（`?p2=` 二进制＋`deflate-raw`，兼容旧 `?plan=`）；⑥ 📷 Live HUD 新增「菜单／食券机翻译」分页（40 词离线速查＋免费 Workers AI `POST /api/translate-menu`）；⑦ 💴 预算仪表板新增「现金携带建议 & 只收现金风险」＋轮椅模式优先 OSM 无障碍景点并标记 `♿`；⑧ 📊 强化遥测基准与 `P8`～`P10` 形式不变量验证！" },
       { v: "v56", zh: "🛠️ 緊急修復「無論每日站數設多少，自動排程結果都不對」四大根因：① ✈️ 修復 `flight_hp_multiday.js` 的 `computeDayStopCap()` 原本寫死 `75 分鐘/站` 且不看強度（導致填了 `18:00/13:00` 航班時間時，`2～30` 站全部被壓成 `[2, 1]` 甚至單日 `0` 站），現改為依強度自動切換時段與每站分鐘預算（`pace=20/30` 會真實提高首尾日容量）；② 📊 修復 `applyFlightCapsToBuckets()` 原本把首尾日溢出的景點無上限全部倒進中間日（導致 3 天 `10` 站變成 `[2, 27, 1]`），地區自動挑點模式現嚴格保證中間日絕不超過 `planPace`（收藏模式仍保留全部景點）；③ 🧭 規劃面板新增醒目「✈️ 已套用航班時間」提示條與一鍵「`✕ 清除航班時間`」按鈕、收藏模式補充站數提示，`generateTripPlan()` 直接讀取畫面航班輸入框並加上單日時間重疊防空值保護；④ 💾 `restorePlanDraftIfAny()` 補回還原 `planPace`、`selectStarterPaceMode()` 切換模式時自動切回地區挑點！", en: "🛠️ v56 Critical Fix for Auto-Plan Stop-Count Mismatches (4 Root Causes): (1) ✈️ Made `computeDayStopCap()` pace-aware instead of hardcoding `75 min/stop` in `08:30–22:00` (previously setting `18:00/13:00` crushed every pace `2–30` down to `[2, 1]` or empty `[0]` on 1-day trips); (2) 📊 Fixed `applyFlightCapsToBuckets()` so overflow no longer floods middle days past `basePace` in area auto-plan mode (`3d × 10` previously turned into `[2, 27, 1]`), while preserving all stops in starred mode; (3) 🧭 Added a visible amber active-flight notice with 1-tap `✕ Clear flight times` button, a starred-mode pace hint, live input syncing inside `generateTripPlan()`, and overlap fallback to prevent 0-stop plans; (4) 💾 Restored `planPace` in `restorePlanDraftIfAny()` and reset `planSource = 'area'` in `selectStarterPaceMode()`!", ja: "🛠️ v56 自動プラン「毎日のスポット数が合わない」4大原因を緊急修正：① ✈️ `computeDayStopCap()` の `75分/件` 固定を廃止し、強度に応じた時間帯・滞在予算へ変更（`18:00/13:00` 設定時に `2〜30` 件すべて `[2, 1]` になっていた不具合を解消）；② 📊 `applyFlightCapsToBuckets()` で地域自動選択時に中日へ上限なしで溢れさせていた問題（例：3日10件→`[2,27,1]`）を修正；③ 🧭 「✈️ フライト時刻適用中」バナー＋「`✕ クリア`」ボタン・お気に入りモード時の注意書きを追加し、生成時の入力直接読取・重複時の0件防止フォールバックを実装；④ 💾 下書き復元時の `planPace` 復元＆モード選択時の `planSource='area'` リセットに対応！", ko: "🛠️ v56 자동 일정 「일일 방문 수가 계속 잘못 나오는」 4대 원인 긴급 수정: ① ✈️ `computeDayStopCap()`의 고정 `75분/곳` 계산을 강도별 시간창·예산으로 개선(`18:00/13:00` 입력 시 `2~30` 모두 `[2,1]`이 되던 버그 해결); ② 📊 지역 자동 추천 모드에서 중간 날이 `basePace`를 초과하지 않도록 `applyFlightCapsToBuckets()` 수정(3일 10곳→`[2,27,1]` 방지); ③ 🧭 항공편 시간 적용 배너＋원클릭 지우기 버튼·내 일정 모드 안내 추가 및 생성 시 입력값 직접 읽기·0곳 방지 폴백 적용; ④ 💾 초안 복원 시 `planPace` 복원 및 모드 선택 시 `planSource='area'` 초기화!", "zh-CN": "🛠️ 紧急修复「无论每日站数设多少，自动排程结果都不对」四大根因：① ✈️ 修复 `computeDayStopCap()` 写死 `75 分钟/站` 且不看强度的缺陷（填了航班时间后 `2～30` 站全被压成 `[2, 1]` 甚至 `0` 站），现按强度动态切换时段与预算；② 📊 修复 `applyFlightCapsToBuckets()` 将首尾日溢出无上限倒进中间日的问题（避免 3 天 10 站变成 `[2, 27, 1]`），地区自动挑点模式严格保证中间日不超 `planPace`；③ 🧭 新增「✈️ 已套用航班时间」醒目提示条与一键清除按钮、收藏模式说明，并在 `generateTripPlan()` 直接读取输入框及加入 0 站保护；④ 💾 草稿恢复补回 `planPace`、模式选择自动切回地区挑点！" },
@@ -5127,7 +5169,7 @@
         planMode_driving: "🚗 車行/大眾估算",
         planMode_foot: "🚶 步行街景路線",
         btnGeneratePlan: "✨ 一鍵生成分天順路行程",
-        planEmptyHintHtml: "可自動從 3,714 筆資料庫挑點分天＋排最順路線，並免費透過 OpenStreetMap (OSRM) 計算實際街道距離與畫線，還能一鍵複製給 Gemini／ChatGPT 補齊詳細電車時刻表！",
+        planEmptyHintHtml: "可自動從 3,836 筆資料庫挑點分天＋排最順路線，並免費透過 OpenStreetMap (OSRM) 計算實際街道距離與畫線，還能一鍵複製給 Gemini／ChatGPT 補齊詳細電車時刻表！",
         btnPlanOsrmOn: "🛣️ 街道線：開",
         btnPlanOsrmOff: "📐 直線預覽",
         btnCopyAiPrompt: "🤖 複製給 AI 補交通時刻",
@@ -6441,7 +6483,7 @@
         planMode_driving: "🚗 車・交通目安",
         planMode_foot: "🚶 徒歩ストリート",
         btnGeneratePlan: "✨ 日別最適ルートを自動生成",
-        planEmptyHintHtml: "3,714件のスポットからエリア・日数別に自動厳選＆最適順へ並び替え！OpenStreetMap (OSRM) で実際の道路ルートを描画し、そのまま AI に電車時刻表を作ってもらうプロンプトも1タップでコピーできます。",
+        planEmptyHintHtml: "3,836件のスポットからエリア・日数別に自動厳選＆最適順へ並び替え！OpenStreetMap (OSRM) で実際の道路ルートを描画し、そのまま AI に電車時刻表を作ってもらうプロンプトも1タップでコピーできます。",
         btnPlanOsrmOn: "🛣️ 実道路ルート：ON",
         btnPlanOsrmOff: "📐 直線プレビュー",
         btnCopyAiPrompt: "🤖 AI用プロンプトコピー",
@@ -6853,7 +6895,7 @@
         placeDetailAria: "スポット詳細",
         closeDetail: "閉じる",
         siteBrandTitle: "🇯🇵 JPGO｜日本グルメ＆観光マップ",
-        sitePageTitle: "JPGO｜日本グルメ＆観光マップ — 47都道府県 3,714スポット収録",
+        sitePageTitle: "JPGO｜日本グルメ＆観光マップ — 47都道府県 3,836スポット収録",
         siteStatsTitle: "📊 JPGO｜日本マップ — 制覇ダッシュボード",
         siteExportPrefix: "JPGO_日本マップ",
         githubInviteNote: "💡 GitHub で改善提案や不具合報告をお待ちしています！",
@@ -7632,6 +7674,7 @@
       let moved = false;
 
       handle.addEventListener("touchstart", e => {
+        if (e.target && typeof e.target.closest === "function" && e.target.closest("#btnMobBgmToggle")) return;
         if (!isMobileView() || e.touches.length !== 1) return;
         startY = e.touches[0].clientY;
         startH = sheet.getBoundingClientRect().height;
@@ -7667,7 +7710,8 @@
         else setMobileSheetState("full");
       });
 
-      handle.addEventListener("click", () => {
+      handle.addEventListener("click", e => {
+        if (e.target && typeof e.target.closest === "function" && e.target.closest("#btnMobBgmToggle")) return;
         if (!isMobileView()) return;
         const order = ["collapsed", "half", "full"];
         const next = order[(order.indexOf(state.mobileSheetState) + 1) % order.length];
@@ -11432,10 +11476,13 @@
           clearInterval(ytLoopTimer);
           ytLoopTimer = null;
         }
-        setDockVisible(false);
-        setBigPlayVisible(false);
         if (running && state.bgmArmed && !state.bgmMuted && getTrackForPace(activePace)) {
+          setDockVisible(true);
+          setBigPlayVisible(true);
           startSynth(activePace, lastGesture);
+        } else {
+          setDockVisible(false);
+          setBigPlayVisible(false);
         }
       }
 
@@ -11500,6 +11547,15 @@
                   if (running && state.bgmArmed && !state.bgmMuted && getTrackForPace(activePace)) {
                     ev.target.playVideo();
                     startYtLoopWatcher();
+                    setTimeout(() => {
+                      if (!running || !state.bgmArmed || state.bgmMuted || !ytPlayer || ytFailed) return;
+                      try {
+                        const st = typeof ytPlayer.getPlayerState === "function" ? ytPlayer.getPlayerState() : -1;
+                        if (st !== 1) setBigPlayVisible(true);
+                      } catch {
+                        setBigPlayVisible(true);
+                      }
+                    }, 1200);
                   } else {
                     ev.target.pauseVideo();
                   }
@@ -11573,6 +11629,7 @@
         }
 
         if (window.YT && typeof window.YT.Player === "function") {
+          setBigPlayVisible(true);
           initYtPlayer();
           return true;
         }
@@ -11589,7 +11646,7 @@
           };
           ytLoadTimeout = setTimeout(() => {
             if (!ytReady) failYtToSynth();
-          }, 7000);
+          }, 15000);
           try {
             const tag = document.createElement("script");
             tag.src = "https://www.youtube.com/iframe_api";
@@ -11689,6 +11746,17 @@
         running = true;
         updateDockTitle(track);
         setDockVisible(true);
+        if (ytFailed) {
+          ytFailed = false;
+          ytReady = false;
+          ytPlayer = null;
+          ytLoadedVideoId = "";
+          ytScriptLoading = false;
+          if (typeof document !== "undefined" && typeof document.querySelector === "function") {
+            const wrap = document.querySelector(".speed-yt-frame-wrap");
+            if (wrap) wrap.innerHTML = `<div id="speedYtPlayerHost"></div>`;
+          }
+        }
         if (ytPlayer && ytReady && !ytFailed) {
           currentMode = "youtube";
           try {
@@ -11748,6 +11816,7 @@
         document.documentElement.setAttribute("data-speed-mode", mode);
       }
       const bgmBtn = document.getElementById("btnSpeedBgmToggle");
+      const mobBgmBtn = document.getElementById("btnMobBgmToggle");
       const track = SpeedBgmEngine.getTrackForPace(val);
       if (track) {
         const titleEl = document.getElementById("speedYtTitle");
@@ -11759,6 +11828,12 @@
           bgmBtn.classList.toggle("is-muted", !shouldPlay);
           bgmBtn.textContent = shouldPlay ? t("bgmOnLabel") : t("bgmMutedLabel");
         }
+        if (mobBgmBtn) {
+          mobBgmBtn.style.display = "inline-flex";
+          mobBgmBtn.classList.toggle("is-muted", !shouldPlay);
+          mobBgmBtn.classList.toggle("is-playing", shouldPlay);
+          mobBgmBtn.textContent = shouldPlay ? t("bgmOnLabel") : t("bgmMutedLabel");
+        }
         if (shouldPlay) {
           SpeedBgmEngine.start(val, fromUserGesture);
         } else {
@@ -11766,6 +11841,7 @@
         }
       } else {
         if (bgmBtn) bgmBtn.style.display = "none";
+        if (mobBgmBtn) mobBgmBtn.style.display = "none";
         SpeedBgmEngine.stop();
       }
     }
@@ -14575,16 +14651,25 @@
       }
       syncPlanPaceStyle(true);
     };
+    function toggleSpeedBgm() {
+      if (!state.bgmArmed) {
+        state.bgmArmed = true;
+        state.bgmMuted = false;
+      } else {
+        state.bgmMuted = !state.bgmMuted;
+      }
+      syncPlanPaceStyle(true);
+    }
     const btnSpeedBgmToggle = document.getElementById("btnSpeedBgmToggle");
     if (btnSpeedBgmToggle) {
-      btnSpeedBgmToggle.onclick = () => {
-        if (!state.bgmArmed) {
-          state.bgmArmed = true;
-          state.bgmMuted = false;
-        } else {
-          state.bgmMuted = !state.bgmMuted;
-        }
-        syncPlanPaceStyle(true);
+      btnSpeedBgmToggle.onclick = toggleSpeedBgm;
+    }
+    const btnMobBgmToggle = document.getElementById("btnMobBgmToggle");
+    if (btnMobBgmToggle) {
+      btnMobBgmToggle.addEventListener("touchstart", e => { e.stopPropagation(); }, { passive: true });
+      btnMobBgmToggle.onclick = e => {
+        if (e && typeof e.stopPropagation === "function") e.stopPropagation();
+        toggleSpeedBgm();
       };
     }
     const btnYtDockCompact = document.getElementById("btnYtDockCompact");

@@ -9,6 +9,7 @@ import urllib.request
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+MASTER_JSON = BASE_DIR / "data" / "places_master.json"
 PLACES_JS = BASE_DIR / "web" / "places_data.js"
 OUT_JSON = BASE_DIR / "data" / "osm_enrichment.json"
 
@@ -379,7 +380,9 @@ def refresh_access_tags(places: list[dict], enriched: dict):
             rec = enriched.setdefault(str(p["id"]), {})
             changed = False
             wc = (chosen_tags.get("wheelchair") or "").strip().lower()
-            if wc in ("yes", "limited", "no", "designated"):
+            if wc == "designated":
+                wc = "yes"
+            if wc in ("yes", "limited", "no"):
                 if rec.get("wc") != wc:
                     rec["wc"] = wc
                     changed = True
@@ -395,8 +398,8 @@ def refresh_access_tags(places: list[dict], enriched: dict):
                     changed = True
             hl = (chosen_tags.get("diet:halal") or "").strip().lower()
             if hl in ("yes", "only"):
-                if rec.get("hl") != hl:
-                    rec["hl"] = hl
+                if rec.get("hl") != "yes":
+                    rec["hl"] = "yes"
                     changed = True
             ch = (chosen_tags.get("changing_table") or chosen_tags.get("diaper") or "").strip().lower()
             if ch in ("yes", "limited"):
@@ -428,9 +431,12 @@ def refresh_access_tags(places: list[dict], enriched: dict):
 
 
 def main():
-    raw_js = PLACES_JS.read_text(encoding="utf-8")
-    json_str = re.sub(r"^window\.JAPAN_PLACES\s*=\s*", "", raw_js).rstrip().rstrip(";")
-    places = json.loads(json_str)
+    if MASTER_JSON.exists():
+        places = json.loads(MASTER_JSON.read_text(encoding="utf-8"))
+    else:
+        raw_js = PLACES_JS.read_text(encoding="utf-8")
+        json_str = re.sub(r"^window\.JAPAN_PLACES\s*=\s*", "", raw_js).rstrip().rstrip(";")
+        places = json.loads(json_str)
 
     enriched = {}
     if OUT_JSON.exists():
@@ -522,7 +528,9 @@ def main():
                 if cu:
                     rec_out["cu"] = cu
                 wc = (chosen_tags.get("wheelchair") or "").strip().lower()
-                if wc in ("yes", "limited", "no", "designated"):
+                if wc == "designated":
+                    wc = "yes"
+                if wc in ("yes", "limited", "no"):
                     rec_out["wc"] = wc
                 dvg = (chosen_tags.get("diet:vegan") or "").strip().lower()
                 dvt = (chosen_tags.get("diet:vegetarian") or "").strip().lower()
@@ -532,7 +540,7 @@ def main():
                     rec_out["vg"] = dvt
                 hl = (chosen_tags.get("diet:halal") or "").strip().lower()
                 if hl in ("yes", "only"):
-                    rec_out["hl"] = hl
+                    rec_out["hl"] = "yes"
                 ch = (chosen_tags.get("changing_table") or chosen_tags.get("diaper") or "").strip().lower()
                 if ch in ("yes", "limited"):
                     rec_out["ch"] = "yes"

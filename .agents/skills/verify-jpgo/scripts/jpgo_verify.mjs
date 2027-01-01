@@ -2,7 +2,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { spawn, execFileSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, "../../../..");
@@ -249,9 +249,20 @@ async function cmdLaunch(args) {
   console.log(JSON.stringify(result, null, 2));
 }
 
+async function readExpectedSeoCount() {
+  const seoMod = await import(pathToFileURL(path.join(REPO_ROOT, "src/seo_catalog.js")).href);
+  return (
+    Object.keys(seoMod.SEO_PREFS).length +
+    Object.keys(seoMod.SEO_COMBOS).length +
+    Object.keys(seoMod.SEO_ANIME).length +
+    Object.keys(seoMod.SEO_PASSES).length
+  );
+}
+
 async function cmdDoctor(args) {
   const target = resolveTarget(args);
   const repoVersions = readRepoVersions();
+  const expectedSeoCount = await readExpectedSeoCount();
   const checks = [];
   const addCheck = (name, pass, detail) => checks.push({ name, pass: Boolean(pass), detail });
 
@@ -277,8 +288,8 @@ async function cmdDoctor(args) {
     );
     addCheck(
       "api_health_seo_count",
-      body?.seoPageCount === 283,
-      { actual: body?.seoPageCount, expected: 283 }
+      expectedSeoCount >= 283 && body?.seoPageCount === expectedSeoCount,
+      { actual: body?.seoPageCount, expected: expectedSeoCount }
     );
   } catch (err) {
     addCheck("api_health_ok", false, { error: err?.message || String(err) });
@@ -343,6 +354,7 @@ async function cmdDoctor(args) {
 async function cmdHttpCheck(args) {
   const target = resolveTarget(args);
   const repoVersions = readRepoVersions();
+  const expectedSeoCount = await readExpectedSeoCount();
   const checks = [];
   let kvBound = false;
 
@@ -363,8 +375,8 @@ async function cmdHttpCheck(args) {
     try { json = JSON.parse(text); } catch {}
     kvBound = Boolean(json?.kvBound);
     return {
-      pass: res.status === 200 && json?.ok === true && json?.seoPageCount === 283,
-      detail: { ok: json?.ok, version: json?.version, seoPageCount: json?.seoPageCount, kvBound },
+      pass: res.status === 200 && json?.ok === true && expectedSeoCount >= 283 && json?.seoPageCount === expectedSeoCount,
+      detail: { ok: json?.ok, version: json?.version, seoPageCount: json?.seoPageCount, expectedSeoCount, kvBound },
     };
   });
 

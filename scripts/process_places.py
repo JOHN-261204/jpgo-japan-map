@@ -8,12 +8,29 @@ from collections import Counter
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-INPUT_CSV = Path(os.environ.get("JAPAN_MAP_INPUT", r"D:\下載\261204 MAP\Takeout\已儲存\日本玩爆.exe"))
+_DEFAULT_NEW_TAKEOUT = Path(r"D:\ATGV\Takeout\已儲存\日本玩爆.exe")
+_DEFAULT_OLD_TAKEOUT = Path(r"D:\下載\261204 MAP\Takeout\已儲存\日本玩爆.exe")
+INPUT_CSV = Path(
+    os.environ.get("JAPAN_MAP_INPUT")
+    or (_DEFAULT_NEW_TAKEOUT if _DEFAULT_NEW_TAKEOUT.exists() else _DEFAULT_OLD_TAKEOUT)
+)
+REGIONAL_LIST_NAMES = [
+    "關東.zip",
+    "近畿.zip",
+    "NAGOYA.zip",
+    "九州.zip",
+    "SENDAI.zip",
+    "SETONAIKAI.zip",
+    "HOKKAIDO.zip",
+    "沖繩.zip",
+    "世界遺產-熊野古道.zip",
+]
 CUSTOM_CSV = BASE_DIR / "data" / "custom_places.csv"
 EXTRA_LISTS_DIR = BASE_DIR / "data" / "extra_lists"
 GEOJSON_PATH = BASE_DIR / "data" / "japan_prefectures.geojson"
 OSM_ENRICH_PATH = BASE_DIR / "data" / "osm_enrichment.json"
 OUT_CSV = BASE_DIR / "data" / "japan_places.csv"
+OUT_MASTER = BASE_DIR / "data" / "places_master.json"
 OUT_JS = BASE_DIR / "web" / "places_data.js"
 OUT_SUMMARY = BASE_DIR / "data" / "summary.json"
 EXCLUDED_REGIONS = {"台灣（誤存）", "海外"}
@@ -327,56 +344,75 @@ def haversine_m(lat1: float, lng1: float, lat2: float, lng2: float) -> float:
     return 2 * r * math.asin(math.sqrt(a))
 
 
+def _row_has_text(r: dict) -> bool:
+    return any(isinstance(v, str) and v.strip() for k, v in r.items() if k is not None)
+
+
+def _is_pkzip(path: Path) -> bool:
+    try:
+        with open(path, "rb") as f:
+            return f.read(2) == b"PK"
+    except OSError:
+        return False
+
+
+def _read_takeout_rows(path: Path, source: str, use_alt_cols: bool = False) -> list[dict]:
+    out = []
+    if not path.exists() or _is_pkzip(path):
+        return out
+    with open(path, encoding="utf-8-sig") as f:
+        for r in csv.DictReader(f):
+            if not _row_has_text(r):
+                continue
+            if use_alt_cols:
+                title = (r.get("標題") or r.get("地點名稱") or "").strip() if source == "extra" else (r.get("地點名稱") or r.get("標題") or "").strip()
+                url = (r.get("網址") or r.get("Google Maps 連結") or "").strip() if source == "extra" else (r.get("Google Maps 連結") or r.get("網址") or "").strip()
+                lat_raw = (r.get("緯度") or "").strip()
+                lng_raw = (r.get("經度") or "").strip()
+                custom_cat = (r.get("自訂分類") or "").strip()
+            else:
+                title = (r.get("標題") or "").strip()
+                url = (r.get("網址") or "").strip()
+                lat_raw = ""
+                lng_raw = ""
+                custom_cat = ""
+            if not title and not url and not (lat_raw and lng_raw):
+                continue
+            out.append({
+                "source": source,
+                "title": title,
+                "note": (r.get("筆記") or "").strip(),
+                "url": url,
+                "lat_raw": lat_raw,
+                "lng_raw": lng_raw,
+                "custom_cat": custom_cat,
+            })
+    return out
+
+
 def load_source_entries() -> list[dict]:
     entries = []
     # 1. Primary Takeout CSV
-    if INPUT_CSV.exists():
-        with open(INPUT_CSV, encoding="utf-8-sig") as f:
-            for r in csv.DictReader(f):
-                if not any(v.strip() for v in r.values()):
-                    continue
-                entries.append({
-                    "source": "takeout",
-                    "title": r.get("標題", "").strip(),
-                    "note": r.get("筆記", "").strip(),
-                    "url": r.get("網址", "").strip(),
-                    "lat_raw": "",
-                    "lng_raw": "",
-                    "custom_cat": "",
-                })
+    entries.extend(_read_takeout_rows(INPUT_CSV, "takeout", use_alt_cols=False))
 
-    # 2. Optional extra Takeout CSVs in data/extra_lists/*.csv
+    # 1b. Regional Takeout lists beside INPUT_CSV (pseudo-.zip CSV exports)
+    if os.environ.get("JAPAN_MAP_INCLUDE_REGIONAL", "1") != "0" and INPUT_CSV.parent.exists():
+        for name in REGIONAL_LIST_NAMES:
+            reg_path = INPUT_CSV.parent / name
+            if reg_path.exists() and reg_path.resolve() != INPUT_CSV.resolve():
+                entries.extend(_read_takeout_rows(reg_path, "extra", use_alt_cols=False))
+
+    # 2. Optional extra Takeout CSVs/pseudo-zips in data/extra_lists/
     if EXTRA_LISTS_DIR.exists():
-        for csv_path in sorted(EXTRA_LISTS_DIR.glob("*.csv")):
-            with open(csv_path, encoding="utf-8-sig") as f:
-                for r in csv.DictReader(f):
-                    if not any(v.strip() for v in r.values()):
-                        continue
-                    entries.append({
-                        "source": "extra",
-                        "title": (r.get("標題") or r.get("地點名稱") or "").strip(),
-                        "note": (r.get("筆記") or "").strip(),
-                        "url": (r.get("網址") or r.get("Google Maps 連結") or "").strip(),
-                        "lat_raw": (r.get("緯度") or "").strip(),
-                        "lng_raw": (r.get("經度") or "").strip(),
-                        "custom_cat": (r.get("自訂分類") or "").strip(),
-                    })
+        extra_paths = sorted(
+            [p for p in EXTRA_LISTS_DIR.iterdir() if p.is_file() and p.suffix.lower() in (".csv", ".zip")],
+            key=lambda p: p.name,
+        )
+        for csv_path in extra_paths:
+            entries.extend(_read_takeout_rows(csv_path, "extra", use_alt_cols=True))
 
     # 3. Optional manual / community places in data/custom_places.csv
-    if CUSTOM_CSV.exists():
-        with open(CUSTOM_CSV, encoding="utf-8-sig") as f:
-            for r in csv.DictReader(f):
-                if not any(v.strip() for v in r.values()):
-                    continue
-                entries.append({
-                    "source": "custom",
-                    "title": (r.get("地點名稱") or r.get("標題") or "").strip(),
-                    "note": (r.get("筆記") or "").strip(),
-                    "url": (r.get("Google Maps 連結") or r.get("網址") or "").strip(),
-                    "lat_raw": (r.get("緯度") or "").strip(),
-                    "lng_raw": (r.get("經度") or "").strip(),
-                    "custom_cat": (r.get("自訂分類") or "").strip(),
-                })
+    entries.extend(_read_takeout_rows(CUSTOM_CSV, "custom", use_alt_cols=True))
     return entries
 
 
@@ -445,6 +481,15 @@ def main():
         elif item["source"] == "extra":
             extra_added += 1
 
+        raw_wc = str(osm_rec.get("wc", "")).strip().lower()
+        norm_wc = "yes" if raw_wc == "designated" else (raw_wc if raw_wc in ("yes", "limited", "no") else "")
+        raw_vg = str(osm_rec.get("vg", "")).strip().lower()
+        norm_vg = raw_vg if raw_vg in ("yes", "vegan", "only") else ""
+        raw_hl = str(osm_rec.get("hl", "")).strip().lower()
+        norm_hl = "yes" if raw_hl in ("yes", "only") else ""
+        raw_ch = str(osm_rec.get("ch", "")).strip().lower()
+        norm_ch = "yes" if raw_ch == "yes" else ""
+
         records.append(
             {
                 "id": stable_id,
@@ -465,10 +510,10 @@ def main():
                 "ph": osm_rec.get("ph", ""),
                 "ws": osm_rec.get("ws", ""),
                 "im": osm_rec.get("im", ""),
-                "wc": osm_rec.get("wc", ""),
-                "vg": osm_rec.get("vg", ""),
-                "hl": osm_rec.get("hl", ""),
-                "ch": osm_rec.get("ch", ""),
+                "wc": norm_wc,
+                "vg": norm_vg,
+                "hl": norm_hl,
+                "ch": norm_ch,
             }
         )
 
@@ -562,11 +607,18 @@ def main():
                 item[k] = rec[k]
         web_records.append(item)
 
-    OUT_JS.parent.mkdir(parents=True, exist_ok=True)
-    with open(OUT_JS, "w", encoding="utf-8") as f:
-        f.write("window.JAPAN_PLACES = ")
+    OUT_MASTER.parent.mkdir(parents=True, exist_ok=True)
+    with open(OUT_MASTER, "w", encoding="utf-8") as f:
         json.dump(web_records, f, ensure_ascii=False, separators=(",", ":"))
-        f.write(";\n")
+
+    if "--legacy-js" in os.sys.argv:
+        OUT_JS.parent.mkdir(parents=True, exist_ok=True)
+        with open(OUT_JS, "w", encoding="utf-8") as f:
+            f.write("window.JAPAN_PLACES = ")
+            json.dump(web_records, f, ensure_ascii=False, separators=(",", ":"))
+            f.write(";\n")
+    else:
+        print("Wrote data/places_master.json (run `node scripts/pack_places_shards.mjs` to emit sharded web/places_data.js).", flush=True)
 
     summary = {
         "raw_total": len(raw_entries),

@@ -91,7 +91,7 @@
           <div class="planner-field">
             <label>嵌入內容</label>
             <select id="embTarget">
-              <option value="full" ${embedGenState.target === "full" ? "selected" : ""}>🗾 全日本 3,714 地圖</option>
+              <option value="full" ${embedGenState.target === "full" ? "selected" : ""}>🗾 全日本 ${(app?.PLACES?.length || 3836).toLocaleString()} 地圖</option>
               <option value="filter" ${embedGenState.target === "filter" ? "selected" : ""}>🔎 目前縣市／分類篩選</option>
               <option value="plan" ${embedGenState.target === "plan" ? "selected" : ""}>✨ 目前規劃行程</option>
             </select>
