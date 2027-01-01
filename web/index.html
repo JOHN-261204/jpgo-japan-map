@@ -125,7 +125,7 @@
       box-shadow: 0 12px 34px rgba(59, 68, 27, 0.26);
     }
     [data-speed-mode="olive"] .planner-cta-btn,
-    [data-speed-mode="olive"] .planner-cta-tab,
+    [data-speed-mode="olive"] .planner-cta-tab.active,
     [data-speed-mode="olive"] #desktopTabBar .seg-btn[data-tab="trip"],
     [data-speed-mode="olive"] .mob-tab[data-tab="trip"],
     [data-speed-mode="olive"] #btnGeneratePlan.planner-generate-mega {
@@ -133,6 +133,18 @@
       color: #f7fae8 !important;
       border-color: #7c8c48 !important;
       box-shadow: 0 4px 16px rgba(59, 68, 27, 0.42);
+    }
+    [data-speed-mode="olive"] .planner-cta-tab:not(.active) {
+      background: rgba(75, 83, 32, 0.14) !important;
+      color: #3b441b !important;
+      border: 1.5px solid rgba(75, 83, 32, 0.48) !important;
+      box-shadow: none !important;
+      animation: none !important;
+    }
+    [data-theme="dark"][data-speed-mode="olive"] .planner-cta-tab:not(.active) {
+      color: #d9e6a8 !important;
+      background: rgba(143, 166, 75, 0.18) !important;
+      border-color: rgba(143, 166, 75, 0.5) !important;
     }
 
     :root[data-speed-mode="on"] {
@@ -173,12 +185,24 @@
       box-shadow: 0 12px 34px rgba(220, 38, 38, 0.22);
     }
     [data-speed-mode="on"] .planner-cta-btn,
-    [data-speed-mode="on"] .planner-cta-tab,
+    [data-speed-mode="on"] .planner-cta-tab.active,
     [data-speed-mode="on"] #desktopTabBar .seg-btn[data-tab="trip"] {
       background: linear-gradient(135deg, #dc2626, #ea580c, #f59e0b) !important;
       color: #ffffff !important;
       border-color: #f97316 !important;
       box-shadow: 0 4px 16px rgba(220, 38, 38, 0.36);
+    }
+    [data-speed-mode="on"] .planner-cta-tab:not(.active) {
+      background: rgba(234, 88, 12, 0.12) !important;
+      color: #c2410c !important;
+      border: 1.5px solid rgba(234, 88, 12, 0.48) !important;
+      box-shadow: none !important;
+      animation: none !important;
+    }
+    [data-theme="dark"][data-speed-mode="on"] .planner-cta-tab:not(.active) {
+      color: #fed7aa !important;
+      background: rgba(251, 146, 60, 0.16) !important;
+      border-color: rgba(251, 146, 60, 0.48) !important;
     }
 
     :root[data-speed-mode="crimson"] {
@@ -219,12 +243,24 @@
       box-shadow: 0 14px 40px rgba(255, 0, 43, 0.34);
     }
     [data-speed-mode="crimson"] .planner-cta-btn,
-    [data-speed-mode="crimson"] .planner-cta-tab,
+    [data-speed-mode="crimson"] .planner-cta-tab.active,
     [data-speed-mode="crimson"] #desktopTabBar .seg-btn[data-tab="trip"] {
       background: linear-gradient(135deg, #990018, #e60026, #ff1e42) !important;
       color: #ffffff !important;
       border-color: #ff4d6d !important;
       box-shadow: 0 6px 20px rgba(255, 0, 43, 0.48);
+    }
+    [data-speed-mode="crimson"] .planner-cta-tab:not(.active) {
+      background: rgba(230, 0, 38, 0.12) !important;
+      color: #b91c1c !important;
+      border: 1.5px solid rgba(255, 30, 66, 0.48) !important;
+      box-shadow: none !important;
+      animation: none !important;
+    }
+    [data-theme="dark"][data-speed-mode="crimson"] .planner-cta-tab:not(.active) {
+      color: #fecdd3 !important;
+      background: rgba(255, 36, 73, 0.18) !important;
+      border-color: rgba(255, 77, 109, 0.52) !important;
     }
 
     * {
@@ -1031,35 +1067,47 @@
       align-items: center;
       justify-content: center;
       gap: 4px;
-      background: linear-gradient(135deg, #2563eb 0%, #7c3aed 56%, #ec4899 100%);
-      color: #ffffff;
-      border-color: transparent;
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.11) 0%, rgba(124, 58, 237, 0.13) 100%);
+      color: #4338ca;
+      border: 1.5px solid rgba(99, 102, 241, 0.48);
       font-weight: 800;
-      box-shadow: 0 3px 12px rgba(124, 58, 237, 0.36);
-      animation: plannerCtaGlow 2.6s ease-in-out infinite;
+      box-shadow: none;
+      animation: none;
+    }
+    [data-theme="dark"] .planner-cta-tab:not(.active) {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.16) 0%, rgba(129, 140, 248, 0.2) 100%);
+      color: #c7d2fe;
+      border-color: rgba(129, 140, 248, 0.5);
     }
     .planner-cta-tab::after {
       content: "";
       position: absolute;
       inset: 0;
-      background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.24) 50%, transparent 80%);
+      background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.2) 50%, transparent 80%);
       transform: translateX(-120%);
-      animation: plannerCtaSheen 3.4s ease-in-out infinite;
+      animation: none;
       pointer-events: none;
     }
     .planner-cta-tab:hover {
       transform: translateY(-1px);
-      border-color: transparent;
-      color: #ffffff;
-      background: linear-gradient(135deg, #2563eb 0%, #7c3aed 56%, #ec4899 100%);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 6px 18px rgba(var(--cta-glow-rgb, 124, 58, 237), 0.48);
+      border-color: rgba(79, 70, 229, 0.72);
+      color: #3730a3;
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.17) 0%, rgba(124, 58, 237, 0.2) 100%);
+    }
+    [data-theme="dark"] .planner-cta-tab:not(.active):hover {
+      color: #e0e7ff;
     }
     .planner-cta-tab.active {
       animation: none;
-      background: linear-gradient(135deg, #0284c7, #6366f1);
+      background: linear-gradient(135deg, #2563eb 0%, #6366f1 100%);
       color: #ffffff;
       border-color: transparent;
-      box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 32%, transparent), 0 3px 10px rgba(37, 99, 235, 0.32);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent), 0 3px 12px rgba(37, 99, 235, 0.34);
+    }
+    .planner-cta-tab.active:hover {
+      color: #ffffff;
+      background: linear-gradient(135deg, #2563eb 0%, #6366f1 100%);
+      border-color: transparent;
     }
     .planner-cta-tab.active::after { display: none; }
     .planner-hot-pill {
@@ -1067,11 +1115,15 @@
       font-weight: 800;
       padding: 1px 5px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.24);
+      background: linear-gradient(135deg, #4f46e5, #9333ea);
       color: #ffffff;
       letter-spacing: 0.02em;
       line-height: 1.25;
       flex-shrink: 0;
+    }
+    .planner-cta-tab.active .planner-hot-pill {
+      background: rgba(255, 255, 255, 0.26);
+      color: #ffffff;
     }
     .planner-cta-btn {
       position: relative;
@@ -5671,6 +5723,234 @@
       justify-content: center;
     }
     .smart-card-close:hover { background: var(--chip-bg); color: var(--text); }
+
+    /* v68 Mobile BGM compact flow & scroll safety */
+    .app-sheet .tab-pane.active { min-height: 0; }
+    @media (max-width: 820px) {
+      .speed-yt-dock {
+        padding: 6px 10px;
+        gap: 5px;
+        max-height: 32dvh;
+        overflow: hidden;
+      }
+      .speed-yt-dock.is-compact {
+        padding: 5px 10px;
+        gap: 4px;
+      }
+      .speed-yt-dock.is-compact .speed-yt-meta {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+      }
+      .speed-yt-dock.is-compact .speed-yt-frame-wrap {
+        width: 64px;
+        height: 36px;
+        border-radius: 6px;
+      }
+      .speed-yt-big-play {
+        min-height: 36px;
+        padding: 6px 12px;
+        font-size: 12.5px;
+        border-radius: 9px;
+      }
+    }
+
+    /* v68 Smart Copilot: Last-Train Guardian, Gap Filler & Weather Cross-Day Reschedule */
+    .last-train-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: 10px;
+      border: 1px solid rgba(245, 158, 11, 0.42);
+      background: rgba(254, 243, 199, 0.72);
+      color: #92400e;
+      font-size: 11.5px;
+      margin: 4px 0;
+    }
+    .last-train-banner.is-danger {
+      border-color: rgba(225, 29, 72, 0.45);
+      background: rgba(255, 228, 230, 0.8);
+      color: #9f1239;
+    }
+    [data-theme="dark"] .last-train-banner {
+      background: rgba(146, 64, 14, 0.24);
+      color: #fde68a;
+    }
+    [data-theme="dark"] .last-train-banner.is-danger {
+      background: rgba(159, 18, 57, 0.28);
+      color: #fecdd3;
+    }
+    .last-train-banner-main {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      flex: 1;
+    }
+    .last-train-banner-main span { font-size: 10.5px; opacity: 0.9; }
+    .last-train-banner-acts { display: flex; gap: 4px; flex-shrink: 0; align-items: center; }
+
+    .today-last-train-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 9px;
+      border-radius: 9px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--border));
+      background: var(--surface-solid);
+      color: var(--text);
+      margin-top: 6px;
+    }
+    .today-last-train-strip.is-warn {
+      border-color: rgba(245, 158, 11, 0.5);
+      background: rgba(254, 243, 199, 0.65);
+      color: #92400e;
+    }
+    .today-last-train-strip.is-danger {
+      border-color: rgba(225, 29, 72, 0.5);
+      background: rgba(255, 228, 230, 0.72);
+      color: #9f1239;
+    }
+    [data-theme="dark"] .today-last-train-strip.is-warn { background: rgba(146, 64, 14, 0.25); color: #fde68a; }
+    [data-theme="dark"] .today-last-train-strip.is-danger { background: rgba(159, 18, 57, 0.28); color: #fecdd3; }
+    .today-last-train-link { color: var(--accent); white-space: nowrap; }
+
+    .lt-list, .gap-slot-wrap, .wx-swap-list { display: flex; flex-direction: column; gap: 8px; }
+    .lt-day-card {
+      padding: 10px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-solid);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .lt-day-card.is-warn { border-color: rgba(245, 158, 11, 0.55); }
+    .lt-day-card.is-danger { border-color: rgba(225, 29, 72, 0.6); }
+    .lt-day-card.is-focused { box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 32%, transparent); }
+    .lt-day-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 12.5px; }
+    .lt-status-badge { font-size: 11px; font-weight: 800; }
+    .lt-metrics-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      font-size: 11px;
+    }
+    .lt-metrics-row > div {
+      display: flex;
+      flex-direction: column;
+      padding: 5px 6px;
+      border-radius: 8px;
+      background: var(--surface-2);
+    }
+    .lt-lbl { font-size: 10px; color: var(--muted); }
+    .lt-detail-line { font-size: 11.5px; color: var(--text); }
+    .lt-station-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--chip-bg);
+      align-self: flex-start;
+    }
+    .lt-dot { width: 8px; height: 8px; border-radius: 999px; flex-shrink: 0; }
+    .lt-station-sub { font-size: 11px; color: var(--muted); }
+    .lt-actions-row { display: flex; flex-wrap: wrap; gap: 5px; }
+
+    .gap-filler-day-pill {
+      width: 100%;
+      margin-top: 6px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      border: 1px dashed color-mix(in srgb, var(--accent) 48%, var(--border));
+      background: color-mix(in srgb, var(--accent-soft) 55%, var(--surface-solid));
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .gap-filler-day-pill:hover { background: var(--accent-soft); }
+    .gap-filler-cta { color: var(--accent); white-space: nowrap; font-weight: 800; }
+    .gap-slot-card {
+      padding: 9px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-solid);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .gap-slot-head { font-size: 12px; font-weight: 800; }
+    .gap-slot-list { display: flex; flex-direction: column; gap: 6px; }
+
+    .weather-cross-day-btn {
+      margin-left: 4px;
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #fff !important;
+      border-color: transparent !important;
+    }
+    .wx-day-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .wx-day-chip {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 52px;
+      padding: 5px 8px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-solid);
+      font-size: 11px;
+    }
+    .wx-day-chip.is-rainy { border-color: rgba(14, 165, 233, 0.55); background: rgba(224, 242, 254, 0.72); color: #0369a1; }
+    .wx-day-chip.is-dry { border-color: rgba(245, 158, 11, 0.5); background: rgba(254, 243, 199, 0.65); color: #92400e; }
+    [data-theme="dark"] .wx-day-chip.is-rainy { background: rgba(3, 105, 161, 0.28); color: #bae6fd; }
+    [data-theme="dark"] .wx-day-chip.is-dry { background: rgba(146, 64, 14, 0.28); color: #fde68a; }
+    .wx-summary-bar {
+      padding: 7px 10px;
+      border-radius: 9px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .wx-swap-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 6px;
+      padding: 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-solid);
+      font-size: 11.5px;
+    }
+    .wx-swap-side { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .wx-swap-side strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .wx-swap-side small { font-size: 10px; color: var(--muted); }
+    .wx-swap-side.is-rain span { color: #0284c7; font-weight: 800; font-size: 11px; }
+    .wx-swap-side.is-dry span { color: #d97706; font-weight: 800; font-size: 11px; }
+    .wx-swap-arrow { font-size: 16px; font-weight: 900; color: var(--accent); }
+    .wx-swap-head { grid-column: 1 / -1; font-weight: 800; }
+    .wx-swap-meta { grid-column: 1 / -1; font-size: 11px; color: var(--muted); }
   </style>
 </head>
 <body>
@@ -5755,8 +6035,8 @@
     </div>
     <div class="float-banner quake" id="jpgoQuakeBanner" style="display:none;"></div>
     <div class="float-banner update-ready" id="jpgoUpdateBanner" style="display:none;">
-      <span id="jpgoUpdateBannerText" data-i18n="updateReadyBanner">✨ 已更新至最新版本 (v56)，重新載入立即套用</span>
-      <button class="btn" type="button" onclick="location.reload()" data-i18n="btnReloadNow" style="background:#fff;color:#0369a1;font-weight:800;">🔄 立即更新</button>
+      <span id="jpgoUpdateBannerText" data-i18n="updateReadyBanner">✨ 已更新至最新版本 (v68)，重新載入立即套用</span>
+      <button class="btn" id="btnApplySwUpdate" type="button" onclick="window.jpgoApplySwUpdate()" data-i18n="btnReloadNow" style="background:#fff;color:#0369a1;font-weight:800;">🔄 立即更新</button>
     </div>
   </div>
 
@@ -6125,7 +6405,7 @@
                 <button class="mini-btn" id="btnQuickLiveHud" type="button" data-i18n="btnOpenLiveHud">🚨 現場模式</button>
               </div>
               <button class="toolbox-drawer-toggle" id="btnToolboxToggle" type="button" aria-expanded="false" aria-controls="planToolboxDrawer">
-                <span data-i18n="toolboxToggleLabel">🧰 更多旅行百寶箱（24 工具）</span>
+                <span data-i18n="toolboxToggleLabel">🧰 更多旅行百寶箱（27 工具）</span>
                 <span id="toolboxArrow" aria-hidden="true">▾</span>
               </button>
               <div class="plan-toolbox-drawer" id="planToolboxDrawer">
@@ -6143,6 +6423,8 @@
                     <button class="toolbox-tile" id="btnOpenSnapshots" type="button" data-i18n="btnOpenSnapshots" data-tool-q="快照 比較 比较 版本 備份 ab compare snapshot version スナップショット 比較 스냅샷 비교">🗂️ 快照比較</button>
                     <button class="toolbox-tile" id="btnOpenPrintOffline" type="button" data-i18n="btnOpenPrintOffline" data-tool-q="列印 打印 離線 离线 html a4 紙本 小冊 pdf print offline booklet 印刷 オフライン 인쇄 오프라인">📄 列印/離線檔</button>
                     <button class="toolbox-tile" id="btnOpenGroupMode" type="button" data-i18n="btnOpenGroupMode" data-tool-q="多人 分頭 分头 旅伴 群組 意見 group split mode meetup グループ 別行動 그룹 다인">👥 多人分頭</button>
+                    <button class="toolbox-tile" id="btnOpenGapFiller" type="button" data-i18n="btnOpenGapFiller" data-tool-q="空檔 空档 補點 补点 填補 空白 咖啡 提早 結束 gap filler idle free time cafe insert 隙間 時間つぶし 빈시간 틈새 카페">⏳ 空檔填補</button>
+                    <button class="toolbox-tile" id="btnOpenWeatherReschedule" type="button" data-i18n="btnOpenWeatherReschedule" data-tool-q="天氣 天气 下雨 雨天 晴天 重排 對調 对调 避雨 weather rain swap cross day reschedule open-meteo 雨 晴れ 入替 날씨 비 재배치">☀️ 天氣重排</button>
                   </div>
                 </div>
                 <div class="toolbox-stage" data-toolbox-stage="live">
@@ -6157,6 +6439,7 @@
                     <button class="toolbox-tile" id="btnOpenDriveKit" type="button" data-i18n="btnOpenDriveKit" data-tool-q="自駕 自驾 租車 租车 車機 车机 電話 电话 mapcode 雪胎 停車場 停车场 駐車場 drive car navi phone parking snow tire ドライブ 車ナビ 駐車場 렌터카 내비 주차장">🚗 自駕車機組</button>
                     <button class="toolbox-tile" id="btnOpenDiningReserve" type="button" data-i18n="btnOpenDiningReserve" data-tool-q="訂位 订位 餐廳 餐厅 日文 範本 范本 tabelog tablecheck hotpepper reservation template dining 予約 食べログ ホットペッパー 예약 타베로그">🍽️ 日文訂位</button>
                     <button class="toolbox-tile" id="btnOpenAirportExpress" type="button" data-i18n="btnOpenAirportExpress" data-tool-q="機場 机场 特急 skyliner nex haruka rapit 成田 關西 关西 轉乘 转乘 airport express train nrt kix スカイライナー はるか ラピート 공항 특급">🚄 機場特急</button>
+                    <button class="toolbox-tile" id="btnOpenLastTrain" type="button" data-i18n="btnOpenLastTrain" data-tool-q="末班 末班車 末班车 終電 電車 地鐵 趕車 回飯店 last train shuden midnight transit 終電 電車 막차 지하철">🌙 末班守護</button>
                   </div>
                 </div>
                 <div class="toolbox-stage" data-toolbox-stage="post">
@@ -6348,27 +6631,28 @@
   <script src="./vendor/leaflet/leaflet.js"></script>
   <script src="./vendor/markercluster/leaflet.markercluster.js"></script>
   <script src="./vendor/leaflet-heat/leaflet-heat.js"></script>
-  <script src="./places_data.js?v=67"></script>
-  <script src="./pilgrimage_data.js?v=67"></script>
-  <script src="./features/subway_corridor.js?v=67"></script>
-  <script src="./features/vrptw_solver.js?v=67"></script>
-  <script src="./features/trip_doctor.js?v=67"></script>
-  <script src="./features/today_shop_tools.js?v=67"></script>
-  <script src="./features/wallet_drive_tools.js?v=67"></script>
-  <script src="./features/ai_booking_editor.js?v=67"></script>
-  <script src="./features/stop_notes_transit.js?v=67"></script>
-  <script src="./features/kv_collab_verify.js?v=67"></script>
-  <script src="./features/adaptive_ux.js?v=67"></script>
-  <script src="./features/osm_hours_pass_roi.js?v=67"></script>
-  <script src="./features/live_hud_and_extras.js?v=67"></script>
-  <script src="./features/season_astro_dice.js?v=67"></script>
-  <script src="./features/flight_hp_multiday.js?v=67"></script>
-  <script src="./features/import_templates.js?v=67"></script>
-  <script src="./features/weather_quake_safety.js?v=67"></script>
-  <script src="./features/group_diet_access.js?v=67"></script>
-  <script src="./features/embed_integrations.js?v=67"></script>
+  <script src="./places_data.js?v=68"></script>
+  <script src="./pilgrimage_data.js?v=68"></script>
+  <script src="./features/subway_corridor.js?v=68"></script>
+  <script src="./features/vrptw_solver.js?v=68"></script>
+  <script src="./features/trip_doctor.js?v=68"></script>
+  <script src="./features/today_shop_tools.js?v=68"></script>
+  <script src="./features/wallet_drive_tools.js?v=68"></script>
+  <script src="./features/ai_booking_editor.js?v=68"></script>
+  <script src="./features/stop_notes_transit.js?v=68"></script>
+  <script src="./features/kv_collab_verify.js?v=68"></script>
+  <script src="./features/adaptive_ux.js?v=68"></script>
+  <script src="./features/smart_copilot.js?v=68"></script>
+  <script src="./features/osm_hours_pass_roi.js?v=68"></script>
+  <script src="./features/live_hud_and_extras.js?v=68"></script>
+  <script src="./features/season_astro_dice.js?v=68"></script>
+  <script src="./features/flight_hp_multiday.js?v=68"></script>
+  <script src="./features/import_templates.js?v=68"></script>
+  <script src="./features/weather_quake_safety.js?v=68"></script>
+  <script src="./features/group_diet_access.js?v=68"></script>
+  <script src="./features/embed_integrations.js?v=68"></script>
   <script>
-    const APP_VERSION_NUM = 67;
+    const APP_VERSION_NUM = 68;
     const APP_VERSION_TAG = `v${APP_VERSION_NUM}`;
     const LAZY_FEATURE_FILES = [
       "jp_pref_svg.js",
@@ -6460,6 +6744,7 @@
     // 📝 版本更新日誌（精簡紀錄 v1 ~ 最新版，每次更新新增一行即可）
     // ============================================================
     const CHANGELOG_ITEMS = [
+      { v: "v68", zh: "🌙 零成本競品殺手級三神器＋`v67` 手機實測 3 項細節打磨正式上線（旅行百寶箱擴充至 **27** 工具、萬用指令列擴充至 **44** 項）：① 🌙 **末班車守護（大眾運輸／套票模式專屬，嚴格隔離自駕）**：依所在位置、最近地鐵站與回住宿距離估算典型參考末班車區間與建議離站時刻，提供 Yahoo!乗換案内／Google Maps 末班查驗連結、即時倒數提醒，以及「⏪ 提早 30 分／✂️ 移出末站」一鍵緩解與精準復原（絕不捏造精準時刻表分鐘數）；② ⏳ **空檔填補器**：自動偵測每日站間空檔與提早結束時段，篩選附近未排入且通過營業時間防雷檢查的咖啡／美食／景點（可依分類篩選），一鍵精準插入並支援復原；③ ☀️ **依 Open-Meteo 天氣預報跨天自動重排**：偵測雨天戶外站與晴天室內站，採同區且不撞公休的**純乾跑 Diff 預覽**對調（含前後統計、一鍵套用與完整復原）；④ ✨ **順修 3 項 `v67` 手機實測細節**：手機 BGM 展開預設採精簡條狀並強化捲動安全不壓抽屜內容；明確區分 `#subTabPlanner` 選中（實心）vs 未選中（淡底外框）視覺層次；強化 Service Worker `SKIP_WAITING` 更新重整防重入與 `pageshow` 抽屜／地圖尺寸保底修復！", en: "🌙 v68 Zero-Cost Travel Copilot Trio & 3 `v67` Mobile Polish Fixes (Toolbox expanded to **27** tools, Command Bar **44** items): (1) 🌙 **Last-Train Guardian (Pass/Transit mode only, strictly isolated from self-drive)**: estimates realistic reference last-train windows from nearest subway station & distance back to stay, links directly to Yahoo! Transit / Google Maps live checks, shows evening countdowns in Today Mode & Live HUD, and offers 1-tap `Shift -30m` / `Move Last Stop` with exact Undo (zero fabricated timetables); (2) ⏳ **Free-Time Gap Filler**: detects between-stop idle gaps and early finishes, recommends nearby unvisited & open cafes/food/sights with category filters, 1-tap insertion & Undo; (3) ☀️ **Open-Meteo Weather Cross-Day Auto Re-Scheduler**: pairs rainy-day outdoor stops with dry-day indoor stops in the same area (checking closed days) via a **dry-run Diff preview**, 1-tap Apply & exact Undo; (4) ✨ **3 `v67` Mobile QA Fixes**: auto-compact mobile BGM dock so sheet content stays clear; distinct inactive outline vs. active solid styling for `#subTabPlanner`; hardened Service Worker `SKIP_WAITING` update reload guard & `pageshow` sheet/map sizing safety!", ja: "🌙 v68 ゼロコスト旅の 3 大新機能＋`v67` モバイル実測 3 点改善（ツール箱 **27** 機能・コマンドバー **44** 項目）：① 🌙 **終電ガーディアン（鉄道パス限定・車モード完全分離）**：最寄り駅と宿までの距離から参考終電ウィンドウと推奨出発時刻を算出し、Yahoo!乗換案内／Google マップ確認リンク、当日カウントダウン、ワンタップ緩和（-30分／最終スポット移動）＋元に戻すに対応（架空の時刻表は生成なし）；② ⏳ **空き時間ギャップ補完**：スポット間の空き時間と早終わりを自動検出し、周辺未訪問＆営業中のカフェ／グルメ／観光スポットを分類別にワンタップ挿入＆復元；③ ☀️ **Open-Meteo 天気クロスデイ自動入替**：雨天の屋外スポットと晴天の屋内スポットを同エリア・定休日回避で**ドライラン Diff プレビュー**確認後に入替＆復元；④ ✨ **`v67` モバイル改善 3 点**：BGM ドックのモバイル自動コンパクト化；`#subTabPlanner` の選択中（塗り）／未選択（アウトライン）を明確化；Service Worker `SKIP_WAITING` 更新リロード保護と `pageshow` シート復元ガードを強化！", ko: "🌙 v68 무비용 여행 코파일럿 3종 + `v67` 모바일 실측 3건 개선(도구함 **27개**·명령바 **44개**): ① 🌙 **막차 가디언(대중교통/패스 전용, 자가용 엄격 분리)**: 최근접 지하철역과 숙소 거리로 참고 막차 구간과 출발 권장 시각을 계산하고 Yahoo! 환승안내·Google 지도 확인 링크, 실시간 카운트다운, 원클릭 완화(-30분/마지막 장소 이동) 및 실행 취소를 제공(가짜 시간표 미생성); ② ⏳ **빈 시간 틈새 채우기**: 일정 사이 공백과 조기 종료를 자동 감지해 근처 미방문·영업 중 카페/맛집/명소를 분류별로 원클릭 삽입 및 복원; ③ ☀️ **Open-Meteo 날씨 교차 일자 자동 재배치**: 우천 야외 장소와 맑은 날 실내 장소를 같은 권역·휴무일 회피 조건으로 **드라이런 Diff 미리보기** 후 적용 및 복원; ④ ✨ **`v67` 모바일 3건 개선**: 모바일 BGM 도크 자동 컴팩트화; `#subTabPlanner` 선택(솔리드)/비선택(아웃라인) 명확 구분; Service Worker `SKIP_WAITING` 새로고침 보호 및 `pageshow` 시트 복원 안전장치 강화!", "zh-CN": "🌙 零成本竞品杀手级三神器＋`v67` 手机实测 3 项细节打磨正式上线（旅行百宝箱扩充至 **27** 工具、万能指令列扩充至 **44** 项）：① 🌙 **末班车守护（公共交通／套票模式专属，严格隔离自驾）**：依所在位置、最近地铁站与回住宿距离估算典型参考末班车区间与建议离站时刻，提供 Yahoo!乗換案内／Google Maps 末班查验链接、实时倒数提醒，以及「⏪ 提早 30 分／✂️ 移出末站」一键缓解与精准复原（绝不编造精准时刻表分钟数）；② ⏳ **空档填补器**：自动检测每日站间空档与提早结束时段，筛选附近未排入且通过营业时间防雷检查的咖啡／美食／景点（可依分类筛选），一键精准插入并支持复原；③ ☀️ **依 Open-Meteo 天气预报跨天自动重排**：检测雨天户外站与晴天室内站，采同区且不撞公休的**纯干跑 Diff 预览**对调（含前后统计、一键套用与完整复原）；④ ✨ **顺修 3 项 `v67` 手机实测细节**：手机 BGM 展开预设采精简条状并强化滚动安全不压抽屉内容；明确区分 `#subTabPlanner` 选中（实心）vs 未选中（淡底外框）视觉层次；强化 Service Worker `SKIP_WAITING` 更新重整防重入与 `pageshow` 抽屉／地图尺寸保底修复！" },
       { v: "v67", zh: "🧭 介面直覺化三大升級正式上線（維持開站預設藍色介面與零外部依賴）：① 🏠 **依旅程狀態自動切換首頁**：自動偵測行程與出發日（JST），**無行程**顯示引導啟動頁；**行前**切換整備看板（倒數 `D-N`、健檢分／票券／筆記 3 指標與 2×2 整備捷徑）；**旅途中**自動變身今日模式主畫面（下一站導航、現場救火 HUD、打卡與順延 30 分鐘）；**行後**切換回顧分享頁（IG 戰報海報、路線回放、照片對行程、年度回顧與行程廣場）；② ⚡ **頂部萬用指令列「我想要…」(`Ctrl/Cmd+K`)**：零依賴五語模糊搜尋直達全部 **24 項百寶箱工具＋15+ 項核心動作**（共 41 項），支援鍵盤上下鍵／Enter／Esc 操作，手機版底部抽屜把手列亦常駐 `⚡` 一鍵開啟；③ 🎛️ **自動規劃表單瘦身「基本 3 欄＋進階折疊」＋情境智慧卡片（上限 3 張）**：最上方僅留「地區／天數／行程強度」與超大生成鈕，套票／機場／航班／住宿／AI 許願收進折疊區並動態顯示「已自訂 N 項」徽章；行程結果上方依當下狀態自動排序顯示最多 **3 張**高優先級情境提醒卡（雨天備案、健檢衝突、膝蓋紅燈、冬季雪胎、尖峰通勤、連假預警等），嚴格區隔自駕與大眾運輸模式！", en: "🧭 v67 UI Intuitiveness Upgrade (preserving default light blue cold-boot theme & zero external dependencies): (1) 🏠 **Journey-Phase Adaptive Home**: automatically switches `#tripList` home by JST trip dates — **No Plan** (guided launch), **Pre-Trip** (readiness dashboard with `D-N` countdown, Health/Tickets/Notes chips & 2×2 shortcuts), **On-Trip** (Today Mode main screen with Next Stop nav, Live HUD, check-in & +30m delay), **Post-Trip** (IG Poster, Route Replay, Photo EXIF, Wrapped & Plaza sharing); (2) ⚡ **Universal Top Command Bar \"I want to…\" (`Ctrl/Cmd+K`)**: zero-dep 5-language fuzzy search jumping straight to all **24 Toolbox tools + core actions** (41 commands) with arrow/Enter/Esc keyboard control and an always-reachable mobile `⚡` handle button; (3) 🎛️ **Progressive-Disclosure 3-Field Planner + Contextual Smart Cards (Max 3)**: surfaces only Area, Days & Intensity above the mega generate CTA while tucking Pass, Airports, Flights, Stays & AI Wish inside a collapsible Advanced drawer with a live override badge; shows up to **3** priority-ranked contextual smart cards (rain swap, health conflicts, low knee HP, winter snow tires, weekday rush hour, holiday surges) with strict drive vs. transit isolation!", ja: "🧭 v67 UI 直感化アップグレード（初期ブルーテーマ・ゼロ依存を維持）：① 🏠 **旅程フェーズ別の自動ホーム切替**（JST基準）：**未作成**＝ガイド起動、**出発前**＝準備ボード（`D-N` カウントダウン・健診スコア／チケット／メモ指標）、**旅行中**＝今日モード主画面（次の目的地ナビ・現地HUD・チェックイン・30分遅延）、**帰国後**＝振り返り・共有画面；② ⚡ **トップ万能コマンドバー「やりたいこと…」（`Ctrl/Cmd+K`）**：5言語ファジー検索で全 **24 ツール＋主要操作**（計41件）へ即ジャンプ（モバイルハンドルにも `⚡` 常駐）；③ 🎛️ **基本 3 項目＋詳細条件折りたたみ＋状況スマートカード（最大 3 枚）**：地域・日数・強度の3項目と生成ボタンを上部に集約し、パス・空港・便・宿・AI願い事は折りたたみ内へ整理（カスタム件数バッジ付き）。雨天代替・健診警告・体力・雪タイヤ・通勤ラッシュ・連休などを優先順で最大3枚表示（車モード／鉄道モード厳密分離）！", ko: "🧭 v67 UI 직관화 업그레이드(기본 블루 테마 및 무의존성 유지): ① 🏠 **여정 단계별 자동 홈 전환**(JST 기준): **일정 없음**=가이드 시작, **출발 전**=준비 대시보드(`D-N` 카운트다운·점검/티켓/메모 지표), **여행 중**=오늘 모드 메인 화면(다음 장소 내비·현장 HUD·체크인·30분 지연), **여행 후**=회고 및 공유 화면; ② ⚡ **상단 만능 명령바 「원하는 작업…」（`Ctrl/Cmd+K`）**: 5개 언어 퍼지 검색으로 **24개 도구+주요 동작**(총 41개) 즉시 실행(모바일 핸들에도 `⚡` 상시 배치); ③ 🎛️ **기본 3칸 + 고급 조건 접기 + 상황 스마트 카드(최대 3장)**: 지역·일수·강도 3개 필드와 생성 버튼을 전면에 배치하고 패스·공항·항공편·숙소·AI 소원은 접힘 영역으로 정리(커스텀 개수 배지 표시). 우천 실내 교체·건강검진 충돌·무릎 HP·스노우타이어·출퇴근 혼잡·연휴 경고를 우선순위로 최대 3장 표시(자가용/대중교통 엄격 분리)!", "zh-CN": "🧭 界面直觉化三大升级正式上线（维持开站默认蓝色界面与零外部依赖）：① 🏠 **依旅程状态自动切换首页**：自动检测行程与出发日（JST），**无行程**显示引导启动页；**行前**切换整备看板（倒数 `D-N`、健检分／票券／笔记 3 指标与 2×2 整备快捷入口）；**旅途中**自动变身今日模式主画面（下一站导航、现场救火 HUD、打卡与顺延 30 分钟）；**行后**切换回顾分享页（IG 战报海报、路线回放、照片对行程、年度回顾与行程广场）；② ⚡ **顶部万能指令列「我想要…」(`Ctrl/Cmd+K`)**：零依赖五语模糊搜索直达全部 **24 项百宝箱工具＋15+ 项核心动作**（共 41 项），支持键盘上下键／Enter／Esc 操作，手机版底部抽屉把手列亦常驻 `⚡` 一键开启；③ 🎛️ **自动规划表单瘦身「基本 3 栏＋进阶折叠」＋情境智慧卡片（上限 3 张）**：最上方仅留「地区／天数／行程强度」与超大生成钮，套票／机场／航班／住宿／AI 许愿收进折叠区并动态显示「已自订 N 项」徽章；行程结果上方依当下状态自动排序显示最多 **3 张**高优先级情境提醒卡（雨天备案、健检冲突、膝盖红灯、冬季雪胎、高峰通勤、连假预警等），严格区隔自驾与公共交通模式！" },
       { v: "v66", zh: "🧹 修復 `v65` 巡檢抓到的 5 個真實 Bug＋5 項視覺與整潔瑕疵，並完成行程操作列與單站按鈕大瘦身：① 🐛 **修復 5 個 `v65` 真實 Bug**：`POST /api/room` 將 `shortCode` 直接寫入房間紀錄杜絕換房複製錯短網址；新增 `GET /api/short-link?code=` 讓加入協作房直接支援 `/s/xxxxx` 短網址；補齊協作房 `?p2=` 筆記還原、`recomputePlanContinuity()`、進站橫幅重繪與清除行程同步清房；短網址產生完成後真正自動複製到剪貼簿；投票／留言／推送加上並發防連點鎖，並修復投稿與驗證模組切換時 Turnstile widget 互清漏放；② ✨ **修復 5 項視覺／整潔瑕疵**：拉開 `🕒` 與車站標籤間距；全面將 Windows 缺字的 `🪄` 換成 `✨`；移除 IG 海報重複的 `JPGO` 字樣；調整 `#langSelect` 垂直置中；刪除 `i18n_ko_zhcn.js` 重複的 `toolboxToggleLabel`、`sw.js` 廢棄 CDN 分支，並讓 `worker.js` Issue 頁尾動態帶入版號；③ 🎛️ **行程操作列 16 → 4 大按鈕瘦身**：收合為「`📤 分享 ▾`／`✏️ 編輯 ▾`／`🚨 出發`／`⋯`」（保留全部 16 項功能與 ID）；④ 📱 **每站 8 個小按鈕收成 `⋯` 底部選單＋手機左右滑動手勢**：點開可一鍵改天、筆記、改時間、Google 日曆、上下移、替換、雨天替換與移除；手機支援**左滑刪除（含 `↩️ 復原` Toast）**、**右滑換天**！", en: "🧹 v66 Fixed 5 Real `v65` Bugs, 5 Visual/Hygiene Defects & Streamlined Planner Controls: (1) 🐛 **5 Real `v65` Bug Fixes**: persisted `shortCode` inside each room record so switching rooms never copies a stale short URL; added `GET /api/short-link?code=` so `/s/xxxxx` invite links join rooms seamlessly; restored `?p2=` stop notes, `recomputePlanContinuity()`, boot collab banner & clear-room cleanup; auto-copied newly generated short URLs to clipboard; added vote/action concurrency lock & cross-module Turnstile cleanup; (2) ✨ **5 Visual/Hygiene Fixes**: added spacing between `🕒` and station pill; replaced missing-glyph `🪄` with `✨`; removed duplicated `JPGO` badge prefix on IG Poster; vertically centered `#langSelect`; removed duplicate `toolboxToggleLabel`, dead CDN SW branch & hardcoded Worker issue footer versions; (3) 🎛️ **Grouped 16-Button Planner Bar into 4 Controls** (`📤 Share ▾` / `✏️ Edit ▾` / `🚨 Go Live` / `⋯`, keeping every button ID intact); (4) 📱 **Per-Stop `⋯` Bottom Action Sheet + Mobile Swipe Gestures**: 1-tap Move Day pills, notes, time editor, GCal, reorder, swap, rain swap & remove — plus **swipe-left to delete (with Undo toast)** and **swipe-right to move day**!", ja: "🧹 v66 `v65` 点検で見つかった実バグ 5 件＋表示／衛生改善 5 件を修正し、操作 UI をスリム化：① 🐛 **実バグ 5 件修正**：ルームに `shortCode` を永続保存して切替時の誤リンク防止；`GET /api/short-link?code=` を追加し `/s/xxxxx` 招待リンク参加に対応；`?p2=` メモ復元・`recomputePlanContinuity()`・初期バナー表示・クリア時ルーム解除を補完；短縮URL生成後の自動コピー実装；投票連打ロックと Turnstile モジュール間クリーンアップ；② ✨ **表示／衛生 5 件修正**：`🕒` と駅タグの間隔調整；文字化けする `🪄` を `✨` へ置換；IG ポスターの重複 `JPGO` 削除；`#langSelect` 縦位置中央調整；重複 i18n キー・未使用 CDN の SW 分岐・固定版号フッター削除；③ 🎛️ **16 ボタンを 4 操作へ整理**（`📤 共有 ▾`／`✏️ 編集 ▾`／`🚨 出発`／`⋯`、全ID維持）；④ 📱 **スポット別 8 ボタンを `⋯` ボトムシート化＋左右スワイプ操作**（**左スワイプで削除＋元に戻す**・**右スワイプで日移動**）！", ko: "🧹 v66 `v65` 점검에서 발견된 실제 버그 5건 + 시각/정리 결함 5건 수정 및 UI 슬림화: ① 🐛 **실제 버그 5건 수정**: 방 레코드에 `shortCode` 영구 저장(방 전환 시 이전 단축 URL 복사 방지), `GET /api/short-link?code=` 추가로 `/s/xxxxx` 초대 링크 참여 지원, `?p2=` 메모 복원·`recomputePlanContinuity()`·부팅 배너·일정 삭제 시 방 초기화, 단축 URL 생성 시 실제 자동 복사, 투표 중복 클릭 잠금 및 Turnstile 교차 정리; ② ✨ **시각/정리 5건 수정**: `🕒`와 역 태그 간격 조정, 깨지는 `🪄`를 `✨`로 교체, 포스터 중복 `JPGO` 제거, `#langSelect` 세로 중앙 정렬, 중복 i18n 키·미사용 CDN SW 분기·구버전 푸터 정리; ③ 🎛️ **16개 버튼을 4개 컨트롤로 통합**(`📤 공유 ▾` / `✏️ 편집 ▾` / `🚨 출발` / `⋯`, 기존 ID 유지); ④ 📱 **장소별 8개 소형 버튼을 `⋯` 하단 시트 + 모바일 스와이프로 축소**(**왼쪽 스와이프 삭제+실행 취소**, **오른쪽 스와이프 일자 이동**)!", "zh-CN": "🧹 修复 `v65` 巡检抓到的 5 个真实 Bug＋5 项视觉与整洁瑕疵，并完成行程操作列与单站按钮大瘦身：① 🐛 **修复 5 个 `v65` 真实 Bug**：`POST /api/room` 将 `shortCode` 直接写入房间记录杜绝换房复制错短网址；新增 `GET /api/short-link?code=` 让加入协作房直接支持 `/s/xxxxx` 短网址；补齐协作房 `?p2=` 笔记还原、`recomputePlanContinuity()`、进站横幅重绘与清除行程同步清房；短网址生成完成后真正自动复制到剪贴板；投票／留言／推送加上并发防连点锁，并修复投稿与验证模块切换时 Turnstile widget 互清漏放；② ✨ **修复 5 项视觉／整洁瑕疵**：拉开 `🕒` 与车站标签间距；全面将 Windows 缺字的 `🪄` 换成 `✨`；移除 IG 海报重复的 `JPGO` 字样；调整 `#langSelect` 垂直居中；删除 `i18n_ko_zhcn.js` 重复的 `toolboxToggleLabel`、`sw.js` 废弃 CDN 分支，并让 `worker.js` Issue 页尾动态带入版本号；③ 🎛️ **行程操作列 16 → 4 大按钮瘦身**：收合为「`📤 分享 ▾`／`✏️ 编辑 ▾`／`🚨 出发`／`⋯`」（保留全部 16 项功能与 ID）；④ 📱 **每站 8 个小按钮收成 `⋯` 底部菜单＋手机左右滑动手势**：点开可一键改天、笔记、改时间、Google 日历、上下移、替换、雨天替换与移除；手机支持**左滑删除（含 `↩️ 复原` Toast）**、**右滑换天**！" },
       { v: "v65", zh: "🚀 解鎖 `JPGO_KV` 三大雲端協作神器＋ 2 項 UI 打磨修復（旅行百寶箱擴充至 **24** 項工具）：① ⚡ **5 碼超短分享網址（`/s/xxxxx`）**（`POST /api/short-link` + `GET /s/:code` 302 轉址，180 天有效，嚴格白名單過濾 query 並保留離線 `?p2=` 備援）；② 🗳️ **免登入旅伴投票共編室**（建立 90 天雲端房間＋5 碼邀請短網址，支援每站 `👍/👎` 投票、留言討論、一鍵推送／套用最新路線並附版本號追蹤）；③ 🛡️ **「實地走過驗證」金盾徽章**（支援景點與公開廣場行程回報，後端嚴格驗證日本境內 500m GPS 距離才升級金星 `🛡️✨`，全部寫入端點皆整合 Cloudflare Turnstile 與限流）；④ 🎨 **修復深色模式 `.btn-primary` 對比度**（白字深藍／深綠／深橙／深紅清晰可讀）；⑤ 🚗 **修復非沖繩縣市切換自駕時誤顯示沖繩文案的問題**（自動依實際縣市與區域產生對應自駕與 ETC 摘要）！", en: "🚀 v65 Unlocking 3 `JPGO_KV` Cloud Collaboration Features + 2 UI Polish Fixes (Toolbox expanded to **24** tools): (1) ⚡ **5-Char Ultra-Short Share Links (`/s/xxxxx`)** (`POST /api/short-link` + `GET /s/:code` 302 redirect, 180-day TTL, strict query allowlist & offline `?p2=` fallback); (2) 🗳️ **Zero-Login Companion Voting & Co-Editing Room** (90-day room + 5-char invite URL, per-stop `👍/👎` voting, comment feed & push/pull itinerary sync with revision tracking); (3) 🛡️ **Field-Walked Gold Shield Badge** (spot & plaza verification with server-side 500m Japan GPS check for `🛡️✨` star shield, all writes protected by Turnstile & rate limits); (4) 🎨 **Dark-mode `.btn-primary` contrast fix** (crisp white text on rich dark accent gradients); (5) 🚗 **Fixed non-Okinawa self-drive banner showing Okinawa copy** (now generates accurate local prefecture/region ETC summaries)!", ja: "🚀 v65 `JPGO_KV` 活用のクラウド協働 3 機能＋UI 改善 2 件（ツール箱 **24** 機能へ拡張）：① ⚡ **5 文字超短縮共有リンク（`/s/xxxxx`）**（`POST /api/short-link`・`GET /s/:code` 302 リダイレクト、180日有効・query ホワイトリスト＆オフライン `?p2=` 備援）；② 🗳️ **ログイン不要の同行者投票・共同編集ルーム**（90日有効ルーム＋5文字招待リンク、スポット別 `👍/👎` 投票・コメント・旅程の送受信同期）；③ 🛡️ **「現地確認済み」ゴールドシールドバッジ**（スポット／広場プラン検証対応、サーバー側 500m GPS 判定で `🛡️✨` に昇格、全書込は Turnstile＆レート制限保護）；④ 🎨 **ダークモード `.btn-primary` コントラスト修正**；⑤ 🚗 **沖縄以外の都道府県で車モード時に沖縄文言が表示される不具合を修正**！", ko: "🚀 v65 `JPGO_KV` 클라우드 협업 3종 + UI 개선 2건(도구함 **24개**로 확장): ① ⚡ **5자리 초단축 공유 링크(`/s/xxxxx`)**(`POST /api/short-link`·`GET /s/:code` 302 리다이렉트, 180일 유효·오프라인 `?p2=` 폴백); ② 🗳️ **무로그인 동행 투표·공동 편집방**(90일 유효·5자리 초대 URL, 장소별 `👍/👎` 투표·댓글·일정 동기화); ③ 🛡️ **현장 방문 인증 골드 실드 배지**(명소/광장 인증, 서버측 500m GPS 판정 시 `🛡️✨` 승격, 모든 쓰기 Turnstile·속도 제한 보호); ④ 🎨 **다크모드 `.btn-primary` 대비 수정**; ⑤ 🚗 **오키나와 외 지역 자가용 전환 시 오키나와 문구 노출 버그 수정**!", "zh-CN": "🚀 解锁 `JPGO_KV` 三大云端协作神器＋ 2 项 UI 打磨修复（旅行百宝箱扩充至 **24** 项工具）：① ⚡ **5 码超短分享网址（`/s/xxxxx`）**（`POST /api/short-link` + `GET /s/:code` 302 跳转，180 天有效，严格白名单过滤 query 并保留离线 `?p2=` 备用）；② 🗳️ **免登录旅伴投票共编室**（建立 90 天云端房间＋5 码邀请短网址，支持每站 `👍/👎` 投票、留言讨论、一键推送／套用最新路线并附版本号追踪）；③ 🛡️ **「实地走过验证」金盾徽章**（支持景点与公开广场行程回报，后端严格验证日本境内 500m GPS 距离才升级金星 `🛡️✨`，全部写入端点均整合 Cloudflare Turnstile 与限流）；④ 🎨 **修复深色模式 `.btn-primary` 对比度**（白字深蓝／深绿／深橙／深红清晰可读）；⑤ 🚗 **修复非冲绳县市切换自驾时误显示冲绳文案的问题**（自动依实际县市与区域生成对应自驾与 ETC 摘要）！" },
@@ -7055,7 +7340,7 @@
         installNudgeBtn: "立即安裝",
         icsPreTripSummary: "✈️ [出發前檢查] 護照・Visit Japan Web・網卡・充電器",
         icsPreTripDesc: "JPGO 出發前最終檢查：護照效期、Visit Japan Web QR Code、eSIM／漫遊、行動電源與訂房／套票憑證。",
-        toolboxToggleLabel: "🧰 更多旅行百寶箱（24 工具）",
+        toolboxToggleLabel: "🧰 更多旅行百寶箱（27 工具）",
         toolboxSearchPlaceholder: "🔎 搜尋工具（如：分帳、行李、回放、素食…）",
         toolboxStagePre: "🗓️ 行前規劃與整備",
         toolboxStageLive: "📍 日本現場神救援",
@@ -7218,6 +7503,89 @@
         smartCardDiningTitle: "記錄必點與提前訂位",
         smartCardDiningDesc: "本趟有 {n} 站美食，可存預約代號並同步日曆",
         smartCardDiningCta: "每站筆記",
+        btnOpenGapFiller: "⏳ 空檔填補",
+        btnOpenWeatherReschedule: "☀️ 天氣重排",
+        btnOpenLastTrain: "🌙 末班守護",
+        hudTabLastTrain: "🌙 末班車",
+        cmdHintGapFiller: "偵測站間空檔與提早結束，推薦附近營業點一鍵插入",
+        cmdHintWeatherReschedule: "依 Open-Meteo 預報將雨天戶外站與晴天室內站乾跑對調",
+        cmdHintLastTrain: "依最近車站與回住宿距離提醒末班車窗口（大眾運輸專屬）",
+        wxCrossDayBtn: "🔄 跨天避雨",
+        smartCardWxReschedTitle: "雨天跨天重排建議",
+        smartCardWxReschedDesc: "可將 {n} 個雨天戶外站與晴天室內站對調",
+        smartCardWxReschedCta: "預覽對調",
+        smartCardLastTrainTitle: "Day {d} 留意末班車（{leave} 前離站）",
+        smartCardLastTrainDesc: "參考末班 ~{cutoff} · 末站結束 {end}",
+        smartCardLastTrainCta: "末班守護",
+        smartCardGapTitle: "偵測到 {n} 段行程空檔",
+        smartCardGapDesc: "附近有營業中的咖啡／景點／美食可一鍵插入",
+        smartCardGapCta: "補上空檔",
+        lastTrainCurrentPos: "目前位置",
+        lastTrainStayAnchor: "住宿飯店",
+        lastTrainFirstStop: "首站集合點",
+        lastTrainShiftedToast: "🌙 已將 Day {d} 整日提早 30 分鐘，拉開末班車緩衝！",
+        lastTrainMovedToast: "🌙 已將 Day {d} 末站移至 Day {t}，確保安心搭末班車！",
+        lastTrainTrimmedToast: "🌙 已移除 Day {d} 最後一站，確保安心搭末班車！",
+        lastTrainUndoneToast: "↩️ 已復原末班車調整前的行程！",
+        lastTrainLiveOverdue: "已逾建議離站！",
+        lastTrainLiveLeft: "距建議離站 {m} 分",
+        lastTrainLiveCountdown: "距建議離站 {m} 分（{leave}）",
+        lastTrainBannerTitle: "建議 {leave} 前離站回程",
+        lastTrainBannerSub: "參考末班 ~{cutoff} · 末站結束 {end}",
+        lastTrainDetailBtn: "詳情",
+        lastTrainOkShort: "建議 {leave} 前離站 · 參考末班 ~{cutoff}",
+        lastTrainCheckBtn: "查末班 ↗",
+        lastTrainModalTitle: "🌙 末班車守護",
+        lastTrainDriveIsolated: "🚗 目前為自駕模式，末班車守護專供大眾運輸／套票行程使用（避免誤提醒）。",
+        lastTrainStatusDanger: "🔴 緩衝極緊",
+        lastTrainStatusWarn: "🟡 留意時間",
+        lastTrainStatusOk: "🟢 充裕",
+        lastTrainWalkMin: "步行約 {m} 分",
+        lastTrainNoSubway: "非主要地鐵圈，已採地方線保守估算",
+        lastTrainLeaveLbl: "建議離站",
+        lastTrainCutoffLbl: "參考末班",
+        lastTrainLastEndLbl: "末站結束",
+        lastTrainReturnLbl: "回程估時",
+        lastTrainTransfers: "轉乘 {n} 次",
+        lastTrainEarlierBtn: "⏪ 提早 30 分",
+        lastTrainTrimBtn: "✂️ 移出末站",
+        lastTrainDisclaimer: "ℹ️ 以下為各城市典型參考末班車區間（非精準即時時刻表），實際末班請點擊 Yahoo!乗換案内／Google Maps 確認。",
+        lastTrainUndoBtn: "↩️ 復原剛才調整",
+        gapFillerInsertedToast: "⏳ 已將「{name}」插入 Day {d} 空檔！（可復原）",
+        gapFillerUndoneToast: "↩️ 已復原剛才插入的空檔景點！",
+        gapPillEarlyEnd: "⏳ {t} 後提早結束（約 {m} 分空檔）· 填補推薦",
+        gapPillBetween: "⏳ {s}–{e} 有 {m} 分空檔 · 填補推薦",
+        gapPillMulti: "⏳ 偵測到 {n} 段空檔（最多 {m} 分）· 一鍵補點",
+        gapPillCta: "挑選 ▸",
+        gapFillerModalTitle: "⏳ 空檔填補器",
+        gapFilterAllDays: "全部天數",
+        gapCatAll: "✨ 全部",
+        gapCatCafe: "☕ 咖啡甜點",
+        gapCatFood: "🍜 美食",
+        gapCatSight: "⛩️ 景點",
+        gapFillerNone: "✅ 目前所選天數節奏非常充實，沒有明顯空檔！",
+        gapSlotEarlyHead: "Day {d} · {t} 後提早結束（約 {m} 分）",
+        gapSlotBetweenHead: "Day {d} · {s}–{e} 站間空檔（{m} 分）",
+        gapInsertBtn: "＋ 插入",
+        gapNoRecInCat: "此空檔附近暫無符合條件且營業中的未排入地點，可切換「全部」分類試試。",
+        gapFillerHint: "💡 僅推薦尚未排入、靠近動線且通過營業時間防雷檢查的精選地點（依距離與資料完整度排序）。",
+        gapFillerUndoBtn: "↩️ 復原剛才插入",
+        wxReschedAppliedToast: "☀️ 已完成天氣跨天對調（減少 {n} 個雨天戶外站）！可一鍵復原",
+        wxReschedUndoneToast: "↩️ 已復原天氣跨天重排前的行程！",
+        wxReschedModalTitle: "☀️ 天氣跨天自動重排",
+        wxReschedSingleDay: "目前僅有 1 天行程，無法跨天對調；若有雨可改用單日「☔ 換室內備案」。",
+        wxReschedNoForecast: "目前尚未取得 Open-Meteo 天氣預報（僅支援未來 16 天內出發的日期）。",
+        wxReschedFetchBtn: "🔄 重新抓取預報",
+        wxReschedNoRain: "☀️ 預報天數皆無明顯降雨，目前行程無需跨天調整！",
+        wxReschedAllRainy: "🌧️ 預報期間多日皆有雨，無晴天可對調，建議直接啟用單日室內備案。",
+        wxReschedNoSafePair: "找不到同區且不撞公休的跨天對調組合（避免跨城市繞路），建議改用單日室內備案。",
+        wxReschedDaySwapHead: "整天對調：Day {r} ⇄ Day {d}",
+        wxReschedOutdoorMove: "戶外 → 移去晴天 Day {d}",
+        wxReschedIndoorMove: "室內 → 移去雨天 Day {d}",
+        wxReschedSummary: "雨天戶外站：{before} → {after}（減少 {saved} 站）",
+        wxReschedApplyBtn: "✅ 套用跨天對調（可一鍵復原）",
+        wxReschedHint: "🌤️ 此處僅顯示乾跑預覽，不會直接改動行程；確認後才套用並自動重排順路順序。",
+        wxReschedUndoBtn: "↩️ 復原跨天重排",
         embedModalTitle: "部落客／KOL 嵌入地圖產生器",
         btnOpenWebcal: "🔔 訂閱日曆",
         webcalModalTitle: "日曆訂閱 (webcal://) 與離線匯入",
@@ -7963,7 +8331,7 @@
         installNudgeBtn: "Install Now",
         icsPreTripSummary: "✈️ [Pre-Trip Check] Passport · Visit Japan Web · SIM · Charger",
         icsPreTripDesc: "JPGO final pre-trip check: passport validity, Visit Japan Web QR, eSIM/data, power bank, and hotel/pass vouchers.",
-        toolboxToggleLabel: "🧰 More Travel Toolbox (24 Tools)",
+        toolboxToggleLabel: "🧰 More Travel Toolbox (27 Tools)",
         toolboxSearchPlaceholder: "🔎 Search tools (e.g. split, packing, replay, vegan…)",
         toolboxStagePre: "🗓️ Pre-Trip Planning & Prep",
         toolboxStageLive: "📍 On-Trip Helpers",
@@ -8126,6 +8494,89 @@
         smartCardDiningTitle: "Track must-orders & bookings",
         smartCardDiningDesc: "{n} food stops — save booking refs synced to calendar",
         smartCardDiningCta: "Stop Notes",
+        btnOpenGapFiller: "⏳ Gap Filler",
+        btnOpenWeatherReschedule: "☀️ Rain Reschedule",
+        btnOpenLastTrain: "🌙 Last Train",
+        hudTabLastTrain: "🌙 Last Train",
+        cmdHintGapFiller: "Detect idle gaps & early finishes; insert nearby open picks",
+        cmdHintWeatherReschedule: "Swap rainy outdoor stops with dry-day indoor picks (dry-run Diff)",
+        cmdHintLastTrain: "Last-train reference cutoff & return alerts (transit mode only)",
+        wxCrossDayBtn: "🔄 Cross-Day Swap",
+        smartCardWxReschedTitle: "Weather cross-day swap ready",
+        smartCardWxReschedDesc: "Move {n} rainy outdoor stop(s) to a drier day",
+        smartCardWxReschedCta: "Preview Diff",
+        smartCardLastTrainTitle: "Day {d} last-train check (leave by {leave})",
+        smartCardLastTrainDesc: "Ref. cutoff ~{cutoff} · Last stop ends {end}",
+        smartCardLastTrainCta: "Last Train",
+        smartCardGapTitle: "{n} free-time gap(s) detected",
+        smartCardGapDesc: "Nearby open cafes, food & sights ready to insert",
+        smartCardGapCta: "Fill Gaps",
+        lastTrainCurrentPos: "Current position",
+        lastTrainStayAnchor: "Hotel / stay",
+        lastTrainFirstStop: "First stop",
+        lastTrainShiftedToast: "🌙 Shifted Day {d} earlier by 30m for safer last-train buffer!",
+        lastTrainMovedToast: "🌙 Moved Day {d}'s last stop to Day {t} for a safer return!",
+        lastTrainTrimmedToast: "🌙 Removed Day {d}'s final stop for a safer return!",
+        lastTrainUndoneToast: "↩️ Undid last-train adjustment!",
+        lastTrainLiveOverdue: "Past recommended departure!",
+        lastTrainLiveLeft: "{m}m left to depart",
+        lastTrainLiveCountdown: "{m}m to leave ({leave})",
+        lastTrainBannerTitle: "Leave by {leave} for return",
+        lastTrainBannerSub: "Ref. cutoff ~{cutoff} · Ends {end}",
+        lastTrainDetailBtn: "Details",
+        lastTrainOkShort: "Leave by {leave} · Ref. cutoff ~{cutoff}",
+        lastTrainCheckBtn: "Check ↗",
+        lastTrainModalTitle: "🌙 Last-Train Guardian",
+        lastTrainDriveIsolated: "🚗 Self-drive mode active — Last-Train Guardian applies to transit/pass trips only.",
+        lastTrainStatusDanger: "🔴 Tight",
+        lastTrainStatusWarn: "🟡 Watch",
+        lastTrainStatusOk: "🟢 Safe",
+        lastTrainWalkMin: "~{m}m walk",
+        lastTrainNoSubway: "Outside major subway mesh — conservative regional estimate",
+        lastTrainLeaveLbl: "Leave by",
+        lastTrainCutoffLbl: "Ref. cutoff",
+        lastTrainLastEndLbl: "Ends at",
+        lastTrainReturnLbl: "Return est.",
+        lastTrainTransfers: "{n} transfer(s)",
+        lastTrainEarlierBtn: "⏪ Earlier 30m",
+        lastTrainTrimBtn: "✂️ Move Last",
+        lastTrainDisclaimer: "ℹ️ Typical reference cutoffs only (not live timetables). Confirm exact departures via Yahoo! Transit / Google Maps.",
+        lastTrainUndoBtn: "↩️ Undo change",
+        gapFillerInsertedToast: "⏳ Inserted \"{name}\" into Day {d} gap! (Undo available)",
+        gapFillerUndoneToast: "↩️ Undid gap insertion!",
+        gapPillEarlyEnd: "⏳ Early finish at {t} (~{m}m free) · Fill slot",
+        gapPillBetween: "⏳ {m}m gap ({s}–{e}) · Fill slot",
+        gapPillMulti: "⏳ {n} gaps found (up to {m}m) · Fill now",
+        gapPillCta: "Pick ▸",
+        gapFillerModalTitle: "⏳ Free-Time Gap Filler",
+        gapFilterAllDays: "All Days",
+        gapCatAll: "✨ All",
+        gapCatCafe: "☕ Cafe",
+        gapCatFood: "🍜 Food",
+        gapCatSight: "⛩️ Sights",
+        gapFillerNone: "✅ Selected days are well paced with no notable gaps!",
+        gapSlotEarlyHead: "Day {d} · Early finish after {t} (~{m}m)",
+        gapSlotBetweenHead: "Day {d} · Gap {s}–{e} ({m}m)",
+        gapInsertBtn: "＋ Insert",
+        gapNoRecInCat: "No open unvisited matches nearby in this category — try \"All\".",
+        gapFillerHint: "💡 Shows unvisited, nearby places passing opening-hours checks (ranked by distance & curated info).",
+        gapFillerUndoBtn: "↩️ Undo last insert",
+        wxReschedAppliedToast: "☀️ Applied weather swap ({n} fewer rainy outdoor stops)! Undo ready",
+        wxReschedUndoneToast: "↩️ Undid weather cross-day reschedule!",
+        wxReschedModalTitle: "☀️ Weather Cross-Day Rescheduler",
+        wxReschedSingleDay: "Single-day trip — use 1-tap indoor swap instead if rain hits.",
+        wxReschedNoForecast: "No Open-Meteo forecast loaded yet (available within 16 days of departure).",
+        wxReschedFetchBtn: "🔄 Fetch forecast",
+        wxReschedNoRain: "☀️ No rainy days in the forecast — no cross-day swap needed!",
+        wxReschedAllRainy: "🌧️ All forecasted days look rainy — try single-day indoor swaps instead.",
+        wxReschedNoSafePair: "No same-area, non-closed cross-day swap pairs found (avoiding cross-city detours).",
+        wxReschedDaySwapHead: "Full-day swap: Day {r} ⇄ Day {d}",
+        wxReschedOutdoorMove: "Outdoor → move to dry Day {d}",
+        wxReschedIndoorMove: "Indoor → move to rainy Day {d}",
+        wxReschedSummary: "Rainy outdoor stops: {before} → {after} ({saved} fewer)",
+        wxReschedApplyBtn: "✅ Apply swap (1-tap Undo)",
+        wxReschedHint: "🌤️ Dry-run preview only — nothing changes until you confirm. Re-optimizes order automatically.",
+        wxReschedUndoBtn: "↩️ Undo reschedule",
         embedModalTitle: "Blogger / KOL Map Embed Generator",
         btnOpenWebcal: "🔔 Subscribe",
         webcalModalTitle: "Live Calendar Feed (webcal://) & .ics",
@@ -8871,7 +9322,7 @@
         installNudgeBtn: "インストール",
         icsPreTripSummary: "✈️ [出発前チェック] パスポート・Visit Japan Web・通信・充電器",
         icsPreTripDesc: "JPGO 最終確認：パスポート有効期限、Visit Japan Web QR、eSIM、モバイルバッテリー、予約控え。",
-        toolboxToggleLabel: "🧰 旅の便利ツール箱（24機能）",
+        toolboxToggleLabel: "🧰 旅の便利ツール箱（27機能）",
         toolboxSearchPlaceholder: "🔎 ツール検索（例：ワリカン、持ち物、動画、菜食…）",
         toolboxStagePre: "🗓️ 出発前の計画・準備",
         toolboxStageLive: "📍 現地での便利ツール",
@@ -9034,6 +9485,89 @@
         smartCardDiningTitle: "必食メモと予約番号を記録",
         smartCardDiningDesc: "グルメ {n}件。予約番号はカレンダー同期可",
         smartCardDiningCta: "メモ管理",
+        btnOpenGapFiller: "⏳ 空き時間補完",
+        btnOpenWeatherReschedule: "☀️ 天気入替",
+        btnOpenLastTrain: "🌙 終電ガード",
+        hudTabLastTrain: "🌙 終電確認",
+        cmdHintGapFiller: "空き時間・早終わりを検出し周辺営業スポットをワンタップ挿入",
+        cmdHintWeatherReschedule: "Open-Meteo予報で雨天屋外と晴天屋内をドライラン入替",
+        cmdHintLastTrain: "最寄り駅と宿までの距離から終電目安を通知（鉄道限定）",
+        wxCrossDayBtn: "🔄 別日と入替",
+        smartCardWxReschedTitle: "天気による別日入替の提案",
+        smartCardWxReschedDesc: "雨天の屋外スポット {n} 件を晴天日と入替可能",
+        smartCardWxReschedCta: "差分を確認",
+        smartCardLastTrainTitle: "Day {d} 終電注意（{leave} 出発目安）",
+        smartCardLastTrainDesc: "参考終電 ~{cutoff} · 最終終了 {end}",
+        smartCardLastTrainCta: "終電ガード",
+        smartCardGapTitle: "空き時間 {n} 件を検出",
+        smartCardGapDesc: "周辺の営業中カフェ・グルメ・観光地を追加できます",
+        smartCardGapCta: "補完する",
+        lastTrainCurrentPos: "現在地",
+        lastTrainStayAnchor: "宿泊先",
+        lastTrainFirstStop: "最初のスポット",
+        lastTrainShiftedToast: "🌙 Day {d} を30分前倒しして終電の余裕を確保しました！",
+        lastTrainMovedToast: "🌙 Day {d} の最終スポットを Day {t} へ移動しました！",
+        lastTrainTrimmedToast: "🌙 Day {d} の最終スポットを外して余裕を確保しました！",
+        lastTrainUndoneToast: "↩️ 終電調整前の日程に戻しました！",
+        lastTrainLiveOverdue: "推奨出発時刻を過ぎています！",
+        lastTrainLiveLeft: "出発目安まであと {m} 分",
+        lastTrainLiveCountdown: "出発目安まであと {m} 分（{leave}）",
+        lastTrainBannerTitle: "{leave} までの出発を推奨",
+        lastTrainBannerSub: "参考終電 ~{cutoff} · 最終終了 {end}",
+        lastTrainDetailBtn: "詳細",
+        lastTrainOkShort: "出発目安 {leave} · 参考終電 ~{cutoff}",
+        lastTrainCheckBtn: "終電確認 ↗",
+        lastTrainModalTitle: "🌙 終電ガーディアン",
+        lastTrainDriveIsolated: "🚗 車モードのため、終電ガードは公共交通／パス行程専用です。",
+        lastTrainStatusDanger: "🔴 要注意",
+        lastTrainStatusWarn: "🟡 余裕少",
+        lastTrainStatusOk: "🟢 余裕あり",
+        lastTrainWalkMin: "徒歩約 {m} 分",
+        lastTrainNoSubway: "主要地下鉄網外のため地方線基準で保守的に見積済",
+        lastTrainLeaveLbl: "出発目安",
+        lastTrainCutoffLbl: "参考終電",
+        lastTrainLastEndLbl: "最終終了",
+        lastTrainReturnLbl: "戻り目安",
+        lastTrainTransfers: "乗換 {n} 回",
+        lastTrainEarlierBtn: "⏪ 30分前倒し",
+        lastTrainTrimBtn: "✂️ 最終移動",
+        lastTrainDisclaimer: "ℹ️ 典型的な参考終電帯です（実時刻表ではありません）。正確な時刻は Yahoo!乗換案内／Google マップでご確認ください。",
+        lastTrainUndoBtn: "↩️ 調整を元に戻す",
+        gapFillerInsertedToast: "⏳ 「{name}」を Day {d} の空き時間に追加しました！（復元可）",
+        gapFillerUndoneToast: "↩️ 空き時間追加を元に戻しました！",
+        gapPillEarlyEnd: "⏳ {t} 以降は早終わり（約 {m} 分）· おすすめ追加",
+        gapPillBetween: "⏳ {s}–{e} に {m} 分の空き · おすすめ追加",
+        gapPillMulti: "⏳ 空き時間 {n} 件（最大 {m} 分）· ワンタップ追加",
+        gapPillCta: "選ぶ ▸",
+        gapFillerModalTitle: "⏳ 空き時間ギャップ補完",
+        gapFilterAllDays: "全日程",
+        gapCatAll: "✨ すべて",
+        gapCatCafe: "☕ カフェ",
+        gapCatFood: "🍜 グルメ",
+        gapCatSight: "⛩️ 観光",
+        gapFillerNone: "✅ 選択した日はバランス良く埋まっています！",
+        gapSlotEarlyHead: "Day {d} · {t} 以降早終わり（約 {m} 分）",
+        gapSlotBetweenHead: "Day {d} · {s}–{e} スポット間の空き（{m} 分）",
+        gapInsertBtn: "＋ 追加",
+        gapNoRecInCat: "条件に合う営業中の未訪問候補がありません。「すべて」も試してください。",
+        gapFillerHint: "💡 未訪問・動線近く・営業時間チェック通過の候補のみ表示（距離と情報充実度順）。",
+        gapFillerUndoBtn: "↩️ 直前の追加を戻す",
+        wxReschedAppliedToast: "☀️ 天気クロスデイ入替を適用しました（雨天屋外 {n} 件減）！",
+        wxReschedUndoneToast: "↩️ 天気クロスデイ入替を元に戻しました！",
+        wxReschedModalTitle: "☀️ 天気クロスデイ自動入替",
+        wxReschedSingleDay: "1日行程のため別日入替はできません。単日の屋内入替をご利用ください。",
+        wxReschedNoForecast: "Open-Meteo の天気予報が未取得です（出発16日以内の日付が対象）。",
+        wxReschedFetchBtn: "🔄 予報を再取得",
+        wxReschedNoRain: "☀️ 予報期間に雨天はありません。入替不要です！",
+        wxReschedAllRainy: "🌧️ 予報期間がすべて雨のため、単日の屋内入替をご活用ください。",
+        wxReschedNoSafePair: "同エリアかつ定休日回避できる入替候補が見つかりませんでした。",
+        wxReschedDaySwapHead: "日程丸ごと入替：Day {r} ⇄ Day {d}",
+        wxReschedOutdoorMove: "屋外 → 晴天の Day {d} へ",
+        wxReschedIndoorMove: "屋内 → 雨天の Day {d} へ",
+        wxReschedSummary: "雨天の屋外スポット：{before} → {after}（{saved} 件減）",
+        wxReschedApplyBtn: "✅ 入替を適用（ワンタップ復元）",
+        wxReschedHint: "🌤️ ここではドライラン差分のみ表示します。確認後に適用・最適化します。",
+        wxReschedUndoBtn: "↩️ 入替を元に戻す",
         embedModalTitle: "ブログ・SNS向け iframe 埋込生成器",
         btnOpenWebcal: "🔔 カレンダー購読",
         webcalModalTitle: "動的カレンダー購読 (webcal://) & .ics",
@@ -13043,6 +13577,12 @@
         const rushBannerHtml = (activeDayMode === "pass" && window.JpgoTransitIntel?.renderDayRushBannerHtml)
           ? window.JpgoTransitIntel.renderDayRushBannerHtml(dayIdx, sched, activeDayMode)
           : "";
+        const lastTrainDayHtml = (activeDayMode === "pass" && window.JpgoLastTrain?.renderDayBannerHtml)
+          ? window.JpgoLastTrain.renderDayBannerHtml(dayIdx, sched, state.plan, activeDayMode)
+          : "";
+        const gapFillerDayHtml = window.JpgoGapFiller?.renderDayGapPillHtml
+          ? window.JpgoGapFiller.renderDayGapPillHtml(state.plan, dayIdx)
+          : "";
         return `
           <div class="plan-day-card" data-day-card="${dayIdx}">
             <div class="plan-day-head">
@@ -13064,6 +13604,7 @@
             ${driveDayHtml}
             ${airportExpressHtml}
             ${rushBannerHtml}
+            ${lastTrainDayHtml}
             ${flightNoteHtml}
             ${luggageHtml}
             <div class="plan-day-weather-slot" id="planDayWeather_${dayIdx}"></div>
@@ -13071,6 +13612,7 @@
             ${transitBoxHtml}
             ${startAnchorHtml}
             ${rowsHtml}
+            ${gapFillerDayHtml}
             ${endAnchorHtml}
           </div>
         `;
@@ -13989,7 +14531,13 @@
 
       function setDockVisible(show) {
         const dock = document.getElementById("speedYtDock");
-        if (dock && dock.classList) dock.classList.toggle("show", Boolean(show));
+        if (!dock || !dock.classList) return;
+        if (show && typeof isMobileView === "function" && isMobileView() && dock.dataset?.userCompact !== "1") {
+          dock.classList.add("is-compact");
+          const cBtn = document.getElementById("btnYtDockCompact");
+          if (cBtn) cBtn.textContent = "▴";
+        }
+        dock.classList.toggle("show", Boolean(show));
       }
 
       function setBigPlayVisible(show) {
@@ -17477,6 +18025,7 @@
       btnYtDockCompact.onclick = () => {
         const dock = document.getElementById("speedYtDock");
         if (!dock) return;
+        if (dock.dataset) dock.dataset.userCompact = "1";
         const isCompact = dock.classList.toggle("is-compact");
         btnYtDockCompact.textContent = isCompact ? "▴" : "▾";
       };
@@ -17880,24 +18429,84 @@
     document.getElementById("btnInstallApp").onclick = triggerInstallPrompt;
     document.getElementById("btnInstallAppStats").onclick = triggerInstallPrompt;
 
+    let jpgoSwReg = null;
+    let jpgoSwReloading = false;
+    function isSwReloadRecent() {
+      try {
+        const ts = Number(sessionStorage.getItem("jpgo_sw_reloading") || 0);
+        return ts > 0 && Date.now() - ts < 10000;
+      } catch {
+        return false;
+      }
+    }
+    function markSwReloading() {
+      try { sessionStorage.setItem("jpgo_sw_reloading", String(Date.now())); } catch {}
+    }
+    function ensureMobileSheetHealthy() {
+      try {
+        const sheet = document.getElementById("appSheet");
+        if (sheet && !sheet.classList.contains("state-collapsed") && !sheet.classList.contains("state-half") && !sheet.classList.contains("state-full")) {
+          sheet.classList.add(state.mobileSheetState ? `state-${state.mobileSheetState}` : "state-half");
+        }
+        updateMobileTopVisibility();
+        if (typeof requestAnimationFrame === "function") {
+          requestAnimationFrame(() => { try { map?.invalidateSize?.(false); } catch {} });
+        }
+      } catch {}
+    }
+    function showSwUpdateBanner() {
+      const b = document.getElementById("jpgoUpdateBanner");
+      if (b) {
+        b.style.display = "flex";
+        b.classList.add("show");
+      }
+    }
+    window.jpgoApplySwUpdate = function() {
+      if (jpgoSwReloading) return;
+      jpgoSwReloading = true;
+      markSwReloading();
+      const btn = document.getElementById("btnApplySwUpdate");
+      if (btn) btn.disabled = true;
+      try { document.body.classList.remove("mobile-hide-top"); } catch {}
+      try {
+        if (jpgoSwReg?.waiting) {
+          jpgoSwReg.waiting.postMessage({ type: "SKIP_WAITING" });
+        }
+      } catch {}
+      setTimeout(() => { location.reload(); }, 180);
+    };
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.protocol === "http:")) {
       const hadController = Boolean(navigator.serviceWorker.controller);
       let updateShown = false;
       navigator.serviceWorker.addEventListener("controllerchange", () => {
-        if (!hadController || updateShown) return;
+        if (!hadController || updateShown || isSwReloadRecent()) return;
         updateShown = true;
-        const b = document.getElementById("jpgoUpdateBanner");
-        if (b) b.style.display = "flex";
-        b?.classList.add("show");
+        showSwUpdateBanner();
       });
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then(reg => {
+          jpgoSwReg = reg;
+          if (reg.waiting && hadController && !isSwReloadRecent()) {
+            updateShown = true;
+            showSwUpdateBanner();
+          }
+          reg.addEventListener("updatefound", () => {
+            const nw = reg.installing;
+            if (!nw) return;
+            nw.addEventListener("statechange", () => {
+              if (nw.state === "installed" && navigator.serviceWorker.controller && !updateShown && !isSwReloadRecent()) {
+                updateShown = true;
+                showSwUpdateBanner();
+              }
+            });
+          });
           document.addEventListener("visibilitychange", () => {
             if (document.visibilityState === "visible") reg.update().catch(() => {});
           });
         }).catch(() => {});
       });
     }
+    window.addEventListener("pageshow", ensureMobileSheetHealthy);
 
     function renderGmapsLists() {
       const container = document.getElementById("gmapsEmbedContainer");
@@ -18321,6 +18930,12 @@
     if (btnOpenDiningReserve) btnOpenDiningReserve.onclick = () => window.JpgoDiningReserve?.openModal?.();
     const btnOpenAirportExpress = document.getElementById("btnOpenAirportExpress");
     if (btnOpenAirportExpress) btnOpenAirportExpress.onclick = () => window.JpgoTransitIntel?.openAirportExpressModal?.();
+    const btnOpenGapFiller = document.getElementById("btnOpenGapFiller");
+    if (btnOpenGapFiller) btnOpenGapFiller.onclick = () => window.JpgoGapFiller?.openModal?.();
+    const btnOpenWeatherReschedule = document.getElementById("btnOpenWeatherReschedule");
+    if (btnOpenWeatherReschedule) btnOpenWeatherReschedule.onclick = () => window.JpgoWeatherReschedule?.openModal?.();
+    const btnOpenLastTrain = document.getElementById("btnOpenLastTrain");
+    if (btnOpenLastTrain) btnOpenLastTrain.onclick = () => window.JpgoLastTrain?.openModal?.();
     const btnStatsEmbedGen = document.getElementById("btnStatsEmbedGen");
     if (btnStatsEmbedGen) btnStatsEmbedGen.onclick = () => window.JpgoEmbed?.openModal?.();
     const btnOpenWebcal = document.getElementById("btnOpenWebcal");
@@ -18396,6 +19011,7 @@
     try { window.JpgoCollabRoom?.renderActiveBanner?.(); } catch {}
     try { window.JpgoFieldVerify?.loadSummary?.(); } catch {}
     updateSheetHandleLabel();
+    ensureMobileSheetHealthy();
     try { window.JpgoEmbed?.applyEmbedModeIfRequested?.(); } catch {}
     try { window.JpgoQuake?.initPoll?.(); } catch {}
     try { window.JpgoTaxFx?.loadRates?.(); } catch {}

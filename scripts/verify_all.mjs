@@ -2057,6 +2057,176 @@ async function run() {
     };
   }
 
+  // ============================================================
+  // N. v68+ Last-Train Guardian, Gap Filler, Weather Cross-Day Reschedule & Mobile Polish
+  // ============================================================
+  let v68Stats = null;
+  if (verNum >= 68) {
+    assert(ctx.JpgoLastTrain && ctx.JpgoGapFiller && ctx.JpgoWeatherReschedule, "Missing v68 JpgoLastTrain / JpgoGapFiller / JpgoWeatherReschedule globals");
+    assert(typeof ctx.JpgoWeather?.setMockForecast === "function" && typeof ctx.JpgoWeather?.clearMockForecast === "function", "Missing JpgoWeather mock hooks");
+
+    const savedPlan68 = app.state.plan;
+    const savedStart68 = app.state.planStartDate;
+    const savedTimes68 = JSON.parse(JSON.stringify(app.state.planCustomTimes || {}));
+    const savedMode68 = app.state.planTravelMode;
+    try {
+      // Build 3-day Tokyo pass itinerary
+      app.state.planStartDate = "2026-11-10";
+      app.state.planCustomTimes = {};
+      app.state.planTravelMode = "pass";
+      app.state.planSource = "area";
+      getOrCreateEl("planAreaSelect").value = "pref:東京都";
+      getOrCreateEl("planDaysSelect").value = "3";
+      getOrCreateEl("planPaceSelect").value = "6";
+      app.generateTripPlan();
+      assert(app.state.plan?.days?.length === 3, "v68 setup Tokyo 3-day plan failed");
+
+      // 1. Last-Train Guardian: pass mode late alert, station/links, live JST check & undo
+      const d0LastId = app.state.plan.days[0][app.state.plan.days[0].length - 1];
+      app.state.planCustomTimes[`0:${d0LastId}`] = { startMin: 22 * 60 + 20, endMin: 23 * 60 + 25 };
+      const ltLate = ctx.JpgoLastTrain.analyzeDay(app.state.plan, 0, { forceLiveCheck: true, nowJstMin: 23 * 60 + 5 });
+      assert(ltLate.enabled === true && (ltLate.level === "danger" || ltLate.level === "warn"), `Expected late last-train warning, got ${JSON.stringify({ level: ltLate.level, margin: ltLate.marginMin })}`);
+      assert(ltLate.yahooUrl.includes("transit.yahoo.co.jp") && ltLate.gmapsUrl.includes("google.com/maps/dir/"), "Last-train transit URLs invalid");
+      assert(ltLate.liveMarginMin !== null && ltLate.liveUrgency !== "none", "Last-train live JST check did not compute urgency");
+      const ltBanner = ctx.JpgoLastTrain.renderDayBannerHtml(0, null, app.state.plan, "pass");
+      assert(ltBanner.includes("last-train-banner"), "Last-train day banner missing");
+      const ltLive = ctx.JpgoLastTrain.renderLiveBannerHtml(app.state.plan, 0);
+      assert(ltLive.includes("today-last-train-strip"), "Last-train live strip missing");
+
+      const beforeShiftLen = app.state.plan.days[0].length;
+      const beforeShiftEnd = app.state.planCustomTimes[`0:${d0LastId}`].endMin;
+      assert(ctx.JpgoLastTrain.shiftDayEarlier(0, -30) === true && ctx.JpgoLastTrain.canUndo() === true, "shiftDayEarlier failed");
+      assert(app.state.planCustomTimes[`0:${d0LastId}`].endMin < beforeShiftEnd, "shiftDayEarlier did not move endMin earlier");
+      assert(ctx.JpgoLastTrain.undoMitigation() === true, "Last-train undoMitigation(shift) failed");
+      assert(app.state.planCustomTimes[`0:${d0LastId}`].endMin === beforeShiftEnd, "undoMitigation did not restore endMin");
+
+      assert(ctx.JpgoLastTrain.trimLastStop(0) === true, "trimLastStop failed");
+      assert(app.state.plan.days[0].length === beforeShiftLen - 1, "trimLastStop did not shorten Day 0");
+      assert(ctx.JpgoLastTrain.undoMitigation() === true && app.state.plan.days[0].length === beforeShiftLen, "undoMitigation did not restore trimmed stop");
+
+      // Strict drive-mode isolation
+      app.state.plan.travelMode = "drive";
+      const ltDrive = ctx.JpgoLastTrain.analyzePlan(app.state.plan);
+      assert(ltDrive.enabled === false && ltDrive.reason === "drive_mode", "Last-train must be disabled in drive mode");
+      assert(ctx.JpgoLastTrain.renderDayBannerHtml(0, null, app.state.plan, "drive") === "", "Last-train banner leaked in drive mode");
+      assert(ctx.JpgoLastTrain.renderLiveBannerHtml(app.state.plan, 0) === "", "Last-train live strip leaked in drive mode");
+      const driveSc = ctx.JpgoSmartCards.evaluate(app.state.plan);
+      assert(!driveSc.some(c => c.id === "lasttrain"), "Drive mode Smart Cards must never emit lasttrain");
+      app.state.plan.travelMode = "pass";
+      app.state.planCustomTimes = {};
+
+      // 2. Free-Time Gap Filler: between + early_end detection, open filter, cafe filter, insert & undo
+      const g0 = app.state.plan.days[0][0];
+      const g1 = app.state.plan.days[0][1];
+      app.state.planCustomTimes[`0:${g0}`] = { startMin: 9 * 60, endMin: 10 * 60 };
+      app.state.planCustomTimes[`0:${g1}`] = { startMin: 13 * 60, endMin: 14 * 60 };
+      const gapsBetween = ctx.JpgoGapFiller.detectDayGaps(app.state.plan, 0, { minGapMin: 45 });
+      assert(gapsBetween.some(g => g.kind === "between"), "Gap filler failed to detect between-stop gap");
+
+      // Force early finish day on Day 1 (2 stops ending at 12:30)
+      app.state.plan.days[1] = app.state.plan.days[1].slice(0, 2);
+      const d1s0 = app.state.plan.days[1][0];
+      const d1s1 = app.state.plan.days[1][1];
+      app.state.planCustomTimes[`1:${d1s0}`] = { startMin: 9 * 60, endMin: 10 * 60 };
+      app.state.planCustomTimes[`1:${d1s1}`] = { startMin: 10 * 60 + 20, endMin: 11 * 60 + 20 };
+      const gapsEarly = ctx.JpgoGapFiller.detectDayGaps(app.state.plan, 1, { minGapMin: 45 });
+      assert(gapsEarly.some(g => g.kind === "early_end"), "Gap filler failed to detect early_end gap");
+
+      const usedBefore = new Set(app.state.plan.days.flat());
+      const betweenGap = gapsBetween.find(g => g.kind === "between");
+      const recsAll = ctx.JpgoGapFiller.recommendForGap(betweenGap, { catGroup: "all", limit: 5, plan: app.state.plan });
+      assert(recsAll.length >= 1, "Gap filler returned 0 nearby Tokyo recommendations");
+      assert(recsAll.every(r => !usedBefore.has(r.place.id)), "Gap filler recommended an already-used stop");
+      for (const r of recsAll) {
+        if (r.place.oh && betweenGap.isoDate && ctx.JpgoHours?.checkStopScheduleConflict) {
+          assert(!ctx.JpgoHours.checkStopScheduleConflict(r.place.oh, betweenGap.isoDate, betweenGap.startMin, betweenGap.endMin)?.conflict, "Gap filler recommended a closed/conflicting place");
+        }
+      }
+      const recsCafe = ctx.JpgoGapFiller.recommendForGap(betweenGap, { catGroup: "cafe", limit: 5, plan: app.state.plan });
+      assert(recsCafe.every(r => r.place.cat === "咖啡・甜點・烘焙"), "Gap filler cafe filter leaked non-cafe place");
+
+      const d0LenBefore = app.state.plan.days[0].length;
+      const pickInsert = recsAll[0];
+      assert(ctx.JpgoGapFiller.insertIntoGap(0, betweenGap.insertIdx, pickInsert.place.id, betweenGap) === true, "Gap filler insertIntoGap failed");
+      assert(app.state.plan.days[0].length === d0LenBefore + 1 && app.state.plan.days[0].includes(pickInsert.place.id), "Inserted place missing from Day 0");
+      assert(ctx.JpgoGapFiller.undoLastInsert() === true && app.state.plan.days[0].length === d0LenBefore && !app.state.plan.days[0].includes(pickInsert.place.id), "Gap filler undoLastInsert failed");
+
+      // 3. Weather Cross-Day Auto Re-Scheduler (dry-run non-mutation + apply + undo)
+      const indoorSet68 = app.INDOOR_CATS;
+      const kyotoOutdoor = app.PLACES.filter(p => p.pref === "京都府" && !indoorSet68.has(p.cat) && !p.oh).slice(0, 3);
+      const kyotoIndoor = app.PLACES.filter(p => p.pref === "京都府" && indoorSet68.has(p.cat) && !p.oh).slice(0, 3);
+      assert(kyotoOutdoor.length >= 2 && kyotoIndoor.length >= 2, "Missing Kyoto outdoor/indoor fixtures for v68 test");
+      app.state.plan = {
+        title: "Kyoto WX Test",
+        days: [
+          [kyotoOutdoor[0].id, kyotoOutdoor[1].id],
+          [kyotoIndoor[0].id, kyotoIndoor[1].id],
+          [kyotoOutdoor[2].id, kyotoIndoor[2].id],
+        ],
+        travelMode: "pass",
+        passIds: [],
+        resolvedPassIds: [],
+        drivePreset: "",
+      };
+      app.state.planCustomTimes = {};
+      const origSnapshot68 = JSON.stringify(app.state.plan.days);
+      ctx.JpgoWeather.setMockForecast({
+        0: { icon: "🌧️", label: "有雨", isRainy: true, pop: 85, text: "🌧️ 有雨 85%" },
+        1: { icon: "☀️", label: "晴朗", isRainy: false, pop: 10, text: "☀️ 晴朗 10%" },
+        2: { icon: "⛅", label: "多雲", isRainy: false, pop: 20, text: "⛅ 多雲 20%" },
+      });
+      const wxPreview = ctx.JpgoWeatherReschedule.planCrossDayReschedule(app.state.plan);
+      assert(JSON.stringify(app.state.plan.days) === origSnapshot68, "planCrossDayReschedule mutated live plan during dry-run!");
+      assert(wxPreview.ok === true && wxPreview.swaps.length >= 1 && wxPreview.afterRainyOutdoor < wxPreview.beforeRainyOutdoor, `Expected weather reschedule improvement, got ${JSON.stringify({ ok: wxPreview.ok, reason: wxPreview.reason, swaps: wxPreview.swaps.length, before: wxPreview.beforeRainyOutdoor, after: wxPreview.afterRainyOutdoor })}`);
+
+      // Smart card picks up cross-day weather suggestion & stays <= 3
+      const wxSc = ctx.JpgoSmartCards.evaluate(app.state.plan);
+      assert(wxSc.length <= 3 && wxSc.some(c => c.id === "rain" && c.icon === "☀️"), "Smart card did not surface weather cross-day reschedule");
+
+      const appliedWx = ctx.JpgoWeatherReschedule.applyReschedule(wxPreview);
+      assert(appliedWx.applied === true && ctx.JpgoWeatherReschedule.canUndo() === true, "applyReschedule failed");
+      assert(JSON.stringify(app.state.plan.days) !== origSnapshot68, "applyReschedule did not update plan.days");
+      assert(ctx.JpgoWeatherReschedule.undoReschedule() === true && JSON.stringify(app.state.plan.days) === origSnapshot68, "undoReschedule failed to restore exact days");
+      ctx.JpgoWeather.clearMockForecast();
+
+      // 4. Command Bar (44 items + 5-lang search) & Mobile Polish / SW checks
+      const cmds68 = ctx.JpgoCommandBar.getCommands();
+      assert(cmds68.length >= 44, `Expected >= 44 commands in v68, got ${cmds68.length}`);
+      for (const reqId of ["lasttrain", "gapfiller", "weatherreschedule"]) {
+        assert(cmds68.some(c => c.id === reqId), `Command bar missing v68 tool: ${reqId}`);
+      }
+      vm.runInContext(`applyLanguage("zh", false, false, false)`, ctx);
+      for (const [q, expId] of [["末班", "lasttrain"], ["空檔", "gapfiller"], ["天氣", "weatherreschedule"], ["막차", "lasttrain"], ["終電", "lasttrain"]]) {
+        const hits = ctx.JpgoCommandBar.search(q);
+        assert(hits.length > 0 && hits.slice(0, 3).some(h => h.id === expId), `v68 cmd search("${q}") expected ${expId}, got ${hits.slice(0, 3).map(h => h.id).join(",")}`);
+      }
+      assert(ctx.JpgoCommandBar.execute("lasttrain") === true, "Command bar execute(lasttrain) failed");
+      assert(ctx.JpgoCommandBar.execute("gapfiller") === true, "Command bar execute(gapfiller) failed");
+      assert(ctx.JpgoCommandBar.execute("weatherreschedule") === true, "Command bar execute(weatherreschedule) failed");
+      app.closeFeatureModal();
+
+      // 5. Mobile polish & Service Worker hardening static guards
+      assert(swSrc.includes("SKIP_WAITING") && swSrc.includes('cache: "reload"') && swSrc.includes('cache.put("./index.html"'), "web/sw.js missing v68 update hardening");
+      for (const tok of ["jpgoApplySwUpdate", "ensureMobileSheetHealthy", "pageshow", ".planner-cta-tab:not(.active)", ".speed-yt-dock.is-compact .speed-yt-frame-wrap", "userCompact", 'id="btnOpenGapFiller"', 'id="btnOpenWeatherReschedule"', 'id="btnOpenLastTrain"']) {
+        assert(indexHtml.includes(tok), `web/index.html missing v68 marker: ${tok}`);
+      }
+    } finally {
+      ctx.JpgoWeather.clearMockForecast();
+      app.state.plan = savedPlan68;
+      app.state.planStartDate = savedStart68;
+      app.state.planCustomTimes = savedTimes68;
+      app.state.planTravelMode = savedMode68;
+    }
+
+    v68Stats = {
+      lastTrainGuardianAndDriveIsolationOk: true,
+      gapFillerBetweenEarlyOpenFilterUndoOk: true,
+      weatherCrossDayDryRunApplyUndoOk: true,
+      commandBar44ItemsOk: true,
+      mobilePolishAndSwHardeningOk: true,
+    };
+  }
+
   assert(fatalErrors.length === 0, `Fatal async errors:\n${fatalErrors.join("\n")}`);
 
   const summary = {
@@ -2078,6 +2248,7 @@ async function run() {
     v65: v65Stats,
     v66: v66Stats,
     v67: v67Stats,
+    v68: v68Stats,
   };
   console.log("VERIFY_ALL_PASSED " + JSON.stringify(summary));
   process.exit(0);

@@ -414,6 +414,7 @@
             ${hasUndo ? `<button class="mini-btn" type="button" onclick="window.JpgoTodayMode.undoReopt(${activeIdx})">${esc(tr("todayUndoReoptBtn", "↩️ 復原重算"))}</button>` : ""}
           </div>
           ${alertHtml}
+          ${(plan.travelMode || app.state?.planTravelMode || "pass") !== "drive" ? (window.JpgoLastTrain?.renderLiveBannerHtml?.(plan, activeIdx) || "") : ""}
         `;
       }
 

@@ -342,8 +342,10 @@
     { id: "snapshots", group: "pre", icon: "🗂️", titleKey: "btnOpenSnapshots", fallbackTitle: "快照比較", hintKey: "cmdHintSnapshots", fallbackHint: "保存 A/B 版本方案隨時還原比較", keywords: "快照 比較 备份 備份 版本 ab compare snapshot version 比較 스냅샷", run: () => window.JpgoSnapshots?.openModal?.() },
     { id: "print", group: "pre", icon: "📄", titleKey: "btnOpenPrintOffline", fallbackTitle: "列印/離線檔", hintKey: "cmdHintPrint", fallbackHint: "匯出 A4 小冊與單檔離線 HTML", keywords: "列印 打印 離線 离线 html a4 紙本 小冊 pdf print offline booklet 印刷 인쇄 오프라인", run: () => window.jpgoRunLazy?.(["poster_qr.js", "packing_print_budget.js"], () => window.JpgoPrintOffline?.openModal?.()) },
     { id: "group", group: "pre", icon: "👥", titleKey: "btnOpenGroupMode", fallbackTitle: "多人分頭", hintKey: "cmdHintGroup", fallbackHint: "依團員口味分頭行動並排定集合點", keywords: "多人 分頭 分头 旅伴 群組 意見 group split mode meetup グループ 그룹 다인", run: () => window.JpgoGroupMode?.openModal?.() },
+    { id: "gapfiller", group: "pre", icon: "⏳", titleKey: "btnOpenGapFiller", fallbackTitle: "空檔填補", hintKey: "cmdHintGapFiller", fallbackHint: "偵測站間空檔與提早結束，推薦附近營業點一鍵插入", keywords: "空檔 空档 補點 补点 填補 空白 咖啡 時間 提早 gap filler idle free time cafe insert 隙間 時間つぶし 빈시간 틈새 카페", run: () => window.JpgoGapFiller?.openModal?.() },
+    { id: "weatherreschedule", group: "pre", icon: "☀️", titleKey: "btnOpenWeatherReschedule", fallbackTitle: "天氣跨天重排", hintKey: "cmdHintWeatherReschedule", fallbackHint: "依 Open-Meteo 預報將雨天戶外站與晴天室內站乾跑對調", keywords: "天氣 天气 下雨 雨天 晴天 重排 對調 对调 避雨 weather rain swap cross day reschedule open-meteo 雨 晴れ 入替 날씨 비 재배치", run: () => window.JpgoWeatherReschedule?.openModal?.() },
 
-    // --- Live / On-trip (11) ---
+    // --- Live / On-trip (12) ---
     { id: "livehud", group: "live", icon: "🚨", titleKey: "btnOpenLiveHud", fallbackTitle: "現場模式", hintKey: "cmdHintLiveHud", fallbackHint: "急用求救、備案餐廳、日文指讀卡與地震資訊", keywords: "現場 现场 救火 救難 緊急 急用 日文 指讀 地震 雨天 hud live emergency phrase 緊急 地震 구조 긴급", run: () => window.JpgoLiveHud?.open?.() },
     { id: "taxfx", group: "live", icon: "💴", titleKey: "btnOpenTaxFx", fallbackTitle: "退稅匯率", hintKey: "cmdHintTaxFx", fallbackHint: "計算含稅/未稅門檻與即時日圓匯率", keywords: "退稅 退税 匯率 汇率 換錢 换钱 日圓 日元 tax fx rate currency 両替 免税 환율 세금", run: () => window.JpgoTaxFx?.openModal?.("fx") },
     { id: "shopbag", group: "live", icon: "🛍️", titleKey: "toolboxShopBagShortcut", fallbackTitle: "免稅湊單/秤重", hintKey: "cmdHintShopBag", fallbackHint: "藥妝免稅門檻湊單與廉航行李重量計算", keywords: "免稅 免税 湊單 凑单 藥妝 药妆 購物 秤重 超重 廉航 tax free bag weight lcc 重量 면세 무게", run: () => window.JpgoTaxFx?.openModal?.("bag") },
@@ -355,6 +357,7 @@
     { id: "drivekit", group: "live", icon: "🚗", titleKey: "btnOpenDriveKit", fallbackTitle: "自駕車機組", hintKey: "cmdHintDriveKit", fallbackHint: "OSM 車機電話、GPS、Mapion MapCode 與雪胎提醒", keywords: "自駕 自驾 租車 租车 車機 電話 mapcode 雪胎 停車場 駐車場 drive car navi parking snow tire ドライブ 렌터카 내비", run: () => window.JpgoDriveKit?.openModal?.() },
     { id: "dining", group: "live", icon: "🍽️", titleKey: "btnOpenDiningReserve", fallbackTitle: "日文訂位", hintKey: "cmdHintDining", fallbackHint: "Tabelog/TableCheck 入口與 3 情境日文範本", keywords: "訂位 订位 餐廳 餐厅 日文 範本 tabelog tablecheck hotpepper reservation dining 予約 食べログ 예약 타베로그", run: () => window.JpgoDiningReserve?.openModal?.() },
     { id: "airportexpress", group: "live", icon: "🚄", titleKey: "btnOpenAirportExpress", fallbackTitle: "機場特急", hintKey: "cmdHintAirportExpress", fallbackHint: "成田 Skyliner vs N'EX・關西 HARUKA vs Rapi:t 比較", keywords: "機場 机场 特急 搭車 交通 skyliner nex haruka rapit 成田 關西 airport express train スカイライナー はるか 공항 특급", run: () => window.JpgoTransitIntel?.openAirportExpressModal?.() },
+    { id: "lasttrain", group: "live", icon: "🌙", titleKey: "btnOpenLastTrain", fallbackTitle: "末班車守護", hintKey: "cmdHintLastTrain", fallbackHint: "依最近車站與回住宿距離提醒末班車窗口（大眾運輸專屬）", keywords: "末班 末班車 末班车 終電 終電時刻 電車 地鐵 趕車 回飯店 last train shuden midnight transit 終電 電車 막차 지하철", run: () => window.JpgoLastTrain?.openModal?.() },
 
     // --- Post-trip (5) ---
     { id: "photoexif", group: "post", icon: "📷", titleKey: "btnOpenPhotoExif", fallbackTitle: "照片對行程", hintKey: "cmdHintPhotoExif", fallbackHint: "讀取本機照片 GPS EXIF 自動對回各站足跡", keywords: "照片 相片 足跡 exif gps 回憶 photo gallery memory 写真 思い出 사진 추억", run: () => window.jpgoRunLazy?.("photo_replay_badges.js", () => window.JpgoPhotoExif?.openModal?.()) },
@@ -689,25 +692,44 @@
     const foodCats = app.FOOD_CATS || new Set(["拉麵・麵類", "壽司・海鮮・和食・餐酒", "燒肉・肉料理・炸物", "咖啡・甜點・烘焙"]);
     const candidates = [];
 
-    // 1. Rainy day with outdoor stops (priority 100)
+    // 1. Rainy day with outdoor stops (priority 100 — prefer cross-day swap when dry day exists)
     try {
-      for (let d = 0; d < nDays; d++) {
-        const iso = app.addDaysToIsoDate?.(startDate, d)?.iso || "";
-        const wx = iso ? window.JpgoWeather?.getDayWeather?.(d, iso) : null;
-        if (wx?.isRainy) {
-          const dayStops = (plan.days[d] || []).map(id => app.placeById?.get?.(id)).filter(Boolean);
-          if (dayStops.some(p => !indoorCats.has(p.cat))) {
-            candidates.push({
-              id: "rain",
-              priority: 100,
-              severity: "danger",
-              icon: "☔",
-              title: tr("smartCardRainTitle", "Day {d} 預報有雨", { d: d + 1 }),
-              desc: tr("smartCardRainDesc", "偵測到戶外景點，一鍵換成附近室內避雨點"),
-              cta: tr("smartCardRainCta", "換室內備案"),
-              run: () => window.JpgoWeather?.swapRainyDayToIndoor?.(d),
-            });
-            break;
+      let addedCrossDay = false;
+      if (nDays >= 2 && window.JpgoWeatherReschedule?.planCrossDayReschedule) {
+        const preview = window.JpgoWeatherReschedule.planCrossDayReschedule(plan);
+        if (preview?.ok && preview.swaps?.length > 0) {
+          candidates.push({
+            id: "rain",
+            priority: 100,
+            severity: "danger",
+            icon: "☀️",
+            title: tr("smartCardWxReschedTitle", "雨天跨天重排建議"),
+            desc: tr("smartCardWxReschedDesc", "可將 {n} 個雨天戶外站與晴天室內站對調", { n: preview.savedOutdoorCount || preview.swaps.length }),
+            cta: tr("smartCardWxReschedCta", "預覽對調"),
+            run: () => window.JpgoWeatherReschedule?.openModal?.(),
+          });
+          addedCrossDay = true;
+        }
+      }
+      if (!addedCrossDay) {
+        for (let d = 0; d < nDays; d++) {
+          const iso = app.addDaysToIsoDate?.(startDate, d)?.iso || "";
+          const wx = iso ? window.JpgoWeather?.getDayWeather?.(d, iso) : null;
+          if (wx?.isRainy) {
+            const dayStops = (plan.days[d] || []).map(id => app.placeById?.get?.(id)).filter(Boolean);
+            if (dayStops.some(p => !indoorCats.has(p.cat))) {
+              candidates.push({
+                id: "rain",
+                priority: 100,
+                severity: "danger",
+                icon: "☔",
+                title: tr("smartCardRainTitle", "Day {d} 預報有雨", { d: d + 1 }),
+                desc: tr("smartCardRainDesc", "偵測到戶外景點，一鍵換成附近室內避雨點"),
+                cta: tr("smartCardRainCta", "換室內備案"),
+                run: () => window.JpgoWeather?.swapRainyDayToIndoor?.(d),
+              });
+              break;
+            }
           }
         }
       }
@@ -769,8 +791,25 @@
       } catch {}
     }
 
-    // 5. Pass-mode weekday metro rush-hour alert (priority 78, PASS MODE ONLY)
+    // 5. Pass-mode Last-Train Guardian (danger 90 / warn 76) & weekday metro rush-hour (priority 78, PASS MODE ONLY)
     if (activeMode === "pass") {
+      try {
+        const ltPlan = window.JpgoLastTrain?.analyzePlan?.(plan);
+        if (ltPlan?.enabled && Array.isArray(ltPlan.riskyDays) && ltPlan.riskyDays.length > 0) {
+          const top = ltPlan.riskyDays.find(r => r.level === "danger" || r.liveUrgency === "danger") || ltPlan.riskyDays[0];
+          const isDanger = top.level === "danger" || top.liveUrgency === "danger";
+          candidates.push({
+            id: "lasttrain",
+            priority: isDanger ? 90 : 76,
+            severity: isDanger ? "danger" : "warn",
+            icon: "🌙",
+            title: tr("smartCardLastTrainTitle", "Day {d} 留意末班車（{leave} 前離站）", { d: top.dayIdx + 1, leave: top.leaveByStr }),
+            desc: tr("smartCardLastTrainDesc", "參考末班 ~{cutoff} · 末站結束 {end}", { cutoff: top.cutoffStr, end: top.lastEndStr }),
+            cta: tr("smartCardLastTrainCta", "末班守護"),
+            run: () => window.JpgoLastTrain?.openModal?.(top.dayIdx),
+          });
+        }
+      } catch {}
       try {
         const scanDays = Math.min(3, nDays);
         for (let d = 0; d < scanDays; d++) {
@@ -794,6 +833,27 @@
         }
       } catch {}
     }
+
+    // 5b. Free-time Gap Filler suggestion (priority 64)
+    try {
+      const gapInfo = window.JpgoGapFiller?.detectAllGaps?.(plan);
+      if (gapInfo && gapInfo.totalGaps > 0 && gapInfo.gaps[0]) {
+        const firstGap = gapInfo.gaps[0];
+        const hasRec = (window.JpgoGapFiller?.recommendForGap?.(firstGap, { limit: 1, plan }) || []).length > 0;
+        if (hasRec) {
+          candidates.push({
+            id: "gapfiller",
+            priority: 64,
+            severity: "info",
+            icon: "⏳",
+            title: tr("smartCardGapTitle", "偵測到 {n} 段行程空檔", { n: gapInfo.totalGaps }),
+            desc: tr("smartCardGapDesc", "附近有營業中的咖啡／景點／美食可一鍵插入"),
+            cta: tr("smartCardGapCta", "補上空檔"),
+            run: () => window.JpgoGapFiller?.openModal?.(firstGap.dayIdx),
+          });
+        }
+      }
+    } catch {}
 
     // 6. Japan holiday surge alert (priority 70)
     try {

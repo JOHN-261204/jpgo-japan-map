@@ -1,4 +1,4 @@
-const CACHE_NAME = "jpgo-map-app-v67";
+const CACHE_NAME = "jpgo-map-app-v68";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -8,43 +8,50 @@ const CORE_ASSETS = [
   "./vendor/markercluster/MarkerCluster.Default.css",
   "./vendor/markercluster/leaflet.markercluster.js",
   "./vendor/leaflet-heat/leaflet-heat.js",
-  "./places_data.js?v=67",
-  "./pilgrimage_data.js?v=67",
-  "./features/subway_corridor.js?v=67",
-  "./features/vrptw_solver.js?v=67",
-  "./features/trip_doctor.js?v=67",
-  "./features/today_shop_tools.js?v=67",
-  "./features/wallet_drive_tools.js?v=67",
-  "./features/ai_booking_editor.js?v=67",
-  "./features/stop_notes_transit.js?v=67",
-  "./features/kv_collab_verify.js?v=67",
-  "./features/adaptive_ux.js?v=67",
-  "./features/jp_pref_svg.js?v=67",
-  "./features/osm_hours_pass_roi.js?v=67",
-  "./features/poster_qr.js?v=67",
-  "./features/live_hud_and_extras.js?v=67",
-  "./features/quiz_wrapped.js?v=67",
-  "./features/season_astro_dice.js?v=67",
-  "./features/flight_hp_multiday.js?v=67",
-  "./features/import_templates.js?v=67",
-  "./features/weather_quake_safety.js?v=67",
-  "./features/packing_print_budget.js?v=67",
-  "./features/photo_replay_badges.js?v=67",
-  "./features/group_diet_access.js?v=67",
-  "./features/i18n_ko_zhcn.js?v=67",
-  "./features/embed_integrations.js?v=67",
-  "./features/community_submit.js?v=67",
+  "./places_data.js?v=68",
+  "./pilgrimage_data.js?v=68",
+  "./features/subway_corridor.js?v=68",
+  "./features/vrptw_solver.js?v=68",
+  "./features/trip_doctor.js?v=68",
+  "./features/today_shop_tools.js?v=68",
+  "./features/wallet_drive_tools.js?v=68",
+  "./features/ai_booking_editor.js?v=68",
+  "./features/stop_notes_transit.js?v=68",
+  "./features/kv_collab_verify.js?v=68",
+  "./features/adaptive_ux.js?v=68",
+  "./features/smart_copilot.js?v=68",
+  "./features/jp_pref_svg.js?v=68",
+  "./features/osm_hours_pass_roi.js?v=68",
+  "./features/poster_qr.js?v=68",
+  "./features/live_hud_and_extras.js?v=68",
+  "./features/quiz_wrapped.js?v=68",
+  "./features/season_astro_dice.js?v=68",
+  "./features/flight_hp_multiday.js?v=68",
+  "./features/import_templates.js?v=68",
+  "./features/weather_quake_safety.js?v=68",
+  "./features/packing_print_budget.js?v=68",
+  "./features/photo_replay_badges.js?v=68",
+  "./features/group_diet_access.js?v=68",
+  "./features/i18n_ko_zhcn.js?v=68",
+  "./features/embed_integrations.js?v=68",
+  "./features/community_submit.js?v=68",
   "./manifest.json",
   "./icon.svg?v=10",
   "./icon-192.png?v=10",
   "./icon-512.png?v=10",
 ];
 
+self.addEventListener("message", event => {
+  if (event.data && event.data.type === "SKIP_WAITING") {
+    self.skipWaiting();
+  }
+});
+
 self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then(cache => Promise.all(CORE_ASSETS.map(url =>
-        fetch(new Request(url, { cache: "no-cache" })).then(res => (res && res.ok ? cache.put(url, res) : null))
+        fetch(new Request(url, { cache: "reload" })).then(res => (res && res.ok ? cache.put(url, res) : null))
       )))
       .then(() => self.skipWaiting())
   );
@@ -78,17 +85,20 @@ self.addEventListener("fetch", event => {
     if (isHtmlNav) {
       event.respondWith(
         caches.open(CACHE_NAME).then(cache => {
-          const freshReq = new Request(req, { cache: "no-cache" });
+          const freshReq = new Request(req, { cache: "reload" });
           const networkPromise = fetch(freshReq).then(res => {
             if (res && res.ok) {
               cache.put(req, res.clone()).catch(() => {});
+              if (url.pathname === "/" || url.pathname.endsWith("/index.html")) {
+                cache.put("./index.html", res.clone()).catch(() => {});
+              }
             }
             return res;
           });
           const timeoutFallback = new Promise((resolve, reject) => {
             setTimeout(() => {
               cache.match(req).then(hit => (hit ? resolve(hit) : networkPromise.then(resolve, reject)));
-            }, 2500);
+            }, 4000);
           });
           return Promise.race([networkPromise, timeoutFallback]).catch(() =>
             cache.match(req).then(hit => hit || cache.match("./index.html"))

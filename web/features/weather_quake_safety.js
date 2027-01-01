@@ -12,6 +12,15 @@
   const WEATHER_CACHE_KEY = "jpgo_weather_cache_v1";
   const WEATHER_TTL_MS = 3 * 3600 * 1000;
   const weatherMemCache = new Map();
+  let mockWeatherByDay = null;
+
+  function setMockForecast(map) {
+    mockWeatherByDay = (map && typeof map === "object") ? { ...map } : null;
+  }
+
+  function clearMockForecast() {
+    mockWeatherByDay = null;
+  }
 
   function loadWeatherCache() {
     try {
@@ -137,6 +146,10 @@
   }
 
   function getDayWeather(dayIdx, isoDate) {
+    if (mockWeatherByDay) {
+      if (mockWeatherByDay[dayIdx]) return mockWeatherByDay[dayIdx];
+      if (isoDate && mockWeatherByDay[isoDate]) return mockWeatherByDay[isoDate];
+    }
     const app = getApp();
     const coord = getDayRepCoord(app.state?.plan, dayIdx);
     if (!coord || !isoDate) return null;
@@ -160,7 +173,17 @@
     const swapBtn = (w.isRainy && hasOutdoor)
       ? `<button class="mini-btn weather-rain-swap-btn" type="button" onclick="event.stopPropagation(); window.JpgoWeather.swapRainyDayToIndoor(${dayIdx})">☔ 一鍵換室內</button>`
       : "";
-    el.innerHTML = `<span class="day-weather-pill ${w.isRainy ? "is-rainy" : ""}">${esc(w.text)}</span>${swapBtn}`;
+    let crossDayBtn = "";
+    if (w.isRainy && hasOutdoor && app.state?.plan?.days?.length >= 2 && window.JpgoWeatherReschedule?.planCrossDayReschedule) {
+      try {
+        const preview = window.JpgoWeatherReschedule.planCrossDayReschedule(app.state.plan);
+        if (preview?.ok && preview.swaps?.length > 0) {
+          const lbl = app.t?.("wxCrossDayBtn");
+          crossDayBtn = `<button class="mini-btn weather-cross-day-btn" type="button" onclick="event.stopPropagation(); window.JpgoWeatherReschedule.openModal()">${esc(lbl && lbl !== "wxCrossDayBtn" ? lbl : "🔄 跨天避雨")}</button>`;
+        }
+      } catch {}
+    }
+    el.innerHTML = `<span class="day-weather-pill ${w.isRainy ? "is-rainy" : ""}">${esc(w.text)}</span>${swapBtn}${crossDayBtn}`;
   }
 
   const rainSwapBackups = new Map();
@@ -238,6 +261,8 @@
     wmoToBadge,
     fetchPlanWeather,
     getDayWeather,
+    setMockForecast,
+    clearMockForecast,
     renderDayWeatherIntoDom,
     swapRainyDayToIndoor,
     undoRainSwap,

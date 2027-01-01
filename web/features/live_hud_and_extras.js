@@ -716,6 +716,7 @@
           <button class="btn ${hudState.tab === "emergency" ? "btn-primary" : ""}" type="button" onclick="window.JpgoLiveHud.setTab('emergency')">🆘 緊急求助</button>
           <button class="btn" type="button" onclick="window.JpgoTaxFx?.openModal?.()">💴 退稅匯率</button>
           <button class="btn" type="button" onclick="window.JpgoWallet?.openModal?.('vault')">${esc(app.t?.("hudTabWallet") || "🎫 票券/優惠")}</button>
+          ${(app.state?.plan?.travelMode || app.state?.planTravelMode || "pass") !== "drive" ? `<button class="btn" type="button" onclick="window.JpgoLastTrain?.openModal?.()">${esc(app.t?.("hudTabLastTrain") || "🌙 末班車")}</button>` : ""}
         </div>
         ${bodyHtml}
       </div>
