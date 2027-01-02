@@ -2613,7 +2613,7 @@ async function run() {
     for (const tok of [
       "--accent: #0369a1;",
       "--muted: #475569;",
-      "--warn: #b45309;",
+      "--warn: #9a3412;",
       '[data-theme="dark"] .mini-btn:not(.active):not(.on-visited):not(.on-starred):not(.weather-cross-day-btn),',
       '[data-theme="dark"] .mini-btn:not(.active):not(.on-visited):not(.on-starred):not(.weather-cross-day-btn):hover,',
       '[data-theme="dark"] .plan-travel-mode .btn.active#planTravelPass',

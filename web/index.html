@@ -45,8 +45,8 @@
       --accent-2: #be123c;
       --ok: #15803d;
       --ok-soft: rgba(21, 128, 61, 0.12);
-      --warn: #b45309;
-      --warn-soft: rgba(180, 83, 9, 0.12);
+      --warn: #9a3412;
+      --warn-soft: rgba(180, 83, 9, 0.10);
       --purple: #6d28d9;
       --purple-soft: rgba(109, 40, 217, 0.12);
       --chip-bg: #f1f5f9;
@@ -2077,8 +2077,8 @@
       font-weight: 700;
       padding: 0 5px;
       border-radius: 999px;
-      background: color-mix(in srgb, #10b981 16%, transparent);
-      color: #059669;
+      background: color-mix(in srgb, #10b981 12%, transparent);
+      color: #047857;
       margin-left: 4px;
       vertical-align: middle;
     }
@@ -3606,7 +3606,7 @@
     .knee-hp-meta { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; color: var(--muted); }
     .knee-hp-bar { height: 7px; border-radius: 999px; background: var(--chip-bg); overflow: hidden; }
     .knee-hp-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
-    .knee-rec-pill { padding: 1px 6px; border-radius: 999px; background: rgba(16, 185, 129, 0.14); color: #059669; font-size: 10px; font-weight: 800; }
+    .knee-rec-pill { padding: 1px 6px; border-radius: 999px; background: rgba(16, 185, 129, 0.12); color: #047857; font-size: 10px; font-weight: 800; }
     [data-theme="dark"] .knee-rec-pill { color: #34d399; }
     .knee-rescue-btn { background: rgba(225, 29, 72, 0.12) !important; border-color: rgba(225, 29, 72, 0.45) !important; color: #be123c !important; font-weight: 800; }
     [data-theme="dark"] .knee-rescue-btn { color: #fda4af !important; }
@@ -4645,8 +4645,8 @@
     .coupon-tier-pill {
       padding: 2px 7px;
       border-radius: 999px;
-      background: rgba(245, 158, 11, 0.16);
-      color: #b45309;
+      background: rgba(245, 158, 11, 0.14);
+      color: #92400e;
       font-size: 10.5px;
       font-weight: 800;
     }
@@ -4867,8 +4867,8 @@
     }
     .dining-pill.is-tabelog {
       border-color: rgba(234, 88, 12, 0.45);
-      background: rgba(249, 115, 22, 0.11);
-      color: #c2410c;
+      background: rgba(249, 115, 22, 0.09);
+      color: #9a3412;
     }
     [data-theme="dark"] .dining-pill.is-tabelog { color: #fdba74; background: rgba(249, 115, 22, 0.20); }
     .dining-pill.is-tc {
@@ -4944,8 +4944,8 @@
     [data-theme="dark"] .transit-leg-pill.is-gmap { color: #7dd3fc; background: rgba(14, 165, 233, 0.20); }
     .transit-leg-pill.is-rush {
       border-color: rgba(234, 88, 12, 0.55);
-      background: rgba(249, 115, 22, 0.16);
-      color: #c2410c;
+      background: rgba(249, 115, 22, 0.12);
+      color: #9a3412;
     }
     [data-theme="dark"] .transit-leg-pill.is-rush { color: #fdba74; background: rgba(249, 115, 22, 0.26); }
     .transit-rush-banner {
@@ -5507,6 +5507,13 @@
       border-color: rgba(3, 105, 161, 0.35);
       background: linear-gradient(180deg, rgba(3, 105, 161, 0.06) 0%, var(--surface-solid) 58%);
     }
+    .phase-home-card.phase-pre .phase-home-badge,
+    .phase-home-card.phase-pre .phase-cmd-chip,
+    .phase-home-card.phase-pre .phase-sub-link,
+    .phase-home-card.phase-pre #btnResumePlanDraft {
+      color: #075985;
+    }
+    .phase-home-card.phase-pre .phase-home-meta { color: #334155; }
     [data-theme="dark"] .phase-home-card.phase-pre {
       border-color: rgba(56, 189, 248, 0.35);
       background: linear-gradient(180deg, rgba(56, 189, 248, 0.11) 0%, var(--surface-solid) 58%);
@@ -5538,7 +5545,7 @@
       font-weight: 800;
       color: var(--accent);
     }
-    .phase-home-badge.is-live { color: #059669; }
+    .phase-home-badge.is-live { color: #047857; }
     [data-theme="dark"] .phase-home-badge.is-live { color: #34d399; }
     .phase-live-dot {
       width: 8px;
