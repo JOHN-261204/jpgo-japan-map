@@ -2071,6 +2071,7 @@
       white-space: nowrap;
       max-width: 195px;
     }
+    [data-theme="dark"] .plan-stay-auto-badge { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; }
     .plan-stay-auto-badge {
       display: inline-block;
       font-size: 9.5px;
@@ -3412,7 +3413,8 @@
       cursor: pointer;
     }
     [data-theme="dark"] .stop-hours-warn { color: #fda4af; }
-    .hours-open-dot { font-size: 10px; font-weight: 700; color: #16a34a; margin-left: 4px; }
+    .hours-open-dot { font-size: 10px; font-weight: 700; color: #15803d; margin-left: 4px; }
+    [data-theme="dark"] .hours-open-dot { color: #4ade80; }
     .conquest-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .conquest-score { font-size: 22px; font-weight: 900; color: var(--accent); }
     .conquest-score-sub { font-size: 11.5px; font-weight: 700; color: var(--muted); margin-left: 6px; }
@@ -5514,6 +5516,13 @@
       color: #075985;
     }
     .phase-home-card.phase-pre .phase-home-meta { color: #334155; }
+    [data-theme="dark"] .phase-home-card.phase-pre .phase-home-badge,
+    [data-theme="dark"] .phase-home-card.phase-pre .phase-cmd-chip,
+    [data-theme="dark"] .phase-home-card.phase-pre .phase-sub-link,
+    [data-theme="dark"] .phase-home-card.phase-pre #btnResumePlanDraft {
+      color: #7dd3fc;
+    }
+    [data-theme="dark"] .phase-home-card.phase-pre .phase-home-meta { color: #cbd5e1; }
     [data-theme="dark"] .phase-home-card.phase-pre {
       border-color: rgba(56, 189, 248, 0.35);
       background: linear-gradient(180deg, rgba(56, 189, 248, 0.11) 0%, var(--surface-solid) 58%);
@@ -6362,7 +6371,7 @@
 
         <div id="animeActiveWrap" style="display:none; flex-direction:column; gap:7px;">
           <div class="section-head">
-            <span id="animeActiveSummary">已開啟 0 部</span>
+            <span id="animeActiveSummary"></span>
             <div style="display:flex; gap:5px; flex-wrap:wrap;">
               <button class="mini-btn" id="tgAnimeImg" type="button" data-i18n="tgAnimeImg">🖼️ 僅有圖</button>
               <button class="mini-btn" id="btnAnimeFit" type="button" data-i18n="btnAnimeFit">🎯 看聖地</button>
@@ -18891,6 +18900,8 @@
       });
       const updBannerEl = document.getElementById("jpgoUpdateBannerText");
       if (updBannerEl) updBannerEl.textContent = t("updateReadyBanner", { v: APP_VERSION_TAG });
+      const animeSumEl = document.getElementById("animeActiveSummary");
+      if (animeSumEl && !animeState.active.size) animeSumEl.textContent = t("animeActiveSummaryText", { cnt: 0, pts: 0 });
       document.querySelectorAll("[data-i18n-html]").forEach(el => {
         el.innerHTML = t(el.dataset.i18nHtml);
       });
