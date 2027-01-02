@@ -182,7 +182,15 @@ def main():
     by_cat = Counter()
     by_kind = Counter()
 
-    for w in works:
+    # Process v72 wave-1 works before v73+ additions so existing synced IDs stay 100% invariant
+    ordered_works = [
+        w for _, w in sorted(
+            enumerate(works),
+            key=lambda pair: (0 if (int(pair[1].get("id", 0)) < 900106 or int(pair[1].get("id", 0)) >= 900200) else 1, pair[0]),
+        )
+    ]
+
+    for w in ordered_works:
         w_title = sanitize_cell(w.get("title") or "")
         w_kind = sanitize_cell(w.get("kind") or "anime")
         for pt in w.get("points") or []:

@@ -2646,7 +2646,7 @@ async function run() {
     const pilgCtx72 = { window: {} };
     vm.runInNewContext(pilgSrc72, pilgCtx72);
     const works72 = pilgCtx72.window.OPEN_PILGRIMAGE_WORKS;
-    assert(Array.isArray(works72) && works72.length === 36, `Expected 36 pilgrimage works, got ${works72?.length}`);
+    assert(Array.isArray(works72) && works72.length >= 36, `Expected >=36 pilgrimage works, got ${works72?.length}`);
     const kindCounts72 = { anime: 0, drama: 0, subculture: 0, niche: 0, meme: 0 };
     let totalPts72 = 0;
     let photoPts72 = 0;
@@ -2667,7 +2667,7 @@ async function run() {
       }
     }
     assert(
-      kindCounts72.anime === 21 && kindCounts72.drama === 6 && kindCounts72.subculture === 3 && kindCounts72.niche === 3 && kindCounts72.meme === 3,
+      kindCounts72.anime >= 21 && kindCounts72.drama === 6 && kindCounts72.subculture === 3 && kindCounts72.niche === 3 && kindCounts72.meme === 3,
       `Unexpected kind distribution: ${JSON.stringify(kindCounts72)}`
     );
     const photoPct72 = (100 * photoPts72) / totalPts72;
@@ -2695,7 +2695,7 @@ async function run() {
 
     // 3. SEO 36 SSR routes & 📸 tip rendering
     const seoMod72 = await import(pathToFileURL(path.join(ROOT, "src/seo_catalog.js")).href);
-    assert(Object.keys(seoMod72.SEO_ANIME).length === 36, `Expected 36 SEO_ANIME entries, got ${Object.keys(seoMod72.SEO_ANIME).length}`);
+    assert(Object.keys(seoMod72.SEO_ANIME).length >= 36, `Expected >=36 SEO_ANIME entries, got ${Object.keys(seoMod72.SEO_ANIME).length}`);
     const workerMod72 = await import(pathToFileURL(path.join(ROOT, "src/worker.js")).href);
     const mockEnv72 = { ASSETS: { fetch: async () => new Response("ok", { status: 200 }) } };
     for (const [slug, expectId] of [["gundam-uc", 900101], ["first-love", 900201], ["godzilla-tokyo", 900206]]) {
@@ -2716,7 +2716,7 @@ async function run() {
       app.animeState.active.clear();
       const presetsEl72 = getOrCreateEl("animePresets");
       const kindTabsEl72 = getOrCreateEl("animeKindTabs");
-      const expectedCounts72 = { all: 36, anime: 21, drama: 6, subculture: 3, niche: 3, meme: 3 };
+      const expectedCounts72 = { all: works72.length, ...kindCounts72 };
       for (const [k, exp] of Object.entries(expectedCounts72)) {
         app.animeState.selectedKind = k;
         kindTabsEl72.children.length = 0;
@@ -2804,6 +2804,191 @@ async function run() {
     };
   }
 
+  // ============================================================
+  // S. v73 Personal Anime Masterpieces Pack (50 Themes / 246 Spots / 3,999 Places)
+  // ============================================================
+  let v73Stats = null;
+  if (verNum >= 73) {
+    // 1. Dataset integrity: exact 50 works, all 14 new IDs, 246 pts, 0 Oarai, tips, syncMain, Japan coords, >=80% photos, <260KB
+    const pilgSrc73 = readUtf8("web/pilgrimage_data.js");
+    assert(!pilgSrc73.includes("大洗"), "pilgrimage_data.js must NOT contain 大洗");
+    const pilgBytes73 = Buffer.byteLength(pilgSrc73);
+    assert(pilgBytes73 < 260000, `web/pilgrimage_data.js exceeded 260KB: ${pilgBytes73}`);
+    const pilgCtx73 = { window: {} };
+    vm.runInNewContext(pilgSrc73, pilgCtx73);
+    const works73 = pilgCtx73.window.OPEN_PILGRIMAGE_WORKS;
+    assert(Array.isArray(works73) && works73.length === 50, `Expected 50 pilgrimage works, got ${works73?.length}`);
+    const ids73 = new Set(works73.map(w => w.id));
+    for (let id = 900106; id <= 900119; id++) {
+      assert(ids73.has(id), `Missing v73 anime work id=${id}`);
+    }
+    const kindCounts73 = { anime: 0, drama: 0, subculture: 0, niche: 0, meme: 0 };
+    let totalPts73 = 0;
+    let photoPts73 = 0;
+    for (const w of works73) {
+      kindCounts73[w.kind] = (kindCounts73[w.kind] || 0) + 1;
+      for (const pt of w.points) {
+        totalPts73++;
+        assert(typeof pt.tip === "string" && pt.tip.trim().length >= 8, `Point ${pt.id} missing practical tip`);
+        assert(typeof pt.syncMain === "boolean", `Point ${pt.id} syncMain must be boolean`);
+        assert(Number.isFinite(pt.lat) && pt.lat >= 20 && pt.lat <= 46.5, `Invalid Japan lat on ${pt.id}`);
+        assert(Number.isFinite(pt.lng) && pt.lng >= 122 && pt.lng <= 154.5, `Invalid Japan lng on ${pt.id}`);
+        if (typeof pt.image === "string" && pt.image.startsWith("https://")) photoPts73++;
+      }
+    }
+    assert(
+      kindCounts73.anime === 35 && kindCounts73.drama === 6 && kindCounts73.subculture === 3 && kindCounts73.niche === 3 && kindCounts73.meme === 3,
+      `Unexpected v73 kind counts: ${JSON.stringify(kindCounts73)}`
+    );
+    assert(totalPts73 === 246, `Expected 246 total pilgrimage points, got ${totalPts73}`);
+    const photoPct73 = (100 * photoPts73) / totalPts73;
+    assert(photoPct73 >= 80, `Expected >=80% photos in v73, got ${photoPct73.toFixed(1)}%`);
+
+    // 2. Main-map count & size budget
+    const master73 = JSON.parse(readUtf8("data/places_master.json"));
+    assert(master73.length === 3999 && app.PLACES.length === 3999, `Expected 3999 places in v73, got master=${master73.length}, app=${app.PLACES.length}`);
+    assert(Buffer.byteLength(readUtf8("web/places_data.js")) < 350000, "web/places_data.js exceeded 350KB budget");
+
+    // 3. SEO 50 anime SSR pages + all 14 new slugs in sitemap.xml
+    const seoMod73 = await import(pathToFileURL(path.join(ROOT, "src/seo_catalog.js")).href);
+    assert(Object.keys(seoMod73.SEO_ANIME).length === 50, `Expected 50 SEO_ANIME entries, got ${Object.keys(seoMod73.SEO_ANIME).length}`);
+    const workerMod73 = await import(pathToFileURL(path.join(ROOT, "src/worker.js")).href);
+    const mockEnv73 = { ASSETS: { fetch: async () => new Response("ok", { status: 200 }) } };
+    for (const [slug, expectId] of [
+      ["ghibli-inspiration", 900106],
+      ["steins-gate", 900109],
+      ["summer-time-rendering", 900110],
+      ["demon-slayer-real", 900119],
+    ]) {
+      const r73 = await workerMod73.default.fetch(new Request(`https://jpgo.test/guide/anime/${slug}`), mockEnv73, {});
+      const h73 = await r73.text();
+      assert(r73.status === 200 && h73.includes("📸") && h73.includes(`/?anime=${expectId}`), `SSR /guide/anime/${slug} check failed`);
+    }
+    const newSlugs73 = [
+      "ghibli-inspiration", "blue-box", "after-the-rain", "steins-gate", "summer-time-rendering",
+      "dangers-in-my-heart", "your-lie-in-april", "nagi-no-asukara", "higurashi-shirakawago",
+      "my-dress-up-darling", "anohana-chichibu", "grand-blue-izu", "dandadan", "demon-slayer-real",
+    ];
+    const siteXml73 = await (await workerMod73.default.fetch(new Request("https://jpgo.test/sitemap.xml"), mockEnv73, {})).text();
+    for (const slug of newSlugs73) {
+      assert(siteXml73.includes(`/guide/anime/${slug}`), `Sitemap missing /guide/anime/${slug}`);
+    }
+
+    // 4. Node VM UI: 6-tab counts (50/35/6/3/3/3), v73 cross-select, lazy cards, detail, JpgoAnimeMix & #animeStatus live lang re-render
+    const savedActive73 = new Map(app.animeState.active);
+    const savedKind73 = app.animeState.selectedKind;
+    const savedPlan73 = app.state.plan;
+    const koZhcnSrc73 = readUtf8("web/features/i18n_ko_zhcn.js");
+    const dict73 = JSON.parse(/const T2S_DICT = (\{[^\n]+\});/.exec(koZhcnSrc73)[1]);
+    for (const reqK of ["磯", "謊", "蟬", "黨", "竈", "襲", "釣", "脇"]) {
+      assert(reqK in dict73, `T2S_DICT missing required v73 key ${reqK}`);
+    }
+    for (const badK of ["栃", "喫", "菓", "驒"]) {
+      assert(!(badK in dict73), `T2S_DICT must NOT contain Japanese/proper char ${badK}`);
+    }
+    for (const [k, v] of Object.entries(dict73)) {
+      assert(k !== v, `T2S_DICT identity pair: ${k}`);
+    }
+    const tradRe73 = new RegExp("[" + Object.keys(dict73).join("") + "]");
+    try {
+      app.animeState.active.clear();
+      const presetsEl73 = getOrCreateEl("animePresets");
+      const kindTabsEl73 = getOrCreateEl("animeKindTabs");
+      const expected73 = { all: 50, anime: 35, drama: 6, subculture: 3, niche: 3, meme: 3 };
+      for (const [k, exp] of Object.entries(expected73)) {
+        app.animeState.selectedKind = k;
+        kindTabsEl73.children.length = 0;
+        presetsEl73.children.length = 0;
+        vm.runInContext(`renderAnimeKindTabs(); initAnitabiPresets();`, ctx);
+        assert(kindTabsEl73.children.length === 6, `v73 expected 6 kind tabs`);
+        assert(presetsEl73.children.length === exp, `v73 kind "${k}" expected ${exp} chips, got ${presetsEl73.children.length}`);
+      }
+
+      const cardsEl73 = getOrCreateEl("animeSpotCards");
+      for (const wid of [900106, 900109, 900119, 900201]) {
+        cardsEl73.children.length = 0;
+        await app.toggleAnimeWork(wid, "", "", false);
+      }
+      assert(app.animeState.active.size === 4, `Expected 4 active works, got ${app.animeState.active.size}`);
+      const card0Html73 = cardsEl73.children[0]?.innerHTML || "";
+      assert(card0Html73.includes('loading="lazy"') && card0Html73.includes('decoding="async"') && card0Html73.includes("anime-tip-box"), "v73 spot card missing lazy/tip");
+
+      // Check #animeStatus live re-render when switching zh -> zh-CN
+      const statusBefore73 = getOrCreateEl("animeStatus").textContent || "";
+      assert(statusBefore73.includes("已載入") || statusBefore73.includes("First Love"), `Expected zh #animeStatus, got: ${statusBefore73}`);
+      vm.runInContext(`applyLanguage("zh-CN", false, false, false)`, ctx);
+      const statusAfter73 = getOrCreateEl("animeStatus").textContent || "";
+      assert(statusAfter73.includes("已载入"), `Expected zh-CN live-updated #animeStatus, got: ${statusAfter73}`);
+      const stHit73 = tradRe73.exec(statusAfter73);
+      assert(!stHit73, `zh-CN #animeStatus leaked Traditional char ${stHit73?.[0]}: ${statusAfter73}`);
+      vm.runInContext(`applyLanguage("zh", false, false, false)`, ctx);
+
+      // openAnimeDetail + balanced JpgoAnimeMix
+      const wGhib = app.animeState.active.get(900106);
+      vm.runInContext(`openAnimeDetail(animeState.active.get(900106), animeState.active.get(900106).points[0], "900106:${wGhib.points[0].id}", false)`, ctx);
+      assert((getOrCreateEl("detailBody").innerHTML || "").includes("anime-tip-box"), "v73 openAnimeDetail missing tip box");
+      vm.runInContext(`closeDetailSheet()`, ctx);
+
+      const mixOk73 = ctx.JpgoAnimeMix.generateFromActiveAnime();
+      assert(mixOk73 === true && app.state.plan?.days?.length >= 1, "v73 JpgoAnimeMix failed");
+      const mixNotes73 = app.state.plan.days.flat().map(id => app.placeById.get(id)?.note || "").join(" | ");
+      assert(mixNotes73.includes("吉卜力") && mixNotes73.includes("命運石之門") && mixNotes73.includes("鬼滅之刃") && mixNotes73.includes("First Love"), "v73 JpgoAnimeMix did not balance across all 4 works");
+    } finally {
+      vm.runInContext(`applyLanguage("zh", false, false, false)`, ctx);
+      app.animeState.active.clear();
+      for (const [k, v] of savedActive73.entries()) app.animeState.active.set(k, v);
+      app.animeState.selectedKind = savedKind73;
+      app.state.plan = savedPlan73;
+      app.animeState.lastStatus = null;
+      vm.runInContext(`renderAnimeKindTabs(); initAnitabiPresets(); renderAnimeUI();`, ctx);
+    }
+
+    // 5. All 50 work IDs present across EN/JA/KO/ZHCN & zero Trad leaks in zh-CN
+    const enWorks73 = vm.runInContext("ANIME_WORK_EN", ctx);
+    const jaWorks73 = vm.runInContext("ANIME_WORK_JA", ctx);
+    const koWorks73 = ctx.JPGO_I18N_EXTRA.ANIME_WORK_KO;
+    const scWorks73 = ctx.JPGO_I18N_EXTRA.ANIME_WORK_ZHCN;
+    for (const w of works73) {
+      assert(enWorks73[w.id], `Missing ANIME_WORK_EN[${w.id}]`);
+      assert(jaWorks73[w.id], `Missing ANIME_WORK_JA[${w.id}]`);
+      assert(koWorks73[w.id], `Missing ANIME_WORK_KO[${w.id}]`);
+      assert(scWorks73[w.id], `Missing ANIME_WORK_ZHCN[${w.id}]`);
+      for (const f of ["title", "area"]) {
+        const hit = tradRe73.exec(scWorks73[w.id][f]);
+        assert(!hit, `ANIME_WORK_ZHCN[${w.id}].${f} leaked ${hit?.[0]}: ${scWorks73[w.id][f]}`);
+      }
+      for (const raw of [w.title, w.area, ...w.points.flatMap(p => [p.cn, p.scene, p.tip])]) {
+        const conv = ctx.JPGO_I18N_EXTRA.toZhCn(raw || "");
+        const hit = tradRe73.exec(conv);
+        assert(!hit, `v73 work ${w.id} zh-CN leaked ${hit?.[0]}: ${conv}`);
+      }
+    }
+    for (const [k, v] of Object.entries(i18nObj["zh-CN"])) {
+      const cleaned = (Array.isArray(v) ? v.join("|") : String(v))
+        .replace(/日本語/g, "").replace(/繁中/g, "").replace(/Yahoo!乗換案内/g, "");
+      const hit = tradRe73.exec(cleaned);
+      assert(!hit, `v73 I18N["zh-CN"].${k} leaked ${hit?.[0]}`);
+    }
+    const cl73 = changelog.find(x => x.v === "v73");
+    assert(cl73 && cl73["zh-CN"], "Missing v73 changelog entry");
+    const clHit73 = tradRe73.exec(cl73["zh-CN"].replace(/日本語/g, "").replace(/繁中/g, ""));
+    assert(!clHit73, `v73 zh-CN changelog leaked ${clHit73?.[0]}`);
+
+    v73Stats = {
+      works: works73.length,
+      kindCounts: kindCounts73,
+      totalPoints: totalPts73,
+      withPhoto: photoPts73,
+      photoPct: Number(photoPct73.toFixed(1)),
+      pilgrimageBytes: pilgBytes73,
+      masterPlaces: master73.length,
+      seoAnimePages: Object.keys(seoMod73.SEO_ANIME).length,
+      t2sEntries: Object.keys(dict73).length,
+      animeStatusLiveLangSyncOk: true,
+      zhCnZeroLeaksOk: true,
+    };
+  }
+
   assert(fatalErrors.length === 0, `Fatal async errors:\n${fatalErrors.join("\n")}`);
 
   const summary = {
@@ -2830,6 +3015,7 @@ async function run() {
     v70: v70Stats,
     v71: v71Stats,
     v72: v72Stats,
+    v73: v73Stats,
   };
   console.log("VERIFY_ALL_PASSED " + JSON.stringify(summary));
   process.exit(0);

@@ -16,7 +16,7 @@ UA = "JPGOJapanMap/1.0 (https://github.com/JOHN-261204/jpgo-japan-map; open-sour
 # Zero private residences, zero copyrighted anime stills or meme originals.
 WORKS = [
     # ============================================================
-    # 🎌 kind: "anime" (16 existing + 5 new = 21)
+    # 🎌 kind: "anime" (16 existing + 5 v72 + 14 v73 = 35)
     # ============================================================
     {
         "id": 328609,
@@ -358,6 +358,219 @@ WORKS = [
             {"id": "aot-annex", "cn": "進擊的巨人 in HITA 博物館 ANNEX", "name": "進撃の巨人 in HITA ミュージアム ANNEX", "ep": "大型展示館", "scene": "啤酒工廠園區內的等身大震撼回顧展館", "tip": "善用館外紅磚酒廠背景與巨型視覺牆合影，注意閉館時間。", "syncMain": True, "cat": "神社・寺廟・城堡・文化", "lat": 33.29866, "lng": 130.94362, "q": "Sapporo Beer Kyushu Hita"},
         ],
     },
+    # --- 14 NEW ANIME WORKS (v73) ---
+    {
+        "id": 900106,
+        "kind": "anime",
+        "title": "吉卜力靈感實景原型（神隱少女×龍貓）",
+        "jp": "ジブリ作品のモデル地（千と千尋×トトロ）",
+        "area": "愛媛・山形・群馬・埼玉・東京・愛知",
+        "color": "#16a34a",
+        "alias": "吉卜力 神隐少女 千与千寻 龙猫 龍貓 ghibli spirited away totoro 道後溫泉 銀山溫泉 積善館 三鷹 吉卜力公園",
+        "points": [
+            {"id": "gb-dogo", "cn": "愛媛 道後溫泉本館", "name": "道後温泉本館", "ep": "油屋原型", "scene": "傳說中啟發《神隱少女》湯屋建築的百年木造公眾浴場", "tip": "黃昏亮燈時從對街斜角仰拍本館木造三層屋瓦與飛簷全貌。", "syncMain": True, "cat": "溫泉・住宿飯店", "lat": 33.85206, "lng": 132.78640, "q": "Dogo Onsen Main Building"},
+            {"id": "gb-ginzan", "cn": "山形 銀山溫泉（能登屋旅館街景）", "name": "銀山温泉", "ep": "溫泉街景", "scene": "大正木造旅館沿銀山川並立的夢幻雪夜溫泉街", "tip": "藍調時刻從川邊石橋對稱拍兩側煤氣燈與木造旅館倒影，注意防滑。", "syncMain": True, "cat": "溫泉・住宿飯店", "lat": 38.56909, "lng": 140.53147, "q": "Ginzan Onsen"},
+            {"id": "gb-sekizenkan", "cn": "群馬 四萬溫泉 積善館", "name": "四万温泉 積善館", "ep": "紅橋湯屋", "scene": "橫跨清流的朱紅拱橋與日本最古老木造湯宿建築", "tip": "從紅橋斜後方連同四萬川與本館正門一起入鏡，避免阻擋住客通道。", "syncMain": True, "cat": "溫泉・住宿飯店", "lat": 36.68631, "lng": 138.77340, "q": "Sekizenkan Shima Onsen"},
+            {"id": "gb-totoro", "cn": "埼玉 狹山丘陵 龍貓之森 1 號地", "name": "トトロの森1号地", "ep": "龍貓舞台", "scene": "保育雜木林與里山生態的龍貓森林原點", "tip": "沿泥土步道低角度拍森林光束與木牌即可，請勿離徑踩踏草木。", "syncMain": True, "cat": "自然風景・公園・展望", "lat": 35.77949, "lng": 139.42225, "q": "Sayama Hills Totoro Forest"},
+            {"id": "gb-mitaka", "cn": "三鷹之森吉卜力美術館", "name": "三鷹の森ジブリ美術館", "ep": "官方殿堂", "scene": "宮崎駿親自設計的童話建築與空中巨神兵露台", "tip": "館內全面禁拍；僅在館外彩繪入口與屋頂機器人兵露台留影紀念。", "syncMain": True, "cat": "神社・寺廟・城堡・文化", "lat": 35.69625, "lng": 139.57045, "q": "Ghibli Museum Mitaka"},
+            {"id": "gb-park", "cn": "愛知 吉卜力公園（愛・地球博紀念公園）", "name": "ジブリパーク", "ep": "實景園區", "scene": "還原吉卜力經典建築群與青春之丘的大型主題公園", "tip": "務必提前預約指定場次門票，於免費開放區域也可遠拍電梯塔外觀。", "syncMain": True, "cat": "神社・寺廟・城堡・文化", "lat": 35.17512, "lng": 137.08877, "q": "Ghibli Park Nagakute"},
+        ],
+    },
+    {
+        "id": 900107,
+        "kind": "anime",
+        "title": "青春之箱",
+        "jp": "アオのハコ",
+        "area": "埼玉川越・江之島・千葉幕張",
+        "color": "#0284c7",
+        "alias": "青春之箱 蓝箱 アオのハコ blue box 豬股大喜 鹿野千夏 川越冰川神社 新江之島水族館 幕張",
+        "points": [
+            {"id": "bb-hikawa", "cn": "埼玉 川越冰川神社", "name": "川越氷川神社", "ep": "夏祭參拜", "scene": "祈求緣分與夏季風鈴迴廊聞名的小江戶神社", "tip": "上午順光仰拍巨大木製鳥居與風鈴廊道，釣鯛魚籤特寫也很上鏡。", "syncMain": True, "cat": "神社・寺廟・城堡・文化", "lat": 35.92714, "lng": 139.48878, "q": "Kawagoe Hikawa Shrine"},
+            {"id": "bb-kurazukuri", "cn": "川越 藏造老街＆時之鐘", "name": "川越 蔵造りの町並み・時の鐘", "ep": "約會散步", "scene": "江戶黑瓦倉庫建築林立的經典小江戶老街地標", "tip": "在鐘つき通中央退後用長焦壓縮時之鐘與町家屋簷，留意來往車輛。", "syncMain": True, "cat": "神社・寺廟・城堡・文化", "lat": 35.92348, "lng": 139.48334, "q": "Toki no Kane Kawagoe"},
+            {"id": "bb-enosui", "cn": "新江之島水族館", "name": "新江ノ島水族館", "ep": "水族館約會", "scene": "湘南海岸旁的大水槽與夢幻水母空間", "tip": "水母展示區請關閉閃光燈，站側面利用藍光拍剪影營造青春透明感。", "syncMain": True, "cat": "神社・寺廟・城堡・文化", "lat": 35.31007, "lng": 139.47944, "q": "Enoshima Aquarium"},
+            {"id": "bb-makuhari", "cn": "千葉 海濱幕張海岸（幕張之濱）", "name": "幕張の浜", "ep": "海邊談心", "scene": "面向東京灣的寬闊防波堤與夕陽海濱", "tip": "傍晚從海岸步道側拍海面夕陽餘暉與遠方都會輪廓，海風較大備外套。", "syncMain": True, "cat": "自然風景・公園・展望", "lat": 35.63961, "lng": 140.03485, "q": "Makuhari Beach Chiba"},
+        ],
+    },
+    {
+        "id": 900108,
+        "kind": "anime",
+        "title": "愛在雨過天晴時（戀如雨止）",
+        "jp": "恋は雨上がりのように",
+        "area": "橫濱新杉田・磯子・港未來・鎌倉",
+        "color": "#2563eb",
+        "alias": "爱在雨过天晴时 恋如雨止 恋は雨上がりのように after the rain 新杉田 磯子 橫濱港未來 長谷",
+        "points": [
+            {"id": "atr-shinsugita", "cn": "JR 新杉田車站周邊", "name": "新杉田駅", "ep": "日常通勤", "scene": "橘晶與店長通勤往返與雨中街角背景", "tip": "雨後傍晚於天橋拍霓虹倒映柏油路與站前巴士圓環，色調超還原。", "syncMain": False, "lat": 35.38660, "lng": 139.61961, "q": "Shin-Sugita Station"},
+            {"id": "atr-isogo", "cn": "橫濱 磯子海濱（磯子海釣設施・海岸步道）", "name": "磯子海づり施設", "ep": "海濱放空", "scene": "眺望東京灣對岸工廠與波光的寧靜港灣", "tip": "晴天午後沿海岸步道拍藍色欄杆與寬闊海面，帶點微陰天更有劇情感。", "syncMain": True, "cat": "自然風景・公園・展望", "lat": 35.40239, "lng": 139.64280, "q": "Isogo Yokohama waterfront"},
+            {"id": "atr-minatomirai", "cn": "橫濱港未來 臨港公園", "name": "臨港パーク（みなとみらい）", "ep": "橫濱約會", "scene": "面海大片草坪與拱橋港灣夜景開闊視野", "tip": "在臨海階梯側拍橫濱灣大橋與水面倒影，帶傘雨天拍攝更有韻味。", "syncMain": True, "cat": "自然風景・公園・展望", "lat": 35.46088, "lng": 139.63693, "q": "Rinko Park Yokohama"},
+            {"id": "atr-hase", "cn": "鎌倉 長谷寺＆長谷車站周邊", "name": "長谷寺（鎌倉）", "ep": "雨季繡球花", "scene": "雨中盛開的紫陽花階梯與眺望由比濱的古寺", "tip": "梅雨季建議一早入山，沿石階仰拍各色繡球花與古木屋簷。", "syncMain": True, "cat": "神社・寺廟・城堡・文化", "lat": 35.31227, "lng": 139.53331, "q": "Hase-dera Kamakura"},
+        ],
+    },
+    {
+        "id": 900109,
+        "kind": "anime",
+        "title": "命運石之門（本篇＋0＋劇場版）",
+        "jp": "STEINS;GATE",
+        "area": "秋葉原・神田・御茶之水",
+        "color": "#0f766e",
+        "alias": "命运石之门 シュタインズゲート steins gate 岡部倫太郎 牧瀨紅莉栖 秋葉原 radio會館 柳森神社 神田明神 御茶之水",
+        "points": [
+            {"id": "sg-radio", "cn": "秋葉原 Radio 會館（衛星墜落處）", "name": "秋葉原ラジオ会館", "ep": "EP 1 / 劇場版", "scene": "人工衛星墜落貫穿大樓屋頂的命運起點", "tip": "從電器街廣場廣角仰拍大樓轉角立面，傍晚燈牌全亮最有科幻感。", "syncMain": True, "cat": "購物・古著・選物・商圈", "lat": 35.69811, "lng": 139.77199, "q": "Akihabara Radio Kaikan"},
+            {"id": "sg-yanagimori", "cn": "神田 柳森神社（柳林神社原型）", "name": "柳森神社", "ep": "漆原琉華線", "scene": "神田川畔充滿下町靜謐感的狸貓神社", "tip": "由鳥居下往內部拍石板參道與おたぬき様石像，參拜時請保持安靜。", "syncMain": True, "cat": "神社・寺廟・城堡・文化", "lat": 35.69677, "lng": 139.77346, "q": "Yanagimori Shrine"},
+            {"id": "sg-chuodori", "cn": "秋葉原中央通＆電器街口", "name": "秋葉原 中央通り", "ep": "全劇核心", "scene": "岡部倫太郎與 Labmem 們奔走無數世界線的主幹道", "tip": "週日步行者天國時從安全島中央長焦拍招牌叢林，平日請走人行道。", "syncMain": True, "cat": "購物・古著・選物・商圈", "lat": 35.69917, "lng": 139.77263, "q": "Akihabara Chuo-dori"},
+            {"id": "sg-kanda", "cn": "神田明神", "name": "神田明神", "ep": "本篇 / 0", "scene": "秋葉原守護神社與菲利斯相關區域高點", "tip": "在朱紅隨神門前取對稱構圖，順路買個 IT 情報安全御守紀念。", "syncMain": True, "cat": "神社・寺廟・城堡・文化", "lat": 35.70194, "lng": 139.76774, "q": "Kanda Shrine"},
+            {"id": "sg-ochanomizu", "cn": "JR 御茶之水車站＆聖橋周邊", "name": "御茶ノ水駅", "ep": "本篇 / 劇場版", "scene": "神田川河谷多線電車交會與鄰近實驗室周邊", "tip": "從聖橋人行道拍丸之內線出隧道瞬間，午後順光河水反光清晰。", "syncMain": False, "lat": 35.70040, "lng": 139.76424, "q": "Ochanomizu Station"},
+        ],
+    },
+    {
+        "id": 900110,
+        "kind": "anime",
+        "title": "夏日重現（夏日時光）",
+        "jp": "サマータイムレンダ",
+        "area": "和歌山・友之島・加太",
+        "color": "#0891b2",
+        "alias": "夏日重现 夏日时光 サマータイムレンダ summer time rendering 友之島 友ヶ島 淡嶋神社 加太 和歌山",
+        "points": [
+            {"id": "str-battery3", "cn": "友之島 第 3 砲台跡", "name": "友ヶ島 第3砲台跡", "ep": "日都島原型", "scene": "長滿青苔的紅磚地下隧道與神祕要塞遺址", "tip": "備手電筒！走進拱門內往出口逆光拍攝苔痕磚牆，務必留意濕滑階梯。", "syncMain": True, "cat": "神社・寺廟・城堡・文化", "lat": 34.28005, "lng": 135.00666, "q": "Tomogashima Third Battery"},
+            {"id": "str-lighthouse", "cn": "友之島燈塔", "name": "友ヶ島灯台", "ep": "離島地標", "scene": "白色明治洋式燈塔與俯瞰紀淡海峽的壯闊崖頂", "tip": "站在草坡低機位將白塔與藍天白雲同框，注意回程渡輪末班時間。", "syncMain": True, "cat": "自然風景・公園・展望", "lat": 34.28091, "lng": 135.00046, "q": "Tomogashima Lighthouse"},
+            {"id": "str-awashima", "cn": "加太 淡嶋神社", "name": "淡嶋神社", "ep": "日都神社原型", "scene": "奉納滿廊人偶與充滿神秘氛圍的海邊古社", "tip": "本殿人偶區充滿靈性敬意，建議以拜殿與朱紅鳥居外觀為主避免冒犯。", "syncMain": True, "cat": "神社・寺廟・城堡・文化", "lat": 34.27360, "lng": 135.06671, "q": "Awashima Shrine Wakayama"},
+            {"id": "str-kada-sta", "cn": "南海電鐵 加太車站", "name": "加太駅", "ep": "離島起點", "scene": "搭乘渡輪前往友之島前必經的加太漁港小站", "tip": "站前拍彩繪鯛魚觀光列車與懷舊木造站牌，當作一日巡禮起始打卡。", "syncMain": True, "cat": "交通・車站・機場・港", "lat": 34.27513, "lng": 135.08108, "q": "Kada Station Wakayama"},
+        ],
+    },
+    {
+        "id": 900111,
+        "kind": "anime",
+        "title": "我內心的糟糕念頭",
+        "jp": "僕の心のヤバイやつ",
+        "area": "東京洗足池・澀谷・自由之丘・鎌倉",
+        "color": "#7c3aed",
+        "alias": "我内心的糟糕念头 僕ヤバ bokuyaba dangers in my heart 市川京太郎 山田杏奈 洗足池 自由之丘 鎌倉",
+        "points": [
+            {"id": "bk-senzokuike", "cn": "洗足池公園（大田區・鄰近目黑線）", "name": "洗足池公園", "ep": "目黑日常", "scene": "櫻花季池畔步道與天鵝船約會氛圍公園", "tip": "從紅漆池月橋拍攝湖面與櫻樹倒影，建議上午前往光線柔和人少。", "syncMain": True, "cat": "自然風景・公園・展望", "lat": 35.60230, "lng": 139.69061, "q": "Senzokuike Park"},
+            {"id": "bk-shibuya", "cn": "澀谷站周邊（十字路口與商業區）", "name": "渋谷駅周辺", "ep": "假日逛街", "scene": "山田與市川假日逛街與買點心的都會商圈", "tip": "站前廣場取景避開正中人潮，傍晚點燈後街頭氛圍最有青春感。", "syncMain": False, "lat": 35.65953, "lng": 139.70095, "q": "Shibuya Station"},
+            {"id": "bk-jiyugaoka", "cn": "目黑 自由之丘商圈步道", "name": "自由が丘", "ep": "甜點巡禮", "scene": "歐風石板巷與精緻甜點店林立的約會街區", "tip": "在女神通與咖啡巷弄拍攝街道透視，入店拍攝甜點先詢問店員。", "syncMain": True, "cat": "購物・古著・選物・商圈", "lat": 35.60783, "lng": 139.66855, "q": "Jiyugaoka Tokyo"},
+            {"id": "bk-enoden", "cn": "鎌倉 江之電沿線（稻村崎公園）", "name": "稲村ヶ崎公園", "ep": "湘南篇", "scene": "夕陽海岬、江之島剪影與江之電沿岸風光", "tip": "黃昏站展望台面向西南拍富士山與江之島同框剪影，冬季晴朗機率高。", "syncMain": True, "cat": "自然風景・公園・展望", "lat": 35.30266, "lng": 139.52449, "q": "Inamuragasaki Kamakura"},
+        ],
+    },
+    {
+        "id": 900112,
+        "kind": "anime",
+        "title": "四月是你的謊言",
+        "jp": "四月は君の嘘",
+        "area": "東京・練馬・石神井",
+        "color": "#f472b6",
+        "alias": "四月是你的谎言 四月は君の嘘 your lie in april 有馬公生 宮園薰 石神井公園 練馬文化中心 大泉學園 富士見台",
+        "points": [
+            {"id": "ylia-shakujii", "cn": "東京練馬 石神井公園", "name": "石神井公園", "ep": "EP 1 / 全劇", "scene": "宮園薰與有馬公生初次相遇及散步的公園池畔", "tip": "春櫻季清晨走進池畔木棧道低角度拍倒影，感受溫柔的櫻花季氛圍。", "syncMain": True, "cat": "自然風景・公園・展望", "lat": 35.74385, "lng": 139.60617, "q": "Shakujii Park"},
+            {"id": "ylia-nerima-hall", "cn": "練馬文化中心", "name": "練馬文化センター", "ep": "演奏會舞台", "scene": "小提琴與鋼琴競賽演出的藤和音樂廳原型", "tip": "於站前廣場拍攝白色幾何外牆全景，遇有演出時請勿喧嘩干擾觀眾。", "syncMain": True, "cat": "神社・寺廟・城堡・文化", "lat": 35.73941, "lng": 139.65375, "q": "Nerima Culture Center"},
+            {"id": "ylia-oizumi", "cn": "西武池袋線 大泉學園車站", "name": "大泉学園駅", "ep": "通學日常", "scene": "故事日常往返與西武線列車進站的起點車站", "tip": "在北口廣場與動畫之街雕像合影，再順道拍高架月台視角。", "syncMain": True, "cat": "交通・車站・機場・港", "lat": 35.74950, "lng": 139.58652, "q": "Oizumi-gakuen Station"},
+            {"id": "ylia-fujimidai", "cn": "西武池袋線 富士見台車站周邊", "name": "富士見台駅", "ep": "經典平交道", "scene": "鄰近櫻花夾道鐵道與劇中日常通勤生活圈", "tip": "於平交道護欄外遠拍列車駛過綠蔭街區，絕對不可闖入鐵軌或擋車。", "syncMain": False, "lat": 35.73594, "lng": 139.62998, "q": "Fujimidai Station"},
+        ],
+    },
+    {
+        "id": 900113,
+        "kind": "anime",
+        "title": "來自風平浪靜的明天",
+        "jp": "凪のあすから",
+        "area": "三重・熊野",
+        "color": "#0ea5e9",
+        "alias": "来自风平浪静的明天 凪のあすから nagi no asukara 波田須 鬼之城 新鹿 熊野 三重",
+        "points": [
+            {"id": "nagi-hatasu", "cn": "JR 波田須車站（海景秘境小站）", "name": "波田須駅", "ep": "全劇核心", "scene": "無人海景月台俯瞰熊野灘湛藍大海與梯田", "tip": "站在月台邊緣安全線內拍舊站牌配碧海背景，列車班次少先查時刻。", "syncMain": True, "cat": "交通・車站・機場・港", "lat": 33.90995, "lng": 136.13762, "q": "Hatasu Station"},
+            {"id": "nagi-onigajo", "cn": "熊野 鬼之城（世界遺產奇岩海岸）", "name": "鬼ヶ城", "ep": "海岸背景", "scene": "海浪侵蝕形成的壯觀千層洞窟岩壁與海岸步道", "tip": "貼近海蝕洞口框景拍熊野灘波浪，風浪大時部分步道會封閉請留意。", "syncMain": True, "cat": "自然風景・公園・展望", "lat": 33.89029, "lng": 136.11636, "q": "Onigajo Kumano"},
+            {"id": "nagi-atashika", "cn": "熊野 新鹿海岸（新鹿海水浴場）", "name": "新鹿海水浴場", "ep": "夏季海濱", "scene": "清澈如琉璃的弓形白沙灣與透明浪花", "tip": "正午前後順光拍攝漸層藍海灣弧線，建議從灣邊公路觀景處遠眺全景。", "syncMain": True, "cat": "自然風景・公園・展望", "lat": 33.92956, "lng": 136.14778, "q": "Atashika Beach Kumano"},
+        ],
+    },
+    {
+        "id": 900114,
+        "kind": "anime",
+        "title": "暮蟬悲鳴時",
+        "jp": "ひぐらしのなく頃に",
+        "area": "岐阜・白川鄉",
+        "color": "#dc2626",
+        "alias": "暮蝉悲鸣时 寒蝉鸣泣之时 ひぐらしのなく頃に higurashi 白川鄉 合掌村 雛見澤 城山展望台 白川八幡神社 和田家 相逢橋",
+        "points": [
+            {"id": "hg-shiroyama", "cn": "白川鄉 城山天守閣展望台", "name": "荻町城跡展望台・城山天守閣", "ep": "雛見澤全景", "scene": "俯瞰整座雛見澤合掌聚落與山谷四季景色的經典視角", "tip": "冬季點燈或晨霧時刻用中焦段壓縮整片合掌屋頂，夏季綠意亦極具張力。", "syncMain": True, "cat": "自然風景・公園・展望", "lat": 36.26305, "lng": 136.90853, "q": "Shirakawa-go viewpoint"},
+            {"id": "hg-hachiman", "cn": "白川八幡神社（古手神社原型）", "name": "白川八幡神社", "ep": "綿流祭舞台", "scene": "古手梨花侍奉的古手神社原型與綿流祭會場", "tip": "在杉木鳥居前拍石階與古社木樑，可禮貌觀賞粉絲奉納繪馬但不亂翻。", "syncMain": True, "cat": "神社・寺廟・城堡・文化", "lat": 36.25486, "lng": 136.90570, "q": "Shirakawa Hachiman Shrine"},
+            {"id": "hg-wada", "cn": "白川鄉 和田家（重要文化財）", "name": "和田家住宅", "ep": "聚落建築", "scene": "村內規模最大的江戶合掌造建築，重現經典聚落氣息", "tip": "由田埂步道邊遠拍合掌屋頂倒映水田，切勿踩入私人農田或住宅庭院。", "syncMain": True, "cat": "神社・寺廟・城堡・文化", "lat": 36.25992, "lng": 136.90763, "q": "Wada House Shirakawa"},
+            {"id": "hg-deai", "cn": "白川鄉 相逢橋（であい橋）", "name": "であい橋", "ep": "入村玄關", "scene": "橫跨庄川連接停車場與合掌村落的大型吊橋", "tip": "早晨 8 點半前從橋中央往山嵐溪谷拍攝，避開團客逆行擁擠。", "syncMain": True, "cat": "自然風景・公園・展望", "lat": 36.25735, "lng": 136.90683, "q": "Deaibashi Shirakawa"},
+        ],
+    },
+    {
+        "id": 900115,
+        "kind": "anime",
+        "title": "戀上換裝娃娃",
+        "jp": "その着せ替え人形は恋をする",
+        "area": "埼玉岩槻・池袋・鎌倉",
+        "color": "#ec4899",
+        "alias": "恋上换装娃娃 更衣人偶坠入爱河 着せ恋 my dress-up darling 喜多川海夢 岩槻 岩槻人形博物館 池袋 鎌倉",
+        "points": [
+            {"id": "mdd-iwatsuki-sta", "cn": "東武 岩槻車站", "name": "岩槻駅", "ep": "日常舞台", "scene": "五條新菜與喜多川海夢往返的雛人形之街玄關", "tip": "在東口廣場拍攝站名牌與人偶街道標誌，順步探索老字號職人街道。", "syncMain": False, "lat": 35.95013, "lng": 139.69341, "q": "Iwatsuki Station"},
+            {"id": "mdd-iwatsuki-museum", "cn": "埼玉市 岩槻人形博物館", "name": "さいたま市岩槻人形博物館", "ep": "職人文化", "scene": "日本首座公立人偶專館，理解五條家工藝精神", "tip": "僅拍簡約現代建築外觀與館徽，館內展品拍攝規範請依現場告示。", "syncMain": True, "cat": "神社・寺廟・城堡・文化", "lat": 35.95089, "lng": 139.70001, "q": "Iwatsuki Ningyo Museum"},
+            {"id": "mdd-sunshine", "cn": "池袋 Sunshine City（Cosplay 聖地）", "name": "サンシャインシティ", "ep": "Cosplay 會場", "scene": "大型 Cosplay 活動舉辦與宅文化逛街必訪地標", "tip": "於乙女路轉角或廣場拍攝大樓立面，想拍 Coser 務必先取得本人同意。", "syncMain": True, "cat": "購物・古著・選物・商圈", "lat": 35.72885, "lng": 139.71955, "q": "Sunshine City Ikebukuro"},
+            {"id": "mdd-kamakura", "cn": "鎌倉 由比濱海岸", "name": "由比ヶ浜海岸", "ep": "夏季海邊", "scene": "兩人夏末看海與電車散步的湘南海灘", "tip": "傍晚往稻村崎方向低角度拍攝長長浪花線與晚霞倒影，防風沙入鏡。", "syncMain": True, "cat": "自然風景・公園・展望", "lat": 35.30912, "lng": 139.54221, "q": "Yuigahama Beach Kamakura"},
+        ],
+    },
+    {
+        "id": 900116,
+        "kind": "anime",
+        "title": "未聞花名",
+        "jp": "あの日見た花の名前を僕達はまだ知らない。",
+        "area": "埼玉・秩父",
+        "color": "#60a5fa",
+        "alias": "未闻花名 我们仍未知道那天所看见的花的名字 あの花 anohana 面麻 秩父 舊秩父橋 定林寺 秩父神社 西武秩父",
+        "points": [
+            {"id": "ano-bridge", "cn": "秩父 舊秩父橋", "name": "旧秩父橋", "ep": "OP / 全劇", "scene": "超和平 Busters 橫越溪谷的象徵性水泥拱橋", "tip": "從新秩父橋人行道側拍整座舊橋拱弧與荒川溪谷，清晨光影最清朗。", "syncMain": True, "cat": "自然風景・公園・展望", "lat": 36.01868, "lng": 139.08644, "q": "Old Chichibu Bridge"},
+            {"id": "ano-jorinji", "cn": "秩父 定林寺（十七番札所）", "name": "定林寺（秩父）", "ep": "童年聚集地", "scene": "眾人長大後重聚與對話的靜謐古寺境內", "tip": "輕聲參拜後於入口拍攝本堂與木質繪馬牆，勿打擾巡禮香客。", "syncMain": True, "cat": "神社・寺廟・城堡・文化", "lat": 36.00578, "lng": 139.08432, "q": "Jorinji Chichibu"},
+            {"id": "ano-shrine", "cn": "秩父神社", "name": "秩父神社", "ep": "秘密基地周邊", "scene": "龍勢祭祈願與色彩斑斕雕刻聞名的千年古社", "tip": "抬頭仰拍社殿彩色木雕「元氣三猿」與朱紅拜殿，避開正午頂光。", "syncMain": True, "cat": "神社・寺廟・城堡・文化", "lat": 35.99758, "lng": 139.08424, "q": "Chichibu Shrine"},
+            {"id": "ano-sta", "cn": "西武秩父車站＆祭之湯", "name": "西武秩父駅", "ep": "朝聖起點", "scene": "秩父旅遊起點與溫泉伴手禮聚集的核心車站", "tip": "站前拍紅灰招牌與後方武甲山稜線，走完一日聖地還可泡站旁溫泉。", "syncMain": True, "cat": "交通・車站・機場・港", "lat": 35.99021, "lng": 139.08312, "q": "Seibu-Chichibu Station"},
+        ],
+    },
+    {
+        "id": 900117,
+        "kind": "anime",
+        "title": "碧藍之海（Grand Blue）",
+        "jp": "ぐらんぶる",
+        "area": "靜岡・伊豆伊東",
+        "color": "#0284c7",
+        "alias": "碧蓝之海 ぐらんぶる grand blue 伊豆 伊東 城崎海岸 門脇吊橋 大室山 伊豆海洋公園 潛水",
+        "points": [
+            {"id": "gbl-ito-sta", "cn": "JR 伊東車站", "name": "伊東駅", "ep": "伊豆玄關", "scene": "北原伊織開啟瘋狂大學潛水生活的伊豆起點", "tip": "在站前廣場拍攝復古站牌與棕櫚樹，展開伊豆海岸自駕或巴士之旅。", "syncMain": True, "cat": "交通・車站・機場・港", "lat": 34.97469, "lng": 139.09222, "q": "Ito Station Shizuoka"},
+            {"id": "gbl-jogasaki", "cn": "城崎海岸 門脇吊橋", "name": "城ヶ崎海岸 門脇つり橋", "ep": "海岸絕景", "scene": "懸掛在火山岩斷崖間俯瞰驚濤駭浪的刺激吊橋", "tip": "從吊橋旁岩石步道斜拍整座吊橋與黑色玄武岩崖壁，留意強風安全。", "syncMain": True, "cat": "自然風景・公園・展望", "lat": 34.89063, "lng": 139.13878, "q": "Kadowaki Suspension Bridge"},
+            {"id": "gbl-omuro", "cn": "伊豆 大室山", "name": "大室山", "ep": "全景高點", "scene": "搭乘雙人纜車直上 360 度火山口環繞步道", "tip": "天氣好時繞頂部一圈拍攝富士山與相模灣大海，下午順光草坡更綠。", "syncMain": True, "cat": "自然風景・公園・展望", "lat": 34.90314, "lng": 139.09476, "q": "Mount Omuro Izu"},
+            {"id": "gbl-iop", "cn": "伊豆海洋公園（IOP 潛水海岸）", "name": "伊豆海洋公園", "ep": "潛水聖地", "scene": "關東最具代表性的火山地形水肺潛水名點", "tip": "可在展望步道遠拍湛藍潛水海灣與燈塔，下水體驗須找合格潛店。", "syncMain": True, "cat": "自然風景・公園・展望", "lat": 34.88476, "lng": 139.13251, "q": "Izu Ocean Park"},
+        ],
+    },
+    {
+        "id": 900118,
+        "kind": "anime",
+        "title": "膽大黨（DAN DA DAN）",
+        "jp": "ダンダダン",
+        "area": "東京東村山・埼玉川越・澀谷",
+        "color": "#f97316",
+        "alias": "胆大党 超自然武装当哒当 ダンダダン dandadan dan da dan 厄卡倫 綾瀨桃 東村山 北山公園 川越 澀谷",
+        "points": [
+            {"id": "ddd-higashimurayama", "cn": "東京 東村山車站東口廣場", "name": "東村山駅", "ep": "日常街道", "scene": "綾瀨桃與厄卡倫通學及街頭奔跑的東京近郊背景", "tip": "在東口廣場拍攝站名標誌與志村健銅像，記得避開尖峰通勤人潮。", "syncMain": False, "lat": 35.75989, "lng": 139.46595, "q": "Higashimurayama Station"},
+            {"id": "ddd-kitayama", "cn": "東村山 北山公園", "name": "北山公園（東村山）", "ep": "自然背景", "scene": "菖蒲花田與寧靜水池構成的東京近郊郊野公園", "tip": "六月花菖蒲祭沿木棧道低角度拍攝花海與背後狹山丘陵綠意。", "syncMain": True, "cat": "自然風景・公園・展望", "lat": 35.76703, "lng": 139.45921, "q": "Kitayama Park Higashimurayama"},
+            {"id": "ddd-kawagoe", "cn": "埼玉 川越菓子屋橫丁＆一番街", "name": "川越 菓子屋横丁", "ep": "街道靈感", "scene": "懷舊鋪石巷與復古駄菓子招牌的熱鬧老街", "tip": "拍彩石巷道與傳統點心老店門面，邊吃地瓜甜點注意勿邊走邊滴。", "syncMain": True, "cat": "購物・古著・選物・商圈", "lat": 35.92509, "lng": 139.48080, "q": "Kashiya Yokocho Kawagoe"},
+            {"id": "ddd-shibuya", "cn": "澀谷中心街＆站前", "name": "渋谷センター街", "ep": "都會怪異", "scene": "霓虹招牌密度爆表的都會交會街口氛圍", "tip": "傍晚退到拱門招牌對角人行道以高角度或廣角取景，留意四周行人。", "syncMain": False, "lat": 35.66011, "lng": 139.69953, "q": "Shibuya Center-gai"},
+        ],
+    },
+    {
+        "id": 900119,
+        "kind": "anime",
+        "title": "鬼滅之刃（真實原型秘境）",
+        "jp": "鬼滅の刃 モデル聖地",
+        "area": "福島・福岡・大分・栃木",
+        "color": "#059669",
+        "alias": "鬼灭之刃 鬼滅の刃 demon slayer kimetsu 無限城 蘆之牧溫泉 大川莊 寶滿宮竈門神社 八幡竈門神社 足利花卉公園 紫藤",
+        "points": [
+            {"id": "kny-okawaso", "cn": "福島 蘆之牧溫泉 大川莊（無限城原型）", "name": "芦ノ牧温泉 大川荘", "ep": "無限城", "scene": "挑高浮台與三味線演奏激似無限城構造的溫泉旅館", "tip": "僅限住客或官方開放日歸時段進入拍攝浮舞台，勿擅闖客房樓層。", "syncMain": True, "cat": "溫泉・住宿飯店", "lat": 37.36697, "lng": 139.91342, "q": "Ashinomaki Onsen Fukushima"},
+            {"id": "kny-homan-kamado", "cn": "福岡 寶滿宮竈門神社", "name": "宝満宮竈門神社", "ep": "同名聖地", "scene": "與主角炭治郎同姓的太宰府絕美紅葉結緣古社", "tip": "秋日紅葉期從石階兩側仰拍參道拱棚，繪馬牆勿近拍他人願望文字。", "syncMain": True, "cat": "神社・寺廟・城堡・文化", "lat": 33.52883, "lng": 130.55244, "q": "Kamado Shrine Dazaifu"},
+            {"id": "kny-hachiman-kamado", "cn": "大分 別府 八幡竈門神社", "name": "八幡竈門神社", "ep": "九十九石階", "scene": "流傳鬼連夜搬石階傳說與九十九階古石梯的神社", "tip": "在石階底部低角度仰拍筆直梯道與鳥居，感受傳說中鬼神築階氣勢。", "syncMain": True, "cat": "神社・寺廟・城堡・文化", "lat": 33.33240, "lng": 131.48327, "q": "Hachiman Kamado Shrine Beppu"},
+            {"id": "kny-ashikaga", "cn": "栃木 足利花卉公園（藤襲山紫藤原型）", "name": "あしかがフラワーパーク", "ep": "藤襲山", "scene": "夢幻百年大紫藤花架與夜間點燈宛如最終選拔現場", "tip": "4 月底至 5 月初夜間點燈最佳，以低角度仰拍紫色花簾倒映水池。", "syncMain": True, "cat": "自然風景・公園・展望", "lat": 36.31511, "lng": 139.51835, "q": "Ashikaga Flower Park"},
+        ],
+    },
     # ============================================================
     # 📺 kind: "drama" (6 new)
     # ============================================================
@@ -624,7 +837,7 @@ BAD_TITLE_TOKENS = (
 )
 
 
-def fetch_commons_thumb(query: str, lat: float, lng: float, cache: dict) -> dict:
+def fetch_commons_thumb(query: str, lat: float, lng: float, cache: dict, jp_name: str = "") -> dict:
     key = f"{query}|{lat:.4f},{lng:.4f}"
     if key in cache and cache[key].get("image"):
         return cache[key]
@@ -715,6 +928,26 @@ def fetch_commons_thumb(query: str, lat: float, lng: float, cache: dict) -> dict
                 cache[key] = picked2
                 return picked2
 
+    # 3. Fallback: Japanese landmark name search on Wikimedia Commons File namespace
+    if jp_name:
+        params3 = urllib.parse.urlencode({
+            "action": "query",
+            "generator": "search",
+            "gsrsearch": jp_name,
+            "gsrnamespace": 6,
+            "gsrlimit": 8,
+            "prop": "imageinfo",
+            "iiprop": "url|mime|extmetadata",
+            "iiurlwidth": 480,
+            "format": "json",
+        })
+        data3 = get_json(f"https://commons.wikimedia.org/w/api.php?{params3}")
+        if data3:
+            picked3 = pick_best((data3.get("query") or {}).get("pages") or {})
+            if picked3:
+                cache[key] = picked3
+                return picked3
+
     cache[key] = result
     return result
 
@@ -740,7 +973,7 @@ def main():
         for pt in w["points"]:
             key = f"{pt.get('q', '')}|{pt['lat']:.4f},{pt['lng']:.4f}"
             was_cached = key in cache and bool(cache[key].get("image"))
-            info = fetch_commons_thumb(pt.get("q", ""), pt["lat"], pt["lng"], cache)
+            info = fetch_commons_thumb(pt.get("q", ""), pt["lat"], pt["lng"], cache, pt.get("name", ""))
             if not was_cached:
                 time.sleep(0.15)
             total_pts += 1

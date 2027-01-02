@@ -4,7 +4,7 @@ import { SEO_PREFS, SEO_CATS, SEO_COMBOS, SEO_ANIME, SEO_PASSES, SEO_TOTAL_PLACE
 // - KV namespace binding "JPGO_KV" (#23 webcal:// live calendar subscription feed)
 // - Worker secret "GITHUB_REPORT_TOKEN" (#39 automatic GitHub Issue creation for spot reports)
 // - Optional var "GITHUB_REPO" (default: "JOHN-261204/jpgo-japan-map")
-const CACHE_VERSION = "v72";
+const CACHE_VERSION = "v73";
 const DEFAULT_TURNSTILE_HOSTNAMES = ["jpgo-japan-map.jl-dev3702.workers.dev"];
 const CF_WEB_ANALYTICS_SNIPPET = `<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "3373cf1a518d437b81f09ea6d693c697"}'></script><!-- End Cloudflare Web Analytics -->`;
 const MAX_BODY_BYTES = 20000;
