@@ -4,7 +4,7 @@ import { SEO_PREFS, SEO_CATS, SEO_COMBOS, SEO_ANIME, SEO_PASSES, SEO_TOTAL_PLACE
 // - KV namespace binding "JPGO_KV" (#23 webcal:// live calendar subscription feed)
 // - Worker secret "GITHUB_REPORT_TOKEN" (#39 automatic GitHub Issue creation for spot reports)
 // - Optional var "GITHUB_REPO" (default: "JOHN-261204/jpgo-japan-map")
-const CACHE_VERSION = "v71";
+const CACHE_VERSION = "v72";
 const DEFAULT_TURNSTILE_HOSTNAMES = ["jpgo-japan-map.jl-dev3702.workers.dev"];
 const CF_WEB_ANALYTICS_SNIPPET = `<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "3373cf1a518d437b81f09ea6d693c697"}'></script><!-- End Cloudflare Web Analytics -->`;
 const MAX_BODY_BYTES = 20000;
@@ -1498,8 +1498,9 @@ function handleSeoRoute(pathname, origin) {
   }
 
   if (clean === "/guide") {
+    const kindEmoji = k => ({ anime: "🎌", drama: "📺", subculture: "🎮", niche: "⚓", meme: "🤡" }[k] || "🎬");
     const prefLinks = Object.values(SEO_PREFS).map(pr => `<a class="pill" href="/${pr.slug}">${escHtml(pr.zh)} (${pr.count})</a>`).join("");
-    const animeLinks = Object.values(SEO_ANIME).map(w => `<a class="pill" href="/guide/anime/${w.slug}">🎌 ${escHtml(w.title)} (${w.points.length})</a>`).join("");
+    const animeLinks = Object.values(SEO_ANIME).map(w => `<a class="pill" href="/guide/anime/${w.slug}">${kindEmoji(w.kind)} ${escHtml(w.title)} (${w.points.length})</a>`).join("");
     const passLinks = Object.values(SEO_PASSES).map(ps => `<a class="pill" href="/guide/pass/${ps.id}">🎫 ${escHtml(ps.nameZh)}</a>`).join("");
     const popularCombos = ["tokyo/ramen", "kyoto/temple", "osaka/yakiniku", "hokkaido/sushi", "fukuoka/ramen", "kyoto/cafe", "okinawa/nature", "tokyo/shopping"]
       .filter(k => SEO_COMBOS[k])
@@ -1508,12 +1509,12 @@ function handleSeoRoute(pathname, origin) {
         return `<a class="pill" href="/${k}">${SEO_CATS[cs].icon} ${escHtml(SEO_PREFS[ps].zh)} ${escHtml(SEO_CATS[cs].zh)} (${SEO_COMBOS[k].count})</a>`;
       }).join("");
     const html = renderSeoShell({
-      title: `全日本 47 都道府縣景點美食・動漫聖地・套票攻略索引｜JPGO 日本玩爆地圖`,
-      desc: `收錄全日本 47 都道府縣共 ${SEO_TOTAL_PLACES} 個精選景點、${Object.keys(SEO_ANIME).length} 部動漫聖地巡禮與 ${Object.keys(SEO_PASSES).length} 款日本交通套票，一鍵開啟互動地圖與免費自動排程。`,
+      title: `全日本 47 都道府縣景點美食・動漫日劇次文化聖地・套票攻略索引｜JPGO 日本玩爆地圖`,
+      desc: `收錄全日本 47 都道府縣共 ${SEO_TOTAL_PLACES} 個精選景點、${Object.keys(SEO_ANIME).length} 組跨界聖地巡禮（動漫／日劇電影／遊戲次文化／硬派質感／迷因奇觀）與 ${Object.keys(SEO_PASSES).length} 款日本交通套票，一鍵開啟互動地圖與免費自動排程。`,
       canonical: `${origin}/guide`,
       ogImage: `${origin}/og/default.png`,
-      jsonLd: { "@context": "https://schema.org", "@type": "CollectionPage", name: "JPGO Japan 47 Prefectures, Anime & Passes Guide", url: `${origin}/guide` },
-      bodyHtml: `<header><div class="wrap"><div class="crumb"><a href="/">JPGO 日本玩爆地圖</a> / 全日本攻略索引</div><h1>🇯🇵 全日本 47 都道府縣攻略索引</h1><p>收錄 ${SEO_TOTAL_PLACES.toLocaleString()} 個精選景點美食、${Object.keys(SEO_COMBOS).length} 個主題專頁、${Object.keys(SEO_ANIME).length} 部動漫聖地與 ${Object.keys(SEO_PASSES).length} 款交通套票，免登入一鍵排行程。</p><a class="cta" href="/">🗺️ 開啟互動地圖 →</a></div></header><main><h2>🔥 熱門主題直達</h2><div class="pills">${popularCombos}</div><h2>🗾 依都道府縣瀏覽</h2><div class="pills">${prefLinks}</div><h2>🎌 ${Object.keys(SEO_ANIME).length} 部動漫聖地巡禮專頁</h2><div class="pills">${animeLinks}</div><h2>🎫 ${Object.keys(SEO_PASSES).length} 款日本交通套票攻略專頁</h2><div class="pills">${passLinks}</div><footer>JPGO｜日本玩爆地圖 · 資料來源：© OpenStreetMap contributors / Wikimedia Commons</footer></main>`,
+      jsonLd: { "@context": "https://schema.org", "@type": "CollectionPage", name: "JPGO Japan 47 Prefectures, Pilgrimage & Passes Guide", url: `${origin}/guide` },
+      bodyHtml: `<header><div class="wrap"><div class="crumb"><a href="/">JPGO 日本玩爆地圖</a> / 全日本攻略索引</div><h1>🇯🇵 全日本 47 都道府縣攻略索引</h1><p>收錄 ${SEO_TOTAL_PLACES.toLocaleString()} 個精選景點美食、${Object.keys(SEO_COMBOS).length} 個主題專頁、${Object.keys(SEO_ANIME).length} 組跨界聖地與 ${Object.keys(SEO_PASSES).length} 款交通套票，免登入一鍵排行程。</p><a class="cta" href="/">🗺️ 開啟互動地圖 →</a></div></header><main><h2>🔥 熱門主題直達</h2><div class="pills">${popularCombos}</div><h2>🗾 依都道府縣瀏覽</h2><div class="pills">${prefLinks}</div><h2>🎬 ${Object.keys(SEO_ANIME).length} 組跨界聖地巡禮專頁</h2><div class="pills">${animeLinks}</div><h2>🎫 ${Object.keys(SEO_PASSES).length} 款日本交通套票攻略專頁</h2><div class="pills">${passLinks}</div><footer>JPGO｜日本玩爆地圖 · 資料來源：© OpenStreetMap contributors / Wikimedia Commons</footer></main>`,
     });
     return seoHtmlResponse(html);
   }
@@ -1521,15 +1522,19 @@ function handleSeoRoute(pathname, origin) {
   const parts = clean.slice(1).split("/");
   if (parts.length === 3 && parts[0] === "guide" && parts[1] === "anime" && SEO_ANIME[parts[2]]) {
     const w = SEO_ANIME[parts[2]];
+    const kindEmoji = k => ({ anime: "🎌", drama: "📺", subculture: "🎮", niche: "⚓", meme: "🤡" }[k] || "🎬");
+    const kindLabel = k => ({ anime: "動漫聖地", drama: "日劇電影", subculture: "遊戲次文化", niche: "硬派質感", meme: "迷因奇觀" }[k] || "聖地巡禮");
+    const wIco = kindEmoji(w.kind);
+    const wKind = kindLabel(w.kind);
     const canonical = `${origin}/guide/anime/${w.slug}`;
     const cardsHtml = `<div class="grid">${w.points.map((pt, i) => {
       const mUrl = `https://www.google.com/maps/search/?api=1&query=${pt.la},${pt.ln}`;
-      return `<article class="card"><h3>${i + 1}. ${escHtml(pt.cn)}</h3>${pt.name && pt.name !== pt.cn ? `<div class="meta">${escHtml(pt.name)}</div>` : ""}<div class="meta">${pt.ep ? `📺 ${escHtml(pt.ep)} · ` : ""}${escHtml(pt.scene)}</div><div style="display:flex;gap:10px;font-size:12.5px;font-weight:700;"><a href="/?anime=${encodeURIComponent(String(w.id))}">📍 在地圖查看</a><a href="${escHtml(mUrl)}" target="_blank" rel="noopener noreferrer">🧭 Google Maps ↗</a></div></article>`;
+      return `<article class="card"><h3>${i + 1}. ${escHtml(pt.cn)}</h3>${pt.name && pt.name !== pt.cn ? `<div class="meta">${escHtml(pt.name)}</div>` : ""}<div class="meta">${pt.ep ? `📺 ${escHtml(pt.ep)} · ` : ""}${escHtml(pt.scene)}</div>${pt.tip ? `<div class="meta">📸 ${escHtml(pt.tip)}</div>` : ""}<div style="display:flex;gap:10px;font-size:12.5px;font-weight:700;"><a href="/?anime=${encodeURIComponent(String(w.id))}">📍 在地圖查看</a><a href="${escHtml(mUrl)}" target="_blank" rel="noopener noreferrer">🧭 Google Maps ↗</a></div></article>`;
     }).join("")}</div>`;
-    const otherAnime = Object.values(SEO_ANIME).filter(x => x.slug !== w.slug).slice(0, 12).map(x => `<a class="pill" href="/guide/anime/${x.slug}">🎌 ${escHtml(x.title)}</a>`).join("");
+    const otherAnime = Object.values(SEO_ANIME).filter(x => x.slug !== w.slug).slice(0, 12).map(x => `<a class="pill" href="/guide/anime/${x.slug}">${kindEmoji(x.kind)} ${escHtml(x.title)}</a>`).join("");
     const html = renderSeoShell({
       title: `《${w.title}》聖地巡禮地圖與景點清單（${w.points.length} 處）｜JPGO`,
-      desc: `《${w.title}》（${w.jp}）日本聖地巡禮完整清單：涵蓋 ${w.area} 等 ${w.points.length} 個劇中取景地，附集數場景對照與一鍵混排美食路線。`,
+      desc: `《${w.title}》（${w.jp}）日本聖地巡禮完整清單：涵蓋 ${w.area} 等 ${w.points.length} 個公開地標取景地，附打卡拍法小抄與一鍵混排美食路線。`,
       canonical,
       ogImage: `${origin}/og/default.png`,
       jsonLd: {
@@ -1539,7 +1544,7 @@ function handleSeoRoute(pathname, origin) {
         numberOfItems: w.points.length,
         itemListElement: w.points.map((pt, i) => ({ "@type": "ListItem", position: i + 1, name: pt.cn, url: canonical })),
       },
-      bodyHtml: `<header><div class="wrap"><div class="crumb"><a href="/">JPGO</a> / <a href="/guide">攻略索引</a> / 動漫聖地 / ${escHtml(w.title)}</div><h1>🎌 《${escHtml(w.title)}》聖地巡禮攻略 (${w.points.length} 處)</h1><p>${escHtml(w.jp)} · 取景區域：${escHtml(w.area)} — 免登入一鍵在地圖疊加聖地與順路美食。</p><a class="cta" href="/?anime=${encodeURIComponent(String(w.id))}">🗺️ 在 JPGO 開啟聖地並自動排程 →</a></div></header><main><h2>📍 劇中取景地清單</h2>${cardsHtml}<h2>🔎 其他熱門動漫聖地</h2><div class="pills">${otherAnime}</div><footer><a href="/guide">← 返回攻略總索引</a></footer></main>`,
+      bodyHtml: `<header><div class="wrap"><div class="crumb"><a href="/">JPGO</a> / <a href="/guide">攻略索引</a> / ${escHtml(wKind)} / ${escHtml(w.title)}</div><h1>${wIco} 《${escHtml(w.title)}》聖地巡禮攻略 (${w.points.length} 處)</h1><p>${escHtml(w.jp)} · 取景區域：${escHtml(w.area)} — 免登入一鍵在地圖疊加聖地與順路美食。</p><a class="cta" href="/?anime=${encodeURIComponent(String(w.id))}">🗺️ 在 JPGO 開啟聖地並自動排程 →</a></div></header><main><h2>📍 聖地取景地清單</h2>${cardsHtml}<h2>🔎 其他熱門聖地主題</h2><div class="pills">${otherAnime}</div><footer><a href="/guide">← 返回攻略總索引</a></footer></main>`,
     });
     return seoHtmlResponse(html);
   }

@@ -168,6 +168,26 @@ const ANIME_SLUGS = {
   252655: "zombie-land-saga",
   1424: "k-on",
   49294: "love-live",
+  900101: "gundam-uc",
+  900102: "bang-dream-mygo-avemujica",
+  900103: "girls-band-cry",
+  900104: "a-silent-voice",
+  900105: "attack-on-titan-hita",
+  900201: "first-love",
+  900202: "solitary-gourmet-tokyo",
+  900203: "alice-in-borderland",
+  900204: "hanzawa-naoki",
+  900205: "nigehaji-yokohama",
+  900206: "godzilla-tokyo",
+  900301: "yakuza-like-a-dragon",
+  900302: "persona-5",
+  900303: "tokyo-music-vtuber-jazz",
+  900401: "japan-military-naval",
+  900402: "japan-vintage-denim",
+  900403: "tadao-ando-setouchi-art",
+  900501: "viral-japan-photo-spots",
+  900502: "quirky-stations-megalophobia",
+  900503: "bizarre-museums-ruins",
 };
 
 const SEO_ANIME = {};
@@ -178,6 +198,7 @@ for (const w of pilgWorks) {
   const slug = ANIME_SLUGS[w.id] || `anime-${w.id}`;
   SEO_ANIME[slug] = {
     id: w.id,
+    kind: w.kind || "anime",
     slug,
     title: w.title,
     jp: w.jp || "",
@@ -188,6 +209,7 @@ for (const w of pilgWorks) {
       name: pt.name || pt.cn || "",
       ep: pt.ep || "",
       scene: pt.scene || "",
+      tip: pt.tip || "",
       la: pt.lat,
       ln: pt.lng,
     })),

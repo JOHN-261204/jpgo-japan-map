@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>JPGO｜日本玩爆地圖 — 全日本 47 都道府縣景點美食資料庫</title>
-  <meta name="description" content="涵蓋全日本 47 都道府縣、3,836 筆精選景點、美食、溫泉、動漫聖地與秘境的互動旅遊地圖 App，支援亮暗雙色主題、離線瀏覽與一鍵行程分享。" />
+  <meta name="description" content="涵蓋全日本 47 都道府縣、3,961 筆精選景點、美食、溫泉、跨界聖地與秘境的互動旅遊地圖 App，支援亮暗雙色主題、離線瀏覽與一鍵行程分享。" />
   <meta name="google-site-verification" content="nmInY1SeyAXaZwHk8UgLyeSjtStyzh2onmTYLddjMW8" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="JPGO｜日本玩爆地圖 — 全日本 47 都道府縣景點美食資料庫" />
-  <meta property="og:description" content="3,836 筆日本私房景點與美食互動地圖 App：依都道府縣、美食類別、雷達半徑快速找點，支援聖地巡禮與行程網址分享。" />
+  <meta property="og:description" content="3,961 筆日本私房景點與美食互動地圖 App：依都道府縣、美食類別、雷達半徑快速找點，支援跨界聖地巡禮與行程網址分享。" />
   <meta property="og:image" content="https://jpgo-japan-map.jl-dev3702.workers.dev/og/default.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -1032,6 +1032,153 @@
       font-weight: 700;
     }
     .anime-preset-area { font-size: 10px; color: var(--muted); }
+    .anime-kind-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .anime-kind-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      box-shadow: var(--shadow-sm);
+    }
+    .anime-kind-pill:hover { border-color: var(--purple); }
+    .anime-kind-pill.active {
+      background: #6d28d9;
+      border-color: #6d28d9;
+      color: #ffffff;
+    }
+    [data-theme="dark"] .anime-kind-pill.active {
+      background: #7c3aed;
+      border-color: #a78bfa;
+      color: #ffffff;
+    }
+    .anime-kind-count {
+      font-size: 10px;
+      opacity: 0.85;
+      font-variant-numeric: tabular-nums;
+    }
+    .anime-spot-cards-head {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .anime-spot-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .anime-spot-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 8px 9px;
+      border-radius: 10px;
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      color: var(--text);
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      box-shadow: var(--shadow-sm);
+      content-visibility: auto;
+      contain-intrinsic-size: 92px;
+    }
+    .anime-spot-card:hover { border-color: var(--purple); }
+    .anime-spot-thumb {
+      width: 68px;
+      height: 68px;
+      object-fit: cover;
+      border-radius: 8px;
+      flex-shrink: 0;
+      background: var(--surface-2);
+    }
+    .anime-spot-body {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .anime-spot-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      font-size: 10.5px;
+    }
+    .anime-spot-work-pill {
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      color: var(--text);
+      border: 1px solid transparent;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .anime-spot-ep {
+      font-size: 10px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .anime-spot-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      line-height: 1.3;
+      color: var(--text);
+    }
+    .anime-spot-sub {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.3;
+    }
+    .anime-spot-scene {
+      font-size: 11px;
+      color: var(--text);
+      line-height: 1.4;
+      opacity: 0.9;
+    }
+    .anime-tip-box {
+      margin-top: 3px;
+      padding: 5px 8px;
+      border-radius: 7px;
+      font-size: 11px;
+      line-height: 1.4;
+      background: rgba(217, 119, 6, 0.10);
+      border: 1px solid rgba(180, 83, 9, 0.28);
+      color: #78350f;
+      font-weight: 600;
+    }
+    [data-theme="dark"] .anime-tip-box {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(251, 191, 36, 0.35);
+      color: #fde68a;
+    }
+    .anime-show-more-btn {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 9px;
+      border: 1px dashed var(--border);
+      background: var(--surface-solid);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .anime-show-more-btn:hover { background: var(--accent-soft); }
     .pane-foot {
       padding: 8px 12px;
       border-top: 1px solid var(--border);
@@ -6266,7 +6413,7 @@
     </div>
     <div class="float-banner quake" id="jpgoQuakeBanner" style="display:none;"></div>
     <div class="float-banner update-ready" id="jpgoUpdateBanner" style="display:none;">
-      <span id="jpgoUpdateBannerText" data-i18n="updateReadyBanner">✨ 已更新至最新版本 (v71)，重新載入立即套用</span>
+      <span id="jpgoUpdateBannerText" data-i18n="updateReadyBanner">✨ 已更新至最新版本 (v72)，重新載入立即套用</span>
       <button class="btn" id="btnApplySwUpdate" type="button" onclick="window.jpgoApplySwUpdate()" data-i18n="btnReloadNow" style="background:#fff;color:#0369a1;font-weight:800;">🔄 立即更新</button>
     </div>
   </div>
@@ -6359,13 +6506,14 @@
       <div class="scroll-list" id="placeList"></div>
     </section>
 
-    <!-- Tab 2: Anime Pilgrimage -->
+    <!-- Tab 2: Anime & Cross-Genre Pilgrimage -->
     <section class="tab-pane" id="paneAnime">
       <div class="pane-scroll">
         <div class="anime-search-row">
-          <input id="animeSearchInput" type="text" data-i18n-placeholder="animeSearchPlaceholder" placeholder="搜動畫名（繁/簡/日文）或場地關鍵字..." />
+          <input id="animeSearchInput" type="text" data-i18n-placeholder="animeSearchPlaceholder" placeholder="搜動漫／日劇／遊戲／軍武／迷因或地標關鍵字..." />
           <button class="btn btn-primary" id="btnAnimeSearch" type="button" data-i18n="btnAnimeSearch">搜尋</button>
         </div>
+        <div class="anime-kind-tabs" id="animeKindTabs" role="tablist" aria-label="聖地分類篩選"></div>
         <div class="anime-status" id="animeStatus" style="display:none;"></div>
         <div class="anime-search-results" id="animeSearchResults" style="display:none;"></div>
 
@@ -6380,11 +6528,13 @@
           </div>
           <div class="anime-active-list" id="animeActiveList"></div>
           <button class="btn btn-primary" id="btnAnimeAutoPlan" type="button" style="width:100%;min-height:42px;font-weight:800;" data-i18n="btnAnimeAutoPlan">⚡ 以聖地為主軸×穿插順路美食排行程</button>
+          <div class="anime-spot-cards-head" id="animeSpotCardsHead" style="display:none;"></div>
+          <div class="anime-spot-cards" id="animeSpotCards"></div>
         </div>
 
         <div style="display:flex; flex-direction:column; gap:7px;">
           <div class="section-head">
-            <span id="animePresetHeading">🔥 熱門日本聖地一鍵疊加（0秒秒開）</span>
+            <span id="animePresetHeading">🔥 熱門日本跨界聖地一鍵疊加（0秒秒開）</span>
             <a class="mini-btn" id="btnOpenAnitabi" href="https://www.anitabi.cn/map" target="_blank" rel="noopener noreferrer">↗ Anitabi</a>
           </div>
           <div class="anime-preset-grid" id="animePresets"></div>
@@ -6601,7 +6751,7 @@
         </div>
 
         <div class="planner-card" id="planEmptyHint" style="font-size:12px; color:var(--muted); line-height:1.55;" data-i18n-html="planEmptyHintHtml">
-          可自動從 3,836 筆資料庫挑點分天＋排最順路線，支援「🎫 套票優先（JR／地鐵／巴士觀光券）」與「🚗 自駕推薦」雙模式，並畫出 OSRM 真實街道線及複製給 AI 補齊時刻／停車攻略！
+          可自動從 3,961 筆資料庫挑點分天＋排最順路線，支援「🎫 套票優先（JR／地鐵／巴士觀光券）」與「🚗 自駕推薦」雙模式，並畫出 OSRM 真實街道線及複製給 AI 補齊時刻／停車攻略！
         </div>
 
         <div id="planResultWrap" style="display:none; flex-direction:column; gap:9px;">
@@ -6869,28 +7019,28 @@
   <script src="./vendor/leaflet/leaflet.js"></script>
   <script src="./vendor/markercluster/leaflet.markercluster.js"></script>
   <script src="./vendor/leaflet-heat/leaflet-heat.js"></script>
-  <script src="./places_data.js?v=71"></script>
-  <script src="./pilgrimage_data.js?v=71"></script>
-  <script src="./features/subway_corridor.js?v=71"></script>
-  <script src="./features/vrptw_solver.js?v=71"></script>
-  <script src="./features/trip_doctor.js?v=71"></script>
-  <script src="./features/today_shop_tools.js?v=71"></script>
-  <script src="./features/wallet_drive_tools.js?v=71"></script>
-  <script src="./features/ai_booking_editor.js?v=71"></script>
-  <script src="./features/stop_notes_transit.js?v=71"></script>
-  <script src="./features/kv_collab_verify.js?v=71"></script>
-  <script src="./features/adaptive_ux.js?v=71"></script>
-  <script src="./features/smart_copilot.js?v=71"></script>
-  <script src="./features/osm_hours_pass_roi.js?v=71"></script>
-  <script src="./features/live_hud_and_extras.js?v=71"></script>
-  <script src="./features/season_astro_dice.js?v=71"></script>
-  <script src="./features/flight_hp_multiday.js?v=71"></script>
-  <script src="./features/import_templates.js?v=71"></script>
-  <script src="./features/weather_quake_safety.js?v=71"></script>
-  <script src="./features/group_diet_access.js?v=71"></script>
-  <script src="./features/embed_integrations.js?v=71"></script>
+  <script src="./places_data.js?v=72"></script>
+  <script src="./pilgrimage_data.js?v=72"></script>
+  <script src="./features/subway_corridor.js?v=72"></script>
+  <script src="./features/vrptw_solver.js?v=72"></script>
+  <script src="./features/trip_doctor.js?v=72"></script>
+  <script src="./features/today_shop_tools.js?v=72"></script>
+  <script src="./features/wallet_drive_tools.js?v=72"></script>
+  <script src="./features/ai_booking_editor.js?v=72"></script>
+  <script src="./features/stop_notes_transit.js?v=72"></script>
+  <script src="./features/kv_collab_verify.js?v=72"></script>
+  <script src="./features/adaptive_ux.js?v=72"></script>
+  <script src="./features/smart_copilot.js?v=72"></script>
+  <script src="./features/osm_hours_pass_roi.js?v=72"></script>
+  <script src="./features/live_hud_and_extras.js?v=72"></script>
+  <script src="./features/season_astro_dice.js?v=72"></script>
+  <script src="./features/flight_hp_multiday.js?v=72"></script>
+  <script src="./features/import_templates.js?v=72"></script>
+  <script src="./features/weather_quake_safety.js?v=72"></script>
+  <script src="./features/group_diet_access.js?v=72"></script>
+  <script src="./features/embed_integrations.js?v=72"></script>
   <script>
-    const APP_VERSION_NUM = 71;
+    const APP_VERSION_NUM = 72;
     const APP_VERSION_TAG = `v${APP_VERSION_NUM}`;
     const LAZY_FEATURE_FILES = [
       "jp_pref_svg.js",
@@ -6982,6 +7132,7 @@
     // 📝 版本更新日誌（精簡紀錄 v1 ~ 最新版，每次更新新增一行即可）
     // ============================================================
     const CHANGELOG_ITEMS = [
+      { v: "v72", zh: "🎬 聖地巡禮跨界大擴充（5 大分類架構＋新增 **20** 組主題＝共 **36** 組・**188** 處＋📸 打卡拍法小抄＋自動補齊主地圖漏網 **+125** 筆 → **`3,961`** 筆！）：① 🗂️ **五大分類篩選膠囊＋防卡懶載入**：於「🎬 聖地」分頁上方新增「全部(36)／🎌 動漫(21)／📺 日劇電影(6)／🎮 遊戲次文化(3)／⚓ 硬派質感(3)／🤡 迷因奇觀(3)」，切換分類僅渲染當前卡片、縮圖強制 `loading=\"lazy\" decoding=\"async\"`，支援跨分類多選疊加與「⚡ 聖地×順路美食」均衡輪詢排程；② 📸 **20 組新主題實景與拍法全上線**（零大洗、零私宅、含 6 間 OSM 核實營業中《孤獨的美食家》東京老店、鋼彈／MyGO／GBC／聲之形／進擊的巨人日田／First Love／今際之國／半澤／月薪嬌妻／哥吉拉／人中之龍／P5／東京音樂朝聖／軍艦軍武／古著丹寧／安藤忠雄瀨戶內／爆紅迷因／奇葩站名巨物／獵奇廢墟），共 **171/188（91.0%）** 具備 Wikimedia Commons CC 授權實景照，每點附 📸 打卡／借位拍法與禮儀小抄；③ 🔄 **漏網聖地自動同步主地圖（`sync_pilgrimage_to_main_map.py`）**：採 120m＋名稱相似度去重複，自動補進 **125** 筆公開地標（**3,836 → 3,961** 筆，既有 3,836 筆 ID 零變動、0 分片誤差、47/47 都道府縣覆蓋），同步生成 **311** 頁 SSR SEO 攻略頁（含 `📸` 拍法小抄）；④ 🇨🇳 **補齊簡體 `T2S_DICT` 涵蓋新聖地專字**，全站五語系與 `zh-CN` 零漏轉守衛通過！", en: "🎬 v72 Cross-Genre Pilgrimage Mega Expansion (5 Categories + **20** New Themes = **36** Total / **188** Spots + 📸 Photo Tips + Auto-Synced **+125** Landmarks → **`3,961`** Total Places!): (1) 🗂️ **5-Category Filter Pills & Lazy Anti-Lag UI**: added `All(36) / 🎌 Anime(21) / 📺 Drama & Film(6) / 🎮 Games & Subculture(3) / ⚓ Military, Denim & Arch(3) / 🤡 Memes & Oddities(3)` — switches render only the selected category with `loading=\"lazy\" decoding=\"async\"` thumbnails, supports cross-category multi-select overlays & balanced round-robin `Pilgrimage + Nearby Food` auto-planning; (2) 📸 **20 New Themes Verified on OSM & Wikimedia Commons**: zero private residences, zero Oarai, includes 6 confirmed operating Tokyo shops from *Solitary Gourmet*, Gundam, MyGO/Ave Mujica, Girls Band Cry, A Silent Voice, Attack on Titan Hita, First Love, Alice in Borderland, Hanzawa Naoki, Nigehaji, Godzilla, Yakuza, Persona 5, Tokyo Music, Naval/Military, Vintage/Denim, Tadao Ando & Setouchi, Viral Photo Spots, Quirky Stations & Megalophobia Icons, and Bizarre Museums/Ruins — **171/188 (91.0%)** paired with CC-licensed Wikimedia photos and practical photography/etiquette tips; (3) 🔄 **Main-Map Auto-Sync (`sync_pilgrimage_to_main_map.py`)**: 120m + name-similarity deduplication added **+125** landmarks (**3,836 → 3,961** total, 0 baseline ID drift, 0 shard diffs, 47/47 prefectures) and expanded SSR SEO guides to **311** pages (including `📸` tips); (4) 🇨🇳 **Expanded `T2S_DICT`** for 100% clean Simplified Chinese across all 36 themes and tips!", ja: "🎬 v72 聖地巡礼クロスオーバー大拡張（5 大分類＋新 **20** テーマ＝計 **36** テーマ・**188** 地点＋📸 撮影コツ＋メイン地図へ自動同期 **+125** 件 → **`3,961`** 件！）：① 🗂️ **5 大分類フィルタ＆遅延読込 UI**：「すべて(36)／🎌 アニメ(21)／📺 ドラマ・映画(6)／🎮 ゲーム・サブカル(3)／⚓ 軍艦・建築・古着(3)／🤡 ミーム・珍名所(3)」を追加し、切替時は該当分類のみ描画・サムネイルは `loading=\"lazy\" decoding=\"async\"` 強制、分類横断マルチ選択＆「聖地×周辺グルメ」均等ラウンドロビン自動編成に対応；② 📸 **新 20 テーマを OSM・Wikimedia Commons で検証**：私宅ゼロ・大洗なし・営業確認済みの『孤独のグルメ』東京 6 名店、ガンダム、MyGO/Ave Mujica、GBC、聲の形、進撃の日田、First Love、今際の国、半沢直樹、逃げ恥、ゴジラ、龍が如く、P5、東京音楽、軍艦ミリタリー、古着デニム、安藤忠雄＆瀬戸内、バズ名所、珍駅名・巨大像、珍博物館・廃墟を収録 — **171/188（91.0%）** に CC 実景写真＆撮影コツ付き；③ 🔄 **メイン地図自動同期（`sync_pilgrimage_to_main_map.py`）**：120m＋名称類似度で重複除外し **+125** 件を追加（**3,836 → 3,961** 件・既存 ID 変動 0・シャード差分 0・47 都道府県）、SSR SEO 攻略ページも **311** ページへ拡大；④ 🇨🇳 **`T2S_DICT` を大幅拡充**し全 36 テーマで簡体字漏れゼロを達成！", ko: "🎬 v72 성지순례 크로스오버 대규모 확장(5대 분류 + 신규 **20**테마 = 총 **36**테마·**188**곳 + 📸 촬영 팁 + 메인 지도 자동 동기화 **+125**곳 → **`3,961`**곳!): ① 🗂️ **5대 분류 필터 & 지연 로딩 UI**: 「전체(36)/🎌 애니(21)/📺 드라마·영화(6)/🎮 게임·서브컬처(3)/⚓ 군함·건축·빈티지(3)/🤡 밈·기이 명소(3)」를 추가해 현재 분류만 렌더링하고 `loading=\"lazy\" decoding=\"async\"` 썸네일을 적용했으며, 분류 교차 다중 선택 및 균형 라운드 로빈 「성지×주변 맛집」 자동 일정을 지원; ② 📸 **신규 20테마 OSM·Wikimedia Commons 검증**: 사택 없음·오아라이 제외·영업 확인된 『고독한 미식가』 도쿄 6곳과 건담·MyGO·GBC·목소리의 형태·진격의 히타·First Love·아리스 인 보더랜드·한자와·니게하지·고질라·용과 같이·P5·도쿄 음악·군함·빈티지 데님·안도 다다오/세토내해·바이럴 명소·기이한 역/거대 조형물·이색 박물관/폐허 수록 — **171/188(91.0%)** CC 실사 사진 및 촬영 팁 포함; ③ 🔄 **메인 지도 자동 동기화(`sync_pilgrimage_to_main_map.py`)**: 120m+명칭 유사도 중복 제거로 **+125**곳 추가(**3,836 → 3,961**곳, 기존 ID 변동 0, 샤드 오차 0), SSR SEO 페이지 **311**개 확장; ④ 🇨🇳 **`T2S_DICT` 보강**으로 전 36개 테마 간체자 누락 0건 달성!", "zh-CN": "🎬 圣地巡礼跨界大扩充（5 大分类架构＋新增 **20** 组主题＝共 **36** 组・**188** 处＋📸 打卡拍法小抄＋自动补齐主地图漏网 **+125** 笔 → **`3,961`** 笔！）：① 🗂️ **五大分类筛选胶囊＋防卡懒加载**：于「🎬 圣地」分页上方新增「全部(36)／🎌 动漫(21)／📺 日剧电影(6)／🎮 游戏次文化(3)／⚓ 硬派质感(3)／🤡 迷因奇观(3)」，切换分类仅渲染当前卡片、缩图强制 `loading=\"lazy\" decoding=\"async\"`，支持跨分类多选叠加与「⚡ 圣地×顺路美食」均衡轮询排程；② 📸 **20 组新主题实景与拍法全上线**（零大洗、零私宅、含 6 间 OSM 核实营业中《孤独的美食家》东京老店、高达／MyGO／GBC／声之形／进击的巨人日田／First Love／今际之国／半泽／逃避虽可耻但有用／哥斯拉／如龙／P5／东京音乐朝圣／军舰军武／古着丹宁／安藤忠雄濑户内／爆红迷因／奇葩站名巨物／猎奇废墟），共 **171/188（91.0%）** 具备 Wikimedia Commons CC 授权实景照，每点附 📸 打卡／借位拍法与礼仪小抄；③ 🔄 **漏网圣地自动同步主地图（`sync_pilgrimage_to_main_map.py`）**：采 120m＋名称相似度去重复，自动补进 **125** 笔公开地标（**3,836 → 3,961** 笔，既有 3,836 笔 ID 零变动、0 分片误差、47/47 都道府县覆盖），同步生成 **311** 页 SSR SEO 攻略页（含 `📸` 拍法小抄）；④ 🇨🇳 **补齐简体 `T2S_DICT` 涵盖新圣地专字**，全站五语系与 `zh-CN` 零漏转守卫通过！" },
       { v: "v71", zh: "🔍 全站簡體中文轉換健檢＋亮暗色 WCAG AA 對比度全面升級上線：① 🇨🇳 **補齊 `T2S_DICT` 與 `PHRASE_SC` 並修正錯轉**：掃描 `I18N.zh` 全數 **1,009** 鍵與 15 支功能模組，修正 `紛→粉` 錯字、移除誤轉日本國字 `栃→枥`（保留正確 `栃木`）與 `繁中→简中` 覆蓋，補齊 `側／刪／廂／彙／敗／湊／滾／紀／維／聖／膽／見／訖／訶／讚／購／錯／閘／駐／驅／驟／鬆` 及功能模組缺字共 **76** 組繁簡映射（共 **746** 字，0 自映射），並新增 `計算機→计算器`、`座標→坐标`、`備份檔→备份文件`、`紀錄→记录`、`內建→内置`、`停車場／駐車場→停车场` 等慣用詞；同時完整保留日文救命句與 `Yahoo!乗換案内` 原文，並在 `verify_all.mjs` 新增全庫回歸守衛！② 🎨 **亮／暗色 WCAG AA 對比度總體檢修復**：調升亮色基礎色票對比度（`--accent: #0369a1`、`--muted: #475569`、`--ok: #15803d`、`--warn: #b45309`），補齊暗色模式 `.mini-btn` 玻璃排除項與深色啟用鈕／標籤（`#planTravelPass`、`.plan-pass-pill.active`、`.plan-day-pill.active`、`.gmaps-primary-cta`、`.budget-cash-badge`、油種對色、健檢分數與緊急直撥電話），並提升 Day 2 徽章與 `.phase-home-card` 可讀性！", en: "🔍 v71 Full-Site Simplified Chinese Audit & Light/Dark WCAG AA Contrast Upgrade: (1) 🇨🇳 **Upgraded `T2S_DICT` & `PHRASE_SC` + Fixed Typos**: audited all **1,009** `I18N.zh` keys and 15 feature modules — fixed `紛→粉` typo, dropped over-converted kokuji `栃→枥` (preserving `栃木`) and `繁中→简中` override, added **76** missing Traditional→Simplified mappings (**746** entries total, 0 identity pairs) plus Mainland phrasing (`计算器`, `坐标`, `备份文件`, `记录`, `内置`, `停车场`, `购物`, `采购`), kept Japanese phrases & `Yahoo!乗換案内` intact, and added a whole-dictionary regression guard in `verify_all.mjs`; (2) 🎨 **Light & Dark WCAG AA Contrast Fixes**: deepened light-mode tokens (`--accent: #0369a1`, `--muted: #475569`, `--ok: #15803d`, `--warn: #b45309`), completed dark-mode `.mini-btn` Liquid Glass exclusions and rich high-contrast active controls (`#planTravelPass`, `.plan-pass-pill.active`, `.plan-day-pill.active`, `.gmaps-primary-cta`, `.budget-cash-badge`, fuel legend, health score & emergency HUD links), and upgraded Day 2 badge & `.phase-home-card` readability!", ja: "🔍 v71 簡体字変換の全件点検＆明暗モード WCAG AA コントラスト強化：① 🇨🇳 **`T2S_DICT`／`PHRASE_SC` 拡充＆誤変換修正**：`I18N.zh` 全 **1,009** キーと 15 モジュールを総点検し、`紛→粉` 誤記修正・国字 `栃→枥`（`栃木` 保持）と `繁中→简中` 上書き解除・**76** 字の簡体字マッピング（計 **746** 字・自己写像 0 件）と慣用句を追加（日本語フレーズや `Yahoo!乗換案内` は保持）、`verify_all.mjs` に全辞書回帰ガードを実装；② 🎨 **明暗 WCAG AA コントラスト総点検修正**：ライトモード基本色（`--accent: #0369a1`・`--muted: #475569`・`--ok: #15803d`・`--warn: #b45309`）を深化し、ダークモードのガラス除外と各種アクティブボタン・バッジ（`#planTravelPass`、`.plan-pass-pill.active`、`.plan-day-pill.active`、`.gmaps-primary-cta`、`.budget-cash-badge`、給油色、健診スコア、緊急連絡先）および Day 2 番号・ホームカードの視認性を大幅改善！", ko: "🔍 v71 전체 간체자 변환 점검 및 라이트/다크 WCAG AA 대비 업그레이드: ① 🇨🇳 **`T2S_DICT`·`PHRASE_SC` 보강 및 오변환 수정**: `I18N.zh` **1,009개** 키와 15개 기능 모듈을 전수 검사하여 `紛→粉` 오타 수정, 일본 국자 `栃→枥`(`栃木` 유지) 및 `繁中→简中` 덮어쓰기 제거, 누락된 **76자** 매핑(총 **746자**, 동일 매핑 0건)과 관용어를 추가(일본어 문구 및 `Yahoo!乗換案内` 원문 보존)하고 `verify_all.mjs` 전체 사전 회귀 가드를 추가; ② 🎨 **라이트/다크 WCAG AA 대비 개선**: 라이트 모드 기본 토큰(`--accent: #0369a1`, `--muted: #475569`, `--ok: #15803d`, `--warn: #b45309`)을 조정하고, 다크 모드 유리 효과 제외 및 활성 버튼·배지(`#planTravelPass`, `.plan-pass-pill.active`, `.plan-day-pill.active`, `.gmaps-primary-cta`, `.budget-cash-badge`, 연료 색상, 진단 점수, 긴급 전화)와 Day 2 번호·홈 카드 가독성을 대폭 향상!", "zh-CN": "🔍 全站简体中文转换健检＋亮暗色 WCAG AA 对比度全面升级上线：① 🇨🇳 **补齐 `T2S_DICT` 与 `PHRASE_SC` 并修正错转**：扫描 `I18N.zh` 全数 **1,009** 键与 15 支功能模块，修正错转并移除误转日本国字（保留正确 `栃木`）与语言选单提示词覆盖，补齐 **76** 组繁简映射（共 **746** 字，0 自映射），并新增 `计算器`、`坐标`、`备份文件`、`记录`、`内置`、`停车场`、`购物`、`采购` 等惯用词；同时完整保留日文救命句与 `Yahoo!乗換案内` 原文，并在 `verify_all.mjs` 新增全库回归守卫！② 🎨 **亮／暗色 WCAG AA 对比度总体检修复**：调升亮色基础色票对比度（`--accent: #0369a1`、`--muted: #475569`、`--ok: #15803d`、`--warn: #b45309`），补齐暗色模式 `.mini-btn` 玻璃排除项与深色启用钮／标签（`#planTravelPass`、`.plan-pass-pill.active`、`.plan-day-pill.active`、`.gmaps-primary-cta`、`.budget-cash-badge`、油种对色、健检分数与紧急直拨电话），并提升 Day 2 徽章与 `.phase-home-card` 可读性！" },
       { v: "v70", zh: "📱 手機頂列與文案整潔微調＋雨天模擬與亮暗色視覺巡檢上線：① 🧹 **清除重複 Emoji**：移除單站底部操作選單（`.stop-sheet-act`）雨天替換與推薦私房點按鈕的重複 `🌧️ 🌧️`／`🌍 🌍` 前綴，並補齊單日「↩️ 復原雨天替換」多語 `title`；② 🌐 **修復手機 `390×844` 語言選單溢出並常駐把手列**：解除 `.top-search-pill .lang-select` 被基礎 `min-width: 68px` 卡住的寬度限制，並替搜尋框補上 `min-width: 0` 與窄螢幕緊湊間距，同時在手機底部抽屜把手列新增 `#langSelectMobile`（行程／聖地／統計／滿版皆可一鍵切五語，不誤觸收合）；③ ☀️ **修正跨天避雨鈕亮色玻璃覆蓋並新增雨天模擬預演**：補上 `:not(.weather-cross-day-btn)` 恢復亮／暗色高對比實心藍底白字；於天氣跨天重排彈窗加入「🌧️ 模擬 Day 1 有雨預演／✕ 結束模擬」與清楚的「模擬」標籤（五語系共 **1,009** 鍵），隨時可安全測試亮／暗色雨天對調卡！", en: "📱 v70 Mobile Top Bar & Copy Hygiene + Light/Dark Rainy-Day Simulation QA: (1) 🧹 **Removed duplicate emojis**: stripped redundant `🌧️ 🌧️` / `🌍 🌍` prefixes on `.stop-sheet-act` buttons inside the stop action sheet and localized the rain-undo button tooltip; (2) 🌐 **Fixed `390×844` `#langSelect` overflow & added always-reachable `#langSelectMobile`**: overrode base `min-width: 68px` on `.top-search-pill .lang-select`, added `min-width: 0` on the search input with compact `<=480px` spacing, and added `#langSelectMobile` inside `.sheet-handle` so mobile users can switch languages on any tab without toggling the sheet; (3) ☀️ **Fixed light-mode Liquid Glass override on `.weather-cross-day-btn` + added Rain Simulation Preview**: excluded `:not(.weather-cross-day-btn)` so the blue gradient stays crisp white-on-blue in both themes, and added a clearly badged `Simulate Rainy Day 1` / `Exit Sim` toggle (**1,009** 5-lang keys) to preview indoor & cross-day swaps safely!", ja: "📱 v70 モバイル上部バー・文言整理＆明暗モード雨天シミュレーション点検：① 🧹 **重複絵文字を削除**：スポット操作シート（`.stop-sheet-act`）の `🌧️ 🌧️`／`🌍 🌍` 重複を解消し、雨天復元ボタンの `title` を多言語化；② 🌐 **`390×844` の `#langSelect` はみ出し修正＆`#langSelectMobile` 常駐**：`.top-search-pill .lang-select` の `min-width: 68px` 制限を解除し、検索欄の `min-width: 0` と狭幅レイアウトを調整、さらにモバイルシートハンドルに `#langSelectMobile` を追加（全タブで即言語切替可能）；③ ☀️ **`.weather-cross-day-btn` のライトモード白ガラス上書き修正＆雨天模擬プレビュー追加**：`:not(.weather-cross-day-btn)` で明暗とも高コントラストの青グラデ白文字を維持し、「Day 1 雨天シミュレーション／模擬終了」と「模擬」バッジを追加（5言語計 **1,009** キー）！", ko: "📱 v70 모바일 상단바·문구 정리 및 라이트/다크 우천 시뮬레이션 점검: ① 🧹 **중복 이모지 제거**: 장소 작업 시트(`.stop-sheet-act`)의 중복 `🌧️ 🌧️`/`🌍 🌍` 접두사를 제거하고 우천 복원 버튼 `title`을 다국어화; ② 🌐 **`390×844` `#langSelect` 잘림 수정 및 `#langSelectMobile` 상시 배치**: `.top-search-pill .lang-select`의 `min-width: 68px` 제한을 해제하고 검색 입력 `min-width: 0` 및 좁은 화면 간격을 최적화했으며, 모바일 시트 핸들에 `#langSelectMobile`을 추가해 어느 탭에서든 즉시 언어 전환 가능; ③ ☀️ **라이트 모드 `.weather-cross-day-btn` 유리 효과 덮어쓰기 수정 및 비 예보 시뮬레이션 추가**: `:not(.weather-cross-day-btn)`으로 명암 모두 선명한 파란 그라데이션 흰 글씨를 유지하고 「Day 1 비 예보 시뮬레이션 / 시뮬 종료」 및 「모의」 태그를 추가(5개 언어 총 **1,009**키)!", "zh-CN": "📱 手机顶列与文案整洁微调＋雨天模拟与亮暗色视觉巡检上线：① 🧹 **清除重复 Emoji**：移除单站底部操作菜单（`.stop-sheet-act`）雨天替换与推荐私房点按钮的重复 `🌧️ 🌧️`／`🌍 🌍` 前缀，并补齐单日「↩️ 复原雨天替换」多语 `title`；② 🌐 **修复手机 `390×844` 语言选单溢出并常驻把手列**：解除 `.top-search-pill .lang-select` 被基础 `min-width: 68px` 卡住的宽度限制，并替搜索框补上 `min-width: 0` 与窄屏幕紧凑间距，同时在手机底部抽屉把手列新增 `#langSelectMobile`（行程／圣地／统计／满版皆可一键切五语，不误触收合）；③ ☀️ **修正跨天避雨钮亮色玻璃覆盖并新增雨天模拟预演**：补上 `:not(.weather-cross-day-btn)` 恢复亮／暗色高对比实心蓝底白字；于天气跨天重排弹窗加入「🌧️ 模拟 Day 1 有雨预演／✕ 结束模拟」与清楚的「模拟」标签（五语系共 **1,009** 键），随时可安全测试亮／暗色雨天对调卡！" },
       { v: "v69", zh: "🛠️ 細節穩定性＋五語系體驗／無障礙打磨正式上線：① 🎵 **手機 BGM 縮圖框媒體查詢隔離**：將平板斷點調整為 `821px–860px` 並於手機 `<=820px` 關閉縮圖尺寸過渡動畫，讓 `390×844` 下的 `.speed-yt-frame-wrap` 穩定貼合 **`64×36`**；② ↩️ **修復 `v66` `undoLastRemovedStop()` 偶發重排站序**：移除還原時對 `recomputePlanContinuity()` 的誤呼叫，改為完整快照並精準還原原本站序、自訂時刻、住宿錨點與檢視天數；③ 🌐 **四大神器五語系＋WCAG AA 對比度＋鍵盤 ARIA 全面打磨**（每站筆記／末班車守護／空檔填補／天氣跨天重排）：補齊 **16 組**五語系翻譯鍵（含天氣狀態與雨天換室內按鈕／提示，總計 **1,005** 鍵）、補定義遺失的 `--text-muted`、強化亮暗色與軍綠模式對比度達 WCAG AA 標準、補齊 `#jpgoFeatureModalTitle` 與關閉鈕 `aria-label` 及鍵盤 Enter/Space 操作，並將窄螢幕 (`<=480px`) 末班指標與天氣對調卡升級為 `2×2`／上下堆疊排版！", en: "🛠️ v69 Stability, 5-Language Localization & Accessibility Polish: (1) 🎵 **Isolated mobile BGM compact media query**: narrowed the tablet breakpoint to `821px–860px` and disabled width/height transition on `<=820px` so `.speed-yt-frame-wrap` locks cleanly at **`64×36`** on `390×844`; (2) ↩️ **Fixed `v66` `undoLastRemovedStop()` order drift**: stopped calling `recomputePlanContinuity()` on undo and restored exact stop order, custom times, night stays & view state verbatim; (3) 🌐 **5-Language, WCAG AA Contrast & ARIA Polish** (Stop Notes / Last-Train / Gap Filler / Weather Reschedule): added **16** localized keys (weather conditions, indoor swap button/toasts & close-button ARIA — **1,005** keys total), defined the orphaned `--text-muted` CSS variable, upgraded light/dark/olive contrast ratios to WCAG AA, added `#jpgoFeatureModalTitle` & keyboard Enter/Space support, and optimized `<=480px` grids (`2×2` Last-Train metrics & stacked weather swap cards)!", ja: "🛠️ v69 安定性＆5言語・アクセシビリティ磨き上げ：① 🎵 **モバイル BGM サムネイルのメディアクエリ分離**：タブレット幅を `821px–860px` に限定し、`<=820px` の遷移アニメを無効化して `390×844` で `.speed-yt-frame-wrap` を **`64×36`** に安定固定；② ↩️ **`v66` `undoLastRemovedStop()` の順序ズレ修正**：復元時の `recomputePlanContinuity()` 呼出を廃止し、元の順序・カスタム時刻・宿泊アンカー・表示状態を完全復元；③ 🌐 **4 大機能の 5 言語・WCAG AA コントラスト・ARIA 強化**（各地点メモ／終電／空き時間／天気入替）：天気状態や屋内入替文言など **16 キー**追加（計 **1,005** キー）、未定義だった `--text-muted` を補完、明暗・オリーブ各テーマのコントラストを WCAG AA 水準へ改善、`#jpgoFeatureModalTitle` と閉じるボタン `aria-label`・キーボード操作を整備し、`<=480px` では終電指標 `2×2`・天気入替カード縦積みに最適化！", ko: "🛠️ v69 안정성 및 5개 언어·접근성 완성도 개선: ① 🎵 **모바일 BGM 썸네일 미디어쿼리 분리**: 태블릿 구간을 `821px–860px`로 제한하고 `<=820px` 전환 애니메이션을 꺼서 `390×844`에서 `.speed-yt-frame-wrap`을 **`64×36`**으로 안정 고정; ② ↩️ **`v66` `undoLastRemovedStop()` 순서 흔들림 수정**: 복원 시 `recomputePlanContinuity()` 호출을 제거하고 원래 순서·사용자 지정 시간·숙소 앵커·보기 상태를 정확히 복원; ③ 🌐 **4대 기능 5개 언어·WCAG AA 대비·ARIA 강화**(장소 메모/막차/빈 시간/날씨 재배치): 날씨 상태 및 실내 교체 문구 등 **16개 키** 추가(총 **1,005**키), 누락된 `--text-muted` 정의, 라이트/다크/올리브 대비를 WCAG AA 수준으로 상향, `#jpgoFeatureModalTitle` 및 닫기 `aria-label`·키보드 조작을 추가하고 `<=480px`에서 막차 지표 `2×2`·날씨 교체 카드 세로 스택으로 최적화!", "zh-CN": "🛠️ 细节稳定性＋五语系体验／无障碍打磨正式上线：① 🎵 **手机 BGM 缩图框媒体查询隔离**：将平板断点调整为 `821px–860px` 并于手机 `<=820px` 关闭缩图尺寸过渡动画，让 `390×844` 下的 `.speed-yt-frame-wrap` 稳定贴合 **`64×36`**；② ↩️ **修复 `v66` `undoLastRemovedStop()` 偶发重排站序**：移除还原时对 `recomputePlanContinuity()` 的误调用，改为完整快照并精准还原原本站序、自订时刻、住宿锚点与检视天数；③ 🌐 **四大神器五语系＋WCAG AA 对比度＋键盘 ARIA 全面打磨**（每站笔记／末班车守护／空档填补／天气跨天重排）：补齐 **16 组**五语系翻译键（含天气状态与雨天换室内按钮／提示，总计 **1,005** 键）、补定义遗失的 `--text-muted`、强化亮暗色与军绿模式对比度达 WCAG AA 标准、补齐 `#jpgoFeatureModalTitle` 与关闭钮 `aria-label` 及键盘 Enter/Space 操作，并将窄屏幕 (`<=480px`) 末班指标与天气对调卡升级为 `2×2`／上下堆叠排版！" },
@@ -7127,6 +7278,26 @@
       252655: { title: "Zombie Land Saga", area: "Saga & Karatsu" },
       1424: { title: "K-ON!", area: "Kyoto & Toyosato (Shiga)" },
       49294: { title: "Love Live!", area: "Akihabara & Kanda" },
+      900101: { title: "Mobile Suit Gundam (UC × Hathaway)", area: "Odaiba, Fukuoka, Shizuoka & Tokyo" },
+      900102: { title: "BanG Dream! MyGO!!!!! // Ave Mujica", area: "Ikebukuro, Arakawa Line & Shinjuku" },
+      900103: { title: "Girls Band Cry", area: "Kawasaki, Kanagawa" },
+      900104: { title: "A Silent Voice", area: "Ogaki, Gifu" },
+      900105: { title: "Attack on Titan (Hita Pilgrimage)", area: "Hita, Oita" },
+      900201: { title: "First Love", area: "Asahikawa, Otaru & Sapporo" },
+      900202: { title: "Solitary Gourmet (Tokyo Classics)", area: "Tokyo Shitamachi, Kichijoji & Nakano" },
+      900203: { title: "Alice in Borderland", area: "Shibuya, Odaiba & Shinjuku" },
+      900204: { title: "Hanzawa Naoki (Tokyo Finance)", area: "Nihombashi, Tokyo Sta. & Marunouchi" },
+      900205: { title: "Nigehaji (Yokohama Date Route)", area: "Yokohama & Minato Mirai" },
+      900206: { title: "Godzilla (Tokyo Destruction Route)", area: "Ginza, Hibiya, Shinjuku, Kamata & Tokyo" },
+      900301: { title: "Yakuza / Like a Dragon", area: "Shinjuku, Osaka & Yokohama" },
+      900302: { title: "Persona 5 (Tokyo Phantom Thieves)", area: "Sangenjaya, Shibuya & Kichijoji" },
+      900303: { title: "Hololive / VSinger / BLUE GIANT Music", area: "Tokyo, Akihabara, Shibuya, Aoyama & Shinjuku" },
+      900401: { title: "Naval Ships, Military & Airsoft Spots", area: "Kure, Yokosuka, Maizuru, Kakamigahara & Akihabara" },
+      900402: { title: "Japanese Vintage & Okayama Denim", area: "Kojima, Tokyo & Osaka" },
+      900403: { title: "Tadao Ando & Setouchi Art Tour", area: "Osaka, Hokkaido, Kobe, Naoshima & Awaji" },
+      900501: { title: "Viral Japan Photo & Meme Spots", area: "Yamanashi, Shinjuku, Osaka, Tokyo & Kyoto" },
+      900502: { title: "Quirky Stations & Megalophobia Icons", area: "Oita, Hokkaido, Kochi, Tottori, Sendai, Ibaraki & Osaka" },
+      900503: { title: "Bizarre Museums & Ruin Wonders", area: "Tokyo, Kanazawa, Saitama, Tochigi & Nagasaki" },
     };
 
     const REGION_JA = {
@@ -7185,6 +7356,26 @@
       252655: { title: "ゾンビランドサガ", area: "佐賀・唐津" },
       1424: { title: "けいおん！", area: "京都・滋賀豊郷" },
       49294: { title: "ラブライブ！", area: "秋葉原・神田" },
+      900101: { title: "機動戦士ガンダム（UC×閃光のハサウェイ）", area: "お台場・福岡・静岡・東京" },
+      900102: { title: "BanG Dream! MyGO!!!!! // Ave Mujica", area: "池袋・都電荒川線・新宿" },
+      900103: { title: "ガールズバンドクライ", area: "神奈川・川崎" },
+      900104: { title: "聲の形", area: "岐阜・大垣" },
+      900105: { title: "進撃の巨人（大分日田聖地）", area: "大分・日田" },
+      900201: { title: "First Love 初恋", area: "北海道・旭川・小樽・札幌" },
+      900202: { title: "孤独のグルメ（東京名店編）", area: "東京下町・吉祥寺・中野" },
+      900203: { title: "今際の国のアリス", area: "渋谷・お台場・新宿" },
+      900204: { title: "半沢直樹（東京金融街）", area: "日本橋・東京駅・丸の内" },
+      900205: { title: "逃げるは恥だが役に立つ（横浜）", area: "神奈川・横浜みなとみらい" },
+      900206: { title: "ゴジラ（東京破壊ルート）", area: "銀座・日比谷・新宿・蒲田・東京" },
+      900301: { title: "龍が如く（神室町×蒼天堀×異人町）", area: "新宿・大阪・横浜" },
+      900302: { title: "ペルソナ5（東京怪盗団ルート）", area: "三軒茶屋・渋谷・吉祥寺" },
+      900303: { title: "ホロライブ・VSinger・BLUE GIANT 東京音楽", area: "東京・秋葉原・渋谷・青山・新宿" },
+      900401: { title: "軍艦・ミリタリー・サバゲー聖地", area: "呉・横須賀・舞鶴・各務原・秋葉原" },
+      900402: { title: "古着・岡山デニム聖地", area: "岡山児島・東京・大阪" },
+      900403: { title: "安藤忠雄建築・瀬戸内アート巡礼", area: "大阪・北海道・神戸・直島・淡路" },
+      900501: { title: "バズり写真・定番ミームスポット", area: "山梨・新宿・大阪・東京・京都" },
+      900502: { title: "珍駅名・巨大像スポット", area: "大分・北海道・高知・鳥取・仙台・茨城・大阪" },
+      900503: { title: "珍博物館・巨大地下空間・廃墟遺産", area: "東京・金沢・埼玉・栃木・長崎" },
     };
 
     const LANG_KEY = "jpgo_lang_v1";
@@ -7247,7 +7438,7 @@
         filterResultSuffix: " 筆",
         nudgeExploreLead: "📌 想直接追蹤整份清單？",
         nudgeExploreCta: "前往嵌入進你的 Google 地圖 ↗",
-        animeSearchPlaceholder: "搜動畫名（繁/簡/日文）或場地關鍵字...",
+        animeSearchPlaceholder: "搜動漫／日劇／遊戲／軍武／迷因或地標關鍵字...",
         btnAnimeSearch: "搜尋",
         tgAnimeImg: "🖼️ 僅有圖",
         btnAnimeFit: "🎯 看聖地",
@@ -7323,7 +7514,7 @@
         planMode_driving: "🚗 車行/大眾估算",
         planMode_foot: "🚶 步行街景路線",
         btnGeneratePlan: "✨ 一鍵生成分天順路行程",
-        planEmptyHintHtml: "可自動從 3,836 筆資料庫挑點分天＋排最順路線，並免費透過 OpenStreetMap (OSRM) 計算實際街道距離與畫線，還能一鍵複製給 Gemini／ChatGPT 補齊詳細電車時刻表！",
+        planEmptyHintHtml: "可自動從 3,961 筆資料庫挑點分天＋排最順路線，並免費透過 OpenStreetMap (OSRM) 計算實際街道距離與畫線，還能一鍵複製給 Gemini／ChatGPT 補齊詳細電車時刻表！",
         btnPlanOsrmOn: "🛣️ 街道線：開",
         btnPlanOsrmOff: "📐 直線預覽",
         btnCopyAiPrompt: "🤖 複製給 AI 補交通時刻",
@@ -7695,8 +7886,8 @@
         cmdHintWrapped: "統計你的日本足跡與稱號戰報",
         cmdHintSubmitSpot: "推薦私房好店投稿進 JPGO 地圖庫",
         cmdHintTheme: "在清爽亮色與夜間深色之間切換",
-        cmdHintExplore: "瀏覽 3,836 筆全日本景點與美食篩選",
-        cmdHintAnime: "疊加你的名字、孤獨搖滾、灌籃高手聖地",
+        cmdHintExplore: "瀏覽 3,961 筆全日本景點與美食篩選",
+        cmdHintAnime: "疊加 36 組動漫／日劇電影／遊戲／硬派／迷因聖地",
         cmdHintStats: "查看 47 縣點亮圖鑑、徽章與更新日誌",
         phaseEmptyBadge: "✨ 步驟 1 · 開啟你的日本之旅",
         phasePreCountdown: "🗓️ 行前整備 · 倒數 D-{n}",
@@ -8170,23 +8361,33 @@
         kpiOsm: "🕒 開源營業/官網",
         kpiVisited: "✅ 已標記去過",
         kpiStarred: "⭐ 已加入客製化行程（可在「⭐ 客製化行程」自動規劃與分享網址）",
-        animePresetHeadingText: "🔥 熱門日本聖地一鍵疊加（共 {n} 部・0秒秒開）",
-        animeActiveSummaryText: "已開啟 {cnt} 部・共 {pts} 個聖地",
+        animePresetHeadingText: "🔥 日本跨界聖地一鍵疊加（共 {n} 組・0秒秒開）",
+        animeActiveSummaryText: "已開啟 {cnt} 組・共 {pts} 個聖地",
         animeLoadingStatus: "⏳ 正在載入《{title}》的聖地巡禮座標...",
         animeLoadedStatus: "✅ 已載入《{title}》共 {n} 個聖地地標！點紫色菱形圖釘即可查看與找附近美食。",
         animeLoadErrStatus: "⚠️ 無法取得《{title}》點位（{msg}）。",
         animeLoadErrDefault: "連線受限",
         animeFallbackLink: "↗ 直接在 Anitabi 官網開啟這部作品",
         animeNoPublicData: "目前無公開巡禮座標資料",
-        animeCorsErr: "外部 Anitabi API 限制跨網域連線；下方 16 部熱門作品已內建開源座標可直接點選，其他作品請點連結至官網查看",
-        animeSearchingStatus: "🔍 正在搜尋作品...",
+        animeCorsErr: "外部 Anitabi API 限制跨網域連線；下方 36 組跨界聖地主題已內建開源座標可直接點選，其他作品請點連結至官網查看",
+        animeSearchingStatus: "🔍 正在搜尋聖地...",
         animeBuiltInSub: "內建開源聖地{pts}・{area}",
         animeAddedChip: "已開啟",
         animeAddChip: "＋ 疊加",
-        animeNotFound: "找不到符合的作品，可試試日文原名或關鍵字！",
-        animeFoundCount: "找到 {n} 筆作品：",
-        animeFoundBuiltinCount: "找到 {n} 筆內建精選作品：",
-        animeSearchOffline: "⚠️ 搜尋服務暫時無法連線，請直接點下方 16 部熱門作品或至官網查看。",
+        animeNotFound: "找不到符合的聖地主題，可試試日文原名或關鍵字！",
+        animeFoundCount: "找到 {n} 筆主題：",
+        animeFoundBuiltinCount: "找到 {n} 筆內建精選主題：",
+        animeSearchOffline: "⚠️ 搜尋服務暫時無法連線，請直接點下方 36 組內建聖地主題或至官網查看。",
+        pilgKindAll: "✨ 全部",
+        pilgKindAnime: "🎌 動漫",
+        pilgKindDrama: "📺 日劇電影",
+        pilgKindSubculture: "🎮 遊戲次文化",
+        pilgKindNiche: "⚓ 硬派質感",
+        pilgKindMeme: "🤡 迷因奇觀",
+        pilgTipLabel: "打卡拍法",
+        pilgSpotCardsHeading: "📍 已啟用聖地小卡與打卡拍法（{n} 處）",
+        pilgSpotShowMore: "載入更多聖地小卡（剩餘 {n} 處）",
+        pilgLocateBtn: "定位",
         shareNeedOne: "請先將至少 1 個景點「☆ 加入行程」",
         shareCopied: "🔗 已複製 {n} 個景點的分享網址！",
         shareNativeTitle: "JPGO 日本精選行程",
@@ -8258,7 +8459,7 @@
         filterResultSuffix: " places",
         nudgeExploreLead: "📌 Want to follow all lists directly?",
         nudgeExploreCta: "Embed into your Google Maps ↗",
-        animeSearchPlaceholder: "Search anime title (EN/JP/ZH) or spot...",
+        animeSearchPlaceholder: "Search anime, drama, game, military, meme or spot...",
         btnAnimeSearch: "Search",
         tgAnimeImg: "🖼️ Photos Only",
         btnAnimeFit: "🎯 Fit Spots",
@@ -8706,8 +8907,8 @@
         cmdHintWrapped: "View your Japan travel footprint recap",
         cmdHintSubmitSpot: "Submit a hidden gem spot to JPGO",
         cmdHintTheme: "Switch between light and dark theme",
-        cmdHintExplore: "Browse & filter 3,836 Japan spots & eats",
-        cmdHintAnime: "Overlay anime pilgrimage spots on the map",
+        cmdHintExplore: "Browse & filter 3,961 Japan spots & eats",
+        cmdHintAnime: "Overlay 36 anime, drama, game, military & meme spots",
         cmdHintStats: "View 47-prefecture map, badges & changelog",
         phaseEmptyBadge: "✨ Step 1 · Start your Japan trip",
         phasePreCountdown: "🗓️ Pre-Trip Prep · D-{n}",
@@ -9181,7 +9382,7 @@
         kpiOsm: "🕒 Hours / Web Data",
         kpiVisited: "✅ Places Visited",
         kpiStarred: "⭐ Saved in Custom Trip (auto-plan & share in ⭐ Custom Trip)",
-        animePresetHeadingText: "🔥 Instant Anime Pilgrimage ({n} Works・0ms)",
+        animePresetHeadingText: "🔥 Instant Japan Pilgrimage ({n} Themes・0ms)",
         animeActiveSummaryText: "{cnt} Active・{pts} Spots",
         animeLoadingStatus: "⏳ Loading pilgrimage spots for \"{title}\"...",
         animeLoadedStatus: "✅ Loaded {n} spots for \"{title}\"! Tap purple diamonds on the map to explore nearby food.",
@@ -9189,15 +9390,25 @@
         animeLoadErrDefault: "Connection restricted",
         animeFallbackLink: "↗ Open this work directly on Anitabi",
         animeNoPublicData: "No public pilgrimage coordinates available",
-        animeCorsErr: "Anitabi API restricts cross-origin requests; the 16 built-in works below work instantly offline.",
-        animeSearchingStatus: "🔍 Searching anime...",
+        animeCorsErr: "Anitabi API restricts cross-origin requests; the 36 built-in themes below work instantly offline.",
+        animeSearchingStatus: "🔍 Searching themes...",
         animeBuiltInSub: "Built-in Open Data{pts}・{area}",
         animeAddedChip: "Active",
         animeAddChip: "＋ Add",
-        animeNotFound: "No matching anime found. Try Japanese title or keywords!",
-        animeFoundCount: "Found {n} works:",
-        animeFoundBuiltinCount: "Found {n} built-in works:",
-        animeSearchOffline: "⚠️ Search temporarily unavailable. Pick from the 16 built-in works below or open Anitabi.",
+        animeNotFound: "No matching theme found. Try Japanese title or keywords!",
+        animeFoundCount: "Found {n} themes:",
+        animeFoundBuiltinCount: "Found {n} built-in themes:",
+        animeSearchOffline: "⚠️ Search temporarily unavailable. Pick from the 36 built-in themes below or open Anitabi.",
+        pilgKindAll: "✨ All",
+        pilgKindAnime: "🎌 Anime",
+        pilgKindDrama: "📺 Drama & Film",
+        pilgKindSubculture: "🎮 Games & Subculture",
+        pilgKindNiche: "⚓ Military, Denim & Arch",
+        pilgKindMeme: "🤡 Memes & Oddities",
+        pilgTipLabel: "Photo Tip",
+        pilgSpotCardsHeading: "📍 Active Spots & Photo Tips ({n})",
+        pilgSpotShowMore: "Show more spot cards ({n} left)",
+        pilgLocateBtn: "Locate",
         shareNeedOne: "Add at least 1 place via \"☆ Add Trip\" first",
         shareCopied: "🔗 Copied share link for {n} places!",
         shareNativeTitle: "JPGO Japan Curated Trip",
@@ -9269,7 +9480,7 @@
         filterResultSuffix: " 件",
         nudgeExploreLead: "📌 リスト丸ごとフォローしますか？",
         nudgeExploreCta: "Googleマップへ連携（自動更新）↗",
-        animeSearchPlaceholder: "作品名（日本語/中国語）や場所を検索...",
+        animeSearchPlaceholder: "アニメ・ドラマ・ゲーム・軍艦・珍名所を検索...",
         btnAnimeSearch: "検索",
         tgAnimeImg: "🖼️ 写真のみ",
         btnAnimeFit: "🎯 聖地表示",
@@ -9345,7 +9556,7 @@
         planMode_driving: "🚗 車・交通目安",
         planMode_foot: "🚶 徒歩ストリート",
         btnGeneratePlan: "✨ 日別最適ルートを自動生成",
-        planEmptyHintHtml: "3,836件のスポットからエリア・日数別に自動厳選＆最適順へ並び替え！OpenStreetMap (OSRM) で実際の道路ルートを描画し、そのまま AI に電車時刻表を作ってもらうプロンプトも1タップでコピーできます。",
+        planEmptyHintHtml: "3,961件のスポットからエリア・日数別に自動厳選＆最適順へ並び替え！OpenStreetMap (OSRM) で実際の道路ルートを描画し、そのまま AI に電車時刻表を作ってもらうプロンプトも1タップでコピーできます。",
         btnPlanOsrmOn: "🛣️ 実道路ルート：ON",
         btnPlanOsrmOff: "📐 直線プレビュー",
         btnCopyAiPrompt: "🤖 AI用プロンプトコピー",
@@ -9717,8 +9928,8 @@
         cmdHintWrapped: "あなたの日本制覇まとめ",
         cmdHintSubmitSpot: "おすすめスポットをJPGOへ投稿",
         cmdHintTheme: "ライト／ダークテーマを切替",
-        cmdHintExplore: "3,836件のスポット・グルメ地図検索",
-        cmdHintAnime: "アニメ聖地巡礼マップを重ね表示",
+        cmdHintExplore: "3,961件のスポット・グルメ地図検索",
+        cmdHintAnime: "36テーマのアニメ・ドラマ・ゲーム・珍スポット聖地",
         cmdHintStats: "47都道府県図鑑・バッジ・更新履歴",
         phaseEmptyBadge: "✨ ステップ1 · 日本旅をはじめよう",
         phasePreCountdown: "🗓️ 出発前準備 · あと {n} 日",
@@ -10111,7 +10322,7 @@
         placeDetailAria: "スポット詳細",
         closeDetail: "閉じる",
         siteBrandTitle: "🇯🇵 JPGO｜日本グルメ＆観光マップ",
-        sitePageTitle: "JPGO｜日本グルメ＆観光マップ — 47都道府県 3,836スポット収録",
+        sitePageTitle: "JPGO｜日本グルメ＆観光マップ — 47都道府県 3,961スポット収録",
         siteStatsTitle: "📊 JPGO｜日本マップ — 制覇ダッシュボード",
         siteExportPrefix: "JPGO_日本マップ",
         githubInviteNote: "💡 GitHub で改善提案や不具合報告をお待ちしています！",
@@ -10192,23 +10403,33 @@
         kpiOsm: "🕒 営業/公式情報あり",
         kpiVisited: "✅ 訪問済み",
         kpiStarred: "⭐ カスタム旅保存数（「⭐ カスタム旅」で自動計画・共有可能）",
-        animePresetHeadingText: "🔥 人気アニメ聖地ワンタップ表示（{n}作品・即表示）",
-        animeActiveSummaryText: "{cnt}作品表示中・計{pts}地点",
+        animePresetHeadingText: "🔥 日本クロスオーバー聖地ワンタップ（{n}テーマ・即表示）",
+        animeActiveSummaryText: "{cnt}テーマ表示中・計{pts}地点",
         animeLoadingStatus: "⏳ 「{title}」の聖地座標を読み込み中...",
         animeLoadedStatus: "✅ 「{title}」の聖地 {n} 地点を表示しました！紫のダイヤをタップして周辺グルメを探せます。",
         animeLoadErrStatus: "⚠️ 「{title}」を取得できませんでした（{msg}）。",
         animeLoadErrDefault: "接続制限",
         animeFallbackLink: "↗ Anitabi 公式サイトで直接開く",
         animeNoPublicData: "公開されている聖地座標データがありません",
-        animeCorsErr: "Anitabi API はブラウザからの直接接続が制限されています。下の16作品はオフライン内蔵データで即表示できます。",
-        animeSearchingStatus: "🔍 作品を検索中...",
+        animeCorsErr: "Anitabi API はブラウザからの直接接続が制限されています。下の36テーマはオフライン内蔵データで即表示できます。",
+        animeSearchingStatus: "🔍 テーマを検索中...",
         animeBuiltInSub: "内蔵オープンデータ{pts}・{area}",
         animeAddedChip: "表示中",
         animeAddChip: "＋ 表示",
-        animeNotFound: "該当作品が見つかりません。別のキーワードをお試しください。",
-        animeFoundCount: "{n} 件の作品が見つかりました：",
+        animeNotFound: "該当テーマが見つかりません。別のキーワードをお試しください。",
+        animeFoundCount: "{n} 件のテーマが見つかりました：",
         animeFoundBuiltinCount: "内蔵データから {n} 件見つかりました：",
-        animeSearchOffline: "⚠️ 検索サーバーへ接続できません。下の内蔵16作品またはAnitabiをご利用ください。",
+        animeSearchOffline: "⚠️ 検索サーバーへ接続できません。下の内蔵36テーマまたはAnitabiをご利用ください。",
+        pilgKindAll: "✨ すべて",
+        pilgKindAnime: "🎌 アニメ",
+        pilgKindDrama: "📺 ドラマ・映画",
+        pilgKindSubculture: "🎮 ゲーム・サブカル",
+        pilgKindNiche: "⚓ 軍艦・建築・古着",
+        pilgKindMeme: "🤡 ミーム・珍名所",
+        pilgTipLabel: "撮影コツ",
+        pilgSpotCardsHeading: "📍 表示中の聖地カード＆撮影コツ（{n}件）",
+        pilgSpotShowMore: "さらに表示（残り {n} 件）",
+        pilgLocateBtn: "地図へ",
         shareNeedOne: "先に「☆ 旅に追加」で1件以上追加してください",
         shareCopied: "🔗 {n} 件の共有リンクをコピーしました！",
         shareNativeTitle: "JPGO 日本厳選カスタム旅",
@@ -10302,6 +10523,11 @@
       if (currentLang === "ko" && window.JPGO_I18N_EXTRA?.ANIME_WORK_KO?.[id]) return window.JPGO_I18N_EXTRA.ANIME_WORK_KO[id].area;
       if (currentLang === "zh-CN" && window.JPGO_I18N_EXTRA?.ANIME_WORK_ZHCN?.[id]) return window.JPGO_I18N_EXTRA.ANIME_WORK_ZHCN[id].area;
       return raw || "";
+    }
+    function displayAnimeText(str) {
+      if (!str) return "";
+      if (currentLang === "zh-CN" && window.JPGO_I18N_EXTRA?.toZhCn) return window.JPGO_I18N_EXTRA.toZhCn(str);
+      return str;
     }
     function displayGmapsLabel(item) {
       if (currentLang === "en") return item.labelEn || item.label;
@@ -11101,7 +11327,9 @@
       }
 
       const workDisplayTitle = displayAnimeTitle(work.id, work.title);
-      const pointTitle = pt.cn || pt.name || workDisplayTitle;
+      const pointTitle = displayAnimeText(pt.cn || pt.name || workDisplayTitle);
+      const pointScene = displayAnimeText(pt.scene || "");
+      const pointTip = displayAnimeText(pt.tip || "");
       const showSub = pt.name && pt.cn && pt.name !== pt.cn;
       const epTime = formatEpTime(pt.ep, pt.s);
       const hasImg = isHttpUrl(pt.image);
@@ -11111,17 +11339,18 @@
 
       const heroMedia = document.getElementById("detailHeroMedia");
       heroMedia.innerHTML = hasImg
-        ? `<a href="${escapeHtml(bigUrl)}" target="_blank" rel="noopener noreferrer"><img src="${escapeHtml(pt.image)}" alt="${escapeHtml(pointTitle)}" onerror="this.parentElement.style.display='none'" /></a>`
+        ? `<a href="${escapeHtml(bigUrl)}" target="_blank" rel="noopener noreferrer"><img src="${escapeHtml(pt.image)}" alt="${escapeHtml(pointTitle)}" loading="lazy" decoding="async" onerror="this.parentElement.style.display='none'" /></a>`
         : "";
 
       document.getElementById("detailBody").innerHTML = `
         <div class="place-meta">
-          <span class="pill" style="background:${safeHexColor(work.color)}28; border:1px solid ${safeHexColor(work.color)}; color:var(--text); font-weight:700;">🎬 ${escapeHtml(workDisplayTitle)}</span>
+          <span class="pill" style="background:${safeHexColor(work.color)}28; border:1px solid ${safeHexColor(work.color)}; color:var(--text); font-weight:700;">${escapeHtml(PILG_KIND_EMOJI[work.kind] || "🎬")} ${escapeHtml(workDisplayTitle)}</span>
           ${epTime ? `<span class="pill">${escapeHtml(epTime)}</span>` : ""}
         </div>
         <div class="detail-title">${escapeHtml(pointTitle)}</div>
         ${showSub ? `<div class="detail-sub">${escapeHtml(pt.name)}</div>` : ""}
-        ${pt.scene ? `<div class="place-note">✨ ${escapeHtml(pt.scene)}</div>` : ""}
+        ${pointScene ? `<div class="place-note">✨ ${escapeHtml(pointScene)}</div>` : ""}
+        ${pointTip ? `<div class="anime-tip-box">📸 ${escapeHtml(t("pilgTipLabel"))}：${escapeHtml(pointTip)}</div>` : ""}
         <div class="detail-action-grid">
           <button class="detail-act-btn primary" type="button" style="grid-column: span 2;" onclick="radarFromAnimePoint('${escapeHtml(lookupKey)}')"><span class="ico">📍</span><span>${escapeHtml(t("animeFindNearby"))}</span></button>
           <a class="detail-act-btn" href="${escapeHtml(gmapsUrl)}" target="_blank" rel="noopener noreferrer"><span class="ico">🧭</span><span>${escapeHtml(t("actNav"))}</span></a>
@@ -17604,8 +17833,21 @@
     });
     map.addLayer(animeClusterGroup);
 
+    const PILG_KIND_ORDER = ["all", "anime", "drama", "subculture", "niche", "meme"];
+    const PILG_KIND_EMOJI = { all: "✨", anime: "🎌", drama: "📺", subculture: "🎮", niche: "⚓", meme: "🤡" };
+    const PILG_KIND_KEY = {
+      all: "pilgKindAll",
+      anime: "pilgKindAnime",
+      drama: "pilgKindDrama",
+      subculture: "pilgKindSubculture",
+      niche: "pilgKindNiche",
+      meme: "pilgKindMeme",
+    };
+
     const animeState = {
       onlyWithImage: false,
+      selectedKind: "all",
+      spotCardsLimit: 24,
       active: new Map(),
       cache: new Map(),
       loading: new Set(),
@@ -17619,6 +17861,7 @@
       const ja = ANIME_WORK_JA[Number(w.id)];
       return {
         id: Number(w.id),
+        kind: w.kind || "anime",
         title: w.title || `#${w.id}`,
         area: w.area || "",
         color: safeHexColor(w.color),
@@ -17655,8 +17898,9 @@
     function updateAnitabiPortalLink() {
       const el = document.getElementById("btnOpenAnitabi");
       if (!el) return;
-      if (animeState.active.size > 0) {
-        el.href = `https://www.anitabi.cn/map?bids=${[...animeState.active.keys()].join(",")}`;
+      const bgmIds = [...animeState.active.keys()].filter(id => Number(id) > 0 && Number(id) < 900000);
+      if (bgmIds.length > 0) {
+        el.href = `https://www.anitabi.cn/map?bids=${bgmIds.join(",")}`;
       } else {
         const c = map.getCenter();
         el.href = buildAnitabiNearUrl(c.lat, c.lng, map.getZoom());
@@ -17734,29 +17978,34 @@
       const activeWrap = document.getElementById("animeActiveWrap");
       const activeList = document.getElementById("animeActiveList");
       const summaryEl = document.getElementById("animeActiveSummary");
+      const cardsHead = document.getElementById("animeSpotCardsHead");
+      const cardsWrap = document.getElementById("animeSpotCards");
       if (!activeWrap || !activeList || !summaryEl) return;
 
       if (cnt === 0) {
         activeWrap.style.display = "none";
         activeList.innerHTML = "";
+        if (cardsHead) cardsHead.style.display = "none";
+        if (cardsWrap) cardsWrap.innerHTML = "";
         return;
       }
 
       activeWrap.style.display = "flex";
       let shownPts = 0;
+      const cardItems = [];
       activeList.innerHTML = "";
       for (const work of animeState.active.values()) {
-        const ptsCount = animeState.onlyWithImage
-          ? work.points.filter(pt => isHttpUrl(pt.image)).length
-          : work.points.length;
-        shownPts += ptsCount;
+        const filteredPts = animeState.onlyWithImage
+          ? work.points.filter(pt => isHttpUrl(pt.image))
+          : work.points;
+        shownPts += filteredPts.length;
         const pill = document.createElement("span");
         pill.className = "anime-active-pill";
         const dot = document.createElement("span");
         dot.className = "dot";
         dot.style.background = safeHexColor(work.color);
         const label = document.createElement("span");
-        label.textContent = `${displayAnimeTitle(work.id, work.title)} (${ptsCount})`;
+        label.textContent = `${PILG_KIND_EMOJI[work.kind] || "🎬"} ${displayAnimeTitle(work.id, work.title)} (${filteredPts.length})`;
         const rmBtn = document.createElement("button");
         rmBtn.type = "button";
         rmBtn.textContent = "✕";
@@ -17765,8 +18014,62 @@
         pill.appendChild(label);
         pill.appendChild(rmBtn);
         activeList.appendChild(pill);
+        for (let idx = 0; idx < work.points.length; idx++) {
+          const pt = work.points[idx];
+          if (animeState.onlyWithImage && !isHttpUrl(pt.image)) continue;
+          cardItems.push({ work, pt, key: `${work.id}:${pt.id || idx}` });
+        }
       }
       summaryEl.textContent = t("animeActiveSummaryText", { cnt, pts: shownPts.toLocaleString() });
+
+      if (cardsHead && cardsWrap) {
+        if (cardItems.length === 0) {
+          cardsHead.style.display = "none";
+          cardsWrap.innerHTML = "";
+        } else {
+          cardsHead.style.display = "block";
+          cardsHead.textContent = t("pilgSpotCardsHeading", { n: cardItems.length });
+          cardsWrap.innerHTML = "";
+          const limit = Math.max(12, Number(animeState.spotCardsLimit) || 24);
+          cardItems.slice(0, limit).forEach(({ work, pt, key }) => {
+            const card = document.createElement("button");
+            card.type = "button";
+            card.className = "anime-spot-card";
+            const wTitle = displayAnimeTitle(work.id, work.title);
+            const ptTitle = displayAnimeText(pt.cn || pt.name || wTitle);
+            const ptScene = displayAnimeText(pt.scene || "");
+            const ptTip = displayAnimeText(pt.tip || "");
+            const epTime = formatEpTime(pt.ep, pt.s);
+            const imgHtml = isHttpUrl(pt.image)
+              ? `<img class="anime-spot-thumb" src="${escapeHtml(pt.image)}" alt="${escapeHtml(ptTitle)}" loading="lazy" decoding="async" onerror="this.remove()" />`
+              : "";
+            card.innerHTML = `${imgHtml}<div class="anime-spot-body">
+              <div class="anime-spot-meta">
+                <span class="anime-spot-work-pill" style="background:${safeHexColor(work.color)}24; border-color:${safeHexColor(work.color)};">${escapeHtml(PILG_KIND_EMOJI[work.kind] || "🎬")} ${escapeHtml(wTitle)}</span>
+                ${epTime ? `<span class="anime-spot-ep">${escapeHtml(epTime)}</span>` : ""}
+              </div>
+              <div class="anime-spot-title">${escapeHtml(ptTitle)}</div>
+              ${pt.name && pt.cn && pt.name !== pt.cn ? `<div class="anime-spot-sub">${escapeHtml(pt.name)}</div>` : ""}
+              ${ptScene ? `<div class="anime-spot-scene">${escapeHtml(ptScene)}</div>` : ""}
+              ${ptTip ? `<div class="anime-tip-box">📸 ${escapeHtml(t("pilgTipLabel"))}：${escapeHtml(ptTip)}</div>` : ""}
+            </div>`;
+            card.onclick = () => openAnimeDetail(work, pt, key, true);
+            cardsWrap.appendChild(card);
+          });
+          if (cardItems.length > limit) {
+            const moreBtn = document.createElement("button");
+            moreBtn.type = "button";
+            moreBtn.id = "btnAnimeShowMoreSpots";
+            moreBtn.className = "anime-show-more-btn";
+            moreBtn.textContent = t("pilgSpotShowMore", { n: cardItems.length - limit });
+            moreBtn.onclick = () => {
+              animeState.spotCardsLimit = limit + 24;
+              renderAnimeUI();
+            };
+            cardsWrap.appendChild(moreBtn);
+          }
+        }
+      }
     }
 
     function normalizeAnitabiPoints(rawList) {
@@ -17805,6 +18108,7 @@
         const localW = LOCAL_PILGRIMAGE_MAP.get(id);
         const work = {
           id,
+          kind: localW.kind || "anime",
           title: localW.title || hintTitle || `作品 #${id}`,
           color: safeHexColor(localW.color || hintColor),
           city: localW.area || "",
@@ -17876,19 +18180,50 @@
       }
     }
 
+    function renderAnimeKindTabs() {
+      const box = document.getElementById("animeKindTabs");
+      if (!box) return;
+      const counts = { all: ANITABI_PRESETS.length, anime: 0, drama: 0, subculture: 0, niche: 0, meme: 0 };
+      ANITABI_PRESETS.forEach(p => {
+        const k = p.kind || "anime";
+        counts[k] = (counts[k] || 0) + 1;
+      });
+      box.innerHTML = "";
+      PILG_KIND_ORDER.forEach(k => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "anime-kind-pill" + (animeState.selectedKind === k ? " active" : "");
+        btn.dataset.kind = k;
+        btn.setAttribute("role", "tab");
+        btn.setAttribute("aria-selected", animeState.selectedKind === k ? "true" : "false");
+        btn.innerHTML = `<span>${escapeHtml(t(PILG_KIND_KEY[k]))}</span><span class="anime-kind-count">(${counts[k] || 0})</span>`;
+        btn.onclick = () => {
+          animeState.selectedKind = k;
+          renderAnimeKindTabs();
+          initAnitabiPresets();
+        };
+        box.appendChild(btn);
+      });
+    }
+
     function initAnitabiPresets() {
+      const selKind = animeState.selectedKind || "all";
+      const filtered = selKind === "all"
+        ? ANITABI_PRESETS
+        : ANITABI_PRESETS.filter(p => (p.kind || "anime") === selKind);
       const heading = document.getElementById("animePresetHeading");
       if (heading) {
-        heading.textContent = t("animePresetHeadingText", { n: ANITABI_PRESETS.length });
+        heading.textContent = t("animePresetHeadingText", { n: filtered.length });
       }
       const wrap = document.getElementById("animePresets");
       if (!wrap) return;
       wrap.innerHTML = "";
-      ANITABI_PRESETS.forEach(p => {
+      filtered.forEach(p => {
         const chip = document.createElement("button");
         chip.type = "button";
         chip.className = "anime-preset-chip";
         chip.dataset.id = p.id;
+        chip.dataset.kind = p.kind || "anime";
         chip.innerHTML = `<span class="dot" style="background:${safeHexColor(p.color)}"></span><span>${escapeHtml(displayAnimeTitle(p.id, p.title))}</span><span class="anime-preset-area">${escapeHtml(displayAnimeArea(p.id, p.area))}</span>`;
         chip.onclick = () => toggleAnimeWork(p.id, p.title, p.color, true);
         wrap.appendChild(chip);
@@ -17933,12 +18268,14 @@
       const qSimp = toSimplifiedForSearch(raw).toLowerCase();
       const presetHits = ANITABI_PRESETS.filter(p => {
         const lw = LOCAL_PILGRIMAGE_MAP.get(p.id);
-        const spotBlob = lw ? (lw.points || []).map(pt => `${pt.cn} ${pt.name} ${pt.scene || ""}`).join(" ").toLowerCase() : "";
+        const kindLabel = t(PILG_KIND_KEY[p.kind || "anime"] || "pilgKindAnime").toLowerCase();
+        const spotBlob = lw ? (lw.points || []).map(pt => `${pt.cn} ${pt.name} ${pt.scene || ""} ${pt.tip || ""}`).join(" ").toLowerCase() : "";
         return (
           p.title.toLowerCase().includes(qLower) ||
           p.area.toLowerCase().includes(qLower) ||
           p.alias.toLowerCase().includes(qLower) ||
           p.alias.toLowerCase().includes(qSimp) ||
+          kindLabel.includes(qLower) ||
           spotBlob.includes(qLower) ||
           spotBlob.includes(qSimp)
         );
@@ -17947,7 +18284,7 @@
         return {
           id: p.id,
           rawTitle: p.title,
-          title: displayAnimeTitle(p.id, p.title),
+          title: `${PILG_KIND_EMOJI[p.kind || "anime"] || "🎬"} ${displayAnimeTitle(p.id, p.title)}`,
           sub: t("animeBuiltInSub", { pts: lw ? ` (${lw.points.length})` : "", area: displayAnimeArea(p.id, p.area) }),
           color: p.color,
         };
@@ -18685,6 +19022,7 @@
     document.getElementById("btnAnimeFit").onclick = () => renderAnimeLayer(true);
     document.getElementById("btnAnimeClear").onclick = () => {
       animeState.active.clear();
+      animeState.spotCardsLimit = 24;
       setAnimeStatus("");
       renderAnimeLayer(false);
     };
@@ -18936,6 +19274,7 @@
           }
           if (!window.__jpgoAnimeBooted) {
             window.__jpgoAnimeBooted = true;
+            renderAnimeKindTabs();
             initAnitabiPresets();
           }
           renderAnimeUI();
@@ -18948,6 +19287,7 @@
         window.__jpgoAnimeBooted = true;
         renderGmapsLists();
         renderChangelog();
+        renderAnimeKindTabs();
         initAnitabiPresets();
         renderAnimeUI();
         if (state.activeTab === "stats") renderStatsPane();

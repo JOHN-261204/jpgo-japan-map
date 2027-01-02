@@ -830,41 +830,54 @@
     const app = getApp();
     const active = app.animeState?.active;
     if (!active || active.size === 0) {
-      app.showToast?.("請先開啟至少 1 部動漫聖地作品！");
+      app.showToast?.(sc("請先開啟至少 1 組聖地主題！"));
       return false;
     }
 
     const workNames = [];
-    const rawPts = [];
+    const perWorkLists = [];
     for (const work of active.values()) {
       workNames.push(app.displayAnimeTitle?.(work.id, work.title) || work.title);
       const pts = app.animeState.onlyWithImage
         ? work.points.filter(pt => app.isHttpUrl?.(pt.image))
         : work.points;
-      pts.slice(0, 10).forEach(pt => {
-        rawPts.push({
-          title: `🎬 ${pt.cn || pt.name || work.title}`,
-          ja: pt.name || "",
-          cat: "神社・寺廟・城堡・文化",
-          lat: pt.lat,
-          lng: pt.lng,
-          url: `https://www.google.com/maps/search/?api=1&query=${pt.lat},${pt.lng}`,
-          im: pt.image || "",
-          note: `${work.title}${pt.ep ? ` EP.${pt.ep}` : ""}`,
-          pref: "聖地",
-          region: "聖地",
-          isAnimeStop: true,
-        });
-      });
+      const list = pts.slice(0, 10).map(pt => ({
+        title: `🎬 ${pt.cn || pt.name || work.title}`,
+        ja: pt.name || "",
+        cat: pt.cat || "神社・寺廟・城堡・文化",
+        lat: pt.lat,
+        lng: pt.lng,
+        url: `https://www.google.com/maps/search/?api=1&query=${pt.lat},${pt.lng}`,
+        im: pt.image || "",
+        note: `${work.title}${pt.ep ? ` · ${pt.ep}` : ""}${pt.tip ? `｜📸 ${pt.tip}` : ""}`,
+        pref: "聖地",
+        region: "聖地",
+        isAnimeStop: true,
+      }));
+      if (list.length > 0) perWorkLists.push(list);
+    }
+
+    // Balanced round-robin sampling so cross-category selections all contribute stops
+    const rawPts = [];
+    const maxTotal = 18;
+    for (let round = 0; rawPts.length < maxTotal; round++) {
+      let addedAny = false;
+      for (const list of perWorkLists) {
+        if (round < list.length && rawPts.length < maxTotal) {
+          rawPts.push(list[round]);
+          addedAny = true;
+        }
+      }
+      if (!addedAny) break;
     }
 
     if (rawPts.length === 0) {
-      app.showToast?.("目前開啟的作品沒有可用座標點！");
+      app.showToast?.(sc("目前開啟的聖地主題沒有可用座標點！"));
       return false;
     }
 
-    // Register anime stops into persistent custom store
-    const animeStops = rawPts.slice(0, 18).map((spec, idx) => registerCustomPlace({ ...spec, id: ANIME_ID_BASE + idx }, true));
+    // Register pilgrimage stops into persistent custom store
+    const animeStops = rawPts.map((spec, idx) => registerCustomPlace({ ...spec, id: ANIME_ID_BASE + idx }, true));
     const usedIds = new Set(animeStops.map(s => s.id));
 
     // Mix in nearby food / cafe / sights from main DB
@@ -896,7 +909,7 @@
       .map(b => (typeof app.optimizeDayOrder === "function" ? app.optimizeDayOrder(b) : b));
 
     app.state.plan = {
-      title: `🎬 ${workNames.slice(0, 2).join("×")} 聖地美食混排`,
+      title: sc(`🎬 ${workNames.slice(0, 2).join("×")} 聖地美食混排`),
       days: ordered.map(b => b.map(p => p.id)),
       travelMode: "pass",
       passIds: [],
@@ -911,7 +924,7 @@
     app.switchTab?.("trip");
     app.renderTripList?.();
     app.renderPlanMapAndRoutes?.(true);
-    app.showToast?.(`🎬 已將 ${animeStops.length} 個聖地＋${addedFood} 間順路美食排成 ${ordered.length} 天！`);
+    app.showToast?.(sc(`🎬 已將 ${animeStops.length} 個聖地＋${addedFood} 間順路美食排成 ${ordered.length} 天！`));
     return true;
   }
 

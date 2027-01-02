@@ -2635,6 +2635,175 @@ async function run() {
     };
   }
 
+  // ============================================================
+  // R. v72 Cross-Genre Pilgrimage Expansion & Main-Map Auto-Sync
+  // ============================================================
+  let v72Stats = null;
+  if (verNum >= 72) {
+    // 1. Pilgrimage dataset integrity: 36 works, exact kind distribution, 0 Oarai, tips, syncMain, Japan coords, >=80% photos
+    const pilgSrc72 = readUtf8("web/pilgrimage_data.js");
+    assert(!pilgSrc72.includes("大洗"), "pilgrimage_data.js must NOT contain 大洗");
+    const pilgCtx72 = { window: {} };
+    vm.runInNewContext(pilgSrc72, pilgCtx72);
+    const works72 = pilgCtx72.window.OPEN_PILGRIMAGE_WORKS;
+    assert(Array.isArray(works72) && works72.length === 36, `Expected 36 pilgrimage works, got ${works72?.length}`);
+    const kindCounts72 = { anime: 0, drama: 0, subculture: 0, niche: 0, meme: 0 };
+    let totalPts72 = 0;
+    let photoPts72 = 0;
+    let syncTrue72 = 0;
+    for (const w of works72) {
+      assert(w.kind in kindCounts72, `Unexpected work kind ${w.kind} on id=${w.id}`);
+      kindCounts72[w.kind]++;
+      assert(Array.isArray(w.points) && w.points.length >= 3, `Work ${w.id} has too few points`);
+      for (const pt of w.points) {
+        totalPts72++;
+        assert(typeof pt.tip === "string" && pt.tip.trim().length >= 8, `Point ${pt.id} missing practical tip`);
+        assert(typeof pt.syncMain === "boolean", `Point ${pt.id} syncMain must be boolean`);
+        if (pt.syncMain) syncTrue72++;
+        assert(Number.isFinite(pt.lat) && pt.lat >= 20 && pt.lat <= 46.5, `Invalid Japan lat on ${pt.id}: ${pt.lat}`);
+        assert(Number.isFinite(pt.lng) && pt.lng >= 122 && pt.lng <= 154.5, `Invalid Japan lng on ${pt.id}: ${pt.lng}`);
+        assert(typeof pt.originURL === "string" && pt.originURL.startsWith("https://"), `Invalid originURL on ${pt.id}`);
+        if (typeof pt.image === "string" && pt.image.startsWith("https://")) photoPts72++;
+      }
+    }
+    assert(
+      kindCounts72.anime === 21 && kindCounts72.drama === 6 && kindCounts72.subculture === 3 && kindCounts72.niche === 3 && kindCounts72.meme === 3,
+      `Unexpected kind distribution: ${JSON.stringify(kindCounts72)}`
+    );
+    const photoPct72 = (100 * photoPts72) / totalPts72;
+    assert(photoPct72 >= 80, `Expected >=80% Wikimedia Commons photos, got ${photoPct72.toFixed(1)}% (${photoPts72}/${totalPts72})`);
+
+    // 2. Main-map sync CSV & master count check
+    const syncCsvPath72 = path.join(ROOT, "data/extra_lists/pilgrimage_sync.csv");
+    assert(fs.existsSync(syncCsvPath72), "Missing data/extra_lists/pilgrimage_sync.csv");
+    const syncCsvText72 = fs.readFileSync(syncCsvPath72, "utf8").replace(/^\uFEFF/, "").trim();
+    const syncLines72 = syncCsvText72.split(/\r?\n/);
+    assert(syncLines72[0] === "地點名稱,Google Maps 連結,緯度,經度,自訂分類,筆記", `Bad pilgrimage_sync.csv header: ${syncLines72[0]}`);
+    const validCats72 = new Set([
+      "拉麵・麵類", "燒肉・肉料理・炸物", "壽司・海鮮・和食・餐酒", "咖啡・甜點・烘焙",
+      "溫泉・住宿飯店", "神社・寺廟・城堡・文化", "自然風景・公園・展望",
+      "購物・古著・選物・商圈", "交通・車站・機場・港", "其他待分類",
+    ]);
+    for (let i = 1; i < syncLines72.length; i++) {
+      assert(syncLines72[i].includes("🎬 聖地："), `Sync CSV row ${i} missing 🎬 聖地： note`);
+      const matchedCat = [...validCats72].some(c => syncLines72[i].includes(`,${c},`));
+      assert(matchedCat, `Sync CSV row ${i} missing valid category: ${syncLines72[i]}`);
+    }
+    const master72 = JSON.parse(readUtf8("data/places_master.json"));
+    assert(master72.length >= 3961 && app.PLACES.length === master72.length, `Expected >=3961 places after sync, got master=${master72.length}, app=${app.PLACES.length}`);
+    assert(Buffer.byteLength(readUtf8("web/places_data.js")) < 350000, "web/places_data.js exceeded 350KB cold-boot budget");
+
+    // 3. SEO 36 SSR routes & 📸 tip rendering
+    const seoMod72 = await import(pathToFileURL(path.join(ROOT, "src/seo_catalog.js")).href);
+    assert(Object.keys(seoMod72.SEO_ANIME).length === 36, `Expected 36 SEO_ANIME entries, got ${Object.keys(seoMod72.SEO_ANIME).length}`);
+    const workerMod72 = await import(pathToFileURL(path.join(ROOT, "src/worker.js")).href);
+    const mockEnv72 = { ASSETS: { fetch: async () => new Response("ok", { status: 200 }) } };
+    for (const [slug, expectId] of [["gundam-uc", 900101], ["first-love", 900201], ["godzilla-tokyo", 900206]]) {
+      const r72 = await workerMod72.default.fetch(new Request(`https://jpgo.test/guide/anime/${slug}`), mockEnv72, {});
+      const h72 = await r72.text();
+      assert(r72.status === 200 && h72.includes("📸") && h72.includes(`/?anime=${expectId}`), `SSR route /guide/anime/${slug} failed tip or deep-link check`);
+    }
+    const siteXml72 = await (await workerMod72.default.fetch(new Request("https://jpgo.test/sitemap.xml"), mockEnv72, {})).text();
+    for (const slug of ["gundam-uc", "first-love", "godzilla-tokyo"]) {
+      assert(siteXml72.includes(`/guide/anime/${slug}`), `Sitemap missing /guide/anime/${slug}`);
+    }
+
+    // 4. Node VM UI: 6-tab counts, cross-category multi-select, lazy thumbnails, tips & balanced JpgoAnimeMix
+    const savedActive72 = new Map(app.animeState.active);
+    const savedKind72 = app.animeState.selectedKind;
+    const savedPlan72 = app.state.plan;
+    try {
+      app.animeState.active.clear();
+      const presetsEl72 = getOrCreateEl("animePresets");
+      const kindTabsEl72 = getOrCreateEl("animeKindTabs");
+      const expectedCounts72 = { all: 36, anime: 21, drama: 6, subculture: 3, niche: 3, meme: 3 };
+      for (const [k, exp] of Object.entries(expectedCounts72)) {
+        app.animeState.selectedKind = k;
+        kindTabsEl72.children.length = 0;
+        presetsEl72.children.length = 0;
+        vm.runInContext(`renderAnimeKindTabs(); initAnitabiPresets();`, ctx);
+        assert(kindTabsEl72.children.length === 6, `Expected 6 kind tabs, got ${kindTabsEl72.children.length}`);
+        assert(presetsEl72.children.length === exp, `Kind "${k}" expected ${exp} preset chips, got ${presetsEl72.children.length}`);
+        if (k !== "all") {
+          assert(presetsEl72.children.every(ch => ch.dataset.kind === k), `Stale chip leaked into kind "${k}"`);
+        }
+      }
+
+      // Activate 3 works from 3 different categories (anime + drama + meme)
+      const cardsEl72 = getOrCreateEl("animeSpotCards");
+      cardsEl72.children.length = 0;
+      await app.toggleAnimeWork(328609, "", "", false);
+      cardsEl72.children.length = 0;
+      await app.toggleAnimeWork(900201, "", "", false);
+      cardsEl72.children.length = 0;
+      await app.toggleAnimeWork(900501, "", "", false);
+      assert(app.animeState.active.size === 3, `Expected 3 cross-category active works, got ${app.animeState.active.size}`);
+      assert(cardsEl72.children.length > 0, "Expected .anime-spot-card elements for active works");
+      const firstCardHtml72 = cardsEl72.children[0].innerHTML || "";
+      assert(firstCardHtml72.includes('loading="lazy"') && firstCardHtml72.includes('decoding="async"') && firstCardHtml72.includes("anime-tip-box"), `Spot card missing lazy img or tip: ${firstCardHtml72.slice(0, 200)}`);
+
+      // openAnimeDetail shows lazy img + tip
+      const wG = app.animeState.active.get(900501);
+      vm.runInContext(`openAnimeDetail(animeState.active.get(900501), animeState.active.get(900501).points[1], "900501:${wG.points[1].id}", false)`, ctx);
+      const heroHtml72 = getOrCreateEl("detailHeroMedia").innerHTML || "";
+      const bodyHtml72 = getOrCreateEl("detailBody").innerHTML || "";
+      assert(heroHtml72.includes('loading="lazy"') && heroHtml72.includes('decoding="async"'), "openAnimeDetail hero img missing lazy/async");
+      assert(bodyHtml72.includes("anime-tip-box") && bodyHtml72.includes("📸"), "openAnimeDetail missing photo tip box");
+      vm.runInContext(`closeDetailSheet()`, ctx);
+
+      // JpgoAnimeMix cross-category round-robin plan
+      const mixOk72 = ctx.JpgoAnimeMix.generateFromActiveAnime();
+      assert(mixOk72 === true && app.state.plan?.days?.length >= 1, "JpgoAnimeMix failed across 3 categories");
+      const mixFlat72 = app.state.plan.days.flat();
+      const mixNotes72 = mixFlat72.map(id => app.placeById.get(id)?.note || "").join(" | ");
+      assert(mixNotes72.includes("孤獨搖滾") && mixNotes72.includes("First Love") && mixNotes72.includes("爆紅打卡迷因"), "JpgoAnimeMix did not balance across all 3 active works");
+    } finally {
+      app.animeState.active.clear();
+      for (const [k, v] of savedActive72.entries()) app.animeState.active.set(k, v);
+      app.animeState.selectedKind = savedKind72;
+      app.state.plan = savedPlan72;
+      vm.runInContext(`renderAnimeKindTabs(); initAnitabiPresets(); renderAnimeUI();`, ctx);
+    }
+
+    // 5. zh-CN zero Traditional leaks across ALL 36 works + ANIME_WORK_ZHCN + v72 changelog
+    const koZhcnSrc72 = readUtf8("web/features/i18n_ko_zhcn.js");
+    const dict72 = JSON.parse(/const T2S_DICT = (\{[^\n]+\});/.exec(koZhcnSrc72)[1]);
+    assert(Object.keys(dict72).length >= 867 && !("栃" in dict72), "T2S_DICT v72 regression");
+    const tradRe72 = new RegExp("[" + Object.keys(dict72).join("") + "]");
+    for (const [id, o] of Object.entries(ctx.JPGO_I18N_EXTRA.ANIME_WORK_ZHCN)) {
+      for (const f of ["title", "area"]) {
+        const hit = tradRe72.exec(o[f]);
+        assert(!hit, `ANIME_WORK_ZHCN[${id}].${f} leaked ${hit?.[0]}: ${o[f]}`);
+      }
+    }
+    for (const w of works72) {
+      for (const raw of [w.title, w.area, ...w.points.flatMap(p => [p.cn, p.scene, p.tip])]) {
+        const conv = ctx.JPGO_I18N_EXTRA.toZhCn(raw || "");
+        const hit = tradRe72.exec(conv);
+        assert(!hit, `Work ${w.id} zh-CN leaked ${hit?.[0]}: ${conv}`);
+      }
+    }
+    const cl72 = changelog.find(x => x.v === "v72");
+    assert(cl72 && cl72["zh-CN"], "Missing v72 changelog entry");
+    const clHit72 = tradRe72.exec(cl72["zh-CN"].replace(/日本語/g, "").replace(/繁中/g, ""));
+    assert(!clHit72, `v72 zh-CN changelog leaked Traditional char ${clHit72?.[0]}: ${cl72["zh-CN"].slice(0, 120)}`);
+
+    v72Stats = {
+      works: works72.length,
+      kindCounts: kindCounts72,
+      totalPoints: totalPts72,
+      withPhoto: photoPts72,
+      photoPct: Number(photoPct72.toFixed(1)),
+      syncCandidates: syncTrue72,
+      syncCsvRows: syncLines72.length - 1,
+      masterPlaces: master72.length,
+      seoAnimePages: Object.keys(seoMod72.SEO_ANIME).length,
+      t2sEntries: Object.keys(dict72).length,
+      crossCategoryMixOk: true,
+      zhCnZeroLeaksOk: true,
+    };
+  }
+
   assert(fatalErrors.length === 0, `Fatal async errors:\n${fatalErrors.join("\n")}`);
 
   const summary = {
@@ -2660,6 +2829,7 @@ async function run() {
     v69: v69Stats,
     v70: v70Stats,
     v71: v71Stats,
+    v72: v72Stats,
   };
   console.log("VERIFY_ALL_PASSED " + JSON.stringify(summary));
   process.exit(0);
