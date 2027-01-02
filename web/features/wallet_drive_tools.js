@@ -38,13 +38,19 @@
     return getApp().getCurrentLang?.() || "zh";
   }
 
+  function sc(s) {
+    return getLang() === "zh-CN"
+      ? (window.JPGO_I18N_EXTRA?.toZhCn?.(s) || s)
+      : s;
+  }
+
   function pickLoc(obj, field = "name") {
     const lang = getLang();
     if (!obj) return "";
     if (lang === "en") return obj[`${field}En`] || obj[field] || "";
     if (lang === "ja") return obj[`${field}Ja`] || obj[field] || "";
     if (lang === "ko") return obj[`${field}Ko`] || obj[`${field}En`] || obj[field] || "";
-    if (lang === "zh-CN") return obj[`${field}Cn`] || obj[field] || "";
+    if (lang === "zh-CN") return obj[`${field}Cn`] || sc(obj[field] || "");
     return obj[field] || "";
   }
 
@@ -538,41 +544,41 @@
     return `
       <div class="wallet-privacy-bar">${esc(tr("walletPrivacyNote", "🔒 100% 僅存於你的裝置本機（IndexedDB），絕不上傳伺服器，飛航模式也能秒開。"))}</div>
       <div class="wallet-presets-row">
-        ${TICKET_PRESETS.map((p, i) => `<button class="mini-btn" type="button" onclick="window.JpgoWallet.applyPreset(${i})">＋ ${esc(p.title)}</button>`).join("")}
+        ${TICKET_PRESETS.map((p, i) => `<button class="mini-btn" type="button" onclick="window.JpgoWallet.applyPreset(${i})">＋ ${esc(sc(p.title))}</button>`).join("")}
       </div>
       <div class="wallet-add-card">
         <div class="wallet-add-head">＋ ${esc(tr("walletTabVault", "離線票券保險箱"))}</div>
         <div class="planner-grid">
           <div class="planner-field">
-            <label for="walletTitleInp">名稱</label>
+            <label for="walletTitleInp">${sc("名稱")}</label>
             <input id="walletTitleInp" type="text" maxlength="80" value="${esc(walletState.presetTitle)}" placeholder="Visit Japan Web QR" class="wallet-inp" />
           </div>
           <div class="planner-field">
-            <label for="walletCatSel">類型</label>
+            <label for="walletCatSel">${sc("類型")}</label>
             <select id="walletCatSel">${catOpts}</select>
           </div>
         </div>
         <div class="planner-grid">
           <div class="planner-field">
-            <label for="walletDaySel">綁定日期</label>
+            <label for="walletDaySel">${sc("綁定日期")}</label>
             <select id="walletDaySel">${dayOpts}</select>
           </div>
           <div class="planner-field">
-            <label for="walletCodeInp">訂位代號 / PNR（選填）</label>
+            <label for="walletCodeInp">${sc("訂位代號 / PNR（選填）")}</label>
             <input id="walletCodeInp" type="text" maxlength="600" placeholder="ABC123 / QR payload" class="wallet-inp" />
           </div>
         </div>
         <div class="planner-field">
-          <label for="walletNoteInp">備註（月台／取票口／提醒）</label>
-          <input id="walletNoteInp" type="text" maxlength="400" placeholder="EX: 入場時間 14:00" class="wallet-inp" />
+          <label for="walletNoteInp">${sc("備註（月台／取票口／提醒）")}</label>
+          <input id="walletNoteInp" type="text" maxlength="400" placeholder="${sc("EX: 入場時間 14:00")}" class="wallet-inp" />
         </div>
         <div class="wallet-file-row">
           <label class="btn" style="cursor:pointer;margin:0;">
-            🖼️ QR / 截圖
+            ${sc("🖼️ QR / 截圖")}
             <input id="walletFileInp" type="file" accept="image/*" style="display:none;" onchange="window.JpgoWallet.handleFileSelect(this)" />
           </label>
           <span id="walletFileHint" class="wallet-file-hint">${esc(pendingFileName ? `✅ ${pendingFileName}` : "")}</span>
-          <button class="btn btn-primary" type="button" style="margin-left:auto;font-weight:900;" onclick="window.JpgoWallet.handleFormSubmit()">💾 儲存</button>
+          <button class="btn btn-primary" type="button" style="margin-left:auto;font-weight:900;" onclick="window.JpgoWallet.handleFormSubmit()">${sc("💾 儲存")}</button>
         </div>
       </div>
       <div class="wallet-filter-pills">${filterPills.join("")}</div>
@@ -926,15 +932,15 @@
   function renderTabHtml() {
     const lang = getLang();
     const filtered = couponCat === "all" ? COUPON_STORES : COUPON_STORES.filter(s => s.cat === couponCat);
-    const rulesTitle = lang === "en" ? "Tax-Free Quick Rules" : (lang === "ja" ? "免税ルール早見" : (lang === "ko" ? "면세 핵심 체크" : "日本免稅核心規定"));
+    const rulesTitle = lang === "en" ? "Tax-Free Quick Rules" : (lang === "ja" ? "免税ルール早見" : (lang === "ko" ? "면세 핵심 체크" : sc("日本免稅核心規定")));
     const rulesBody = lang === "en"
       ? "¥5,500 tax-included threshold (same store/day) · Original passport required · Keep sealed consumable bags closed until departure · Liquids >100ml go in checked luggage."
       : (lang === "ja"
         ? "同一店舗・同日で税込¥5,500以上 · パスポート原本必須 · 消耗品の免税袋は出国まで開封不可 · 液体100ml超は預け荷物へ。"
         : (lang === "ko"
           ? "동일 매장·당일 세금 포함 ¥5,500 이상 · 여권 원본 필수 · 소모품 밀봉 봉투 출국 전 개봉 금지 · 액체류 100ml 초과 위탁 수하물."
-          : "同一門市當日含稅滿 ¥5,500 · 必出示護照正本（不接受照片）· 消耗品密封袋出境前勿拆封 · 液體 >100ml 必放托運行李。"));
-    const openBagLbl = lang === "en" ? "🛍️ Open Tax-Free Bag & Weight Calc →" : (lang === "ja" ? "🛍️ 免税合算・重量計算を開く →" : (lang === "ko" ? "🛍️ 면세 합산·무게 계산기 →" : "🛍️ 開啟免稅湊單／秤重計算機 →"));
+          : sc("同一門市當日含稅滿 ¥5,500 · 必出示護照正本（不接受照片）· 消耗品密封袋出境前勿拆封 · 液體 >100ml 必放托運行李。")));
+    const openBagLbl = lang === "en" ? "🛍️ Open Tax-Free Bag & Weight Calc →" : (lang === "ja" ? "🛍️ 免税合算・重量計算を開く →" : (lang === "ko" ? "🛍️ 면세 합산·무게 계산기 →" : sc("🛍️ 開啟免稅湊單／秤重計算機 →")));
 
     return `
       <div class="coupon-rules-box">
@@ -956,8 +962,8 @@
               </div>
               <div class="coupon-card-note">${esc(pickLoc(s, "note"))}</div>
               <div class="coupon-card-links">
-                <a class="mini-btn" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">🌐 ${lang === "en" ? "Official Site" : (lang === "ja" ? "公式サイト" : (lang === "ko" ? "공식 사이트" : "官方網站"))} ↗</a>
-                <a class="mini-btn" href="${esc(searchUrl)}" target="_blank" rel="noopener noreferrer">🔍 ${lang === "en" ? "Latest Coupon" : (lang === "ja" ? "最新クーポン" : (lang === "ko" ? "최신 쿠폰" : "官方最新券"))} ↗</a>
+                <a class="mini-btn" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">🌐 ${lang === "en" ? "Official Site" : (lang === "ja" ? "公式サイト" : (lang === "ko" ? "공식 사이트" : sc("官方網站")))} ↗</a>
+                <a class="mini-btn" href="${esc(searchUrl)}" target="_blank" rel="noopener noreferrer">🔍 ${lang === "en" ? "Latest Coupon" : (lang === "ja" ? "最新クーポン" : (lang === "ko" ? "최신 쿠폰" : sc("官方最新券")))} ↗</a>
               </div>
             </div>
           `;
@@ -1092,7 +1098,7 @@
           <button class="mini-btn" type="button" onclick="window.JPGO_APP.closeFeatureModal()">✕</button>
         </div>
         <div class="jpgo-modal-body" style="gap:10px;">
-          <div class="wallet-empty">${esc(lang === "en" ? "Generate a trip plan first to view per-stop car-nav phone numbers, GPS & parking links." : "請先生成行程，系統就會自動整理每站日本車機電話、GPS 座標、官方 Mapion MapCode 與附近停車場！")}</div>
+          <div class="wallet-empty">${esc(lang === "en" ? "Generate a trip plan first to view per-stop car-nav phone numbers, GPS & parking links." : sc("請先生成行程，系統就會自動整理每站日本車機電話、GPS 座標、官方 Mapion MapCode 與附近停車場！"))}</div>
         </div>
       `;
       return;
@@ -1111,7 +1117,7 @@
       const parkUrl = buildParkingUrl(p.lat, p.lng);
       const phoneCell = phone
         ? `<button class="drive-kit-pill is-phone" type="button" onclick="window.JpgoDriveKit.copyPhone('${esc(phone)}')">📞 ${esc(phone)}</button>`
-        : `<a class="drive-kit-pill" href="${esc(buildPhoneSearchUrl(p))}" target="_blank" rel="noopener noreferrer">🔍 電話 ↗</a>`;
+        : `<a class="drive-kit-pill" href="${esc(buildPhoneSearchUrl(p))}" target="_blank" rel="noopener noreferrer">${sc("🔍 電話 ↗")}</a>`;
       return `
         <div class="drive-modal-row">
           <div class="drive-modal-row-title"><strong>${idx + 1}. ${esc(app.displayPlaceTitle?.(p) || p.title)}</strong><span>${esc(app.displayPref?.(p.pref) || p.pref)}</span></div>
@@ -1132,16 +1138,16 @@
       </div>
       <div class="jpgo-modal-body" style="gap:10px;">
         <div class="drive-tips-box">
-          <div>⛽ <strong>油種對色：</strong><span style="color:#dc2626;font-weight:800;">レギュラー紅</span>（一般）／<span style="color:#ca8a04;font-weight:800;">ハイオク黃</span>（高級）／<span style="color:#16a34a;font-weight:800;">軽油綠</span>（柴油）</div>
-          <div>🛣️ <strong>必備：</strong>台灣駕照正本＋日文譯本＋護照正本・右駕靠左・高速公路建議租借 <strong>ETC 卡</strong></div>
-          <div>🔢 <strong>正品 MapCode：</strong>DENSO 碼表屬專有資料（本站絕不亂編假碼），點「<strong>查MapCode ↗</strong>」開啟 Mapion → 右上「便利ツール」→「地図URL」即可取得真正車機碼；或參考 <a href="https://japanmapcode.com/en/" target="_blank" rel="noopener noreferrer">japanmapcode.com ↗</a></div>
+          <div>${sc("⛽ ")}<strong>${sc("油種對色：")}</strong><span class="fuel-reg">レギュラー${sc("紅")}</span>${sc("（一般）／")}<span class="fuel-hi">ハイオク${sc("黃")}</span>${sc("（高級）／")}<span class="fuel-diesel">軽油${sc("綠")}</span>${sc("（柴油）")}</div>
+          <div>${sc("🛣️ ")}<strong>${sc("必備：")}</strong>${sc("台灣駕照正本＋日文譯本＋護照正本・右駕靠左・高速公路建議租借 ")}<strong>${sc("ETC 卡")}</strong></div>
+          <div>${sc("🔢 ")}<strong>${sc("正品 MapCode：")}</strong>${sc("DENSO 碼表屬專有資料（本站絕不亂編假碼），點「")}<strong>${sc("查MapCode ↗")}</strong>${sc("」開啟 Mapion → 右上「便利ツール」→「地図URL」即可取得真正車機碼；或參考 ")}<a href="https://japanmapcode.com/en/" target="_blank" rel="noopener noreferrer">japanmapcode.com ↗</a></div>
         </div>
         ${snow.needed ? `<div class="drive-snow-alert">${esc(tr("driveKitSnowAlert", `❄️ ${snow.month} 月 ${prefNames} 建議預約雪胎（スタッドレス）＋ 確認四驅車型`, { m: snow.month, prefs: prefNames }))}</div>` : ""}
         <div class="wallet-filter-pills">
           ${plan.days.map((d, i) => `<button class="mini-btn ${i === safeDay ? "on-starred" : ""}" type="button" onclick="window.JpgoDriveKit.setModalDay(${i})">Day ${i + 1} (${d.length})</button>`).join("")}
         </div>
         <div class="drive-modal-list">${rowsHtml}</div>
-        <button class="btn btn-primary" type="button" style="min-height:42px;font-weight:800;" onclick="window.jpgoRunLazy(['poster_qr.js','packing_print_budget.js'], () => window.JpgoPrintOffline?.openModal?.())">🖨️ 列印／匯出 A4 自駕車機手冊</button>
+        <button class="btn btn-primary" type="button" style="min-height:42px;font-weight:800;" onclick="window.jpgoRunLazy(['poster_qr.js','packing_print_budget.js'], () => window.JpgoPrintOffline?.openModal?.())">${sc("🖨️ 列印／匯出 A4 自駕車機手冊")}</button>
       </div>
     `;
   }
@@ -1193,7 +1199,7 @@
         rows.push(`
           <tr>
             <td style="width:48px;text-align:center;font-weight:700;">D${dIdx + 1}-${sIdx + 1}</td>
-            <td><strong>${esc(p.title)}</strong>${p.ja && p.ja !== p.title ? `<br/><span style="color:#64748b;font-size:11px;">${esc(p.ja)}</span>` : ""}</td>
+            <td><strong>${esc(p.title)}</strong>${p.ja && p.ja !== p.title ? `<br/><span style="color:var(--muted);font-size:11px;">${esc(p.ja)}</span>` : ""}</td>
             <td style="width:128px;font-family:monospace;font-size:11.5px;">${esc(phone)}</td>
             <td style="width:136px;font-family:monospace;font-size:11px;">${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}</td>
             <td style="width:105px;font-size:11px;"><a href="${esc(mapionUrl)}" target="_blank" rel="noopener noreferrer">Mapion↗</a> · <a href="${esc(parkUrl)}" target="_blank" rel="noopener noreferrer">駐車場↗</a></td>

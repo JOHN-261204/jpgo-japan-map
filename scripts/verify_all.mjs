@@ -2528,6 +2528,113 @@ async function run() {
     };
   }
 
+  // ============================================================
+  // Q. v71+ Exhaustive zh-CN Whole-Dictionary Guard, Feature Chrome & WCAG AA Contrast CSS Audit
+  // ============================================================
+  let v71Stats = null;
+  if (verNum >= 71) {
+    // 1. T2S_DICT integrity & zero-identity guard
+    const koZhcnSrc71 = readUtf8("web/features/i18n_ko_zhcn.js");
+    const dictMatch71 = /const T2S_DICT = (\{[^\n]+\});/.exec(koZhcnSrc71);
+    assert(dictMatch71, "Missing T2S_DICT in web/features/i18n_ko_zhcn.js");
+    const t2sDict71 = JSON.parse(dictMatch71[1]);
+    assert(t2sDict71["紛"] === "纷", `Expected T2S_DICT["紛"]==="纷", got ${t2sDict71["紛"]}`);
+    assert(t2sDict71["勞"] === "劳", `Expected T2S_DICT["勞"]==="劳", got ${t2sDict71["勞"]}`);
+    assert(!("栃" in t2sDict71), "Japanese kokuji 栃 must NOT be in T2S_DICT (Tochigi stays 栃木)");
+    const identityKeys71 = Object.keys(t2sDict71).filter(k => t2sDict71[k] === k);
+    assert(identityKeys71.length === 0, `Identity no-op entries found in T2S_DICT: ${identityKeys71.join(",")}`);
+    for (const reqCh of "側刪廂彙敗湊滾紀維聖膽見訖訶讚購錯閘駐驅驟鬆") {
+      assert(reqCh in t2sDict71, `Missing required v71 T2S_DICT entry: ${reqCh}`);
+    }
+
+    // 2. Whole-dictionary I18N["zh-CN"] Traditional-char regression guard across ALL 1,009 keys
+    const tradGuardRe71 = new RegExp("[" + Object.keys(t2sDict71).join("") + "]");
+    for (const [k, v] of Object.entries(i18nObj["zh-CN"])) {
+      const cleaned = (Array.isArray(v) ? v.join("|") : String(v))
+        .replace(/日本語/g, "")
+        .replace(/繁中/g, "")
+        .replace(/Yahoo!乗換案内/g, "");
+      const hit = tradGuardRe71.exec(cleaned);
+      assert(!hit, `Traditional char "${hit?.[0]}" leaked in I18N["zh-CN"].${k}: ${cleaned.slice(0, 80)}`);
+    }
+    assert(i18nObj["zh-CN"].tabAnime === "🎬 圣地", `Expected zh-CN tabAnime="🎬 圣地", got ${i18nObj["zh-CN"].tabAnime}`);
+    assert(i18nObj["zh-CN"].phaseEmptyBadge.includes("步骤 1"), `Expected zh-CN phaseEmptyBadge to include 步骤 1, got ${i18nObj["zh-CN"].phaseEmptyBadge}`);
+    assert(i18nObj["zh-CN"].shopBagTitle.includes("计算器"), `Expected zh-CN shopBagTitle to include 计算器, got ${i18nObj["zh-CN"].shopBagTitle}`);
+    assert(i18nObj["zh-CN"].langToggleTitle.includes("繁中") && i18nObj["zh-CN"].langToggleTitle.includes("简中"), `Expected zh-CN langToggleTitle to mention both 繁中 and 简中, got ${i18nObj["zh-CN"].langToggleTitle}`);
+    const cl64 = changelog.find(x => x.v === "v64");
+    assert(cl64 && !cl64["zh-CN"].includes("自動"), "CHANGELOG_ITEMS v64 zh-CN still contains 自動");
+
+    // 3. Runtime zh-CN feature chrome checks (while preserving Japanese phrases!)
+    const savedPlan71 = app.state.plan;
+    const savedStart71 = app.state.planStartDate;
+    const savedActive71 = app.state.planActiveDay;
+    try {
+      vm.runInContext(`applyLanguage("zh-CN", false, false, false)`, ctx);
+      app.state.planStartDate = "2026-11-10";
+      app.state.planTravelMode = "pass";
+      getOrCreateEl("planAreaSelect").value = "pref:京都府";
+      getOrCreateEl("planDaysSelect").value = "3";
+      getOrCreateEl("planPaceSelect").value = "6";
+      app.generateTripPlan();
+
+      const paceSelHtml = ctx.JpgoFlightHp.renderDayPaceSelectHtml(0);
+      assert(!/[廢無礙負時間種調]/.test(paceSelHtml), `Traditional leaked in zh-CN pace select: ${paceSelHtml}`);
+      const hpHtml = ctx.JpgoFlightHp.renderDayHpHtml(0, { hp: 10, recovery: 0, status: "critical" });
+      assert(hpHtml.includes("膝盖") && hpHtml.includes("温泉"), `Expected Simplified knee HP in zh-CN: ${hpHtml}`);
+      const emgHtml = ctx.JpgoEmergency.renderHudTab({ lat: 35.68, lng: 139.76 });
+      assert(emgHtml.includes("紧急救援") && emgHtml.includes("救急車を呼んでください"), "zh-CN emergency HUD must simplify Chinese chrome AND keep Japanese phrase intact");
+
+      const modalBody71 = getOrCreateEl("jpgoFeatureModalBody");
+      ctx.JpgoWallet.openModal("coupons");
+      assert(modalBody71.innerHTML.includes("免税核心规定") && !modalBody71.innerHTML.includes("免稅核心規定"), "zh-CN coupons modal leaked Traditional");
+      ctx.JpgoDriveKit.openModal();
+      assert(modalBody71.innerHTML.includes("油种对色") && modalBody71.innerHTML.includes("レギュラー"), "zh-CN driveKit modal must simplify Chinese AND keep Japanese fuel labels");
+      ctx.JpgoPacking.openModal();
+      assert(modalBody71.innerHTML.includes("完成进度") && !modalBody71.innerHTML.includes("完成進度"), "zh-CN packing modal leaked Traditional");
+      ctx.JpgoBudget.openModal();
+      assert(modalBody71.innerHTML.includes("现金携带建议") && !modalBody71.innerHTML.includes("現金攜帶建議"), "zh-CN budget modal leaked Traditional");
+      ctx.JpgoTemplates.openModal();
+      assert(modalBody71.innerHTML.includes("特种兵") && !modalBody71.innerHTML.includes("特種兵"), "zh-CN templates modal leaked Traditional");
+      ctx.JpgoBadges.openModal();
+      assert(modalBody71.innerHTML.includes("已解锁") && !modalBody71.innerHTML.includes("已解鎖"), "zh-CN badges modal leaked Traditional");
+      ctx.JpgoSpotSubmit.openModal();
+      assert(modalBody71.innerHTML.includes("经度 Lng") && !modalBody71.innerHTML.includes("經度 Lng"), "zh-CN spotSubmit modal leaked Traditional");
+      ctx.JpgoCollabRoom.openModal();
+      assert(modalBody71.innerHTML.includes("建立新协作房间") && !modalBody71.innerHTML.includes("建立新協作房間"), "zh-CN collabRoom modal leaked Traditional");
+      app.closeFeatureModal();
+    } finally {
+      vm.runInContext(`applyLanguage("zh", false, false, false)`, ctx);
+      app.state.plan = savedPlan71;
+      app.state.planStartDate = savedStart71;
+      app.state.planActiveDay = savedActive71;
+    }
+
+    // 4. WCAG AA & dark-mode CSS static assertions
+    for (const tok of [
+      "--accent: #0369a1;",
+      "--muted: #475569;",
+      "--warn: #b45309;",
+      '[data-theme="dark"] .mini-btn:not(.active):not(.on-visited):not(.on-starred):not(.weather-cross-day-btn),',
+      '[data-theme="dark"] .mini-btn:not(.active):not(.on-visited):not(.on-starred):not(.weather-cross-day-btn):hover,',
+      '[data-theme="dark"] .plan-travel-mode .btn.active#planTravelPass',
+      '[data-theme="dark"] .plan-pass-pill.active',
+      '[data-theme="dark"] .plan-day-pill.active',
+      '[data-theme="dark"] .gmaps-primary-cta',
+      '[data-theme="dark"] .budget-cash-badge.is-high',
+      ".fuel-reg",
+      ".health-score-num.is-yellow",
+    ]) {
+      assert(indexHtml.includes(tok), `web/index.html missing v71 WCAG AA token: ${tok}`);
+    }
+
+    v71Stats = {
+      t2sDictIntegrityAnd746EntriesOk: true,
+      zhCnWholeDictZeroTradLeaksOk: true,
+      zhCnFeatureModalsAndJaPreservedOk: true,
+      wcagAaDarkLightCssTokensOk: true,
+    };
+  }
+
   assert(fatalErrors.length === 0, `Fatal async errors:\n${fatalErrors.join("\n")}`);
 
   const summary = {
@@ -2552,6 +2659,7 @@ async function run() {
     v68: v68Stats,
     v69: v69Stats,
     v70: v70Stats,
+    v71: v71Stats,
   };
   console.log("VERIFY_ALL_PASSED " + JSON.stringify(summary));
   process.exit(0);

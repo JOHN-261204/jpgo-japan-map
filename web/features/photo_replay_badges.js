@@ -6,6 +6,12 @@
     return window.JPGO_APP || {};
   }
 
+  function sc(s) {
+    return getApp().getCurrentLang?.() === "zh-CN"
+      ? (window.JPGO_I18N_EXTRA?.toZhCn?.(s) || s)
+      : s;
+  }
+
   function roundRect(ctx, x, y, w, h, r) {
     ctx.beginPath();
     ctx.moveTo(x + r, y);
@@ -1113,11 +1119,11 @@
   }
 
   function computeRank(unlockedCount) {
-    if (unlockedCount >= 14) return { title: "🇯🇵 列島傳說旅神", lv: "SSR", color: "#a855f7" };
-    if (unlockedCount >= 10) return { title: "👑 特級日本遠征官", lv: "SR", color: "#f59e0b" };
-    if (unlockedCount >= 6) return { title: "🚄 新幹線老司機", lv: "R", color: "#0ea5e9" };
-    if (unlockedCount >= 2) return { title: "🎒 進階自由行旅人", lv: "UC", color: "#22c55e" };
-    return { title: "🌱 日本新手冒險者", lv: "N", color: "#64748b" };
+    if (unlockedCount >= 14) return { title: "🇯🇵 列島傳說旅神", lv: "SSR", color: "#9333ea" };
+    if (unlockedCount >= 10) return { title: "👑 特級日本遠征官", lv: "SR", color: "var(--warn)" };
+    if (unlockedCount >= 6) return { title: "🚄 新幹線老司機", lv: "R", color: "var(--accent)" };
+    if (unlockedCount >= 2) return { title: "🎒 進階自由行旅人", lv: "UC", color: "var(--ok)" };
+    return { title: "🌱 日本新手冒險者", lv: "N", color: "var(--muted)" };
   }
 
   function evaluate(customStats) {
@@ -1249,20 +1255,20 @@
       </div>
       <div class="jpgo-modal-body" style="gap:10px;">
         <div class="hud-card" style="text-align:center;">
-          <div style="font-size:18px;font-weight:900;color:${res.rank.color};">[${res.rank.lv}] ${esc(res.rank.title)}</div>
-          <div style="font-size:12px;color:var(--muted);margin-top:4px;">已解鎖 ${res.unlockedCount} / ${res.totalCount} 枚徽章（去過 ${res.stats.totalVisited} 處 · ${res.stats.prefCount} / 47 都道府縣）</div>
+          <div style="font-size:18px;font-weight:900;color:${res.rank.color};">[${res.rank.lv}] ${esc(sc(res.rank.title))}</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:4px;">${sc(`已解鎖 ${res.unlockedCount} / ${res.totalCount} 枚徽章（去過 ${res.stats.totalVisited} 處 · ${res.stats.prefCount} / 47 都道府縣）`)}</div>
         </div>
         <div class="jpgo-badge-grid is-modal">
           ${res.items.map(b => `
             <div class="jpgo-badge-item ${b.unlocked ? `is-on tier-${b.tier}` : "is-lock"}">
               <span class="jpgo-badge-ico">${b.icon}</span>
-              <span class="jpgo-badge-name">${esc(b.title)}</span>
-              <span class="jpgo-badge-desc">${esc(b.desc)}</span>
+              <span class="jpgo-badge-name">${esc(sc(b.title))}</span>
+              <span class="jpgo-badge-desc">${esc(sc(b.desc))}</span>
               <span class="jpgo-badge-prog">${Math.min(b.current, b.target)} / ${b.target}</span>
             </div>
           `).join("")}
         </div>
-        <button class="btn btn-primary" type="button" style="width:100%;min-height:42px;font-weight:800;" onclick="window.JpgoBadges.downloadBadgeCardPng()">📸 下載成就圖鑑卡 PNG</button>
+        <button class="btn btn-primary" type="button" style="width:100%;min-height:42px;font-weight:800;" onclick="window.JpgoBadges.downloadBadgeCardPng()">${sc("📸 下載成就圖鑑卡 PNG")}</button>
       </div>
     `;
   }

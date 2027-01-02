@@ -10,6 +10,12 @@
     return window.JPGO_APP || {};
   }
 
+  function sc(s) {
+    return getApp().getCurrentLang?.() === "zh-CN"
+      ? (window.JPGO_I18N_EXTRA?.toZhCn?.(s) || s)
+      : s;
+  }
+
   // ============================================================
   // ➕ #8 Insert Any Custom Stop via Google Maps URL / Coords / Search
   // ============================================================
@@ -194,7 +200,7 @@
         <div class="planner-grid">
           <div class="planner-field">
             <label for="csInputTitle">${esc(app.t?.("customStopNameLbl") || "自訂名稱（選填）")}</label>
-            <input id="csInputTitle" type="text" placeholder="例：IG 必吃厚鬆餅" style="width:100%;padding:7px 9px;border-radius:9px;border:1px solid var(--border);background:var(--surface-solid);color:var(--text);" />
+            <input id="csInputTitle" type="text" placeholder="${sc("例：IG 必吃厚鬆餅")}" style="width:100%;padding:7px 9px;border-radius:9px;border:1px solid var(--border);background:var(--surface-solid);color:var(--text);" />
           </div>
           <div class="planner-field">
             <label for="csSelectDay">${esc(app.t?.("customStopDayLbl") || "插入哪一天")}</label>
@@ -204,14 +210,14 @@
         <div class="planner-field">
           <label for="csSelectCat">${esc(app.t?.("customStopCatLbl") || "分類（供停留時間與日曆計算）")}</label>
           <select id="csSelectCat">
-            <option value="咖啡・甜點・烘焙">☕ 咖啡・甜點・烘焙</option>
-            <option value="拉麵・麵類">🍜 拉麵・麵類</option>
-            <option value="壽司・海鮮・和食・餐酒">🍣 壽司・海鮮・和食・餐酒</option>
-            <option value="燒肉・肉料理・炸物">🥩 燒肉・肉料理・炸物</option>
-            <option value="購物・古著・選物・商圈">🛍️ 購物・古著・選物・商圈</option>
-            <option value="神社・寺廟・城堡・文化">⛩️ 神社・寺廟・城堡・文化</option>
-            <option value="自然風景・公園・展望" selected>🌳 自然風景・公園・展望</option>
-            <option value="溫泉・住宿飯店">♨️ 溫泉・住宿飯店</option>
+            <option value="咖啡・甜點・烘焙">${sc("☕ 咖啡・甜點・烘焙")}</option>
+            <option value="拉麵・麵類">${sc("🍜 拉麵・麵類")}</option>
+            <option value="壽司・海鮮・和食・餐酒">${sc("🍣 壽司・海鮮・和食・餐酒")}</option>
+            <option value="燒肉・肉料理・炸物">${sc("🥩 燒肉・肉料理・炸物")}</option>
+            <option value="購物・古著・選物・商圈">${sc("🛍️ 購物・古著・選物・商圈")}</option>
+            <option value="神社・寺廟・城堡・文化">${sc("⛩️ 神社・寺廟・城堡・文化")}</option>
+            <option value="自然風景・公園・展望" selected>${sc("🌳 自然風景・公園・展望")}</option>
+            <option value="溫泉・住宿飯店">${sc("♨️ 溫泉・住宿飯店")}</option>
           </select>
         </div>
         <div id="csStatus" style="font-size:12px;color:var(--muted);"></div>
@@ -687,7 +693,7 @@
           ${resHtml}
           <div class="hud-card-kicker" style="margin-top:4px;">${esc(app.t?.("hudMenuGlossaryTitle") || "📖 離線食券機／菜單 40 詞速查")}</div>
           <div class="hud-menu-glossary">
-            ${gloss.slice(0, 18).map(([ja, zh, en]) => `<button class="hud-menu-chip" type="button" onclick="window.JpgoLiveHud.speakJa(${esc(JSON.stringify(ja))})"><strong>${esc(ja)}</strong><span>${esc(lang === "en" ? en : zh)}</span></button>`).join("") || `<div class="hud-next-meta">找不到對應詞彙</div>`}
+            ${gloss.slice(0, 18).map(([ja, zh, en]) => `<button class="hud-menu-chip" type="button" onclick="window.JpgoLiveHud.speakJa(${esc(JSON.stringify(ja))})"><strong>${esc(ja)}</strong><span>${esc(lang === "en" ? en : sc(zh))}</span></button>`).join("") || `<div class="hud-next-meta">${sc("找不到對應詞彙")}</div>`}
           </div>
         </div>
       `;
@@ -705,16 +711,16 @@
         </div>
       </div>
       <div class="jpgo-modal-body" style="gap:10px;">
-        <div class="hud-gps-pill">${center.isSimulated ? "📍 預覽座標（可按右上 GPS 切換實地定位）" : `🟢 GPS 已定位 (${center.lat.toFixed(4)}, ${center.lng.toFixed(4)})`}</div>
+        <div class="hud-gps-pill">${center.isSimulated ? sc("📍 預覽座標（可按右上 GPS 切換實地定位）") : `${sc("🟢 GPS 已定位")} (${center.lat.toFixed(4)}, ${center.lng.toFixed(4)})`}</div>
         ${!center.isSimulated && window.JpgoGpsCheckin?.renderHudBannerHtml ? window.JpgoGpsCheckin.renderHudBannerHtml(center) : ""}
         <div class="hud-tab-grid">
-          <button class="btn ${hudState.tab === "radar" ? "btn-primary" : ""}" type="button" onclick="window.JpgoLiveHud.setTab('radar')">🎯 下一站</button>
-          <button class="btn ${hudState.tab === "queue" ? "btn-primary" : ""}" type="button" onclick="window.JpgoLiveHud.setTab('queue')">😵 排隊平替</button>
-          <button class="btn ${hudState.tab === "rain" ? "btn-primary" : ""}" type="button" onclick="window.JpgoLiveHud.setTab('rain')">☔ 下雨避雨</button>
+          <button class="btn ${hudState.tab === "radar" ? "btn-primary" : ""}" type="button" onclick="window.JpgoLiveHud.setTab('radar')">${sc("🎯 下一站")}</button>
+          <button class="btn ${hudState.tab === "queue" ? "btn-primary" : ""}" type="button" onclick="window.JpgoLiveHud.setTab('queue')">${sc("😵 排隊平替")}</button>
+          <button class="btn ${hudState.tab === "rain" ? "btn-primary" : ""}" type="button" onclick="window.JpgoLiveHud.setTab('rain')">${sc("☔ 下雨避雨")}</button>
           <button class="btn ${hudState.tab === "phrase" ? "btn-primary" : ""}" type="button" onclick="window.JpgoLiveHud.setTab('phrase')">${esc(app.t?.("hudTabPhrase") || "🗣️ 日文救命卡")}</button>
           <button class="btn ${hudState.tab === "menu" ? "btn-primary" : ""}" type="button" onclick="window.JpgoLiveHud.setTab('menu')">${esc(app.t?.("hudTabMenu") || "📷 菜單翻譯")}</button>
-          <button class="btn ${hudState.tab === "emergency" ? "btn-primary" : ""}" type="button" onclick="window.JpgoLiveHud.setTab('emergency')">🆘 緊急求助</button>
-          <button class="btn" type="button" onclick="window.JpgoTaxFx?.openModal?.()">💴 退稅匯率</button>
+          <button class="btn ${hudState.tab === "emergency" ? "btn-primary" : ""}" type="button" onclick="window.JpgoLiveHud.setTab('emergency')">${sc("🆘 緊急求助")}</button>
+          <button class="btn" type="button" onclick="window.JpgoTaxFx?.openModal?.()">${sc("💴 退稅匯率")}</button>
           <button class="btn" type="button" onclick="window.JpgoWallet?.openModal?.('vault')">${esc(app.t?.("hudTabWallet") || "🎫 票券/優惠")}</button>
           ${(app.state?.plan?.travelMode || app.state?.planTravelMode || "pass") !== "drive" ? `<button class="btn" type="button" onclick="window.JpgoLastTrain?.openModal?.()">${esc(app.t?.("hudTabLastTrain") || "🌙 末班車")}</button>` : ""}
         </div>

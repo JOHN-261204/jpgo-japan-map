@@ -6,6 +6,12 @@
     return window.JPGO_APP || {};
   }
 
+  function sc(s) {
+    return getApp().getCurrentLang?.() === "zh-CN"
+      ? (window.JPGO_I18N_EXTRA?.toZhCn?.(s) || s)
+      : s;
+  }
+
   // ============================================================
   // 📥 #20 Google Takeout CSV Parser (RFC-4180, Zero Dependencies)
   // ============================================================
@@ -287,21 +293,21 @@
       <div class="jpgo-modal-body" style="gap:10px;">
         <div class="import-tab-row">
           <button class="btn ${isCsv ? "btn-primary" : ""}" type="button" onclick="window.JpgoImport.setTab('csv')">📥 Google Takeout CSV</button>
-          <button class="btn ${!isCsv ? "btn-primary" : ""}" type="button" onclick="window.JpgoImport.setTab('text')">📋 貼 IG／Threads 文字</button>
+          <button class="btn ${!isCsv ? "btn-primary" : ""}" type="button" onclick="window.JpgoImport.setTab('text')">${sc("📋 貼 IG／Threads 文字")}</button>
         </div>
         ${isCsv ? `
           <div style="font-size:12px;color:var(--muted);line-height:1.5;">
-            純前端解析 Google Takeout「已儲存地點」CSV（含 Title / URL / Note），100% 不上傳雲端。
+            ${sc("純前端解析 Google Takeout「已儲存地點」CSV（含 Title / URL / Note），100% 不上傳雲端。")}
           </div>
           <input type="file" id="importCsvFile" accept=".csv,text/csv" style="font-size:12px;" />
-          <textarea id="importCsvText" rows="5" placeholder="或直接貼上 CSV 內容：Title,URL,Note..." style="width:100%;padding:8px;border-radius:10px;border:1px solid var(--border);background:var(--surface-solid);color:var(--text);font-size:12px;"></textarea>
-          <button class="btn btn-primary" id="btnParseTakeoutCsv" type="button">🔍 解析 CSV 地點</button>
+          <textarea id="importCsvText" rows="5" placeholder="${sc("或直接貼上 CSV 內容：Title,URL,Note...")}" style="width:100%;padding:8px;border-radius:10px;border:1px solid var(--border);background:var(--surface-solid);color:var(--text);font-size:12px;"></textarea>
+          <button class="btn btn-primary" id="btnParseTakeoutCsv" type="button">${sc("🔍 解析 CSV 地點")}</button>
         ` : `
           <div style="font-size:12px;color:var(--muted);line-height:1.5;">
-            直接複製 IG／Threads／部落格的攻略文字貼上（不抓網頁爬蟲），自動透過免費 AI＋本地資料庫抓出所有景點！
+            ${sc("直接複製 IG／Threads／部落格的攻略文字貼上（不抓網頁爬蟲），自動透過免費 AI＋本地資料庫抓出所有景點！")}
           </div>
-          <textarea id="importSocialText" rows="6" placeholder="例：京都3天必去：清水寺 → 伏見稻荷大社 → 錦市場 → 藍瓶咖啡京都..." style="width:100%;padding:8px;border-radius:10px;border:1px solid var(--border);background:var(--surface-solid);color:var(--text);font-size:12px;">${esc(prefillText)}</textarea>
-          <button class="btn btn-primary" id="btnExtractSocialText" type="button">✨ AI 智慧抽取景點</button>
+          <textarea id="importSocialText" rows="6" placeholder="${sc("例：京都3天必去：清水寺 → 伏見稻荷大社 → 錦市場 → 藍瓶咖啡京都...")}" style="width:100%;padding:8px;border-radius:10px;border:1px solid var(--border);background:var(--surface-solid);color:var(--text);font-size:12px;">${esc(prefillText)}</textarea>
+          <button class="btn btn-primary" id="btnExtractSocialText" type="button">${sc("✨ AI 智慧抽取景點")}</button>
         `}
         <div id="importStatus" style="font-size:12px;color:var(--muted);"></div>
         ${listHtml}
@@ -528,17 +534,17 @@
       </div>
       <div class="jpgo-modal-body" style="gap:10px;">
         <div style="display:flex;flex-wrap:wrap;gap:5px;">
-          ${tags.map(([k, l]) => `<button class="mini-btn ${tplTag === k ? "on-starred" : ""}" type="button" onclick="window.JpgoTemplates.setTag('${k}')">${esc(l)}</button>`).join("")}
+          ${tags.map(([k, l]) => `<button class="mini-btn ${tplTag === k ? "on-starred" : ""}" type="button" onclick="window.JpgoTemplates.setTag('${k}')">${esc(sc(l))}</button>`).join("")}
         </div>
         <div style="display:flex;flex-direction:column;gap:8px;">
           ${visible.map(tpl => `
             <div class="template-card">
               <div style="min-width:0;flex:1;">
-                <div style="font-size:11px;font-weight:800;color:var(--accent);">${esc(tpl.badge)} · ${tpl.days} 天 · 每日 ${tpl.pace} 站</div>
-                <div style="font-size:13.5px;font-weight:900;margin:2px 0;">${esc(tpl.title)}</div>
-                <div style="font-size:11px;color:var(--muted);">${tpl.mode === "drive" ? "🚗 自駕推薦" : "🎫 套票優先"} · ${esc(tpl.prefs.join("／"))}</div>
+                <div style="font-size:11px;font-weight:800;color:var(--accent);">${esc(sc(tpl.badge))} · ${tpl.days} ${sc("天")} · ${sc("每日")} ${tpl.pace} ${sc("站")}</div>
+                <div style="font-size:13.5px;font-weight:900;margin:2px 0;">${esc(sc(tpl.title))}</div>
+                <div style="font-size:11px;color:var(--muted);">${sc(tpl.mode === "drive" ? "🚗 自駕推薦" : "🎫 套票優先")} · ${esc(tpl.prefs.map(pr => app.displayPref?.(pr) || sc(pr)).join("／"))}</div>
               </div>
-              <button class="btn btn-primary" type="button" style="flex-shrink:0;font-size:12px;padding:7px 11px;" onclick="window.JpgoTemplates.applyTemplate('${tpl.id}')">⚡ 套用</button>
+              <button class="btn btn-primary" type="button" style="flex-shrink:0;font-size:12px;padding:7px 11px;" onclick="window.JpgoTemplates.applyTemplate('${tpl.id}')">${sc("⚡ 套用")}</button>
             </div>
           `).join("")}
         </div>

@@ -6,6 +6,12 @@
     return window.JPGO_APP || {};
   }
 
+  function sc(s) {
+    return getApp().getCurrentLang?.() === "zh-CN"
+      ? (window.JPGO_I18N_EXTRA?.toZhCn?.(s) || s)
+      : s;
+  }
+
   function roundRect(ctx, x, y, w, h, r) {
     ctx.beginPath();
     ctx.moveTo(x + r, y);
@@ -316,8 +322,8 @@
         <div class="wrapped-slide slide-a">
           <div class="wrapped-kicker">${s.year} JAPAN FOOTPRINT</div>
           <div class="wrapped-big">${s.sampleCount}</div>
-          <div class="wrapped-sub">${s.sourceKind === "visited" ? "你已點亮的日本足跡站數" : (s.sourceKind === "empty" ? "尚無足跡紀錄，歡迎先收藏或排路線預覽" : "預覽模式：統計你的收藏／規劃站數")}</div>
-          <div class="wrapped-pill">${s.conqueredPrefs} / 47 都道府縣已觸及</div>
+          <div class="wrapped-sub">${sc(s.sourceKind === "visited" ? "你已點亮的日本足跡站數" : (s.sourceKind === "empty" ? "尚無足跡紀錄，歡迎先收藏或排路線預覽" : "預覽模式：統計你的收藏／規劃站數"))}</div>
+          <div class="wrapped-pill">${s.conqueredPrefs} / 47 ${sc("都道府縣已觸及")}</div>
         </div>
       `;
     } else if (idx === 1) {
@@ -367,9 +373,9 @@
       <div class="jpgo-modal-body" style="gap:10px;">
         ${slideBody}
         <div class="wrapped-nav">
-          <button class="mini-btn" type="button" ${idx === 0 ? "disabled" : ""} onclick="window.JpgoWrapped.goSlide(${Math.max(0, idx - 1)})">← 上一頁</button>
+          <button class="mini-btn" type="button" ${idx === 0 ? "disabled" : ""} onclick="window.JpgoWrapped.goSlide(${Math.max(0, idx - 1)})">${sc("← 上一頁")}</button>
           <div class="wrapped-dots">${dots}</div>
-          <button class="mini-btn" type="button" ${idx === 3 ? "disabled" : ""} onclick="window.JpgoWrapped.goSlide(${Math.min(3, idx + 1)})">下一頁 →</button>
+          <button class="mini-btn" type="button" ${idx === 3 ? "disabled" : ""} onclick="window.JpgoWrapped.goSlide(${Math.min(3, idx + 1)})">${sc("下一頁 →")}</button>
         </div>
       </div>
     `;
@@ -706,15 +712,15 @@
       </div>
       <div class="jpgo-modal-body" style="gap:10px;">
         <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;color:var(--muted);">
-          <span>第 ${quizState.step + 1} / ${QUESTIONS.length} 題</span>
+          <span>${sc(`第 ${quizState.step + 1} / ${QUESTIONS.length} 題`)}</span>
           <span>${pct}%</span>
         </div>
         <div class="quiz-prog-track"><div class="quiz-prog-fill" style="width:${pct}%;"></div></div>
-        <div style="font-size:16px;font-weight:900;line-height:1.45;padding:4px 0;">${esc(q.q)}</div>
+        <div style="font-size:16px;font-weight:900;line-height:1.45;padding:4px 0;">${esc(sc(q.q))}</div>
         <div style="display:flex;flex-direction:column;gap:8px;">
-          ${q.opts.map((o, idx) => `<button class="quiz-opt-btn" type="button" onclick="window.JpgoQuiz.pick(${idx})">${esc(o.t)}</button>`).join("")}
+          ${q.opts.map((o, idx) => `<button class="quiz-opt-btn" type="button" onclick="window.JpgoQuiz.pick(${idx})">${esc(sc(o.t))}</button>`).join("")}
         </div>
-        ${quizState.step > 0 ? `<button class="mini-btn" type="button" style="align-self:flex-start;" onclick="window.JpgoQuiz.back()">← 回上一題</button>` : ""}
+        ${quizState.step > 0 ? `<button class="mini-btn" type="button" style="align-self:flex-start;" onclick="window.JpgoQuiz.back()">${sc("← 回上一題")}</button>` : ""}
       </div>
     `;
   }

@@ -12,6 +12,12 @@
     return window.JPGO_APP || {};
   }
 
+  function sc(s) {
+    return getApp().getCurrentLang?.() === "zh-CN"
+      ? (window.JPGO_I18N_EXTRA?.toZhCn?.(s) || s)
+      : s;
+  }
+
   function esc(s) {
     return getApp().escapeHtml
       ? getApp().escapeHtml(s)
@@ -702,18 +708,18 @@
       <div class="shop-bag-wrap">
         <div class="shop-bag-sec-title">${esc(tr("shopBagPresetTitle", "🔥 熱門藥妝／伴手禮一鍵加入"))}</div>
         <div class="shop-bag-presets">
-          ${BAG_PRESETS.map((p, idx) => `<button class="mini-btn" type="button" onclick="window.JpgoShopBag.addPreset(${idx})">＋ ${esc(p.name)} (¥${p.jpy.toLocaleString()})</button>`).join("")}
+          ${BAG_PRESETS.map((p, idx) => `<button class="mini-btn" type="button" onclick="window.JpgoShopBag.addPreset(${idx})">＋ ${esc(sc(p.name))} (¥${p.jpy.toLocaleString()})</button>`).join("")}
         </div>
         <div class="shop-bag-form">
-          <input id="bagNameInp" type="text" placeholder="商品名稱（如：合力他命）" />
+          <input id="bagNameInp" type="text" placeholder="${sc("商品名稱（如：合力他命）")}" />
           <div class="shop-bag-form-row">
-            <input id="bagJpyInp" type="number" min="0" step="50" placeholder="含稅 ¥" />
-            <input id="bagGramsInp" type="number" min="0" step="10" placeholder="重量 g" />
-            <select id="bagStoreSel">${STORE_OPTIONS.map(st => `<option value="${esc(st)}">${esc(st)}</option>`).join("")}</select>
+            <input id="bagJpyInp" type="number" min="0" step="50" placeholder="${sc("含稅 ¥")}" />
+            <input id="bagGramsInp" type="number" min="0" step="10" placeholder="${sc("重量 g")}" />
+            <select id="bagStoreSel">${STORE_OPTIONS.map(st => `<option value="${esc(st)}">${esc(sc(st))}</option>`).join("")}</select>
             <select id="bagTaxSel"><option value="0.10">10%</option><option value="0.08">8%</option></select>
           </div>
           <div class="shop-bag-form-row">
-            <input id="bagNoteInp" type="text" placeholder="比價備註（選填，如：大國便宜¥200）" style="flex:1;" />
+            <input id="bagNoteInp" type="text" placeholder="${sc("比價備註（選填，如：大國便宜¥200）")}" style="flex:1;" />
             <button class="btn btn-primary" type="button" onclick="window.JpgoShopBag.handleFormAdd()">${esc(tr("shopBagAddBtn", "＋ 加入"))}</button>
           </div>
         </div>
@@ -721,12 +727,12 @@
           <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
             <strong>${esc(tr("shopBagWeightTitle", "⚖️ 行李預估重量"))}：${s.totalKg.toFixed(2)} / ${s.limitKg} kg</strong>
             <select onchange="window.JpgoShopBag.setLimitKg(Number(this.value))" style="padding:3px 6px;border-radius:7px;border:1px solid var(--border);background:var(--surface-solid);color:var(--text);font-size:11.5px;">
-              ${[7, 15, 20, 23].map(kg => `<option value="${kg}" ${kg === s.limitKg ? "selected" : ""}>限重 ${kg}kg</option>`).join("")}
+              ${[7, 15, 20, 23].map(kg => `<option value="${kg}" ${kg === s.limitKg ? "selected" : ""}>${sc(`限重 ${kg}kg`)}</option>`).join("")}
             </select>
           </div>
           <div class="shop-bag-bar"><div class="shop-bag-bar-fill" style="width:${Math.min(100, s.weightPct).toFixed(1)}%;background:${weightColor};"></div></div>
-          ${s.weightStatus === "over" ? `<div style="font-size:11.5px;color:#ef4444;font-weight:800;">${esc(tr("shopBagOverweight", `⚠️ 已超重 ${(s.totalKg - s.limitKg).toFixed(2)} kg，小心廉航罰金！`, { kg: (s.totalKg - s.limitKg).toFixed(2) }))}</div>` : ""}
-          <div style="font-size:12px;margin-top:4px;">總金額：<strong>¥${s.totalJpy.toLocaleString()}</strong>（約 NT$ ${s.totalTwd.toLocaleString()}）</div>
+          ${s.weightStatus === "over" ? `<div style="font-size:11.5px;color:var(--accent-2);font-weight:800;">${esc(tr("shopBagOverweight", `⚠️ 已超重 ${(s.totalKg - s.limitKg).toFixed(2)} kg，小心廉航罰金！`, { kg: (s.totalKg - s.limitKg).toFixed(2) }))}</div>` : ""}
+          <div style="font-size:12px;margin-top:4px;">${sc("總金額：")}<strong>¥${s.totalJpy.toLocaleString()}</strong>${sc(`（約 NT$ ${s.totalTwd.toLocaleString()}）`)}</div>
         </div>
         <div class="shop-bag-stores">${storeHtml}</div>
         ${listHtml ? `<div class="shop-bag-list">${listHtml}</div><button class="btn" type="button" style="width:100%;" onclick="window.JpgoShopBag.clearAll()">${esc(tr("shopBagClearBtn", "🗑️ 清空採購清單"))}</button>` : ""}

@@ -6,6 +6,12 @@
     return window.JPGO_APP || {};
   }
 
+  function sc(s) {
+    return getApp().getCurrentLang?.() === "zh-CN"
+      ? (window.JPGO_I18N_EXTRA?.toZhCn?.(s) || s)
+      : s;
+  }
+
   // ============================================================
   // ✈️ #14 Flight-Time-Aware Scheduling
   // ============================================================
@@ -133,7 +139,7 @@
       if (arr != null) {
         out.arriveStartMin = Math.min(1438, arr);
         out.arriveEndMin = Math.min(1439, Math.max(out.arriveStartMin + 1, arr + 60));
-        out.flightNote = `✈️ 航班 ${formatHHMM(arr)} 落地（預留 60m 通關領行李，${formatHHMM(out.arriveEndMin)} 出發）`;
+        out.flightNote = sc(`✈️ 航班 ${formatHHMM(arr)} 落地（預留 60m 通關領行李，${formatHHMM(out.arriveEndMin)} 出發）`);
       }
     }
     if (dayIdx === totalDays - 1 && endAnchor?.kind === "airport") {
@@ -141,7 +147,7 @@
       if (dep != null) {
         out.departFlightMin = Math.min(1439, Math.max(1, dep));
         out.departAirportByMin = Math.max(0, Math.min(out.departFlightMin - 1, dep - 150));
-        const note2 = `🛫 航班 ${formatHHMM(dep)} 起飛（強制於 ${formatHHMM(out.departAirportByMin)} 前抵達機場報到）`;
+        const note2 = sc(`🛫 航班 ${formatHHMM(dep)} 起飛（強制於 ${formatHHMM(out.departAirportByMin)} 前抵達機場報到）`);
         out.flightNote = out.flightNote ? `${out.flightNote} · ${note2}` : note2;
       }
     }
@@ -194,13 +200,13 @@
     if (!hpInfo) return "";
     const color = hpInfo.status === "critical" ? "#e11d48" : (hpInfo.status === "tired" ? "#f59e0b" : (hpInfo.status === "ok" ? "#0ea5e9" : "#22c55e"));
     const rescueBtn = hpInfo.hp <= 15
-      ? `<button class="mini-btn knee-rescue-btn" type="button" onclick="event.stopPropagation(); window.JpgoFlightHp.rescueKneeDay(${dayIdx})">♨️ 安插溫泉休養</button>`
+      ? `<button class="mini-btn knee-rescue-btn" type="button" onclick="event.stopPropagation(); window.JpgoFlightHp.rescueKneeDay(${dayIdx})">${sc("♨️ 安插溫泉休養")}</button>`
       : "";
     const recPill = hpInfo.recovery > 0 ? `<span class="knee-rec-pill">♨️ +${hpInfo.recovery}</span>` : "";
     return `
       <div class="knee-hp-wrap">
         <div class="knee-hp-meta">
-          <span>❤️ 膝蓋 HP <strong>${hpInfo.hp}</strong>/100 ${recPill}</span>
+          <span>${sc("❤️ 膝蓋 HP")} <strong>${hpInfo.hp}</strong>/100 ${recPill}</span>
           ${rescueBtn}
         </div>
         <div class="knee-hp-bar"><div class="knee-hp-fill" style="width:${Math.max(4, hpInfo.hp)}%;background:${color};"></div></div>
@@ -225,7 +231,7 @@
 
     const pick = findNearest("溫泉・住宿飯店") || findNearest("咖啡・甜點・烘焙");
     if (!pick) {
-      app.showToast?.("附近找不到未排入的溫泉或咖啡休養點！");
+      app.showToast?.(sc("附近找不到未排入的溫泉或咖啡休養點！"));
       return false;
     }
 
@@ -238,7 +244,7 @@
     app.savePlanDraft?.();
     app.renderPlanUI?.();
     app.renderPlanMapAndRoutes?.(false);
-    app.showToast?.(`♨️ 已替 Day ${dayIdx + 1} 安插「${app.displayPlaceTitle?.(pick.p) || pick.p.title}」救回膝蓋！`);
+    app.showToast?.(sc(`♨️ 已替 Day ${dayIdx + 1} 安插「${app.displayPlaceTitle?.(pick.p) || pick.p.title}」救回膝蓋！`));
     return true;
   }
 
@@ -267,8 +273,8 @@
   function renderDayPaceSelectHtml(dayIdx) {
     const cur = getEffectivePace(dayIdx);
     const hasCustom = Boolean(getApp().state?.planDayPaces?.[dayIdx]);
-    const opts = PACE_TIERS.map(([v, l]) => `<option value="${v}" ${cur === v ? "selected" : ""}>${l}</option>`).join("");
-    return `<select class="plan-day-pace-sel ${hasCustom ? "is-custom" : ""}" title="切換此日專屬強度（單日瀏覽會連動主題與BGM）" onclick="event.stopPropagation()" onchange="window.JpgoFlightHp.setDayPace(${dayIdx}, Number(this.value))">${opts}</select>`;
+    const opts = PACE_TIERS.map(([v, l]) => `<option value="${v}" ${cur === v ? "selected" : ""}>${sc(l)}</option>`).join("");
+    return `<select class="plan-day-pace-sel ${hasCustom ? "is-custom" : ""}" title="${sc("切換此日專屬強度（單日瀏覽會連動主題與BGM）")}" onclick="event.stopPropagation()" onchange="window.JpgoFlightHp.setDayPace(${dayIdx}, Number(this.value))">${opts}</select>`;
   }
 
   function setDayPace(dayIdx, newPace) {
@@ -309,7 +315,7 @@
     if (state.planActiveDay === dayIdx) {
       app.syncPlanPaceStyle?.(true);
     }
-    app.showToast?.(`🎚️ Day ${dayIdx + 1} 專屬強度已設為 ${pace} 站（點「Day ${dayIdx + 1}」分頁切換主題與BGM）`);
+    app.showToast?.(sc(`🎚️ Day ${dayIdx + 1} 專屬強度已設為 ${pace} 站（點「Day ${dayIdx + 1}」分頁切換主題與BGM）`));
     return true;
   }
 

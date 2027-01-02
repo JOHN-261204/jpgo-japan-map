@@ -6,6 +6,12 @@
     return window.JPGO_APP || {};
   }
 
+  function sc(s) {
+    return getApp().getCurrentLang?.() === "zh-CN"
+      ? (window.JPGO_I18N_EXTRA?.toZhCn?.(s) || s)
+      : s;
+  }
+
   function distKm(lat1, lng1, lat2, lng2) {
     const app = getApp();
     if (app.haversineKm) return app.haversineKm(lat1, lng1, lat2, lng2);
@@ -448,19 +454,19 @@
         ["halal", "🕌 清真／海鮮無豬參考", countFor("halal")],
       ];
       bodyHtml = `
-        <div style="font-size:12px;color:var(--muted);line-height:1.5;">優先採用 OpenStreetMap 實測標籤（<code>wheelchair</code> / <code>diet:*</code>），未標註點則依場館類型與關鍵字誠實標示「推定參考」，建議出發前再向店家確認。</div>
+        <div style="font-size:12px;color:var(--muted);line-height:1.5;">${sc("優先採用 OpenStreetMap 實測標籤（")}<code>wheelchair</code> / <code>diet:*</code>${sc("），未標註點則依場館類型與關鍵字誠實標示「推定參考」，建議出發前再向店家確認。")}</div>
         <div style="display:flex;flex-direction:column;gap:6px;">
           ${modes.map(([m, label, cnt]) => `
             <button class="btn ${activeMode === m ? "btn-primary" : ""}" type="button" style="justify-content:space-between;min-height:40px;" onclick="window.JpgoAccessDiet.setMode('${m}')">
-              <span>${esc(label)}</span>
-              <span style="font-size:11.5px;opacity:0.85;">${cnt} 處</span>
+              <span>${esc(sc(label))}</span>
+              <span style="font-size:11.5px;opacity:0.85;">${cnt} ${sc("處")}</span>
             </button>
           `).join("")}
         </div>
-        <a class="mini-btn" href="https://maps.app.goo.gl/1yn521PYnZmiYK7z8" target="_blank" rel="noopener noreferrer" style="width:fit-content;">🥗 開啟官方「素食獨立區」Google 地圖清單 ↗</a>
+        <a class="mini-btn" href="https://maps.app.goo.gl/1yn521PYnZmiYK7z8" target="_blank" rel="noopener noreferrer" style="width:fit-content;">${sc("🥗 開啟官方「素食獨立區」Google 地圖清單 ↗")}</a>
         <div style="display:flex;gap:6px;">
-          <button class="btn" type="button" style="flex:1;" onclick="window.JpgoAccessDiet.applyToExplore()">🗺️ 套用至探索地圖</button>
-          <button class="btn btn-primary" type="button" style="flex:1;" onclick="window.JpgoAccessDiet.applyToPlanner()">✨ 以此條件排程</button>
+          <button class="btn" type="button" style="flex:1;" onclick="window.JpgoAccessDiet.applyToExplore()">${sc("🗺️ 套用至探索地圖")}</button>
+          <button class="btn btn-primary" type="button" style="flex:1;" onclick="window.JpgoAccessDiet.applyToPlanner()">${sc("✨ 以此條件排程")}</button>
         </div>
       `;
     } else {
@@ -468,14 +474,14 @@
       bodyHtml = `
         <div style="display:flex;gap:5px;flex-wrap:wrap;">
           ${ALLERGY_ITEMS.map(x => `
-            <button class="allergy-chip ${accessState.selectedAllergies.has(x.key) ? "active" : ""}" type="button" onclick="window.JpgoAccessDiet.toggleAllergy('${x.key}')">${esc(x.label)}</button>
+            <button class="allergy-chip ${accessState.selectedAllergies.has(x.key) ? "active" : ""}" type="button" onclick="window.JpgoAccessDiet.toggleAllergy('${x.key}')">${esc(sc(x.label))}</button>
           `).join("")}
         </div>
         <div class="phrase-giant-card">
           <div class="phrase-giant-ja" style="white-space:pre-line;font-size:16px;line-height:1.6;">${esc(card.ja)}</div>
           <div class="phrase-giant-romaji">${esc(card.romaji)}</div>
-          <div class="phrase-giant-zh">${esc(card.zh)}</div>
-          <button class="btn btn-primary" type="button" style="width:100%;min-height:44px;font-weight:900;margin-top:10px;" onclick="window.JpgoAccessDiet.speakCard()">🔊 日語朗讀給店員聽</button>
+          <div class="phrase-giant-zh">${esc(sc(card.zh))}</div>
+          <button class="btn btn-primary" type="button" style="width:100%;min-height:44px;font-weight:900;margin-top:10px;" onclick="window.JpgoAccessDiet.speakCard()">${sc("🔊 日語朗讀給店員聽")}</button>
         </div>
       `;
     }
@@ -487,8 +493,8 @@
       </div>
       <div class="jpgo-modal-body" style="gap:10px;">
         <div class="hud-tab-grid">
-          <button class="btn ${accessState.tab === "filter" ? "btn-primary" : ""}" type="button" onclick="window.JpgoAccessDiet.setTab('filter')">♿🥗 友善篩選</button>
-          <button class="btn ${accessState.tab === "card" ? "btn-primary" : ""}" type="button" onclick="window.JpgoAccessDiet.setTab('card')">🗣️ 過敏／飲食日文卡</button>
+          <button class="btn ${accessState.tab === "filter" ? "btn-primary" : ""}" type="button" onclick="window.JpgoAccessDiet.setTab('filter')">${sc("♿🥗 友善篩選")}</button>
+          <button class="btn ${accessState.tab === "card" ? "btn-primary" : ""}" type="button" onclick="window.JpgoAccessDiet.setTab('card')">${sc("🗣️ 過敏／飲食日文卡")}</button>
         </div>
         ${bodyHtml}
       </div>

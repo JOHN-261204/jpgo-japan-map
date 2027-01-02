@@ -38,17 +38,17 @@
       --border: #e2e8f0;
       --border-strong: #cbd5e1;
       --text: #0f172a;
-      --muted: #64748b;
+      --muted: #475569;
       --text-muted: var(--muted);
-      --accent: #0284c7;
-      --accent-soft: rgba(2, 132, 199, 0.12);
-      --accent-2: #e11d48;
-      --ok: #16a34a;
-      --ok-soft: rgba(22, 163, 74, 0.14);
-      --warn: #d97706;
-      --warn-soft: rgba(217, 119, 6, 0.15);
-      --purple: #7c3aed;
-      --purple-soft: rgba(124, 58, 237, 0.14);
+      --accent: #0369a1;
+      --accent-soft: rgba(3, 105, 161, 0.10);
+      --accent-2: #be123c;
+      --ok: #15803d;
+      --ok-soft: rgba(21, 128, 61, 0.12);
+      --warn: #b45309;
+      --warn-soft: rgba(180, 83, 9, 0.12);
+      --purple: #6d28d9;
+      --purple-soft: rgba(109, 40, 217, 0.12);
       --chip-bg: #f1f5f9;
       --hover: #e2e8f0;
       --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.08);
@@ -1117,14 +1117,14 @@
       font-weight: 800;
       padding: 1px 5px;
       border-radius: 999px;
-      background: linear-gradient(135deg, #4f46e5, #9333ea);
+      background: linear-gradient(135deg, #4338ca, #7e22ce);
       color: #ffffff;
       letter-spacing: 0.02em;
       line-height: 1.25;
       flex-shrink: 0;
     }
     .planner-cta-tab.active .planner-hot-pill {
-      background: rgba(255, 255, 255, 0.26);
+      background: rgba(15, 23, 42, 0.38);
       color: #ffffff;
     }
     .planner-cta-btn {
@@ -1559,6 +1559,11 @@
       border-color: transparent;
       background: var(--accent);
     }
+    [data-theme="dark"] .plan-day-pill.active {
+      background: #0369a1;
+      color: #ffffff;
+      border-color: #38bdf8;
+    }
     .plan-day-card {
       background: var(--surface-solid);
       border: 1px solid var(--border);
@@ -1726,9 +1731,19 @@
       color: #fff;
       border-color: var(--accent);
     }
+    [data-theme="dark"] .plan-travel-mode .btn.active#planTravelPass {
+      background: linear-gradient(135deg, #0369a1, #1d4ed8);
+      color: #ffffff;
+      border-color: #38bdf8;
+    }
     .plan-travel-mode .btn.active#planTravelDrive {
-      background: linear-gradient(135deg, var(--warn), #f97316);
+      background: linear-gradient(135deg, #b45309, #c2410c);
       color: #fff;
+      border-color: transparent;
+    }
+    [data-theme="dark"] .plan-travel-mode .btn.active#planTravelDrive {
+      background: linear-gradient(135deg, #b45309, #c2410c);
+      color: #ffffff;
       border-color: transparent;
     }
     .plan-pass-banner {
@@ -1787,6 +1802,11 @@
       background: var(--accent);
       color: #fff;
       border-color: transparent;
+    }
+    [data-theme="dark"] .plan-pass-pill.active {
+      background: #0369a1;
+      color: #ffffff;
+      border-color: #38bdf8;
     }
     .plan-pass-chips {
       display: none;
@@ -2798,10 +2818,14 @@
       padding: 10px 12px;
       border-radius: 12px;
       text-decoration: none;
-      background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 78%, #0ea5e9));
+      background: linear-gradient(135deg, #0369a1, #075985);
       color: #fff;
       box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 28%, transparent);
       transition: transform .15s ease, box-shadow .15s ease;
+    }
+    [data-theme="dark"] .gmaps-primary-cta {
+      background: linear-gradient(135deg, #0369a1, #1d4ed8);
+      color: #ffffff;
     }
     .gmaps-primary-cta:hover {
       transform: translateY(-1px);
@@ -2827,11 +2851,15 @@
       flex-shrink: 0;
       font-size: 11.5px;
       font-weight: 700;
-      background: rgba(255, 255, 255, 0.2);
-      border: 1px solid rgba(255, 255, 255, 0.34);
+      background: rgba(15, 23, 42, 0.30);
+      border: 1px solid rgba(255, 255, 255, 0.38);
+      color: #ffffff;
       padding: 5px 9px;
       border-radius: 999px;
       white-space: nowrap;
+    }
+    [data-theme="dark"] .gmaps-primary-btn-label {
+      background: rgba(15, 23, 42, 0.40);
     }
     .gmaps-group-label {
       font-size: 11px;
@@ -2996,7 +3024,7 @@
       transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease, background 0.14s ease;
     }
     [data-theme="dark"] .btn:not(.btn-primary):not(.active):not(.planner-cta-btn):not(.planner-cta-tab):not(.stop-sheet-danger),
-    [data-theme="dark"] .mini-btn:not(.active):not(.on-visited):not(.on-starred),
+    [data-theme="dark"] .mini-btn:not(.active):not(.on-visited):not(.on-starred):not(.weather-cross-day-btn),
     [data-theme="dark"] .icon-btn:not(.active),
     [data-theme="dark"] .chip:not(.active),
     [data-theme="dark"] .plan-day-pill:not(.active),
@@ -3020,7 +3048,7 @@
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 5px 14px color-mix(in srgb, var(--accent) 20%, transparent);
     }
     [data-theme="dark"] .btn:not(.btn-primary):not(.active):not(.planner-cta-btn):not(.planner-cta-tab):not(.stop-sheet-danger):hover,
-    [data-theme="dark"] .mini-btn:not(.active):not(.on-visited):not(.on-starred):hover,
+    [data-theme="dark"] .mini-btn:not(.active):not(.on-visited):not(.on-starred):not(.weather-cross-day-btn):hover,
     [data-theme="dark"] .icon-btn:not(.active):hover,
     [data-theme="dark"] .chip:not(.active):hover,
     [data-theme="dark"] .plan-day-pill:not(.active):hover,
@@ -4338,8 +4366,24 @@
       background: rgba(16, 185, 129, 0.16);
       color: #047857;
     }
-    .budget-cash-badge.is-med { background: rgba(245, 158, 11, 0.2); color: #b45309; }
-    .budget-cash-badge.is-high { background: rgba(239, 68, 68, 0.16); color: #b91c1c; }
+    .budget-cash-badge.is-med { background: rgba(245, 158, 11, 0.2); color: #92400e; }
+    .budget-cash-badge.is-high { background: rgba(239, 68, 68, 0.16); color: #991b1b; }
+    [data-theme="dark"] .budget-cash-badge.is-low { background: rgba(34, 197, 94, 0.22); color: #86efac; }
+    [data-theme="dark"] .budget-cash-badge.is-med { background: rgba(245, 158, 11, 0.24); color: #fde68a; }
+    [data-theme="dark"] .budget-cash-badge.is-high { background: rgba(239, 68, 68, 0.28); color: #fecaca; }
+    .jpgo-modal-box a:not(.btn):not(.mini-btn):not(.hotel-ota-btn) { color: var(--accent); }
+    .fuel-reg { color: #b91c1c; font-weight: 800; }
+    .fuel-hi { color: #a16207; font-weight: 800; }
+    .fuel-diesel { color: #15803d; font-weight: 800; }
+    [data-theme="dark"] .fuel-reg { color: #fca5a5; }
+    [data-theme="dark"] .fuel-hi { color: #fde047; }
+    [data-theme="dark"] .fuel-diesel { color: #86efac; }
+    .health-score-num.is-green { color: #15803d; }
+    .health-score-num.is-yellow { color: #b45309; }
+    .health-score-num.is-red { color: #be123c; }
+    [data-theme="dark"] .health-score-num.is-green { color: #4ade80; }
+    [data-theme="dark"] .health-score-num.is-yellow { color: #fbbf24; }
+    [data-theme="dark"] .health-score-num.is-red { color: #fb7185; }
 
     /* v61 Offline Ticket/QR Vault, Official Coupon Sheet & Self-Drive Car-Nav Kit */
     .wallet-privacy-bar {
@@ -4842,8 +4886,9 @@
     .dining-pill.is-tmpl,
     .dining-pill.is-active {
       border-color: var(--accent);
-      background: rgba(37, 99, 235, 0.14);
+      background: rgba(3, 105, 161, 0.08);
       color: var(--accent);
+      font-weight: 700;
     }
     .dining-tmpl-chips {
       display: flex;
@@ -5459,9 +5504,17 @@
       text-align: left;
     }
     .phase-home-card.phase-pre {
-      border-color: rgba(2, 132, 199, 0.35);
-      background: linear-gradient(180deg, var(--accent-soft) 0%, var(--surface-solid) 60%);
+      border-color: rgba(3, 105, 161, 0.35);
+      background: linear-gradient(180deg, rgba(3, 105, 161, 0.06) 0%, var(--surface-solid) 58%);
     }
+    [data-theme="dark"] .phase-home-card.phase-pre {
+      border-color: rgba(56, 189, 248, 0.35);
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.11) 0%, var(--surface-solid) 58%);
+    }
+    [data-theme="dark"] .phase-home-meta { color: #cbd5e1; }
+    [data-theme="dark"] .phase-home-badge,
+    [data-theme="dark"] .phase-cmd-chip,
+    [data-theme="dark"] .phase-sub-link { color: #7dd3fc; }
     .phase-home-card.phase-live {
       border-color: rgba(16, 185, 129, 0.45);
       background: linear-gradient(180deg, rgba(16, 185, 129, 0.12) 0%, var(--surface-solid) 65%);
@@ -6011,6 +6064,8 @@
     [data-theme="dark"] .wx-day-chip.is-dry { background: rgba(146, 64, 14, 0.28); color: #fde68a; }
     .today-last-train-strip.is-warn .today-last-train-link,
     .today-last-train-strip.is-danger .today-last-train-link { color: inherit; text-decoration: underline; }
+    .wx-sim-banner .mini-btn { color: var(--text); border-color: rgba(180, 83, 9, 0.45); background: rgba(255, 255, 255, 0.88); }
+    [data-theme="dark"] .wx-sim-banner .mini-btn { color: #fef3c7; border-color: rgba(251, 191, 36, 0.5); background: rgba(15, 23, 42, 0.55); }
     .wx-sim-banner {
       display: flex;
       align-items: center;
@@ -6195,7 +6250,7 @@
     </div>
     <div class="float-banner quake" id="jpgoQuakeBanner" style="display:none;"></div>
     <div class="float-banner update-ready" id="jpgoUpdateBanner" style="display:none;">
-      <span id="jpgoUpdateBannerText" data-i18n="updateReadyBanner">✨ 已更新至最新版本 (v70)，重新載入立即套用</span>
+      <span id="jpgoUpdateBannerText" data-i18n="updateReadyBanner">✨ 已更新至最新版本 (v71)，重新載入立即套用</span>
       <button class="btn" id="btnApplySwUpdate" type="button" onclick="window.jpgoApplySwUpdate()" data-i18n="btnReloadNow" style="background:#fff;color:#0369a1;font-weight:800;">🔄 立即更新</button>
     </div>
   </div>
@@ -6798,28 +6853,28 @@
   <script src="./vendor/leaflet/leaflet.js"></script>
   <script src="./vendor/markercluster/leaflet.markercluster.js"></script>
   <script src="./vendor/leaflet-heat/leaflet-heat.js"></script>
-  <script src="./places_data.js?v=70"></script>
-  <script src="./pilgrimage_data.js?v=70"></script>
-  <script src="./features/subway_corridor.js?v=70"></script>
-  <script src="./features/vrptw_solver.js?v=70"></script>
-  <script src="./features/trip_doctor.js?v=70"></script>
-  <script src="./features/today_shop_tools.js?v=70"></script>
-  <script src="./features/wallet_drive_tools.js?v=70"></script>
-  <script src="./features/ai_booking_editor.js?v=70"></script>
-  <script src="./features/stop_notes_transit.js?v=70"></script>
-  <script src="./features/kv_collab_verify.js?v=70"></script>
-  <script src="./features/adaptive_ux.js?v=70"></script>
-  <script src="./features/smart_copilot.js?v=70"></script>
-  <script src="./features/osm_hours_pass_roi.js?v=70"></script>
-  <script src="./features/live_hud_and_extras.js?v=70"></script>
-  <script src="./features/season_astro_dice.js?v=70"></script>
-  <script src="./features/flight_hp_multiday.js?v=70"></script>
-  <script src="./features/import_templates.js?v=70"></script>
-  <script src="./features/weather_quake_safety.js?v=70"></script>
-  <script src="./features/group_diet_access.js?v=70"></script>
-  <script src="./features/embed_integrations.js?v=70"></script>
+  <script src="./places_data.js?v=71"></script>
+  <script src="./pilgrimage_data.js?v=71"></script>
+  <script src="./features/subway_corridor.js?v=71"></script>
+  <script src="./features/vrptw_solver.js?v=71"></script>
+  <script src="./features/trip_doctor.js?v=71"></script>
+  <script src="./features/today_shop_tools.js?v=71"></script>
+  <script src="./features/wallet_drive_tools.js?v=71"></script>
+  <script src="./features/ai_booking_editor.js?v=71"></script>
+  <script src="./features/stop_notes_transit.js?v=71"></script>
+  <script src="./features/kv_collab_verify.js?v=71"></script>
+  <script src="./features/adaptive_ux.js?v=71"></script>
+  <script src="./features/smart_copilot.js?v=71"></script>
+  <script src="./features/osm_hours_pass_roi.js?v=71"></script>
+  <script src="./features/live_hud_and_extras.js?v=71"></script>
+  <script src="./features/season_astro_dice.js?v=71"></script>
+  <script src="./features/flight_hp_multiday.js?v=71"></script>
+  <script src="./features/import_templates.js?v=71"></script>
+  <script src="./features/weather_quake_safety.js?v=71"></script>
+  <script src="./features/group_diet_access.js?v=71"></script>
+  <script src="./features/embed_integrations.js?v=71"></script>
   <script>
-    const APP_VERSION_NUM = 70;
+    const APP_VERSION_NUM = 71;
     const APP_VERSION_TAG = `v${APP_VERSION_NUM}`;
     const LAZY_FEATURE_FILES = [
       "jp_pref_svg.js",
@@ -6911,13 +6966,14 @@
     // 📝 版本更新日誌（精簡紀錄 v1 ~ 最新版，每次更新新增一行即可）
     // ============================================================
     const CHANGELOG_ITEMS = [
+      { v: "v71", zh: "🔍 全站簡體中文轉換健檢＋亮暗色 WCAG AA 對比度全面升級上線：① 🇨🇳 **補齊 `T2S_DICT` 與 `PHRASE_SC` 並修正錯轉**：掃描 `I18N.zh` 全數 **1,009** 鍵與 15 支功能模組，修正 `紛→粉` 錯字、移除誤轉日本國字 `栃→枥`（保留正確 `栃木`）與 `繁中→简中` 覆蓋，補齊 `側／刪／廂／彙／敗／湊／滾／紀／維／聖／膽／見／訖／訶／讚／購／錯／閘／駐／驅／驟／鬆` 及功能模組缺字共 **76** 組繁簡映射（共 **746** 字，0 自映射），並新增 `計算機→计算器`、`座標→坐标`、`備份檔→备份文件`、`紀錄→记录`、`內建→内置`、`停車場／駐車場→停车场` 等慣用詞；同時完整保留日文救命句與 `Yahoo!乗換案内` 原文，並在 `verify_all.mjs` 新增全庫回歸守衛！② 🎨 **亮／暗色 WCAG AA 對比度總體檢修復**：調升亮色基礎色票對比度（`--accent: #0369a1`、`--muted: #475569`、`--ok: #15803d`、`--warn: #b45309`），補齊暗色模式 `.mini-btn` 玻璃排除項與深色啟用鈕／標籤（`#planTravelPass`、`.plan-pass-pill.active`、`.plan-day-pill.active`、`.gmaps-primary-cta`、`.budget-cash-badge`、油種對色、健檢分數與緊急直撥電話），並提升 Day 2 徽章與 `.phase-home-card` 可讀性！", en: "🔍 v71 Full-Site Simplified Chinese Audit & Light/Dark WCAG AA Contrast Upgrade: (1) 🇨🇳 **Upgraded `T2S_DICT` & `PHRASE_SC` + Fixed Typos**: audited all **1,009** `I18N.zh` keys and 15 feature modules — fixed `紛→粉` typo, dropped over-converted kokuji `栃→枥` (preserving `栃木`) and `繁中→简中` override, added **76** missing Traditional→Simplified mappings (**746** entries total, 0 identity pairs) plus Mainland phrasing (`计算器`, `坐标`, `备份文件`, `记录`, `内置`, `停车场`, `购物`, `采购`), kept Japanese phrases & `Yahoo!乗換案内` intact, and added a whole-dictionary regression guard in `verify_all.mjs`; (2) 🎨 **Light & Dark WCAG AA Contrast Fixes**: deepened light-mode tokens (`--accent: #0369a1`, `--muted: #475569`, `--ok: #15803d`, `--warn: #b45309`), completed dark-mode `.mini-btn` Liquid Glass exclusions and rich high-contrast active controls (`#planTravelPass`, `.plan-pass-pill.active`, `.plan-day-pill.active`, `.gmaps-primary-cta`, `.budget-cash-badge`, fuel legend, health score & emergency HUD links), and upgraded Day 2 badge & `.phase-home-card` readability!", ja: "🔍 v71 簡体字変換の全件点検＆明暗モード WCAG AA コントラスト強化：① 🇨🇳 **`T2S_DICT`／`PHRASE_SC` 拡充＆誤変換修正**：`I18N.zh` 全 **1,009** キーと 15 モジュールを総点検し、`紛→粉` 誤記修正・国字 `栃→枥`（`栃木` 保持）と `繁中→简中` 上書き解除・**76** 字の簡体字マッピング（計 **746** 字・自己写像 0 件）と慣用句を追加（日本語フレーズや `Yahoo!乗換案内` は保持）、`verify_all.mjs` に全辞書回帰ガードを実装；② 🎨 **明暗 WCAG AA コントラスト総点検修正**：ライトモード基本色（`--accent: #0369a1`・`--muted: #475569`・`--ok: #15803d`・`--warn: #b45309`）を深化し、ダークモードのガラス除外と各種アクティブボタン・バッジ（`#planTravelPass`、`.plan-pass-pill.active`、`.plan-day-pill.active`、`.gmaps-primary-cta`、`.budget-cash-badge`、給油色、健診スコア、緊急連絡先）および Day 2 番号・ホームカードの視認性を大幅改善！", ko: "🔍 v71 전체 간체자 변환 점검 및 라이트/다크 WCAG AA 대비 업그레이드: ① 🇨🇳 **`T2S_DICT`·`PHRASE_SC` 보강 및 오변환 수정**: `I18N.zh` **1,009개** 키와 15개 기능 모듈을 전수 검사하여 `紛→粉` 오타 수정, 일본 국자 `栃→枥`(`栃木` 유지) 및 `繁中→简中` 덮어쓰기 제거, 누락된 **76자** 매핑(총 **746자**, 동일 매핑 0건)과 관용어를 추가(일본어 문구 및 `Yahoo!乗換案内` 원문 보존)하고 `verify_all.mjs` 전체 사전 회귀 가드를 추가; ② 🎨 **라이트/다크 WCAG AA 대비 개선**: 라이트 모드 기본 토큰(`--accent: #0369a1`, `--muted: #475569`, `--ok: #15803d`, `--warn: #b45309`)을 조정하고, 다크 모드 유리 효과 제외 및 활성 버튼·배지(`#planTravelPass`, `.plan-pass-pill.active`, `.plan-day-pill.active`, `.gmaps-primary-cta`, `.budget-cash-badge`, 연료 색상, 진단 점수, 긴급 전화)와 Day 2 번호·홈 카드 가독성을 대폭 향상!", "zh-CN": "🔍 全站简体中文转换健检＋亮暗色 WCAG AA 对比度全面升级上线：① 🇨🇳 **补齐 `T2S_DICT` 与 `PHRASE_SC` 并修正错转**：扫描 `I18N.zh` 全数 **1,009** 键与 15 支功能模块，修正错转并移除误转日本国字（保留正确 `栃木`）与语言选单提示词覆盖，补齐 **76** 组繁简映射（共 **746** 字，0 自映射），并新增 `计算器`、`坐标`、`备份文件`、`记录`、`内置`、`停车场`、`购物`、`采购` 等惯用词；同时完整保留日文救命句与 `Yahoo!乗換案内` 原文，并在 `verify_all.mjs` 新增全库回归守卫！② 🎨 **亮／暗色 WCAG AA 对比度总体检修复**：调升亮色基础色票对比度（`--accent: #0369a1`、`--muted: #475569`、`--ok: #15803d`、`--warn: #b45309`），补齐暗色模式 `.mini-btn` 玻璃排除项与深色启用钮／标签（`#planTravelPass`、`.plan-pass-pill.active`、`.plan-day-pill.active`、`.gmaps-primary-cta`、`.budget-cash-badge`、油种对色、健检分数与紧急直拨电话），并提升 Day 2 徽章与 `.phase-home-card` 可读性！" },
       { v: "v70", zh: "📱 手機頂列與文案整潔微調＋雨天模擬與亮暗色視覺巡檢上線：① 🧹 **清除重複 Emoji**：移除單站底部操作選單（`.stop-sheet-act`）雨天替換與推薦私房點按鈕的重複 `🌧️ 🌧️`／`🌍 🌍` 前綴，並補齊單日「↩️ 復原雨天替換」多語 `title`；② 🌐 **修復手機 `390×844` 語言選單溢出並常駐把手列**：解除 `.top-search-pill .lang-select` 被基礎 `min-width: 68px` 卡住的寬度限制，並替搜尋框補上 `min-width: 0` 與窄螢幕緊湊間距，同時在手機底部抽屜把手列新增 `#langSelectMobile`（行程／聖地／統計／滿版皆可一鍵切五語，不誤觸收合）；③ ☀️ **修正跨天避雨鈕亮色玻璃覆蓋並新增雨天模擬預演**：補上 `:not(.weather-cross-day-btn)` 恢復亮／暗色高對比實心藍底白字；於天氣跨天重排彈窗加入「🌧️ 模擬 Day 1 有雨預演／✕ 結束模擬」與清楚的「模擬」標籤（五語系共 **1,009** 鍵），隨時可安全測試亮／暗色雨天對調卡！", en: "📱 v70 Mobile Top Bar & Copy Hygiene + Light/Dark Rainy-Day Simulation QA: (1) 🧹 **Removed duplicate emojis**: stripped redundant `🌧️ 🌧️` / `🌍 🌍` prefixes on `.stop-sheet-act` buttons inside the stop action sheet and localized the rain-undo button tooltip; (2) 🌐 **Fixed `390×844` `#langSelect` overflow & added always-reachable `#langSelectMobile`**: overrode base `min-width: 68px` on `.top-search-pill .lang-select`, added `min-width: 0` on the search input with compact `<=480px` spacing, and added `#langSelectMobile` inside `.sheet-handle` so mobile users can switch languages on any tab without toggling the sheet; (3) ☀️ **Fixed light-mode Liquid Glass override on `.weather-cross-day-btn` + added Rain Simulation Preview**: excluded `:not(.weather-cross-day-btn)` so the blue gradient stays crisp white-on-blue in both themes, and added a clearly badged `Simulate Rainy Day 1` / `Exit Sim` toggle (**1,009** 5-lang keys) to preview indoor & cross-day swaps safely!", ja: "📱 v70 モバイル上部バー・文言整理＆明暗モード雨天シミュレーション点検：① 🧹 **重複絵文字を削除**：スポット操作シート（`.stop-sheet-act`）の `🌧️ 🌧️`／`🌍 🌍` 重複を解消し、雨天復元ボタンの `title` を多言語化；② 🌐 **`390×844` の `#langSelect` はみ出し修正＆`#langSelectMobile` 常駐**：`.top-search-pill .lang-select` の `min-width: 68px` 制限を解除し、検索欄の `min-width: 0` と狭幅レイアウトを調整、さらにモバイルシートハンドルに `#langSelectMobile` を追加（全タブで即言語切替可能）；③ ☀️ **`.weather-cross-day-btn` のライトモード白ガラス上書き修正＆雨天模擬プレビュー追加**：`:not(.weather-cross-day-btn)` で明暗とも高コントラストの青グラデ白文字を維持し、「Day 1 雨天シミュレーション／模擬終了」と「模擬」バッジを追加（5言語計 **1,009** キー）！", ko: "📱 v70 모바일 상단바·문구 정리 및 라이트/다크 우천 시뮬레이션 점검: ① 🧹 **중복 이모지 제거**: 장소 작업 시트(`.stop-sheet-act`)의 중복 `🌧️ 🌧️`/`🌍 🌍` 접두사를 제거하고 우천 복원 버튼 `title`을 다국어화; ② 🌐 **`390×844` `#langSelect` 잘림 수정 및 `#langSelectMobile` 상시 배치**: `.top-search-pill .lang-select`의 `min-width: 68px` 제한을 해제하고 검색 입력 `min-width: 0` 및 좁은 화면 간격을 최적화했으며, 모바일 시트 핸들에 `#langSelectMobile`을 추가해 어느 탭에서든 즉시 언어 전환 가능; ③ ☀️ **라이트 모드 `.weather-cross-day-btn` 유리 효과 덮어쓰기 수정 및 비 예보 시뮬레이션 추가**: `:not(.weather-cross-day-btn)`으로 명암 모두 선명한 파란 그라데이션 흰 글씨를 유지하고 「Day 1 비 예보 시뮬레이션 / 시뮬 종료」 및 「모의」 태그를 추가(5개 언어 총 **1,009**키)!", "zh-CN": "📱 手机顶列与文案整洁微调＋雨天模拟与亮暗色视觉巡检上线：① 🧹 **清除重复 Emoji**：移除单站底部操作菜单（`.stop-sheet-act`）雨天替换与推荐私房点按钮的重复 `🌧️ 🌧️`／`🌍 🌍` 前缀，并补齐单日「↩️ 复原雨天替换」多语 `title`；② 🌐 **修复手机 `390×844` 语言选单溢出并常驻把手列**：解除 `.top-search-pill .lang-select` 被基础 `min-width: 68px` 卡住的宽度限制，并替搜索框补上 `min-width: 0` 与窄屏幕紧凑间距，同时在手机底部抽屉把手列新增 `#langSelectMobile`（行程／圣地／统计／满版皆可一键切五语，不误触收合）；③ ☀️ **修正跨天避雨钮亮色玻璃覆盖并新增雨天模拟预演**：补上 `:not(.weather-cross-day-btn)` 恢复亮／暗色高对比实心蓝底白字；于天气跨天重排弹窗加入「🌧️ 模拟 Day 1 有雨预演／✕ 结束模拟」与清楚的「模拟」标签（五语系共 **1,009** 键），随时可安全测试亮／暗色雨天对调卡！" },
       { v: "v69", zh: "🛠️ 細節穩定性＋五語系體驗／無障礙打磨正式上線：① 🎵 **手機 BGM 縮圖框媒體查詢隔離**：將平板斷點調整為 `821px–860px` 並於手機 `<=820px` 關閉縮圖尺寸過渡動畫，讓 `390×844` 下的 `.speed-yt-frame-wrap` 穩定貼合 **`64×36`**；② ↩️ **修復 `v66` `undoLastRemovedStop()` 偶發重排站序**：移除還原時對 `recomputePlanContinuity()` 的誤呼叫，改為完整快照並精準還原原本站序、自訂時刻、住宿錨點與檢視天數；③ 🌐 **四大神器五語系＋WCAG AA 對比度＋鍵盤 ARIA 全面打磨**（每站筆記／末班車守護／空檔填補／天氣跨天重排）：補齊 **16 組**五語系翻譯鍵（含天氣狀態與雨天換室內按鈕／提示，總計 **1,005** 鍵）、補定義遺失的 `--text-muted`、強化亮暗色與軍綠模式對比度達 WCAG AA 標準、補齊 `#jpgoFeatureModalTitle` 與關閉鈕 `aria-label` 及鍵盤 Enter/Space 操作，並將窄螢幕 (`<=480px`) 末班指標與天氣對調卡升級為 `2×2`／上下堆疊排版！", en: "🛠️ v69 Stability, 5-Language Localization & Accessibility Polish: (1) 🎵 **Isolated mobile BGM compact media query**: narrowed the tablet breakpoint to `821px–860px` and disabled width/height transition on `<=820px` so `.speed-yt-frame-wrap` locks cleanly at **`64×36`** on `390×844`; (2) ↩️ **Fixed `v66` `undoLastRemovedStop()` order drift**: stopped calling `recomputePlanContinuity()` on undo and restored exact stop order, custom times, night stays & view state verbatim; (3) 🌐 **5-Language, WCAG AA Contrast & ARIA Polish** (Stop Notes / Last-Train / Gap Filler / Weather Reschedule): added **16** localized keys (weather conditions, indoor swap button/toasts & close-button ARIA — **1,005** keys total), defined the orphaned `--text-muted` CSS variable, upgraded light/dark/olive contrast ratios to WCAG AA, added `#jpgoFeatureModalTitle` & keyboard Enter/Space support, and optimized `<=480px` grids (`2×2` Last-Train metrics & stacked weather swap cards)!", ja: "🛠️ v69 安定性＆5言語・アクセシビリティ磨き上げ：① 🎵 **モバイル BGM サムネイルのメディアクエリ分離**：タブレット幅を `821px–860px` に限定し、`<=820px` の遷移アニメを無効化して `390×844` で `.speed-yt-frame-wrap` を **`64×36`** に安定固定；② ↩️ **`v66` `undoLastRemovedStop()` の順序ズレ修正**：復元時の `recomputePlanContinuity()` 呼出を廃止し、元の順序・カスタム時刻・宿泊アンカー・表示状態を完全復元；③ 🌐 **4 大機能の 5 言語・WCAG AA コントラスト・ARIA 強化**（各地点メモ／終電／空き時間／天気入替）：天気状態や屋内入替文言など **16 キー**追加（計 **1,005** キー）、未定義だった `--text-muted` を補完、明暗・オリーブ各テーマのコントラストを WCAG AA 水準へ改善、`#jpgoFeatureModalTitle` と閉じるボタン `aria-label`・キーボード操作を整備し、`<=480px` では終電指標 `2×2`・天気入替カード縦積みに最適化！", ko: "🛠️ v69 안정성 및 5개 언어·접근성 완성도 개선: ① 🎵 **모바일 BGM 썸네일 미디어쿼리 분리**: 태블릿 구간을 `821px–860px`로 제한하고 `<=820px` 전환 애니메이션을 꺼서 `390×844`에서 `.speed-yt-frame-wrap`을 **`64×36`**으로 안정 고정; ② ↩️ **`v66` `undoLastRemovedStop()` 순서 흔들림 수정**: 복원 시 `recomputePlanContinuity()` 호출을 제거하고 원래 순서·사용자 지정 시간·숙소 앵커·보기 상태를 정확히 복원; ③ 🌐 **4대 기능 5개 언어·WCAG AA 대비·ARIA 강화**(장소 메모/막차/빈 시간/날씨 재배치): 날씨 상태 및 실내 교체 문구 등 **16개 키** 추가(총 **1,005**키), 누락된 `--text-muted` 정의, 라이트/다크/올리브 대비를 WCAG AA 수준으로 상향, `#jpgoFeatureModalTitle` 및 닫기 `aria-label`·키보드 조작을 추가하고 `<=480px`에서 막차 지표 `2×2`·날씨 교체 카드 세로 스택으로 최적화!", "zh-CN": "🛠️ 细节稳定性＋五语系体验／无障碍打磨正式上线：① 🎵 **手机 BGM 缩图框媒体查询隔离**：将平板断点调整为 `821px–860px` 并于手机 `<=820px` 关闭缩图尺寸过渡动画，让 `390×844` 下的 `.speed-yt-frame-wrap` 稳定贴合 **`64×36`**；② ↩️ **修复 `v66` `undoLastRemovedStop()` 偶发重排站序**：移除还原时对 `recomputePlanContinuity()` 的误调用，改为完整快照并精准还原原本站序、自订时刻、住宿锚点与检视天数；③ 🌐 **四大神器五语系＋WCAG AA 对比度＋键盘 ARIA 全面打磨**（每站笔记／末班车守护／空档填补／天气跨天重排）：补齐 **16 组**五语系翻译键（含天气状态与雨天换室内按钮／提示，总计 **1,005** 键）、补定义遗失的 `--text-muted`、强化亮暗色与军绿模式对比度达 WCAG AA 标准、补齐 `#jpgoFeatureModalTitle` 与关闭钮 `aria-label` 及键盘 Enter/Space 操作，并将窄屏幕 (`<=480px`) 末班指标与天气对调卡升级为 `2×2`／上下堆叠排版！" },
       { v: "v68", zh: "🌙 零成本競品殺手級三神器＋`v67` 手機實測 3 項細節打磨正式上線（旅行百寶箱擴充至 **27** 工具、萬用指令列擴充至 **44** 項）：① 🌙 **末班車守護（大眾運輸／套票模式專屬，嚴格隔離自駕）**：依所在位置、最近地鐵站與回住宿距離估算典型參考末班車區間與建議離站時刻，提供 Yahoo!乗換案内／Google Maps 末班查驗連結、即時倒數提醒，以及「⏪ 提早 30 分／✂️ 移出末站」一鍵緩解與精準復原（絕不捏造精準時刻表分鐘數）；② ⏳ **空檔填補器**：自動偵測每日站間空檔與提早結束時段，篩選附近未排入且通過營業時間防雷檢查的咖啡／美食／景點（可依分類篩選），一鍵精準插入並支援復原；③ ☀️ **依 Open-Meteo 天氣預報跨天自動重排**：偵測雨天戶外站與晴天室內站，採同區且不撞公休的**純乾跑 Diff 預覽**對調（含前後統計、一鍵套用與完整復原）；④ ✨ **順修 3 項 `v67` 手機實測細節**：手機 BGM 展開預設採精簡條狀並強化捲動安全不壓抽屜內容；明確區分 `#subTabPlanner` 選中（實心）vs 未選中（淡底外框）視覺層次；強化 Service Worker `SKIP_WAITING` 更新重整防重入與 `pageshow` 抽屜／地圖尺寸保底修復！", en: "🌙 v68 Zero-Cost Travel Copilot Trio & 3 `v67` Mobile Polish Fixes (Toolbox expanded to **27** tools, Command Bar **44** items): (1) 🌙 **Last-Train Guardian (Pass/Transit mode only, strictly isolated from self-drive)**: estimates realistic reference last-train windows from nearest subway station & distance back to stay, links directly to Yahoo! Transit / Google Maps live checks, shows evening countdowns in Today Mode & Live HUD, and offers 1-tap `Shift -30m` / `Move Last Stop` with exact Undo (zero fabricated timetables); (2) ⏳ **Free-Time Gap Filler**: detects between-stop idle gaps and early finishes, recommends nearby unvisited & open cafes/food/sights with category filters, 1-tap insertion & Undo; (3) ☀️ **Open-Meteo Weather Cross-Day Auto Re-Scheduler**: pairs rainy-day outdoor stops with dry-day indoor stops in the same area (checking closed days) via a **dry-run Diff preview**, 1-tap Apply & exact Undo; (4) ✨ **3 `v67` Mobile QA Fixes**: auto-compact mobile BGM dock so sheet content stays clear; distinct inactive outline vs. active solid styling for `#subTabPlanner`; hardened Service Worker `SKIP_WAITING` update reload guard & `pageshow` sheet/map sizing safety!", ja: "🌙 v68 ゼロコスト旅の 3 大新機能＋`v67` モバイル実測 3 点改善（ツール箱 **27** 機能・コマンドバー **44** 項目）：① 🌙 **終電ガーディアン（鉄道パス限定・車モード完全分離）**：最寄り駅と宿までの距離から参考終電ウィンドウと推奨出発時刻を算出し、Yahoo!乗換案内／Google マップ確認リンク、当日カウントダウン、ワンタップ緩和（-30分／最終スポット移動）＋元に戻すに対応（架空の時刻表は生成なし）；② ⏳ **空き時間ギャップ補完**：スポット間の空き時間と早終わりを自動検出し、周辺未訪問＆営業中のカフェ／グルメ／観光スポットを分類別にワンタップ挿入＆復元；③ ☀️ **Open-Meteo 天気クロスデイ自動入替**：雨天の屋外スポットと晴天の屋内スポットを同エリア・定休日回避で**ドライラン Diff プレビュー**確認後に入替＆復元；④ ✨ **`v67` モバイル改善 3 点**：BGM ドックのモバイル自動コンパクト化；`#subTabPlanner` の選択中（塗り）／未選択（アウトライン）を明確化；Service Worker `SKIP_WAITING` 更新リロード保護と `pageshow` シート復元ガードを強化！", ko: "🌙 v68 무비용 여행 코파일럿 3종 + `v67` 모바일 실측 3건 개선(도구함 **27개**·명령바 **44개**): ① 🌙 **막차 가디언(대중교통/패스 전용, 자가용 엄격 분리)**: 최근접 지하철역과 숙소 거리로 참고 막차 구간과 출발 권장 시각을 계산하고 Yahoo! 환승안내·Google 지도 확인 링크, 실시간 카운트다운, 원클릭 완화(-30분/마지막 장소 이동) 및 실행 취소를 제공(가짜 시간표 미생성); ② ⏳ **빈 시간 틈새 채우기**: 일정 사이 공백과 조기 종료를 자동 감지해 근처 미방문·영업 중 카페/맛집/명소를 분류별로 원클릭 삽입 및 복원; ③ ☀️ **Open-Meteo 날씨 교차 일자 자동 재배치**: 우천 야외 장소와 맑은 날 실내 장소를 같은 권역·휴무일 회피 조건으로 **드라이런 Diff 미리보기** 후 적용 및 복원; ④ ✨ **`v67` 모바일 3건 개선**: 모바일 BGM 도크 자동 컴팩트화; `#subTabPlanner` 선택(솔리드)/비선택(아웃라인) 명확 구분; Service Worker `SKIP_WAITING` 새로고침 보호 및 `pageshow` 시트 복원 안전장치 강화!", "zh-CN": "🌙 零成本竞品杀手级三神器＋`v67` 手机实测 3 项细节打磨正式上线（旅行百宝箱扩充至 **27** 工具、万能指令列扩充至 **44** 项）：① 🌙 **末班车守护（公共交通／套票模式专属，严格隔离自驾）**：依所在位置、最近地铁站与回住宿距离估算典型参考末班车区间与建议离站时刻，提供 Yahoo!乗換案内／Google Maps 末班查验链接、实时倒数提醒，以及「⏪ 提早 30 分／✂️ 移出末站」一键缓解与精准复原（绝不编造精准时刻表分钟数）；② ⏳ **空档填补器**：自动检测每日站间空档与提早结束时段，筛选附近未排入且通过营业时间防雷检查的咖啡／美食／景点（可依分类筛选），一键精准插入并支持复原；③ ☀️ **依 Open-Meteo 天气预报跨天自动重排**：检测雨天户外站与晴天室内站，采同区且不撞公休的**纯干跑 Diff 预览**对调（含前后统计、一键套用与完整复原）；④ ✨ **顺修 3 项 `v67` 手机实测细节**：手机 BGM 展开预设采精简条状并强化滚动安全不压抽屉内容；明确区分 `#subTabPlanner` 选中（实心）vs 未选中（淡底外框）视觉层次；强化 Service Worker `SKIP_WAITING` 更新重整防重入与 `pageshow` 抽屉／地图尺寸保底修复！" },
       { v: "v67", zh: "🧭 介面直覺化三大升級正式上線（維持開站預設藍色介面與零外部依賴）：① 🏠 **依旅程狀態自動切換首頁**：自動偵測行程與出發日（JST），**無行程**顯示引導啟動頁；**行前**切換整備看板（倒數 `D-N`、健檢分／票券／筆記 3 指標與 2×2 整備捷徑）；**旅途中**自動變身今日模式主畫面（下一站導航、現場救火 HUD、打卡與順延 30 分鐘）；**行後**切換回顧分享頁（IG 戰報海報、路線回放、照片對行程、年度回顧與行程廣場）；② ⚡ **頂部萬用指令列「我想要…」(`Ctrl/Cmd+K`)**：零依賴五語模糊搜尋直達全部 **24 項百寶箱工具＋15+ 項核心動作**（共 41 項），支援鍵盤上下鍵／Enter／Esc 操作，手機版底部抽屜把手列亦常駐 `⚡` 一鍵開啟；③ 🎛️ **自動規劃表單瘦身「基本 3 欄＋進階折疊」＋情境智慧卡片（上限 3 張）**：最上方僅留「地區／天數／行程強度」與超大生成鈕，套票／機場／航班／住宿／AI 許願收進折疊區並動態顯示「已自訂 N 項」徽章；行程結果上方依當下狀態自動排序顯示最多 **3 張**高優先級情境提醒卡（雨天備案、健檢衝突、膝蓋紅燈、冬季雪胎、尖峰通勤、連假預警等），嚴格區隔自駕與大眾運輸模式！", en: "🧭 v67 UI Intuitiveness Upgrade (preserving default light blue cold-boot theme & zero external dependencies): (1) 🏠 **Journey-Phase Adaptive Home**: automatically switches `#tripList` home by JST trip dates — **No Plan** (guided launch), **Pre-Trip** (readiness dashboard with `D-N` countdown, Health/Tickets/Notes chips & 2×2 shortcuts), **On-Trip** (Today Mode main screen with Next Stop nav, Live HUD, check-in & +30m delay), **Post-Trip** (IG Poster, Route Replay, Photo EXIF, Wrapped & Plaza sharing); (2) ⚡ **Universal Top Command Bar \"I want to…\" (`Ctrl/Cmd+K`)**: zero-dep 5-language fuzzy search jumping straight to all **24 Toolbox tools + core actions** (41 commands) with arrow/Enter/Esc keyboard control and an always-reachable mobile `⚡` handle button; (3) 🎛️ **Progressive-Disclosure 3-Field Planner + Contextual Smart Cards (Max 3)**: surfaces only Area, Days & Intensity above the mega generate CTA while tucking Pass, Airports, Flights, Stays & AI Wish inside a collapsible Advanced drawer with a live override badge; shows up to **3** priority-ranked contextual smart cards (rain swap, health conflicts, low knee HP, winter snow tires, weekday rush hour, holiday surges) with strict drive vs. transit isolation!", ja: "🧭 v67 UI 直感化アップグレード（初期ブルーテーマ・ゼロ依存を維持）：① 🏠 **旅程フェーズ別の自動ホーム切替**（JST基準）：**未作成**＝ガイド起動、**出発前**＝準備ボード（`D-N` カウントダウン・健診スコア／チケット／メモ指標）、**旅行中**＝今日モード主画面（次の目的地ナビ・現地HUD・チェックイン・30分遅延）、**帰国後**＝振り返り・共有画面；② ⚡ **トップ万能コマンドバー「やりたいこと…」（`Ctrl/Cmd+K`）**：5言語ファジー検索で全 **24 ツール＋主要操作**（計41件）へ即ジャンプ（モバイルハンドルにも `⚡` 常駐）；③ 🎛️ **基本 3 項目＋詳細条件折りたたみ＋状況スマートカード（最大 3 枚）**：地域・日数・強度の3項目と生成ボタンを上部に集約し、パス・空港・便・宿・AI願い事は折りたたみ内へ整理（カスタム件数バッジ付き）。雨天代替・健診警告・体力・雪タイヤ・通勤ラッシュ・連休などを優先順で最大3枚表示（車モード／鉄道モード厳密分離）！", ko: "🧭 v67 UI 직관화 업그레이드(기본 블루 테마 및 무의존성 유지): ① 🏠 **여정 단계별 자동 홈 전환**(JST 기준): **일정 없음**=가이드 시작, **출발 전**=준비 대시보드(`D-N` 카운트다운·점검/티켓/메모 지표), **여행 중**=오늘 모드 메인 화면(다음 장소 내비·현장 HUD·체크인·30분 지연), **여행 후**=회고 및 공유 화면; ② ⚡ **상단 만능 명령바 「원하는 작업…」（`Ctrl/Cmd+K`）**: 5개 언어 퍼지 검색으로 **24개 도구+주요 동작**(총 41개) 즉시 실행(모바일 핸들에도 `⚡` 상시 배치); ③ 🎛️ **기본 3칸 + 고급 조건 접기 + 상황 스마트 카드(최대 3장)**: 지역·일수·강도 3개 필드와 생성 버튼을 전면에 배치하고 패스·공항·항공편·숙소·AI 소원은 접힘 영역으로 정리(커스텀 개수 배지 표시). 우천 실내 교체·건강검진 충돌·무릎 HP·스노우타이어·출퇴근 혼잡·연휴 경고를 우선순위로 최대 3장 표시(자가용/대중교통 엄격 분리)!", "zh-CN": "🧭 界面直觉化三大升级正式上线（维持开站默认蓝色界面与零外部依赖）：① 🏠 **依旅程状态自动切换首页**：自动检测行程与出发日（JST），**无行程**显示引导启动页；**行前**切换整备看板（倒数 `D-N`、健检分／票券／笔记 3 指标与 2×2 整备快捷入口）；**旅途中**自动变身今日模式主画面（下一站导航、现场救火 HUD、打卡与顺延 30 分钟）；**行后**切换回顾分享页（IG 战报海报、路线回放、照片对行程、年度回顾与行程广场）；② ⚡ **顶部万能指令列「我想要…」(`Ctrl/Cmd+K`)**：零依赖五语模糊搜索直达全部 **24 项百宝箱工具＋15+ 项核心动作**（共 41 项），支持键盘上下键／Enter／Esc 操作，手机版底部抽屉把手列亦常驻 `⚡` 一键开启；③ 🎛️ **自动规划表单瘦身「基本 3 栏＋进阶折叠」＋情境智慧卡片（上限 3 张）**：最上方仅留「地区／天数／行程强度」与超大生成钮，套票／机场／航班／住宿／AI 许愿收进折叠区并动态显示「已自订 N 项」徽章；行程结果上方依当下状态自动排序显示最多 **3 张**高优先级情境提醒卡（雨天备案、健检冲突、膝盖红灯、冬季雪胎、高峰通勤、连假预警等），严格区隔自驾与公共交通模式！" },
       { v: "v66", zh: "🧹 修復 `v65` 巡檢抓到的 5 個真實 Bug＋5 項視覺與整潔瑕疵，並完成行程操作列與單站按鈕大瘦身：① 🐛 **修復 5 個 `v65` 真實 Bug**：`POST /api/room` 將 `shortCode` 直接寫入房間紀錄杜絕換房複製錯短網址；新增 `GET /api/short-link?code=` 讓加入協作房直接支援 `/s/xxxxx` 短網址；補齊協作房 `?p2=` 筆記還原、`recomputePlanContinuity()`、進站橫幅重繪與清除行程同步清房；短網址產生完成後真正自動複製到剪貼簿；投票／留言／推送加上並發防連點鎖，並修復投稿與驗證模組切換時 Turnstile widget 互清漏放；② ✨ **修復 5 項視覺／整潔瑕疵**：拉開 `🕒` 與車站標籤間距；全面將 Windows 缺字的 `🪄` 換成 `✨`；移除 IG 海報重複的 `JPGO` 字樣；調整 `#langSelect` 垂直置中；刪除 `i18n_ko_zhcn.js` 重複的 `toolboxToggleLabel`、`sw.js` 廢棄 CDN 分支，並讓 `worker.js` Issue 頁尾動態帶入版號；③ 🎛️ **行程操作列 16 → 4 大按鈕瘦身**：收合為「`📤 分享 ▾`／`✏️ 編輯 ▾`／`🚨 出發`／`⋯`」（保留全部 16 項功能與 ID）；④ 📱 **每站 8 個小按鈕收成 `⋯` 底部選單＋手機左右滑動手勢**：點開可一鍵改天、筆記、改時間、Google 日曆、上下移、替換、雨天替換與移除；手機支援**左滑刪除（含 `↩️ 復原` Toast）**、**右滑換天**！", en: "🧹 v66 Fixed 5 Real `v65` Bugs, 5 Visual/Hygiene Defects & Streamlined Planner Controls: (1) 🐛 **5 Real `v65` Bug Fixes**: persisted `shortCode` inside each room record so switching rooms never copies a stale short URL; added `GET /api/short-link?code=` so `/s/xxxxx` invite links join rooms seamlessly; restored `?p2=` stop notes, `recomputePlanContinuity()`, boot collab banner & clear-room cleanup; auto-copied newly generated short URLs to clipboard; added vote/action concurrency lock & cross-module Turnstile cleanup; (2) ✨ **5 Visual/Hygiene Fixes**: added spacing between `🕒` and station pill; replaced missing-glyph `🪄` with `✨`; removed duplicated `JPGO` badge prefix on IG Poster; vertically centered `#langSelect`; removed duplicate `toolboxToggleLabel`, dead CDN SW branch & hardcoded Worker issue footer versions; (3) 🎛️ **Grouped 16-Button Planner Bar into 4 Controls** (`📤 Share ▾` / `✏️ Edit ▾` / `🚨 Go Live` / `⋯`, keeping every button ID intact); (4) 📱 **Per-Stop `⋯` Bottom Action Sheet + Mobile Swipe Gestures**: 1-tap Move Day pills, notes, time editor, GCal, reorder, swap, rain swap & remove — plus **swipe-left to delete (with Undo toast)** and **swipe-right to move day**!", ja: "🧹 v66 `v65` 点検で見つかった実バグ 5 件＋表示／衛生改善 5 件を修正し、操作 UI をスリム化：① 🐛 **実バグ 5 件修正**：ルームに `shortCode` を永続保存して切替時の誤リンク防止；`GET /api/short-link?code=` を追加し `/s/xxxxx` 招待リンク参加に対応；`?p2=` メモ復元・`recomputePlanContinuity()`・初期バナー表示・クリア時ルーム解除を補完；短縮URL生成後の自動コピー実装；投票連打ロックと Turnstile モジュール間クリーンアップ；② ✨ **表示／衛生 5 件修正**：`🕒` と駅タグの間隔調整；文字化けする `🪄` を `✨` へ置換；IG ポスターの重複 `JPGO` 削除；`#langSelect` 縦位置中央調整；重複 i18n キー・未使用 CDN の SW 分岐・固定版号フッター削除；③ 🎛️ **16 ボタンを 4 操作へ整理**（`📤 共有 ▾`／`✏️ 編集 ▾`／`🚨 出発`／`⋯`、全ID維持）；④ 📱 **スポット別 8 ボタンを `⋯` ボトムシート化＋左右スワイプ操作**（**左スワイプで削除＋元に戻す**・**右スワイプで日移動**）！", ko: "🧹 v66 `v65` 점검에서 발견된 실제 버그 5건 + 시각/정리 결함 5건 수정 및 UI 슬림화: ① 🐛 **실제 버그 5건 수정**: 방 레코드에 `shortCode` 영구 저장(방 전환 시 이전 단축 URL 복사 방지), `GET /api/short-link?code=` 추가로 `/s/xxxxx` 초대 링크 참여 지원, `?p2=` 메모 복원·`recomputePlanContinuity()`·부팅 배너·일정 삭제 시 방 초기화, 단축 URL 생성 시 실제 자동 복사, 투표 중복 클릭 잠금 및 Turnstile 교차 정리; ② ✨ **시각/정리 5건 수정**: `🕒`와 역 태그 간격 조정, 깨지는 `🪄`를 `✨`로 교체, 포스터 중복 `JPGO` 제거, `#langSelect` 세로 중앙 정렬, 중복 i18n 키·미사용 CDN SW 분기·구버전 푸터 정리; ③ 🎛️ **16개 버튼을 4개 컨트롤로 통합**(`📤 공유 ▾` / `✏️ 편집 ▾` / `🚨 출발` / `⋯`, 기존 ID 유지); ④ 📱 **장소별 8개 소형 버튼을 `⋯` 하단 시트 + 모바일 스와이프로 축소**(**왼쪽 스와이프 삭제+실행 취소**, **오른쪽 스와이프 일자 이동**)!", "zh-CN": "🧹 修复 `v65` 巡检抓到的 5 个真实 Bug＋5 项视觉与整洁瑕疵，并完成行程操作列与单站按钮大瘦身：① 🐛 **修复 5 个 `v65` 真实 Bug**：`POST /api/room` 将 `shortCode` 直接写入房间记录杜绝换房复制错短网址；新增 `GET /api/short-link?code=` 让加入协作房直接支持 `/s/xxxxx` 短网址；补齐协作房 `?p2=` 笔记还原、`recomputePlanContinuity()`、进站横幅重绘与清除行程同步清房；短网址生成完成后真正自动复制到剪贴板；投票／留言／推送加上并发防连点锁，并修复投稿与验证模块切换时 Turnstile widget 互清漏放；② ✨ **修复 5 项视觉／整洁瑕疵**：拉开 `🕒` 与车站标签间距；全面将 Windows 缺字的 `🪄` 换成 `✨`；移除 IG 海报重复的 `JPGO` 字样；调整 `#langSelect` 垂直居中；删除 `i18n_ko_zhcn.js` 重复的 `toolboxToggleLabel`、`sw.js` 废弃 CDN 分支，并让 `worker.js` Issue 页尾动态带入版本号；③ 🎛️ **行程操作列 16 → 4 大按钮瘦身**：收合为「`📤 分享 ▾`／`✏️ 编辑 ▾`／`🚨 出发`／`⋯`」（保留全部 16 项功能与 ID）；④ 📱 **每站 8 个小按钮收成 `⋯` 底部菜单＋手机左右滑动手势**：点开可一键改天、笔记、改时间、Google 日历、上下移、替换、雨天替换与移除；手机支持**左滑删除（含 `↩️ 复原` Toast）**、**右滑换天**！" },
       { v: "v65", zh: "🚀 解鎖 `JPGO_KV` 三大雲端協作神器＋ 2 項 UI 打磨修復（旅行百寶箱擴充至 **24** 項工具）：① ⚡ **5 碼超短分享網址（`/s/xxxxx`）**（`POST /api/short-link` + `GET /s/:code` 302 轉址，180 天有效，嚴格白名單過濾 query 並保留離線 `?p2=` 備援）；② 🗳️ **免登入旅伴投票共編室**（建立 90 天雲端房間＋5 碼邀請短網址，支援每站 `👍/👎` 投票、留言討論、一鍵推送／套用最新路線並附版本號追蹤）；③ 🛡️ **「實地走過驗證」金盾徽章**（支援景點與公開廣場行程回報，後端嚴格驗證日本境內 500m GPS 距離才升級金星 `🛡️✨`，全部寫入端點皆整合 Cloudflare Turnstile 與限流）；④ 🎨 **修復深色模式 `.btn-primary` 對比度**（白字深藍／深綠／深橙／深紅清晰可讀）；⑤ 🚗 **修復非沖繩縣市切換自駕時誤顯示沖繩文案的問題**（自動依實際縣市與區域產生對應自駕與 ETC 摘要）！", en: "🚀 v65 Unlocking 3 `JPGO_KV` Cloud Collaboration Features + 2 UI Polish Fixes (Toolbox expanded to **24** tools): (1) ⚡ **5-Char Ultra-Short Share Links (`/s/xxxxx`)** (`POST /api/short-link` + `GET /s/:code` 302 redirect, 180-day TTL, strict query allowlist & offline `?p2=` fallback); (2) 🗳️ **Zero-Login Companion Voting & Co-Editing Room** (90-day room + 5-char invite URL, per-stop `👍/👎` voting, comment feed & push/pull itinerary sync with revision tracking); (3) 🛡️ **Field-Walked Gold Shield Badge** (spot & plaza verification with server-side 500m Japan GPS check for `🛡️✨` star shield, all writes protected by Turnstile & rate limits); (4) 🎨 **Dark-mode `.btn-primary` contrast fix** (crisp white text on rich dark accent gradients); (5) 🚗 **Fixed non-Okinawa self-drive banner showing Okinawa copy** (now generates accurate local prefecture/region ETC summaries)!", ja: "🚀 v65 `JPGO_KV` 活用のクラウド協働 3 機能＋UI 改善 2 件（ツール箱 **24** 機能へ拡張）：① ⚡ **5 文字超短縮共有リンク（`/s/xxxxx`）**（`POST /api/short-link`・`GET /s/:code` 302 リダイレクト、180日有効・query ホワイトリスト＆オフライン `?p2=` 備援）；② 🗳️ **ログイン不要の同行者投票・共同編集ルーム**（90日有効ルーム＋5文字招待リンク、スポット別 `👍/👎` 投票・コメント・旅程の送受信同期）；③ 🛡️ **「現地確認済み」ゴールドシールドバッジ**（スポット／広場プラン検証対応、サーバー側 500m GPS 判定で `🛡️✨` に昇格、全書込は Turnstile＆レート制限保護）；④ 🎨 **ダークモード `.btn-primary` コントラスト修正**；⑤ 🚗 **沖縄以外の都道府県で車モード時に沖縄文言が表示される不具合を修正**！", ko: "🚀 v65 `JPGO_KV` 클라우드 협업 3종 + UI 개선 2건(도구함 **24개**로 확장): ① ⚡ **5자리 초단축 공유 링크(`/s/xxxxx`)**(`POST /api/short-link`·`GET /s/:code` 302 리다이렉트, 180일 유효·오프라인 `?p2=` 폴백); ② 🗳️ **무로그인 동행 투표·공동 편집방**(90일 유효·5자리 초대 URL, 장소별 `👍/👎` 투표·댓글·일정 동기화); ③ 🛡️ **현장 방문 인증 골드 실드 배지**(명소/광장 인증, 서버측 500m GPS 판정 시 `🛡️✨` 승격, 모든 쓰기 Turnstile·속도 제한 보호); ④ 🎨 **다크모드 `.btn-primary` 대비 수정**; ⑤ 🚗 **오키나와 외 지역 자가용 전환 시 오키나와 문구 노출 버그 수정**!", "zh-CN": "🚀 解锁 `JPGO_KV` 三大云端协作神器＋ 2 项 UI 打磨修复（旅行百宝箱扩充至 **24** 项工具）：① ⚡ **5 码超短分享网址（`/s/xxxxx`）**（`POST /api/short-link` + `GET /s/:code` 302 跳转，180 天有效，严格白名单过滤 query 并保留离线 `?p2=` 备用）；② 🗳️ **免登录旅伴投票共编室**（建立 90 天云端房间＋5 码邀请短网址，支持每站 `👍/👎` 投票、留言讨论、一键推送／套用最新路线并附版本号追踪）；③ 🛡️ **「实地走过验证」金盾徽章**（支持景点与公开广场行程回报，后端严格验证日本境内 500m GPS 距离才升级金星 `🛡️✨`，全部写入端点均整合 Cloudflare Turnstile 与限流）；④ 🎨 **修复深色模式 `.btn-primary` 对比度**（白字深蓝／深绿／深橙／深红清晰可读）；⑤ 🚗 **修复非冲绳县市切换自驾时误显示冲绳文案的问题**（自动依实际县市与区域生成对应自驾与 ETC 摘要）！" },
-      { v: "v64", zh: "🏗️ 完成 5 項免費基礎設施正式整合與上線（安全・統計・同步一次到位）：① 📊 **Cloudflare Web Analytics 零 Cookie 匿名流量統計**（首頁與 288 頁 SSR SEO 攻略頁全覆蓋）；② 🔎 **Google Search Console 網站驗證標籤**已寫入首頁 `<head>`；③ 💾 **Cloudflare KV `JPGO_KV` 永久同步進 `wrangler.jsonc`**（正式解鎖 `webcal://` 動態日曆訂閱與旅人公開行程廣場）；④ 🐞 **GitHub Issue 自動建單**（`GITHUB_REPORT_TOKEN` 已於線上啟用，景點投稿與回報免手動貼文）；⑤ 🛡️ **Cloudflare Turnstile 防機器人驗證**（按需動態載入於「投稿私房景點」與「公開行程廣場」，單次 token 送出後自動重設，後端嚴格校驗 `action` 與正式網域 `hostname`）！", en: "🏗️ v64 Full Integration of 5 Free Infrastructure Services (Security, Analytics & Sync): (1) 📊 **Cloudflare Web Analytics** cookieless privacy-first traffic stats on both the main app and all 288 SSR SEO guide pages; (2) 🔎 **Google Search Console verification `<meta>`** embedded in homepage `<head>`; (3) 💾 **`JPGO_KV` permanently committed to `wrangler.jsonc`** (unlocking `webcal://` live calendar subscriptions and the public Itinerary Plaza); (4) 🐞 **Automated GitHub Issue creation** via `GITHUB_REPORT_TOKEN` for spot submissions & reports; (5) 🛡️ **Cloudflare Turnstile bot protection** lazy-loaded on Spot Submission & Itinerary Plaza modals with single-use token reset and strict backend `action` + `hostname` verification!", ja: "🏗️ v64 無料インフラ 5 項目を正式統合・本番反映：① 📊 **Cloudflare Web Analytics**（Cookie 不要の匿名アクセス解析をトップページと 288 ページの SSR SEO 攻略ページへ導入）；② 🔎 **Google Search Console 認証メタタグ**を `<head>` に配置；③ 💾 **`JPGO_KV` を `wrangler.jsonc` に正式反映**（`webcal://` 動的カレンダー購読と公開プラン広場を有効化）；④ 🐞 **GitHub Issue 自動起票**（`GITHUB_REPORT_TOKEN` 本番連携済み）；⑤ 🛡️ **Cloudflare Turnstile Bot 対策**（スポット投稿・公開プラン広場モーダルでのみ遅延読込、ワンタイム token 自動リセットとバックエンドでの `action`・`hostname` 厳密検証）！", ko: "🏗️ v64 무료 인프라 5종 정식 통합 및 배포 완료: ① 📊 **Cloudflare Web Analytics** 무쿠키 익명 트래픽 통계(메인 및 288개 SSR SEO 가이드 페이지 적용); ② 🔎 **Google Search Console 인증 `<meta>` 태그**를 `<head>`에 반영; ③ 💾 **`JPGO_KV`를 `wrangler.jsonc`에 영구 반영**(`webcal://` 실시간 캘린더 구독 및 공개 일정 광장 활성화); ④ 🐞 **GitHub Issue 자동 생성**(`GITHUB_REPORT_TOKEN` 운영 연동 완료); ⑤ 🛡️ **Cloudflare Turnstile 봇 방지 검증**(명소 제보·공개 일정 광장 모달에서만 지연 로드, 1회용 token 자동 초기화 및 서버 `action`·`hostname` 엄격 검증)!", "zh-CN": "🏗️ 完成 5 项免费基础设施正式整合与上线（安全・统计・同步一次到位）：① 📊 **Cloudflare Web Analytics 零 Cookie 匿名流量统计**（首页与 288 页 SSR SEO 攻略页全覆盖）；② 🔎 **Google Search Console 网站验证标签**已写入首页 `<head>`；③ 💾 **Cloudflare KV `JPGO_KV` 永久同步进 `wrangler.jsonc`**（正式解锁 `webcal://` 动态日历订阅与旅人公开行程广场）；④ 🐞 **GitHub Issue 自動建单**（`GITHUB_REPORT_TOKEN` 已在线上启用，景点投稿与回报免手动贴文）；⑤ 🛡️ **Cloudflare Turnstile 防机器人验证**（按需动态加载于「投稿私房景点」与「公开行程广场」，单次 token 送出后自动重设，后端严格校验 `action` 与正式网域 `hostname`）！" },
+      { v: "v64", zh: "🏗️ 完成 5 項免費基礎設施正式整合與上線（安全・統計・同步一次到位）：① 📊 **Cloudflare Web Analytics 零 Cookie 匿名流量統計**（首頁與 288 頁 SSR SEO 攻略頁全覆蓋）；② 🔎 **Google Search Console 網站驗證標籤**已寫入首頁 `<head>`；③ 💾 **Cloudflare KV `JPGO_KV` 永久同步進 `wrangler.jsonc`**（正式解鎖 `webcal://` 動態日曆訂閱與旅人公開行程廣場）；④ 🐞 **GitHub Issue 自動建單**（`GITHUB_REPORT_TOKEN` 已於線上啟用，景點投稿與回報免手動貼文）；⑤ 🛡️ **Cloudflare Turnstile 防機器人驗證**（按需動態載入於「投稿私房景點」與「公開行程廣場」，單次 token 送出後自動重設，後端嚴格校驗 `action` 與正式網域 `hostname`）！", en: "🏗️ v64 Full Integration of 5 Free Infrastructure Services (Security, Analytics & Sync): (1) 📊 **Cloudflare Web Analytics** cookieless privacy-first traffic stats on both the main app and all 288 SSR SEO guide pages; (2) 🔎 **Google Search Console verification `<meta>`** embedded in homepage `<head>`; (3) 💾 **`JPGO_KV` permanently committed to `wrangler.jsonc`** (unlocking `webcal://` live calendar subscriptions and the public Itinerary Plaza); (4) 🐞 **Automated GitHub Issue creation** via `GITHUB_REPORT_TOKEN` for spot submissions & reports; (5) 🛡️ **Cloudflare Turnstile bot protection** lazy-loaded on Spot Submission & Itinerary Plaza modals with single-use token reset and strict backend `action` + `hostname` verification!", ja: "🏗️ v64 無料インフラ 5 項目を正式統合・本番反映：① 📊 **Cloudflare Web Analytics**（Cookie 不要の匿名アクセス解析をトップページと 288 ページの SSR SEO 攻略ページへ導入）；② 🔎 **Google Search Console 認証メタタグ**を `<head>` に配置；③ 💾 **`JPGO_KV` を `wrangler.jsonc` に正式反映**（`webcal://` 動的カレンダー購読と公開プラン広場を有効化）；④ 🐞 **GitHub Issue 自動起票**（`GITHUB_REPORT_TOKEN` 本番連携済み）；⑤ 🛡️ **Cloudflare Turnstile Bot 対策**（スポット投稿・公開プラン広場モーダルでのみ遅延読込、ワンタイム token 自動リセットとバックエンドでの `action`・`hostname` 厳密検証）！", ko: "🏗️ v64 무료 인프라 5종 정식 통합 및 배포 완료: ① 📊 **Cloudflare Web Analytics** 무쿠키 익명 트래픽 통계(메인 및 288개 SSR SEO 가이드 페이지 적용); ② 🔎 **Google Search Console 인증 `<meta>` 태그**를 `<head>`에 반영; ③ 💾 **`JPGO_KV`를 `wrangler.jsonc`에 영구 반영**(`webcal://` 실시간 캘린더 구독 및 공개 일정 광장 활성화); ④ 🐞 **GitHub Issue 자동 생성**(`GITHUB_REPORT_TOKEN` 운영 연동 완료); ⑤ 🛡️ **Cloudflare Turnstile 봇 방지 검증**(명소 제보·공개 일정 광장 모달에서만 지연 로드, 1회용 token 자동 초기화 및 서버 `action`·`hostname` 엄격 검증)!", "zh-CN": "🏗️ 完成 5 项免费基础设施正式整合与上线（安全・统计・同步一次到位）：① 📊 **Cloudflare Web Analytics 零 Cookie 匿名流量统计**（首页与 288 页 SSR SEO 攻略页全覆盖）；② 🔎 **Google Search Console 网站验证标签**已写入首页 `<head>`；③ 💾 **Cloudflare KV `JPGO_KV` 永久同步进 `wrangler.jsonc`**（正式解锁 `webcal://` 动态日历订阅与旅人公开行程广场）；④ 🐞 **GitHub Issue 自动建单**（`GITHUB_REPORT_TOKEN` 已在线上启用，景点投稿与回报免手动贴文）；⑤ 🛡️ **Cloudflare Turnstile 防机器人验证**（按需动态加载于「投稿私房景点」与「公开行程广场」，单次 token 送出后自动重设，后端严格校验 `action` 与正式网域 `hostname`）！" },
       { v: "v63", zh: "📝 全新「環節 3」行中細節與轉乘神器全面上線（旅行百寶箱擴充至 **22** 項工具，純前端零成本）：① 📝 **每站個人筆記／必點清單／預約編號跨全域同步**（儲存後自動寫入草稿、`.ics` 日曆、單站 Google 日曆、A4 列印／單檔離線 HTML 手冊、蘋果記事本與 `?p2=` 壓縮分享連結，預約代號並可一鍵同步存入 `v61` 離線票券保險箱）；② 🍽️ **餐飲訂位直連＋日文訂位範本產生器**：餐飲站自動附 **Tabelog／TableCheck／HotPepper** 官方搜尋入口，內建 IG／Email・飯店代訂・現場候位三情境日文範本與 7 項禁忌／過敏標籤（一鍵複製）；③ 🚃 **出發時刻連動 Yahoo!乗換案内／Google Maps 大眾運輸交接**（套票／大眾運輸模式專屬，與自駕嚴格隔離；自動對齊最近日文站名與真實機場站名並帶入 JST 出發時刻）；④ 🚇 **東京／大阪平日尖峰時段擁擠提醒＋機場特急比較卡**（自動偵測 `07:30–09:30`／`17:30–19:30` 滿員電車並於成田 `NRT` 比較 **Skyliner vs N'EX**、關西 `KIX` 比較 **HARUKA vs Rapi:t** 並依套票與首站座標標註推薦）！", en: "📝 v63 Wave 3 Stop Notes, Dining Templates & Timed Transit Upgrades (Toolbox expanded to **22** tools, 100% client-side zero cost): (1) 📝 **Per-stop notes / must-order / reservation ref sync** across local draft, `.ics`, Google Calendar, A4/offline HTML booklet, Apple Notes & compact `?p2=` share links (plus 1-tap send to the `v61` Offline Ticket Vault); (2) 🍽️ **Dining reservation links & Japanese template generator**: official **Tabelog / TableCheck / HotPepper** search links on food stops + 3-scenario polite Japanese templates (IG/Email, hotel concierge, walk-in) with 7 allergy/seating tags; (3) 🚃 **Departure-time-aware Yahoo! Transit & Google Maps handoff** (transit/pass mode only, isolated from self-drive; resolves real JP station/airport names & JST Unix timestamps); (4) 🚇 **Tokyo/Osaka weekday rush-hour warnings & Airport Express comparison cards** (`NRT`: **Skyliner vs N'EX**, `KIX`: **HARUKA vs Rapi:t** with smart pass/location recommendation)!", ja: "📝 v63 第3弾 現地メモ・予約テンプレ・時刻連動乗換機能（ツール箱 **22** 機能へ拡張・完全無料）：① 📝 **スポット別メモ／必食リスト／予約番号の完全同期**（下書き・`.ics`・Google カレンダー・A4／オフラインHTML・Appleメモ・`?p2=` 共有URLへ自動反映、`v61` チケット金庫へもワンタップ転送）；② 🍽️ **飲食店予約リンク＆日本語予約テンプレ生成**：**食べログ／TableCheck／ホットペッパー**公式検索リンク＋IG・DM／ホテル代行／飛び込み入店の3シーン丁寧語テンプレと7種タグ；③ 🚃 **出発時刻連動 Yahoo!乗換案内／Google マップ乗換遷移**（鉄道パスモード限定・車モードと完全分離）；④ 🚇 **東京／大阪の平日ラッシュ警告＆空港特急比較カード**（`NRT`: **Skyliner vs N'EX**、`KIX`: **HARUKA vs Rapi:t** を最適おすすめ表示）！", ko: "📝 v63 3단계 메모·예약 템플릿·시각 연동 환승 업그레이드(도구함 **22개**로 확장, 완전 무료): ① 📝 **장소별 개인 메모·필수 메뉴·예약번호 통합 동기화**(임시저장·`.ics`·Google 캘린더·A4/오프라인 HTML·Apple 메모·`?p2=` 공유 링크 연동 및 `v61` 티켓 보관함 원클릭 전송); ② 🍽️ **맛집 예약 링크 & 일본어 예약 템플릿**: **Tabelog/TableCheck/HotPepper** 공식 검색 링크＋DM·호텔 대행·현장 대기 3가지 일본어 템플릿 및 7종 알레르기/좌석 태그; ③ 🚃 **출발 시각 연동 Yahoo! 환승안내·Google 지도 대중교통 핸드오프**(패스 모드 전용, 자가용 모드 분리); ④ 🚇 **도쿄/오사카 평일 혼잡 시간대 경고 & 공항 특급 비교 카드**(`NRT`: **Skyliner vs N'EX**, `KIX`: **HARUKA vs Rapi:t** 맞춤 추천)!", "zh-CN": "📝 全新「环节 3」行中细节与换乘神器全面上线（旅行百宝箱扩充至 **22** 项工具，纯前端零成本）：① 📝 **每站个人笔记／必点清单／预约编号跨全域同步**（保存后自动写入草稿、`.ics` 日历、单站 Google 日历、A4 打印／单档离线 HTML 手册、苹果备忘录与 `?p2=` 压缩分享链接，并可一键存入 `v61` 离线票券保险箱）；② 🍽️ **餐饮订位直连＋日文订位模板生成器**：餐饮站自动附 **Tabelog／TableCheck／HotPepper** 官方搜索入口，内建 IG／Email・酒店代订・现场候位三情境日文模板与 7 项忌口／过敏标签；③ 🚃 **出发时刻联动 Yahoo!乗換案内／Google Maps 换乘交接**（套票／公共交通模式专属，与自驾严格隔离）；④ 🚇 **东京／大阪平日早晚高峰拥挤提醒＋机场特快比较卡**（成田 `NRT` 比较 **Skyliner vs N'EX**、关西 `KIX` 比较 **HARUKA vs Rapi:t** 并标出本趟推荐）！" },
       { v: "v62", zh: "🤖 全新「環節 2」Workers AI 免費智慧排程雙神器上線（旅行百寶箱擴充至 **19** 項工具）：① 📩 **貼機票／訂房確認信自動解析**（`POST /api/parse-booking`＋離線 Regex 備援）：直接貼上星宇／長榮／華航、Agoda、Booking、新幹線 SmartEX 或門票確認信，自動抓出起訖機場、落地／起飛時間、出發日與天數、飯店名稱與訂位代號 PNR，一鍵套用排程並同步寫入 `v61` **離線票券保險箱**；② 🪄 **一句話對話式改行程**（`POST /api/edit-plan`＋離線 Regex 備援）：支援「Day 2 改成輕鬆 4 站」、「Day 1 下午換室內」、「把 Day 1 第 2 站移到 Day 3」、「把 Day 1 第 1 站改 10:30」、刪站與替換景點；採**純乾跑 Diff 預覽**確認後才套用，並附**一鍵復原**精準還原原本站序、自訂時間與每日強度！", en: "🤖 v62 Wave 2 Workers AI Smart Planning Upgrades (Toolbox expanded to **19** tools): (1) 📩 **Booking Confirmation Auto-Parser** (`POST /api/parse-booking` + offline Regex fallback): paste airline, hotel, Shinkansen SmartEX, or ticket emails to extract JP airports, arrival/departure times, dates/days, stays, and PNRs — 1-tap apply to Planner and save refs directly into `v61` **Offline Ticket Vault**; (2) 🪄 **Conversational 1-Line Plan Editor** (`POST /api/edit-plan` + offline Regex fallback): edit via natural commands (`set Day 2 to 4 relaxed stops`, `swap Day 1 afternoon indoors`, `move Day 1 stop 2 to Day 3`, `set time 10:30`), featuring a **dry-run Diff preview** before applying and exact **1-tap Undo**!", ja: "🤖 v62 第2弾 Workers AI 予約解析＆対話リプラン機能（ツール箱 **19** 機能へ拡張）：① 📩 **航空券・ホテル確認メール自動解析**（`POST /api/parse-booking`＋オフライン Regex 備援）：便名・空港・発着時刻・宿泊先・予約番号 PNR を自動抽出し、ワンタップで旅程反映＆`v61` **オフラインチケット金庫**へ保存；② 🪄 **ひとこと対話式プラン編集**（`POST /api/edit-plan`＋オフライン Regex 備援）：「Day 2 を4件に変更」「Day 1 午後を屋内へ」「時間変更」「日移動」などを**ドライラン Diff プレビュー**確認後に適用＆**ワンタップ元に戻す**に対応！", ko: "🤖 v62 2단계 Workers AI 스마트 플래닝 업그레이드(도구함 **19개**로 확장): ① 📩 **항공권·숙소 확인 메일 자동 파싱**(`POST /api/parse-booking`+오프라인 Regex 폴백): 공항·출도착 시각·날짜·숙소·예약번호 PNR를 자동 추출해 원클릭으로 일정 적용 및 `v61` **오프라인 티켓 보관함** 저장; ② 🪄 **한 줄 대화형 일정 편집**(`POST /api/edit-plan`+오프라인 Regex 폴백): 강도 변경·실내 교체·일자 이동·시간 변경·삭제를 **드라이런 Diff 미리보기** 확인 후 적용하고 **원클릭 실행 취소**로 정확히 복원!", "zh-CN": "🤖 全新「环节 2」Workers AI 免费智慧排程双神器上线（旅行百宝箱扩充至 **19** 项工具）：① 📩 **贴机票／订房确认信自动解析**（`POST /api/parse-booking`＋离线 Regex 备用）：直接贴上航班、酒店、新干线 SmartEX 或门票确认信，自动抓取起讫机场、起降时间、出发日与天数、酒店及 PNR，一键套用排程并同步写入 `v61` **离线票券保险箱**；② 🪄 **一句话对话式改行程**（`POST /api/edit-plan`＋离线 Regex 备用）：支持改强度、下午换室内、移天数、改时间、删站与替换景点；采用**纯干跑 Diff 预览**确认后才套用，并附**一键复原**精准还原原状！" },
       { v: "v61", zh: "🎫 全新「環節 1」三大零成本旅遊神器正式上線（旅行百寶箱擴充至 **17** 項工具）：① 🔒 **離線票券／QR 保險箱**（100% 僅存裝置本機 IndexedDB，絕不上傳伺服器）：可收納 Visit Japan Web QR、新幹線 SmartEX、USJ／teamLab 門票截圖與訂位代號並綁定特定 Day；附一鍵「**🎫 亮出憑證**」全螢幕高對比純白卡片檢視器（支援暗色模式防反光、螢幕常亮與左右切換），並直連「今日模式」與「現場 HUD」；② 🏷️ **官方優惠券＆免稅速查表**：彙整唐吉訶德、BicCamera、Yodobashi、松本清、札幌藥妝、Sundrug、大丸／高島屋／三越伊勢丹與機場免稅店共 10 大官方入口與免稅門檻疊加規則（零盜圖，一鍵跳免稅湊單計算機）；③ 🚗 **日本自駕車機求生組**（僅在自駕模式啟用，與地鐵模式嚴格隔離）：每站自動整理標準化日本車機電話（OSM 一鍵複製）、GPS 座標（一鍵複製）、官方 Mapion 座標直連查詢真正 DENSO MapCode（絕不亂編假碼）、附近 `駐車場` 搜尋、北海道／東北／北陸等 18 縣 11–4 月冬季雪胎警示，並同步匯入 A4 列印與離線 HTML 手冊！", en: "🎫 v61 Wave 1 Zero-Cost Travel Toolkit (Toolbox expanded to **17** tools): (1) 🔒 **Offline Ticket / QR Vault** (100% local IndexedDB, zero server upload): store Visit Japan Web QR, Shinkansen SmartEX, USJ/teamLab tickets & PNRs bound to any Day, with a pure-white high-contrast full-screen **`🎫 Show Pass`** viewer (wake-lock + prev/next) linked straight from Today Mode & Live HUD; (2) 🏷️ **Official Coupon & Tax-Free Cheat Sheet**: 10 official brand links & stacked discount tiers (Don Quijote, BicCamera, Yodobashi, Matsumoto Kiyoshi, SATUDORA, Sundrug, Daimaru/Takashimaya/Mitsukoshi, airport duty-free — zero pirated images); (3) 🚗 **Japan Self-Drive Car-Nav Survival Kit** (drive-mode only, strictly isolated from subway mode): 1-tap OSM domestic car-nav phone copy, GPS copy, official Mapion coordinate jump for authentic Denso MapCodes (zero fabricated offline codes), nearby parking search, Nov–Apr snow-tire warnings across 18 snowy prefectures, and automatic inclusion in A4 print / offline HTML booklets!", ja: "🎫 v61 第1弾 ゼロコスト旅の新機能3種（ツール箱 **17** 機能へ拡張）：① 🔒 **オフラインチケット／QR 金庫**（端末ローカル IndexedDB 保存・サーバー送信なし）：Visit Japan Web QR・新幹線・パークチケット等を日別に保存し、暗色モードでも見やすい純白フルスクリーン「**🎫 提示する**」ビューアを今日モード＆現地HUDから即起動；② 🏷️ **公式クーポン＆免税早見表**：ドンキ・ビック・ヨドバシ・マツキヨ・サツドラ・サンドラッグ・大丸/高島屋/三越伊勢丹・空港免税の10公式リンク＆割引条件；③ 🚗 **日本レンタカー車ナビサバイバル組**（車モード限定）：OSM 国内電話番号＆GPS ワンタップコピー、本物の DENSO MapCode を調べる公式 Mapion 座標リンク（偽コード生成なし）、周辺駐車場検索、11〜4月の雪国18県スタッドレス警告、A4印刷・オフライン冊子への自動出力！", ko: "🎫 v61 1단계 무비용 여행 신기능 3종(도구함 **17개**로 확장): ① 🔒 **오프라인 티켓·QR 보관함**(100% 로컬 IndexedDB 저장, 서버 업로드 없음): Visit Japan Web QR, 신칸센, 테마파크 티켓을 일자별로 보관하고 다크모드에서도 선명한 순백 전체화면 「**🎫 티켓 보기**」 뷰어를 오늘 모드·현지 HUD에서 바로 실행; ② 🏷️ **공식 쿠폰 & 면세 치트시트**: 돈키호테·빅카메라·요도바시·마츠키요·삿포로드럭·선드러그·다이마루/다카시마야/미쓰코시·공항 면세 10대 공식 링크 및 할인 조건; ③ 🚗 **일본 렌터카 내비 생존 키트**(자가용 모드 전용): OSM 일본 전화번호·GPS 원클릭 복사, 공식 Mapion 좌표 링크로 정품 DENSO MapCode 조회(가짜 코드 미생성), 주변 주차장 검색, 11~4월 설국 18개 지역 스노우타이어 경고 및 A4 인쇄/오프라인 책자 자동 포함!", "zh-CN": "🎫 全新「环节 1」三大零成本旅游神器正式上线（旅行百宝箱扩充至 **17** 项工具）：① 🔒 **离线票券／QR 保险箱**（100% 仅存设备本机 IndexedDB，绝不上传服务器）：可收纳 Visit Japan Web QR、新干线 SmartEX、USJ／teamLab 门票截图与订位代号并绑定特定 Day，附一键「**🎫 亮出凭证**」全屏高对比纯白卡片查看器并直连今日模式与现场 HUD；② 🏷️ **官方优惠券＆免税速查表**：汇总唐吉诃德、BicCamera、Yodobashi、松本清、札幌药妆、Sundrug、大丸／高岛屋／三越伊势丹与机场免税店共 10 大官方入口与叠加规则（零盗图）；③ 🚗 **日本自驾车机求生组**（仅自驾模式启用，与地铁模式严格隔离）：每站提供 OSM 日本车机电话一键复制、GPS 一键复制、官方 Mapion 坐标直连查询真正 DENSO MapCode（绝不编造假码）、附近 `駐車場` 搜索、18 县 11–4 月冬季雪胎警示，并同步写入 A4 打印与离线 HTML 手册！" },
@@ -7130,7 +7186,7 @@
       zh: {
         searchPlaceholder: "搜尋店名、都道府縣、料理、筆記（例：拉麵、京都）...",
         clearSearch: "清除搜尋",
-        langToggleTitle: "切換語言 (繁中 / EN / 日本語)",
+        langToggleTitle: "切換語言 (繁中 / 简中 / EN / 日本語 / 한국어)",
         toggleTheme: "切換亮色 / 深色主題",
         installAppTitle: "安裝為桌面 / 手機 App",
         githubTitle: "前往 GitHub 專案",
@@ -8141,7 +8197,7 @@
       en: {
         searchPlaceholder: "Search place, prefecture, food, notes (e.g. Ramen, Kyoto)...",
         clearSearch: "Clear search",
-        langToggleTitle: "Select Language (繁中 / EN / 日本語)",
+        langToggleTitle: "Select Language (繁中 / 简中 / EN / 日本語 / 한국어)",
         toggleTheme: "Toggle Light / Dark theme",
         installAppTitle: "Install as Desktop / Mobile App",
         githubTitle: "Open GitHub Repository",
@@ -9152,7 +9208,7 @@
       ja: {
         searchPlaceholder: "店名・都道府県・ジャンル・メモを検索（例：ラーメン、京都）...",
         clearSearch: "検索をクリア",
-        langToggleTitle: "言語を選択 (繁中 / EN / 日本語)",
+        langToggleTitle: "言語を選択 (繁中 / 简中 / EN / 日本語 / 한국어)",
         toggleTheme: "ライト / ダークモード切替",
         installAppTitle: "デスクトップ / スマホアプリとしてインストール",
         githubTitle: "GitHub リポジトリを開く",
@@ -11399,7 +11455,7 @@
     // ⭐ Trip Tab, 1-Click Share (?trip=...) & Level 2 Auto Planner (?plan=...)
     // ============================================================
     const planLayerGroup = L.layerGroup().addTo(map);
-    const PLAN_DAY_COLORS = ["#0284c7", "#f97316", "#16a34a", "#a855f7", "#e11d48", "#0d9488", "#d97706", "#2563eb", "#db2777", "#65a30d", "#7c3aed", "#dc2626", "#0891b2", "#ca8a04", "#4f46e5"];
+    const PLAN_DAY_COLORS = ["#0369a1", "#c2410c", "#15803d", "#7e22ce", "#be123c", "#0f766e", "#b45309", "#1d4ed8", "#be185d", "#4d7c0f", "#6d28d9", "#b91c1c", "#0e7490", "#a16207", "#4338ca"];
     const osrmRouteCache = new Map();
     const OSRM_CACHE_KEY = "jpgo_osrm_cache_v1";
     const OSRM_CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
@@ -18921,7 +18977,7 @@
       langSelectMobileEl.onchange = e => selectLanguage(e.target.value);
     }
 
-    // Boot Sequence — expose JPGO_APP bridge first so feature modules work cleanly during boot & runtime
+    // Expose JPGO_APP bridge first so feature modules work cleanly during boot & runtime
     window.JPGO_APP = {
       state,
       userState,

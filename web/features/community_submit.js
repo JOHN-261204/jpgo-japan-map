@@ -20,6 +20,12 @@
     return window.JPGO_APP || {};
   }
 
+  function sc(s) {
+    return getApp().getCurrentLang?.() === "zh-CN"
+      ? (window.JPGO_I18N_EXTRA?.toZhCn?.(s) || s)
+      : s;
+  }
+
   function tr(key, fallback) {
     const val = getApp().t?.(key);
     return val && val !== key ? val : fallback;
@@ -238,7 +244,7 @@
     const initPref = prefill.pref && prefill.pref !== "自訂"
       ? prefill.pref
       : (initLat && initLng ? inferPrefFromCoords(initLat, initLng) : "");
-    const catOpts = CATEGORIES.map(c => `<option value="${esc(c)}" ${prefill.cat === c ? "selected" : ""}>${esc(c)}</option>`).join("");
+    const catOpts = CATEGORIES.map(c => `<option value="${esc(c)}" ${prefill.cat === c ? "selected" : ""}>${esc(app.displayCat?.(c) || sc(c))}</option>`).join("");
 
     modal.innerHTML = `
       <div class="jpgo-modal-head">
@@ -247,39 +253,39 @@
       </div>
       <div class="jpgo-modal-body" style="display:flex;flex-direction:column;gap:8px;font-size:12.5px;">
         <div style="font-size:11.5px;color:var(--muted);line-height:1.45;">
-          免登入直接推薦你的日本口袋名單！後端會自動檢查日本座標範圍、50m 重複點與防濫用限流，審核通過後收錄進全站地圖並掛上 <strong>✨ 旅人推薦署名</strong>（解鎖「🗺️ 秘境開拓者」徽章）。
+          ${sc("免登入直接推薦你的日本口袋名單！後端會自動檢查日本座標範圍、50m 重複點與防濫用限流，審核通過後收錄進全站地圖並掛上 ")}<strong>${sc("✨ 旅人推薦署名")}</strong>${sc("（解鎖「🗺️ 秘境開拓者」徽章）。")}
         </div>
         <label style="display:flex;flex-direction:column;gap:3px;font-weight:700;">
-          Google Maps 連結／座標
+          ${sc("Google Maps 連結／座標")}
           <div style="display:flex;gap:5px;">
-            <input id="subSpotUrl" type="text" value="${esc(prefill.url || "")}" placeholder="貼上 maps.app.goo.gl、完整網址或 35.6595, 139.7005" style="flex:1;min-width:0;padding:7px 9px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface-2);color:var(--text);" />
-            <button class="btn" id="btnSubResolve" type="button">🔍 解析</button>
+            <input id="subSpotUrl" type="text" value="${esc(prefill.url || "")}" placeholder="${sc("貼上 maps.app.goo.gl、完整網址或 35.6595, 139.7005")}" style="flex:1;min-width:0;padding:7px 9px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface-2);color:var(--text);" />
+            <button class="btn" id="btnSubResolve" type="button">${sc("🔍 解析")}</button>
           </div>
         </label>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
-          <label style="display:flex;flex-direction:column;gap:3px;font-weight:700;">緯度 Lat<input id="subSpotLat" type="number" step="0.000001" value="${esc(initLat)}" placeholder="35.6595" style="padding:6px 8px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface-2);color:var(--text);" /></label>
-          <label style="display:flex;flex-direction:column;gap:3px;font-weight:700;">經度 Lng<input id="subSpotLng" type="number" step="0.000001" value="${esc(initLng)}" placeholder="139.7005" style="padding:6px 8px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface-2);color:var(--text);" /></label>
+          <label style="display:flex;flex-direction:column;gap:3px;font-weight:700;">${sc("緯度 Lat")}<input id="subSpotLat" type="number" step="0.000001" value="${esc(initLat)}" placeholder="35.6595" style="padding:6px 8px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface-2);color:var(--text);" /></label>
+          <label style="display:flex;flex-direction:column;gap:3px;font-weight:700;">${sc("經度 Lng")}<input id="subSpotLng" type="number" step="0.000001" value="${esc(initLng)}" placeholder="139.7005" style="padding:6px 8px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface-2);color:var(--text);" /></label>
         </div>
         <div id="subSpotDupWarn" style="display:none;"></div>
         <div style="display:grid;grid-template-columns:1.2fr 0.8fr;gap:6px;">
-          <label style="display:flex;flex-direction:column;gap:3px;font-weight:700;">店名／景點名 *<input id="subSpotTitle" type="text" maxlength="80" value="${esc(prefill.title || "")}" placeholder="例：京都隱藏抹茶甜點店" style="padding:6px 8px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface-2);color:var(--text);" /></label>
-          <label style="display:flex;flex-direction:column;gap:3px;font-weight:700;">都道府縣<input id="subSpotPref" type="text" maxlength="24" value="${esc(initPref)}" placeholder="例：京都府" style="padding:6px 8px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface-2);color:var(--text);" /></label>
+          <label style="display:flex;flex-direction:column;gap:3px;font-weight:700;">${sc("店名／景點名 *")}<input id="subSpotTitle" type="text" maxlength="80" value="${esc(prefill.title || "")}" placeholder="${sc("例：京都隱藏抹茶甜點店")}" style="padding:6px 8px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface-2);color:var(--text);" /></label>
+          <label style="display:flex;flex-direction:column;gap:3px;font-weight:700;">${sc("都道府縣")}<input id="subSpotPref" type="text" maxlength="24" value="${esc(initPref)}" placeholder="${sc("例：京都府")}" style="padding:6px 8px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface-2);color:var(--text);" /></label>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
-          <label style="display:flex;flex-direction:column;gap:3px;font-weight:700;">分類<select id="subSpotCat" style="padding:6px 8px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface-2);color:var(--text);">${catOpts}</select></label>
-          <label style="display:flex;flex-direction:column;gap:3px;font-weight:700;">你的暱稱／IG（選填）<input id="subSpotAuthor" type="text" maxlength="40" placeholder="例：@my_japan_ig" style="padding:6px 8px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface-2);color:var(--text);" /></label>
+          <label style="display:flex;flex-direction:column;gap:3px;font-weight:700;">${sc("分類")}<select id="subSpotCat" style="padding:6px 8px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface-2);color:var(--text);">${catOpts}</select></label>
+          <label style="display:flex;flex-direction:column;gap:3px;font-weight:700;">${sc("你的暱稱／IG（選填）")}<input id="subSpotAuthor" type="text" maxlength="40" placeholder="例：@my_japan_ig" style="padding:6px 8px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface-2);color:var(--text);" /></label>
         </div>
         <label style="display:flex;flex-direction:column;gap:3px;font-weight:700;">
-          一句推薦理由（選填）
-          <input id="subSpotNote" type="text" maxlength="260" value="${esc(prefill.note || "")}" placeholder="例：平日 11 點免排隊、柚子鹽拉麵超強" style="padding:6px 8px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface-2);color:var(--text);" />
+          ${sc("一句推薦理由（選填）")}
+          <input id="subSpotNote" type="text" maxlength="260" value="${esc(prefill.note || "")}" placeholder="${sc("例：平日 11 點免排隊、柚子鹽拉麵超強")}" style="padding:6px 8px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface-2);color:var(--text);" />
         </label>
         <input id="subSpotHp" type="text" autocomplete="off" tabindex="-1" style="display:none;" aria-hidden="true" />
-        <div style="font-size:10.5px;color:var(--muted);">※ 僅收集公開地標座標與文字，不接受上傳圖片，保護版權與網站速度。</div>
+        <div style="font-size:10.5px;color:var(--muted);">${sc("※ 僅收集公開地標座標與文字，不接受上傳圖片，保護版權與網站速度。")}</div>
         <div id="subSpotTurnstileWrap" class="jpgo-turnstile-wrap">
           <div id="subSpotTurnstile"></div>
           <div id="subSpotTurnstileStatus" class="jpgo-turnstile-status"></div>
         </div>
-        <button class="btn btn-primary" id="btnSubSpotSend" type="button" style="min-height:40px;font-weight:800;">🚀 送出私房景點投稿</button>
+        <button class="btn btn-primary" id="btnSubSpotSend" type="button" style="min-height:40px;font-weight:800;">${sc("🚀 送出私房景點投稿")}</button>
         <div id="subSpotResult"></div>
       </div>
     `;
@@ -469,7 +475,7 @@
         <button class="mini-btn" type="button" onclick="window.JPGO_APP?.closeFeatureModal?.()">✕</button>
       </div>
       <div class="jpgo-modal-body" id="plazaModalBody" style="display:flex;flex-direction:column;gap:8px;font-size:12.5px;">
-        <div style="color:var(--muted);">載入中...</div>
+        <div style="color:var(--muted);">${sc("載入中...")}</div>
       </div>
     `;
     const body = document.getElementById("plazaModalBody");

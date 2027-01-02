@@ -6,6 +6,12 @@
     return window.JPGO_APP || {};
   }
 
+  function sc(s) {
+    return getApp().getCurrentLang?.() === "zh-CN"
+      ? (window.JPGO_I18N_EXTRA?.toZhCn?.(s) || s)
+      : s;
+  }
+
   // ============================================================
   // 🚨 #12 Japan Public Holidays & Peak Crowd / Price Alert
   // ============================================================
@@ -469,33 +475,33 @@
       </div>
       <div class="jpgo-modal-body" style="gap:10px;">
         <div class="planner-field">
-          <label for="diceAreaSel">抽獎區域</label>
+          <label for="diceAreaSel">${sc("抽獎區域")}</label>
           <select id="diceAreaSel" onchange="window.JpgoDice.setArea(this.value)">
-            ${areaOptions.map(([v, l]) => `<option value="${v}" ${diceState.areaKey === v ? "selected" : ""}>${esc(l)}</option>`).join("")}
+            ${areaOptions.map(([v, l]) => `<option value="${v}" ${diceState.areaKey === v ? "selected" : ""}>${esc(sc(l))}</option>`).join("")}
           </select>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:5px;">
-          ${CAT_GROUPS.map(c => `<button class="mini-btn ${diceState.catFilter === c.key ? "on-starred" : ""}" type="button" onclick="window.JpgoDice.setCat('${c.key}')">${esc(c.label)}</button>`).join("")}
+          ${CAT_GROUPS.map(c => `<button class="mini-btn ${diceState.catFilter === c.key ? "on-starred" : ""}" type="button" onclick="window.JpgoDice.setCat('${c.key}')">${esc(sc(c.label))}</button>`).join("")}
         </div>
-        <button class="btn btn-primary" type="button" style="min-height:44px;font-weight:900;font-size:15px;" onclick="window.JpgoDice.rollAndRender()">🎲 重新搖出 3 站盲盒</button>
+        <button class="btn btn-primary" type="button" style="min-height:44px;font-weight:900;font-size:15px;" onclick="window.JpgoDice.rollAndRender()">${sc("🎲 重新搖出 3 站盲盒")}</button>
         <div style="display:flex;flex-direction:column;gap:7px;">
           ${diceState.results.map((p, idx) => {
             const hrs = window.JpgoHours?.isOpenNowJapan?.(p.oh) || { open: false };
             return `
               <div class="dice-slot-card">
                 <div style="min-width:0;flex:1;">
-                  <div style="font-size:13.5px;font-weight:800;">${idx + 1}. ${esc(app.displayPlaceTitle?.(p) || p.title)} ${hrs.open ? `<span class="hours-open-dot">🟢 營業中</span>` : ""}</div>
+                  <div style="font-size:13.5px;font-weight:800;">${idx + 1}. ${esc(app.displayPlaceTitle?.(p) || p.title)} ${hrs.open ? `<span class="hours-open-dot">${sc("🟢 營業中")}</span>` : ""}</div>
                   <div style="font-size:11.5px;color:var(--muted);">${esc(app.displayPref?.(p.pref) || p.pref)} · ${esc(app.CAT_ICONS?.[p.cat] || "📍")} ${esc(app.displayCat?.(p.cat) || p.cat)}</div>
                 </div>
                 <div style="display:flex;gap:5px;flex-shrink:0;">
-                  <button class="mini-btn" type="button" title="單站重抽" onclick="window.JpgoDice.rerollSlot(${idx})">🔄</button>
-                  <button class="mini-btn" type="button" title="看地圖" onclick="window.JPGO_APP.closeFeatureModal(); window.JPGO_APP.focusPlaceById?.(${p.id});">📍</button>
+                  <button class="mini-btn" type="button" title="${sc("單站重抽")}" onclick="window.JpgoDice.rerollSlot(${idx})">🔄</button>
+                  <button class="mini-btn" type="button" title="${sc("看地圖")}" onclick="window.JPGO_APP.closeFeatureModal(); window.JPGO_APP.focusPlaceById?.(${p.id});">📍</button>
                 </div>
               </div>
             `;
           }).join("")}
         </div>
-        <button class="btn" type="button" style="min-height:42px;font-weight:800;border-color:var(--accent);color:var(--accent);" onclick="window.JpgoDice.turnDiceIntoPlan()">✨ 就決定去這 3 站！排成今日盲盒行程</button>
+        <button class="btn" type="button" style="min-height:42px;font-weight:800;border-color:var(--accent);color:var(--accent);" onclick="window.JpgoDice.turnDiceIntoPlan()">${sc("✨ 就決定去這 3 站！排成今日盲盒行程")}</button>
       </div>
     `;
   }

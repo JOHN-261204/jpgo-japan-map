@@ -2,7 +2,7 @@
 (() => {
   "use strict";
 
-  const APP_VERSION = "v70";
+  const APP_VERSION = "v71";
 
   function getApp() {
     return window.JPGO_APP || {};
@@ -441,7 +441,7 @@
       </div>
       <div class="jpgo-modal-body" style="gap:10px;">
         <div class="health-score-card" style="border-color:${badgeColor};">
-          <div class="health-score-num" style="color:${badgeColor};">${rep.score}</div>
+          <div class="health-score-num is-${rep.grade}">${rep.score}</div>
           <div class="health-score-meta">
             <div class="health-score-lbl">${esc(tr("healthScoreLabel", "健檢分數"))}</div>
             <div class="health-score-sub">${rep.issues.length === 0 ? "🟢 OK" : (rep.grade === "green" ? "🟢" : (rep.grade === "yellow" ? "🟡" : "🔴"))} · ${rep.issues.length}</div>

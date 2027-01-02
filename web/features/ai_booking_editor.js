@@ -68,6 +68,12 @@
     return window.JPGO_APP || {};
   }
 
+  function sc(s) {
+    return getApp().getCurrentLang?.() === "zh-CN"
+      ? (window.JPGO_I18N_EXTRA?.toZhCn?.(s) || s)
+      : s;
+  }
+
   function esc(s) {
     const app = getApp();
     return app.escapeHtml
@@ -1318,7 +1324,7 @@
       </div>
       <div class="jpgo-modal-note">${esc(tr("chatEditModalDesc", "支援換強度、移天數、刪站、改時間、下午換室內與替換景點；先預覽變更 Diff，確認後才套用，並可一鍵復原。"))}</div>
       <div class="chat-edit-chips">
-        ${CHAT_EXAMPLES.map(ex => `<button class="mini-btn" type="button" onclick="window.JpgoPlanChatEdit.pickExample(${esc(JSON.stringify(ex))})">${esc(ex)}</button>`).join("")}
+        ${CHAT_EXAMPLES.map(ex => `<button class="mini-btn" type="button" onclick="window.JpgoPlanChatEdit.pickExample(${esc(JSON.stringify(ex))})">${esc(sc(ex))}</button>`).join("")}
       </div>
       <div class="chat-edit-row">
         <input id="jpgoChatEditModalInput" class="chat-edit-inp" type="text" value="${esc(chatEditDraft)}" placeholder="${esc(tr("chatEditPlaceholder", "一句話改行程（例：Day 2 改成輕鬆 4 站、Day 1 下午換室內…）"))}" />

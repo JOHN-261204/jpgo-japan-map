@@ -6,6 +6,12 @@
     return window.JPGO_APP || {};
   }
 
+  function sc(s) {
+    return getApp().getCurrentLang?.() === "zh-CN"
+      ? (window.JPGO_I18N_EXTRA?.toZhCn?.(s) || s)
+      : s;
+  }
+
   function esc(s) {
     return getApp().escapeHtml ? getApp().escapeHtml(s) : String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
   }
@@ -86,18 +92,18 @@
         <button class="mini-btn" type="button" onclick="window.JPGO_APP.closeFeatureModal()">✕</button>
       </div>
       <div class="jpgo-modal-body" style="gap:9px;">
-        <div style="font-size:12px;color:var(--muted);">一鍵產生免登入、可直接貼進 WordPress／Medium／Notion／個人網站的互動日本地圖 iframe 嵌入碼。</div>
+        <div style="font-size:12px;color:var(--muted);">${sc("一鍵產生免登入、可直接貼進 WordPress／Medium／Notion／個人網站的互動日本地圖 iframe 嵌入碼。")}</div>
         <div class="planner-grid">
           <div class="planner-field">
-            <label>嵌入內容</label>
+            <label>${sc("嵌入內容")}</label>
             <select id="embTarget">
-              <option value="full" ${embedGenState.target === "full" ? "selected" : ""}>🗾 全日本 ${(app?.PLACES?.length || 3836).toLocaleString()} 地圖</option>
-              <option value="filter" ${embedGenState.target === "filter" ? "selected" : ""}>🔎 目前縣市／分類篩選</option>
-              <option value="plan" ${embedGenState.target === "plan" ? "selected" : ""}>✨ 目前規劃行程</option>
+              <option value="full" ${embedGenState.target === "full" ? "selected" : ""}>${sc("🗾 全日本")} ${(app?.PLACES?.length || 3836).toLocaleString()} ${sc("地圖")}</option>
+              <option value="filter" ${embedGenState.target === "filter" ? "selected" : ""}>${sc("🔎 目前縣市／分類篩選")}</option>
+              <option value="plan" ${embedGenState.target === "plan" ? "selected" : ""}>${sc("✨ 目前規劃行程")}</option>
             </select>
           </div>
           <div class="planner-field">
-            <label>語言</label>
+            <label>${sc("語言")}</label>
             <select id="embLang">
               <option value="zh" ${embedGenState.lang === "zh" ? "selected" : ""}>繁體中文</option>
               <option value="zh-CN" ${embedGenState.lang === "zh-CN" ? "selected" : ""}>简体中文</option>
@@ -107,22 +113,22 @@
             </select>
           </div>
           <div class="planner-field">
-            <label>寬度</label>
+            <label>${sc("寬度")}</label>
             <input id="embW" type="text" value="${esc(embedGenState.width)}" style="width:100%;padding:6px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface-solid);color:var(--text);" />
           </div>
           <div class="planner-field">
-            <label>高度 (px)</label>
+            <label>${sc("高度 (px)")}</label>
             <input id="embH" type="text" value="${esc(embedGenState.height)}" style="width:100%;padding:6px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface-solid);color:var(--text);" />
           </div>
         </div>
         <label class="plan-stay-ret-lbl">
           <input type="checkbox" id="embMapOnly" ${embedGenState.mapOnly ? "checked" : ""} />
-          <span>僅顯示純淨地圖（隱藏左側面板，適合文章插圖）</span>
+          <span>${sc("僅顯示純淨地圖（隱藏左側面板，適合文章插圖）")}</span>
         </label>
         <textarea id="embCodeOut" readonly rows="4" style="width:100%;font-family:monospace;font-size:11px;padding:8px;border-radius:9px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);">${esc(code)}</textarea>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button class="btn btn-primary" type="button" style="flex:1;font-weight:800;" onclick="window.JpgoEmbed.copyCode()">📋 複製 iframe 嵌入碼</button>
-          <a class="btn" href="${esc(url)}" target="_blank" rel="noopener noreferrer">👁️ 新分頁預覽 ↗</a>
+          <button class="btn btn-primary" type="button" style="flex:1;font-weight:800;" onclick="window.JpgoEmbed.copyCode()">${sc("📋 複製 iframe 嵌入碼")}</button>
+          <a class="btn" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${sc("👁️ 新分頁預覽 ↗")}</a>
         </div>
       </div>
     `;
@@ -161,11 +167,11 @@
     if (!modal) return;
     modal.id = "jpgoFeatureModalBody";
     if (!app.state?.plan?.days?.length) {
-      modal.innerHTML = `<div class="jpgo-modal-head"><span>🔔 動態日曆訂閱 (webcal://)</span><button class="mini-btn" type="button" onclick="window.JPGO_APP.closeFeatureModal()">✕</button></div><div class="jpgo-modal-body"><div style="font-size:13px;color:var(--muted);">請先產生或載入一趟行程，再建立日曆訂閱網址！</div></div>`;
+      modal.innerHTML = `<div class="jpgo-modal-head"><span>${sc("🔔 動態日曆訂閱 (webcal://)")}</span><button class="mini-btn" type="button" onclick="window.JPGO_APP.closeFeatureModal()">✕</button></div><div class="jpgo-modal-body"><div style="font-size:13px;color:var(--muted);">${sc("請先產生或載入一趟行程，再建立日曆訂閱網址！")}</div></div>`;
       return;
     }
 
-    modal.innerHTML = `<div class="jpgo-modal-head"><span>🔔 動態日曆訂閱 (webcal://)</span><button class="mini-btn" type="button" onclick="window.JPGO_APP.closeFeatureModal()">✕</button></div><div class="jpgo-modal-body"><div style="font-size:12.5px;">⏳ 正在產生行事曆資料與檢查雲端訂閱服務...</div></div>`;
+    modal.innerHTML = `<div class="jpgo-modal-head"><span>${sc("🔔 動態日曆訂閱 (webcal://)")}</span><button class="mini-btn" type="button" onclick="window.JPGO_APP.closeFeatureModal()">✕</button></div><div class="jpgo-modal-body"><div style="font-size:12.5px;">${sc("⏳ 正在產生行事曆資料與檢查雲端訂閱服務...")}</div></div>`;
 
     const built = app.buildPlanIcsContent?.(app.state.plan, app.state.planStartDate, app.state.planIcsIncludeTransit);
     if (!built) return;
@@ -182,13 +188,13 @@
 
     if (res.mode === "kv" && res.webcalUrl) {
       modal.innerHTML = `
-        <div class="jpgo-modal-head"><span>🔔 動態日曆訂閱已啟用</span><button class="mini-btn" type="button" onclick="window.JPGO_APP.closeFeatureModal()">✕</button></div>
+        <div class="jpgo-modal-head"><span>${sc("🔔 動態日曆訂閱已啟用")}</span><button class="mini-btn" type="button" onclick="window.JPGO_APP.closeFeatureModal()">✕</button></div>
         <div class="jpgo-modal-body" style="gap:9px;">
-          <div class="hud-gps-pill">✅ Cloudflare KV 已綁定，此訂閱連結保留 180 天！</div>
+          <div class="hud-gps-pill">${sc("✅ Cloudflare KV 已綁定，此訂閱連結保留 180 天！")}</div>
           <input type="text" readonly value="${esc(res.webcalUrl)}" style="width:100%;padding:7px 9px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-size:12px;" />
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <a class="btn btn-primary" href="${esc(res.webcalUrl)}" style="flex:1;">🍎 iPhone 直接訂閱</a>
-            <button class="btn" type="button" style="flex:1;" onclick="navigator.clipboard?.writeText('${esc(res.feedUrl)}');window.JPGO_APP.showToast?.('已複製 HTTPS 訂閱網址')">📋 複製 HTTPS 連結</button>
+            <a class="btn btn-primary" href="${esc(res.webcalUrl)}" style="flex:1;">${sc("🍎 iPhone 直接訂閱")}</a>
+            <button class="btn" type="button" style="flex:1;" onclick="navigator.clipboard?.writeText('${esc(res.feedUrl)}');window.JPGO_APP.showToast?.('${sc("已複製 HTTPS 訂閱網址")}')">${sc("📋 複製 HTTPS 連結")}</button>
           </div>
         </div>
       `;
@@ -543,7 +549,7 @@
     const isAff = Boolean(cfg.enabled && (cfg.agodaCid || cfg.bookingAid || cfg.tripAllianceId || cfg.rakutenAffId));
 
     const links = [
-      { key: "google", label: lang === "en" ? "🔍 Google Hotels" : lang === "ja" ? "🔍 Google 比較" : lang === "ko" ? "🔍 Google 호텔" : "🔍 Google 比價", url: googleUrl },
+      { key: "google", label: lang === "en" ? "🔍 Google Hotels" : lang === "ja" ? "🔍 Google 比較" : lang === "ko" ? "🔍 Google 호텔" : lang === "zh-CN" ? "🔍 Google 比价" : "🔍 Google 比價", url: googleUrl },
       { key: "booking", label: "📘 Booking.com", url: bookingUrl },
       { key: "agoda", label: "🔴 Agoda", url: agodaUrl },
       { key: "rakuten", label: lang === "en" ? "♨️ Rakuten Travel" : lang === "ja" ? "♨️ 楽天トラベル" : lang === "ko" ? "♨️ 라쿠텐 트래블" : lang === "zh-CN" ? "♨️ 乐天旅游" : "♨️ 樂天旅遊", url: rakutenUrl },

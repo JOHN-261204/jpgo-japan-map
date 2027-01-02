@@ -6,6 +6,12 @@
     return window.JPGO_APP || {};
   }
 
+  function sc(s) {
+    return getApp().getCurrentLang?.() === "zh-CN"
+      ? (window.JPGO_I18N_EXTRA?.toZhCn?.(s) || s)
+      : s;
+  }
+
   // ============================================================
   // 🧳 #24 Smart Packing & Pre-Trip Checklist Generator
   // ============================================================
@@ -107,23 +113,23 @@
       <div class="jpgo-modal-body" style="gap:10px;">
         <div>
           <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;margin-bottom:4px;">
-            <span>完成進度 ${done} / ${allIds.length}</span>
+            <span>${sc("完成進度")} ${done} / ${allIds.length}</span>
             <span>${pct}%</span>
           </div>
           <div class="quiz-prog-track"><div class="quiz-prog-fill" style="width:${pct}%;"></div></div>
         </div>
         <div style="display:flex;gap:6px;">
-          <input id="packCustomInp" type="text" placeholder="新增自訂物品（例：相機電池）" style="flex:1;padding:7px 9px;border-radius:9px;border:1px solid var(--border);background:var(--surface-solid);color:var(--text);font-size:12.5px;" />
+          <input id="packCustomInp" type="text" placeholder="${sc("新增自訂物品（例：相機電池）")}" style="flex:1;padding:7px 9px;border-radius:9px;border:1px solid var(--border);background:var(--surface-solid);color:var(--text);font-size:12.5px;" />
           <button class="btn btn-primary" type="button" onclick="window.JpgoPacking.addCustom()">➕</button>
         </div>
         <div style="display:flex;flex-direction:column;gap:9px;">
           ${sections.map(sec => `
             <div class="hud-card" style="padding:9px 10px;">
-              <div style="font-size:12px;font-weight:900;color:var(--accent);margin-bottom:4px;">${esc(sec.title)}</div>
+              <div style="font-size:12px;font-weight:900;color:var(--accent);margin-bottom:4px;">${esc(sc(sec.title))}</div>
               ${sec.items.map(([id, label]) => `
                 <label class="pack-item-row ${pst.checked[id] ? "is-done" : ""}">
                   <input type="checkbox" ${pst.checked[id] ? "checked" : ""} onchange="window.JpgoPacking.toggle('${esc(id)}', this.checked)" />
-                  <span>${esc(label)}</span>
+                  <span>${esc(sc(label))}</span>
                 </label>
               `).join("")}
             </div>
@@ -189,7 +195,7 @@
         return `
           <tr>
             <td style="width:32px;text-align:center;font-weight:700;">${sIdx + 1}</td>
-            <td><strong>${esc(p.title)}</strong>${p.ja && p.ja !== p.title ? `<br/><span style="color:#64748b;font-size:11px;">${esc(p.ja)}</span>` : ""}</td>
+            <td><strong>${esc(p.title)}</strong>${p.ja && p.ja !== p.title ? `<br/><span style="color:var(--muted);font-size:11px;">${esc(p.ja)}</span>` : ""}</td>
             <td style="width:120px;font-size:11px;">${esc(p.pref)}<br/>${esc(p.cat)}</td>
             <td style="width:140px;font-size:11px;">${esc(p.oh || "-")}${p.note ? `<br/><em>${esc(p.note.slice(0, 60))}</em>` : ""}${window.JpgoStopNotes?.formatStopNotePrintHtml?.(p.id) || ""}</td>
             <td style="width:68px;text-align:center;"><a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">地圖↗</a></td>
@@ -301,11 +307,11 @@
       </div>
       <div class="jpgo-modal-body" style="gap:10px;">
         <div style="font-size:12.5px;color:var(--muted);line-height:1.55;">
-          • <strong>A4 紙本小冊</strong>：含內嵌向量 QR Code、分天行程表與 110/119/辦事處緊急電話，長輩或無網路備份超實用。<br/>
-          • <strong>單檔離線 .html</strong>：把整趟行程壓成 1 個獨立檔案存手機／LINE，在飛機上 0 訊號照樣查！
+          ${sc("• ")}<strong>${sc("A4 紙本小冊")}</strong>${sc("：含內嵌向量 QR Code、分天行程表與 110/119/辦事處緊急電話，長輩或無網路備份超實用。")}<br/>
+          ${sc("• ")}<strong>${sc("單檔離線 .html")}</strong>${sc("：把整趟行程壓成 1 個獨立檔案存手機／LINE，在飛機上 0 訊號照樣查！")}
         </div>
-        <button class="btn btn-primary" type="button" style="min-height:46px;font-weight:900;" onclick="window.JpgoPrintOffline.printA4Booklet()">🖨️ 列印 / 存成 A4 PDF 紙本手冊</button>
-        <button class="btn" type="button" style="min-height:46px;font-weight:800;" onclick="window.JpgoPrintOffline.downloadOfflineHtml()">📄 下載單檔離線網頁 (.html)</button>
+        <button class="btn btn-primary" type="button" style="min-height:46px;font-weight:900;" onclick="window.JpgoPrintOffline.printA4Booklet()">${sc("🖨️ 列印 / 存成 A4 PDF 紙本手冊")}</button>
+        <button class="btn" type="button" style="min-height:46px;font-weight:800;" onclick="window.JpgoPrintOffline.downloadOfflineHtml()">${sc("📄 下載單檔離線網頁 (.html)")}</button>
       </div>
     `;
   }
@@ -431,42 +437,42 @@
       </div>
       <div class="jpgo-modal-body" style="gap:10px;">
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
-          ${Object.entries(BUDGET_TIERS).map(([k, v]) => `<button class="btn ${budgetState.tier === k ? "btn-primary" : ""}" type="button" onclick="window.JpgoBudget.setTier('${k}')">${esc(v.label)}</button>`).join("")}
+          ${Object.entries(BUDGET_TIERS).map(([k, v]) => `<button class="btn ${budgetState.tier === k ? "btn-primary" : ""}" type="button" onclick="window.JpgoBudget.setTier('${k}')">${esc(sc(v.label))}</button>`).join("")}
         </div>
         <div class="hud-card" style="text-align:center;">
-          <div style="font-size:11.5px;color:var(--muted);">當地總預算（不含機票）</div>
+          <div style="font-size:11.5px;color:var(--muted);">${sc("當地總預算（不含機票）")}</div>
           <div style="font-size:28px;font-weight:900;color:var(--accent);">¥${b.localJpy.toLocaleString()}</div>
-          <div style="font-size:12.5px;font-weight:700;">≈ NT$ ${b.localTwd.toLocaleString()}｜含機票約 <strong>NT$ ${b.totalTwd.toLocaleString()}</strong></div>
-          ${b.lodgingMult > 1 ? `<div style="font-size:11px;color:#e11d48;font-weight:700;">⚠️ 已含連假住宿漲幅 ×${b.lodgingMult.toFixed(2)}</div>` : ""}
+          <div style="font-size:12.5px;font-weight:700;">≈ NT$ ${b.localTwd.toLocaleString()}${sc("｜含機票約 ")}<strong>NT$ ${b.totalTwd.toLocaleString()}</strong></div>
+          ${b.lodgingMult > 1 ? `<div style="font-size:11px;color:var(--accent-2);font-weight:700;">${sc("⚠️ 已含連假住宿漲幅")} ×${b.lodgingMult.toFixed(2)}</div>` : ""}
         </div>
         <div class="budget-stack-bar">
           ${bars.map(([, val, col]) => `<span style="width:${Math.max(2, (val / Math.max(1, b.localJpy)) * 100).toFixed(1)}%;background:${col};"></span>`).join("")}
         </div>
         <div style="display:flex;flex-direction:column;gap:5px;font-size:12.5px;">
-          ${bars.map(([lbl, val, col]) => `<div style="display:flex;justify-content:space-between;"><span><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${col};margin-right:6px;"></i>${lbl}</span><span><strong>¥${val.toLocaleString()}</strong> (NT$${conv(val)})</span></div>`).join("")}
+          ${bars.map(([lbl, val, col]) => `<div style="display:flex;justify-content:space-between;"><span><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${col};margin-right:6px;"></i>${sc(lbl)}</span><span><strong>¥${val.toLocaleString()}</strong> (NT$${conv(val)})</span></div>`).join("")}
         </div>
         <div class="planner-grid">
           <div class="planner-field">
-            <label for="bgtShopInp">購物預留 (JPY)</label>
+            <label for="bgtShopInp">${sc("購物預留 (JPY)")}</label>
             <input id="bgtShopInp" type="number" value="${budgetState.shoppingJpy}" step="5000" style="width:100%;padding:6px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface-solid);color:var(--text);" onchange="window.JpgoBudget.setOpt('shoppingJpy', Number(this.value))" />
           </div>
           <div class="planner-field">
-            <label for="bgtFlightInp">來回機票 (TWD)</label>
+            <label for="bgtFlightInp">${sc("來回機票 (TWD)")}</label>
             <input id="bgtFlightInp" type="number" value="${budgetState.flightTwd}" step="1000" style="width:100%;padding:6px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface-solid);color:var(--text);" onchange="window.JpgoBudget.setOpt('flightTwd', Number(this.value))" />
           </div>
         </div>
         ${(() => {
           const cr = b.cashRisk || { level: "low", cashSpotCount: 0, sampleNames: [], recommendedCashJpy: 10000, recommendedCashTwd: 2150 };
           const lvIcon = cr.level === "high" ? "🔴" : (cr.level === "med" ? "🟡" : "🟢");
-          const lvLabel = cr.level === "high" ? "高現金需求" : (cr.level === "med" ? "中現金需求" : "低現金需求");
+          const lvLabel = sc(cr.level === "high" ? "高現金需求" : (cr.level === "med" ? "中現金需求" : "低現金需求"));
           return `<div class="budget-cash-card">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
-              <strong>💴 現金攜帶建議 & 只收現金風險</strong>
-              <span class="budget-cash-badge is-${cr.level}">${lvIcon} ${lvLabel} (${cr.cashSpotCount} 站)</span>
+              <strong>${sc("💴 現金攜帶建議 & 只收現金風險")}</strong>
+              <span class="budget-cash-badge is-${cr.level}">${lvIcon} ${lvLabel} (${cr.cashSpotCount} ${sc("站")})</span>
             </div>
-            <div style="font-size:15px;font-weight:900;color:var(--accent);margin-top:3px;">建議準備 ¥${cr.recommendedCashJpy.toLocaleString()} <span style="font-size:12px;color:var(--muted);font-weight:700;">(約 NT$${cr.recommendedCashTwd.toLocaleString()})</span></div>
-            ${cr.sampleNames.length ? `<div style="font-size:11.5px;color:var(--muted);margin-top:2px;">可能只收現金：${cr.sampleNames.map(esc).join("、")}</div>` : ""}
-            <div style="font-size:11px;color:var(--muted);margin-top:3px;">💡 拉麵食券機、神社御朱印與老舖多收現金；臨時不夠可用 7-Eleven／Lawson ATM 提領，也記得留現金加值 Suica。</div>
+            <div style="font-size:15px;font-weight:900;color:var(--accent);margin-top:3px;">${sc("建議準備")} ¥${cr.recommendedCashJpy.toLocaleString()} <span style="font-size:12px;color:var(--muted);font-weight:700;">(${sc("約")} NT$${cr.recommendedCashTwd.toLocaleString()})</span></div>
+            ${cr.sampleNames.length ? `<div style="font-size:11.5px;color:var(--muted);margin-top:2px;">${sc("可能只收現金：")}${cr.sampleNames.map(esc).join("、")}</div>` : ""}
+            <div style="font-size:11px;color:var(--muted);margin-top:3px;">${sc("💡 拉麵食券機、神社御朱印與老舖多收現金；臨時不夠可用 7-Eleven／Lawson ATM 提領，也記得留現金加值 Suica。")}</div>
           </div>`;
         })()}
       </div>
@@ -575,13 +581,13 @@
       <div class="jpgo-modal-body" style="gap:10px;">
         <div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;">
           ${data.members.map(m => `<span class="season-chip">${esc(m)} ${data.members.length > 1 ? `<b style="cursor:pointer;margin-left:3px;" onclick="window.JpgoSplit.removeMember('${esc(m)}')">×</b>` : ""}</span>`).join("")}
-          <input id="splitMemberInp" type="text" placeholder="新旅伴" style="width:76px;padding:3px 6px;border-radius:7px;border:1px solid var(--border);background:var(--surface-solid);color:var(--text);font-size:11.5px;" />
-          <button class="mini-btn" type="button" onclick="window.JpgoSplit.addMember()">+人</button>
+          <input id="splitMemberInp" type="text" placeholder="${sc("新旅伴")}" style="width:76px;padding:3px 6px;border-radius:7px;border:1px solid var(--border);background:var(--surface-solid);color:var(--text);font-size:11.5px;" />
+          <button class="mini-btn" type="button" onclick="window.JpgoSplit.addMember()">${sc("+人")}</button>
         </div>
         <div class="hud-card" style="gap:6px;">
-          <input id="splitTitleInp" type="text" placeholder="項目（例：一蘭拉麵／Suica）" style="width:100%;padding:6px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface-solid);color:var(--text);font-size:12.5px;" />
+          <input id="splitTitleInp" type="text" placeholder="${sc("項目（例：一蘭拉麵／Suica）")}" style="width:100%;padding:6px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface-solid);color:var(--text);font-size:12.5px;" />
           <div style="display:grid;grid-template-columns:1fr 78px 94px;gap:5px;">
-            <input id="splitAmtInp" type="number" placeholder="金額" style="width:100%;padding:6px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface-solid);color:var(--text);font-size:12.5px;" />
+            <input id="splitAmtInp" type="number" placeholder="${sc("金額")}" style="width:100%;padding:6px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface-solid);color:var(--text);font-size:12.5px;" />
             <select id="splitCcySel" style="padding:6px;border-radius:8px;border:1px solid var(--border);background:var(--surface-solid);color:var(--text);font-size:12px;">
               <option value="JPY">JPY</option><option value="TWD">TWD</option>
             </select>
@@ -589,21 +595,21 @@
               ${data.members.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join("")}
             </select>
           </div>
-          <button class="btn btn-primary" type="button" onclick="window.JpgoSplit.addExpense()">➕ 新增花費</button>
+          <button class="btn btn-primary" type="button" onclick="window.JpgoSplit.addExpense()">${sc("➕ 新增花費")}</button>
         </div>
         <div style="max-height:140px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;">
           ${data.expenses.map(ex => `
             <div class="split-settle-row">
-              <span><strong>${esc(ex.title)}</strong> · ${esc(ex.payer)} 付 ${ex.ccy === "TWD" ? "NT$" : "¥"}${Number(ex.amount).toLocaleString()}</span>
+              <span><strong>${esc(ex.title)}</strong> · ${esc(ex.payer)} ${sc("付")} ${ex.ccy === "TWD" ? "NT$" : "¥"}${Number(ex.amount).toLocaleString()}</span>
               <button class="mini-btn" type="button" onclick="window.JpgoSplit.removeExpense('${esc(ex.id)}')">✕</button>
             </div>
-          `).join("") || `<div style="font-size:11.5px;color:var(--muted);">尚無花費紀錄，先新增第一筆拉麵或車票吧！</div>`}
+          `).join("") || `<div style="font-size:11.5px;color:var(--muted);">${sc("尚無花費紀錄，先新增第一筆拉麵或車票吧！")}</div>`}
         </div>
         <div class="hud-card" style="background:rgba(14,165,233,0.09);">
-          <div class="hud-card-kicker">📊 最佳最少筆數結算</div>
-          ${settle.transfers.map(t => `<div style="font-size:13px;font-weight:800;">➡️ ${esc(t.from)} → ${esc(t.to)}：¥${t.jpy.toLocaleString()}（約 NT$${t.twd.toLocaleString()}）</div>`).join("") || `<div style="font-size:12px;">✅ 目前所有人已兩清！</div>`}
+          <div class="hud-card-kicker">${sc("📊 最佳最少筆數結算")}</div>
+          ${settle.transfers.map(t => `<div style="font-size:13px;font-weight:800;">➡️ ${esc(t.from)} → ${esc(t.to)}：¥${t.jpy.toLocaleString()}（${sc("約")} NT$${t.twd.toLocaleString()}）</div>`).join("") || `<div style="font-size:12px;">${sc("✅ 目前所有人已兩清！")}</div>`}
         </div>
-        <button class="btn btn-primary" type="button" onclick="window.JpgoSplit.copyLine()">📋 一鍵複製 LINE 分帳明細</button>
+        <button class="btn btn-primary" type="button" onclick="window.JpgoSplit.copyLine()">${sc("📋 一鍵複製 LINE 分帳明細")}</button>
       </div>
     `;
   }

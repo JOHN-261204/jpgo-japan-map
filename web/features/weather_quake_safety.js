@@ -6,6 +6,12 @@
     return window.JPGO_APP || {};
   }
 
+  function sc(s) {
+    return getApp().getCurrentLang?.() === "zh-CN"
+      ? (window.JPGO_I18N_EXTRA?.toZhCn?.(s) || s)
+      : s;
+  }
+
   // ============================================================
   // 🌦️ #27 Open-Meteo Daily Weather Forecast + Rainy Day Indoor Swap
   // ============================================================
@@ -424,8 +430,8 @@
     }
     banner.style.display = "flex";
     banner.innerHTML = `
-      <span>🚨 <strong>${esc(alertEvt.scaleLabel)}</strong> ${esc(alertEvt.place)} ${esc(alertEvt.magnitude)} (${esc(alertEvt.timeStr.slice(5, 16))})</span>
-      <button class="btn" type="button" onclick="window.JpgoLiveHud?.open?.(); window.JpgoLiveHud?.setTab?.('emergency');">🆘 救難卡</button>
+      <span>🚨 <strong>${esc(sc(alertEvt.scaleLabel))}</strong> ${esc(alertEvt.place)} ${esc(alertEvt.magnitude)} (${esc(alertEvt.timeStr.slice(5, 16))})</span>
+      <button class="btn" type="button" onclick="window.JpgoLiveHud?.open?.(); window.JpgoLiveHud?.setTab?.('emergency');">${sc("🆘 救難卡")}</button>
       <button class="btn" type="button" onclick="window.JpgoQuake.dismiss('${esc(alertEvt.id)}')">✕</button>
     `;
   }
@@ -457,12 +463,12 @@
   function renderRecentQuakesHtml() {
     const esc = getApp().escapeHtml || (s => String(s ?? ""));
     if (!quakeState.events.length) {
-      return `<div style="font-size:11.5px;color:var(--muted);">目前無最新顯著地震／海嘯警報（資料源：P2PQuake）。</div>`;
+      return `<div style="font-size:11.5px;color:var(--muted);">${sc("目前無最新顯著地震／海嘯警報（資料源：P2PQuake）。")}</div>`;
     }
     return quakeState.events.slice(0, 4).map(e => `
       <div class="hud-alt-row" style="padding:6px 9px;">
         <div>
-          <div style="font-size:12px;font-weight:800;color:${e.shouldAlert ? "#e11d48" : "var(--text)"};">${esc(e.scaleLabel)} · ${esc(e.place)} ${esc(e.magnitude)}</div>
+          <div style="font-size:12px;font-weight:800;color:${e.shouldAlert ? "var(--accent-2)" : "var(--text)"};">${esc(sc(e.scaleLabel))} · ${esc(e.place)} ${esc(e.magnitude)}</div>
           <div style="font-size:10.5px;color:var(--muted);">${esc(e.timeStr)}</div>
         </div>
       </div>
@@ -519,34 +525,34 @@
 
     return `
       <div class="hud-card" style="border-color:rgba(225,29,72,0.45);">
-        <div class="hud-card-kicker" style="color:#e11d48;">🆘 日本緊急救援直撥</div>
+        <div class="hud-card-kicker" style="color:var(--accent-2);">${sc("🆘 日本緊急救援直撥")}</div>
         <div class="hud-btn-row">
-          <a class="btn" style="background:#dc2626;color:#fff;font-weight:900;justify-content:center;" href="tel:110">🚓 警察 110</a>
-          <a class="btn" style="background:#ea580c;color:#fff;font-weight:900;justify-content:center;" href="tel:119">🚑 救護/火警 119</a>
+          <a class="btn" style="background:#b91c1c;color:#fff;font-weight:900;justify-content:center;" href="tel:110">${sc("🚓 警察 110")}</a>
+          <a class="btn" style="background:#c2410c;color:#fff;font-weight:900;justify-content:center;" href="tel:119">${sc("🚑 救護/火警 119")}</a>
         </div>
-        <a class="btn" style="justify-content:center;font-weight:800;" href="tel:${esc(teco.phone)}">🇹🇼 最近辦事處：${esc(teco.name)}<br/>急難 ${esc(teco.phone)}</a>
-        <div style="font-size:10.5px;color:var(--muted);text-align:center;">JNTO 24h 多語支援：<a href="tel:05038162787">050-3816-2787</a></div>
+        <a class="btn" style="justify-content:center;font-weight:800;" href="tel:${esc(teco.phone)}">🇹🇼 ${sc("最近辦事處：")}${esc(sc(teco.name))}<br/>${sc("急難")} ${esc(teco.phone)}</a>
+        <div style="font-size:10.5px;color:var(--muted);text-align:center;">${sc("JNTO 24h 多語支援：")}<a href="tel:05038162787" style="color:var(--accent);font-weight:700;">050-3816-2787</a></div>
         <div class="hud-btn-row">
-          <a class="btn" href="${esc(hospitalUrl)}" target="_blank" rel="noopener noreferrer" style="justify-content:center;">🏥 最近急診醫院</a>
-          <a class="btn" href="${esc(kobanUrl)}" target="_blank" rel="noopener noreferrer" style="justify-content:center;">👮 最近交番</a>
+          <a class="btn" href="${esc(hospitalUrl)}" target="_blank" rel="noopener noreferrer" style="justify-content:center;">${sc("🏥 最近急診醫院")}</a>
+          <a class="btn" href="${esc(kobanUrl)}" target="_blank" rel="noopener noreferrer" style="justify-content:center;">${sc("👮 最近交番")}</a>
         </div>
       </div>
       <div class="hud-card">
         <div style="display:flex;justify-content:space-between;align-items:center;">
-          <div class="hud-card-kicker">🌋 即時地震／海嘯監測</div>
-          <button class="mini-btn" type="button" onclick="window.JpgoQuake.fetchLatestQuakes(true).then(() => window.JpgoLiveHud?.setTab?.('emergency'))">🔄 更新</button>
+          <div class="hud-card-kicker">${sc("🌋 即時地震／海嘯監測")}</div>
+          <button class="mini-btn" type="button" onclick="window.JpgoQuake.fetchLatestQuakes(true).then(() => window.JpgoLiveHud?.setTab?.('emergency'))">${sc("🔄 更新")}</button>
         </div>
         ${renderRecentQuakesHtml()}
       </div>
       <div class="hud-card">
-        <div class="hud-card-kicker">🗣️ 緊急狀況指給日本人看（可發音）</div>
+        <div class="hud-card-kicker">${sc("🗣️ 緊急狀況指給日本人看（可發音）")}</div>
         <div style="display:flex;flex-direction:column;gap:6px;">
           ${EMERGENCY_PHRASES.map(ph => `
             <div class="hud-alt-row" style="align-items:flex-start;">
               <div>
-                <div style="font-size:11px;font-weight:800;color:#e11d48;">${esc(ph.label)}</div>
+                <div style="font-size:11px;font-weight:800;color:var(--accent-2);">${esc(sc(ph.label))}</div>
                 <div style="font-size:14px;font-weight:900;">${esc(ph.ja)}</div>
-                <div style="font-size:11px;color:var(--muted);">${esc(ph.zh)}</div>
+                <div style="font-size:11px;color:var(--muted);">${esc(sc(ph.zh))}</div>
               </div>
               <button class="mini-btn" type="button" onclick="window.JpgoLiveHud?.speakJa?.('${esc(ph.ja)}')">🔊</button>
             </div>
@@ -628,16 +634,16 @@
     if (!out) return;
     out.innerHTML = `
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12.5px;">
-        <div class="hud-card" style="padding:8px;">🇹🇼 台幣 <strong>NT$ ${convertFromJpy(jpy, "TWD").toLocaleString()}</strong></div>
-        <div class="hud-card" style="padding:8px;">🇭🇰 港幣 <strong>HK$ ${convertFromJpy(jpy, "HKD").toLocaleString()}</strong></div>
-        <div class="hud-card" style="padding:8px;">🇺🇸 美金 <strong>US$ ${convertFromJpy(jpy, "USD").toLocaleString()}</strong></div>
-        <div class="hud-card" style="padding:8px;">🇰🇷 韓元 <strong>₩ ${convertFromJpy(jpy, "KRW").toLocaleString()}</strong></div>
+        <div class="hud-card" style="padding:8px;">🇹🇼 ${sc("台幣")} <strong>NT$ ${convertFromJpy(jpy, "TWD").toLocaleString()}</strong></div>
+        <div class="hud-card" style="padding:8px;">🇭🇰 ${sc("港幣")} <strong>HK$ ${convertFromJpy(jpy, "HKD").toLocaleString()}</strong></div>
+        <div class="hud-card" style="padding:8px;">🇺🇸 ${sc("美金")} <strong>US$ ${convertFromJpy(jpy, "USD").toLocaleString()}</strong></div>
+        <div class="hud-card" style="padding:8px;">🇰🇷 ${sc("韓元")} <strong>₩ ${convertFromJpy(jpy, "KRW").toLocaleString()}</strong></div>
       </div>
       <div class="roi-meter-box ${tf.qualified ? "is-worth" : "is-skip"}" style="margin-top:8px;">
         <div class="roi-meter-verdict">
           ${tf.qualified
-            ? `✅ 已達免稅門檻 ¥5,500！約省消費稅 <strong>¥${tf.taxSavedJpy.toLocaleString()}</strong>（NT$ ${convertFromJpy(tf.taxSavedJpy, "TWD")}），實付約 ¥${tf.netJpy.toLocaleString()}`
-            : `⚠️ 未滿 ¥5,500（還差 <strong>¥${tf.gapTo5500.toLocaleString()}</strong> 才能免稅，約 NT$ ${convertFromJpy(tf.gapTo5500, "TWD")}）`}
+            ? `${sc("✅ 已達免稅門檻 ¥5,500！約省消費稅")} <strong>¥${tf.taxSavedJpy.toLocaleString()}</strong>（NT$ ${convertFromJpy(tf.taxSavedJpy, "TWD")}），${sc("實付約")} ¥${tf.netJpy.toLocaleString()}`
+            : `${sc("⚠️ 未滿 ¥5,500（還差")} <strong>¥${tf.gapTo5500.toLocaleString()}</strong> ${sc("才能免稅，約")} NT$ ${convertFromJpy(tf.gapTo5500, "TWD")}）`}
         </div>
       </div>
     `;
@@ -671,14 +677,14 @@
       : `
         <div class="planner-grid">
           <div class="planner-field">
-            <label for="fxJpyInput">日圓金額（含稅 JPY）</label>
+            <label for="fxJpyInput">${sc("日圓金額（含稅 JPY）")}</label>
             <input id="fxJpyInput" type="number" min="0" step="100" value="5500" style="width:100%;padding:8px 10px;border-radius:9px;border:1px solid var(--border);background:var(--surface-solid);color:var(--text);font-size:15px;font-weight:800;" oninput="window.JpgoTaxFx.updateTaxFxOutput()" />
           </div>
           <div class="planner-field">
-            <label for="fxTaxRateSel">商品稅率</label>
+            <label for="fxTaxRateSel">${sc("商品稅率")}</label>
             <select id="fxTaxRateSel" onchange="window.JpgoTaxFx.updateTaxFxOutput()">
-              <option value="0.10" selected>一般商品／藥妝 (10%)</option>
-              <option value="0.08">食品／飲料外帶 (8%)</option>
+              <option value="0.10" selected>${sc("一般商品／藥妝 (10%)")}</option>
+              <option value="0.08">${sc("食品／飲料外帶 (8%)")}</option>
             </select>
           </div>
         </div>
@@ -687,8 +693,8 @@
         </div>
         <div id="fxResultBox"></div>
         <div style="font-size:11px;color:var(--muted);line-height:1.45;">
-          匯率基準：1 JPY ≈ ${getRate("TWD").toFixed(4)} TWD ${fxUpdatedAt ? `（${esc(fxUpdatedAt)}）` : "（內建備援參考值）"}。<br/>
-          💡 結帳請主動出示護照正本（不接受照片）；消耗品免稅密封袋出境前請勿拆封。
+          ${sc("匯率基準：")}1 JPY ≈ ${getRate("TWD").toFixed(4)} TWD ${fxUpdatedAt ? `（${esc(fxUpdatedAt)}）` : sc("（內建備援參考值）")}。<br/>
+          ${sc("💡 結帳請主動出示護照正本（不接受照片）；消耗品免稅密封袋出境前請勿拆封。")}
         </div>
       `;
 

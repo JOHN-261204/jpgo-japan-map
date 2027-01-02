@@ -11,6 +11,12 @@
     return window.JPGO_APP || {};
   }
 
+  function sc(s) {
+    return getApp().getCurrentLang?.() === "zh-CN"
+      ? (window.JPGO_I18N_EXTRA?.toZhCn?.(s) || s)
+      : s;
+  }
+
   function esc(s) {
     return getApp().escapeHtml
       ? getApp().escapeHtml(s)
@@ -568,21 +574,21 @@
         <button class="mini-btn" type="button" onclick="window.JPGO_APP?.closeFeatureModal?.()">✕</button>
       </div>
       <div class="jpgo-modal-body" style="display:flex;flex-direction:column;gap:10px;font-size:12.5px;">
-        ${errText ? `<div style="color:#e11d48;font-size:12px;">⚠️ ${esc(errText)}</div>` : ""}
+        ${errText ? `<div style="color:var(--accent-2);font-size:12px;">⚠️ ${esc(sc(errText))}</div>` : ""}
         <div class="hud-card" style="gap:6px;">
-          <div style="font-weight:800;">✨ 建立新協作房間（免登入 · 90 天有效）</div>
-          <div style="font-size:11.5px;color:var(--muted);">將目前排好的行程建立雲端房間，產生 5 碼邀請短網址傳到群組，旅伴免登入就能針對每站 👍/👎 投票、留言討論與同步更新路線。</div>
-          <input id="collabHostInp" type="text" maxlength="24" placeholder="你的暱稱（例：主揪阿明）" style="padding:7px 9px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface-2);color:var(--text);" />
+          <div style="font-weight:800;">${sc("✨ 建立新協作房間（免登入 · 90 天有效）")}</div>
+          <div style="font-size:11.5px;color:var(--muted);">${sc("將目前排好的行程建立雲端房間，產生 5 碼邀請短網址傳到群組，旅伴免登入就能針對每站 👍/👎 投票、留言討論與同步更新路線。")}</div>
+          <input id="collabHostInp" type="text" maxlength="24" placeholder="${sc("你的暱稱（例：主揪阿明）")}" style="padding:7px 9px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface-2);color:var(--text);" />
           <input id="collabCreateHp" type="text" autocomplete="off" tabindex="-1" style="display:none;" aria-hidden="true" />
           <div id="roomCreateTurnstileWrap" class="jpgo-turnstile-wrap">
             <div id="roomCreateTurnstile"></div>
             <div id="roomCreateTurnstileStatus" class="jpgo-turnstile-status"></div>
           </div>
           <button class="btn btn-primary" type="button" id="btnCollabCreate" ${hasPlan ? "" : "disabled"} style="min-height:40px;font-weight:800;">${esc(tr("collabCreateBtn", "🚀 建立免登入旅伴投票共編房"))}</button>
-          ${hasPlan ? "" : `<div style="font-size:11px;color:var(--warn);">※ 請先生成一趟行程再建立協作房</div>`}
+          ${hasPlan ? "" : `<div style="font-size:11px;color:var(--warn);">${sc("※ 請先生成一趟行程再建立協作房")}</div>`}
         </div>
         <div class="hud-card" style="gap:6px;">
-          <div style="font-weight:800;">🔗 加入旅伴的協作房</div>
+          <div style="font-weight:800;">${sc("🔗 加入旅伴的協作房")}</div>
           <div style="display:flex;gap:6px;">
             <input id="collabJoinInp" type="text" placeholder="${esc(tr("collabJoinPlaceholder", "輸入房間代碼、/s/ 短網址或 ?room= 網址"))}" style="flex:1;min-width:0;padding:7px 9px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface-2);color:var(--text);" />
             <button class="btn" type="button" id="btnCollabJoin">${esc(tr("collabJoinBtn", "加入"))}</button>
