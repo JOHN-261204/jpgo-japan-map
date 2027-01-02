@@ -836,11 +836,42 @@ BAD_TITLE_TOKENS = (
     "emblem", "locator", "location_dot", "blank", "stub",
 )
 
+# Verified Wikimedia Commons File titles for precision overrides & missing-photo backfill
+CURATED_COMMONS_FILES = {
+    "btr-shelter": "File:SHELTER.jpg",
+    "gb-ginzan": "File:Evening twilight in Ginzan Onsen town January 2022 A.jpg",
+    "sd-kugenuma": "File:Kugenuma Beach, viewing Mt. Fuji.jpg",
+    "mg-omokage": "File:Toden-SA29-Omokagebashi-station-platform-20181214-143646.jpg",
+    "gbc-kawasaki-sta": "File:川崎アゼリア入口(JR川崎駅東口).jpg",
+    "atr-minatomirai": "File:20250101 Rinko Park 130211.jpg",
+    "sg-ochanomizu": "File:JRE-Chuo-Line-Ochanomizu-Sta-Hijiribashi 2025.jpg",
+    "bk-shibuya": "File:Tokyo Shibuya Scramble Crossing 2018-10-09.jpg",
+    "nagi-hatasu": "File:JR Central Hadasu Station Platform, Mie Pref.jpg",
+    "hg-wada": "File:Ogi Shirakawa21s3s3999.jpg",
+    "hg-deai": "File:Deai-bashi Bridge in Winter, Shirakawa-go 2015.jpg",
+    "mdd-kamakura": "File:230128 Yuigahama Kamakura Kanagawa pref Japan02s3.jpg",
+    "ano-bridge": "File:Chichibu Kyu-titibubasi 1.jpg",
+    "ano-jorinji": "File:Jorin-ji (Chichibu, Saitama) 04.jpg",
+    "ddd-higashimurayama": "File:Higashi-Murayama Station 202011-2.jpg",
+    "aa-hikari": "File:Ibaraki Kasugaoka Church light cross.jpg",
+    "qm-hage": "File:Hage station 01.jpg",
+    "qm-koiyamagata": "File:恋山形駅(2017年).jpg",
+    "qm-atama": "File:Hill of the Buddha, Makomanai Takino Cemetery 1 - Jul 11, 2020.jpg",
+    "bm-gcan": "File:Kasukabe2006 06 07.JPG",
+}
 
-def fetch_commons_thumb(query: str, lat: float, lng: float, cache: dict, jp_name: str = "") -> dict:
+
+def fetch_commons_thumb(query: str, lat: float, lng: float, cache: dict, jp_name: str = "", curated_file: str = "") -> tuple[dict, bool]:
     key = f"{query}|{lat:.4f},{lng:.4f}"
-    if key in cache and cache[key].get("image"):
-        return cache[key]
+    if curated_file:
+        expected = curated_file.replace(" ", "_")
+        existing = cache.get(key)
+        if existing and existing.get("image"):
+            orig_unq = urllib.parse.unquote(existing.get("originURL", "")).replace(" ", "_")
+            if expected in orig_unq:
+                return existing, True
+    elif key in cache and cache[key].get("image"):
+        return cache[key], True
 
     result = {
         "image": "",
@@ -848,10 +879,10 @@ def fetch_commons_thumb(query: str, lat: float, lng: float, cache: dict, jp_name
         "originURL": f"https://www.openstreetmap.org/?mlat={lat}&mlon={lng}#map=17/{lat}/{lng}",
     }
 
-    def pick_best(pages_dict):
+    def pick_best(pages_dict, allow_curated: bool = False):
         for p in pages_dict.values():
             title = p.get("title", "").lower()
-            if any(tok in title for tok in BAD_TITLE_TOKENS):
+            if not allow_curated and any(tok in title for tok in BAD_TITLE_TOKENS):
                 continue
             ii_list = p.get("imageinfo") or []
             if not ii_list:
@@ -872,20 +903,37 @@ def fetch_commons_thumb(query: str, lat: float, lng: float, cache: dict, jp_name
                 }
         return None
 
-    def get_json(url: str):
-        for attempt in range(2):
+    def get_json(url: str, max_attempts: int = 2):
+        for attempt in range(max_attempts):
             try:
                 req = urllib.request.Request(url, headers={"User-Agent": UA})
-                with urllib.request.urlopen(req, timeout=8) as r:
+                with urllib.request.urlopen(req, timeout=10) as r:
                     return json.loads(r.read().decode("utf-8"))
             except urllib.error.HTTPError as e:
-                if e.code == 429 and attempt == 0:
-                    time.sleep(1.5)
+                if e.code == 429 and attempt + 1 < max_attempts:
+                    time.sleep(1.5 * (attempt + 1))
                     continue
                 return None
             except Exception:
                 return None
         return None
+
+    # 0. Exact curated Commons file lookup (used for precision fixes & verified backfill)
+    if curated_file:
+        params0 = urllib.parse.urlencode({
+            "action": "query",
+            "titles": curated_file,
+            "prop": "imageinfo",
+            "iiprop": "url|mime|extmetadata",
+            "iiurlwidth": 480,
+            "format": "json",
+        })
+        data0 = get_json(f"https://commons.wikimedia.org/w/api.php?{params0}", max_attempts=3)
+        if data0:
+            picked0 = pick_best((data0.get("query") or {}).get("pages") or {}, allow_curated=True)
+            if picked0:
+                cache[key] = picked0
+                return picked0, False
 
     # 1. Try geosearch within 350m first for genuine on-spot photography
     params = urllib.parse.urlencode({
@@ -906,7 +954,7 @@ def fetch_commons_thumb(query: str, lat: float, lng: float, cache: dict, jp_name
         picked = pick_best((data.get("query") or {}).get("pages") or {})
         if picked:
             cache[key] = picked
-            return picked
+            return picked, False
 
     # 2. Fallback: text search on Wikimedia Commons File namespace
     if query:
@@ -926,7 +974,7 @@ def fetch_commons_thumb(query: str, lat: float, lng: float, cache: dict, jp_name
             picked2 = pick_best((data2.get("query") or {}).get("pages") or {})
             if picked2:
                 cache[key] = picked2
-                return picked2
+                return picked2, False
 
     # 3. Fallback: Japanese landmark name search on Wikimedia Commons File namespace
     if jp_name:
@@ -946,10 +994,10 @@ def fetch_commons_thumb(query: str, lat: float, lng: float, cache: dict, jp_name
             picked3 = pick_best((data3.get("query") or {}).get("pages") or {})
             if picked3:
                 cache[key] = picked3
-                return picked3
+                return picked3, False
 
     cache[key] = result
-    return result
+    return result, False
 
 
 def main():
@@ -971,11 +1019,16 @@ def main():
         by_kind[kind] = by_kind.get(kind, 0) + 1
         pts_out = []
         for pt in w["points"]:
-            key = f"{pt.get('q', '')}|{pt['lat']:.4f},{pt['lng']:.4f}"
-            was_cached = key in cache and bool(cache[key].get("image"))
-            info = fetch_commons_thumb(pt.get("q", ""), pt["lat"], pt["lng"], cache, pt.get("name", ""))
+            info, was_cached = fetch_commons_thumb(
+                pt.get("q", ""),
+                pt["lat"],
+                pt["lng"],
+                cache,
+                pt.get("name", ""),
+                curated_file=CURATED_COMMONS_FILES.get(pt["id"], ""),
+            )
             if not was_cached:
-                time.sleep(0.15)
+                time.sleep(0.35)
             total_pts += 1
             if info["image"]:
                 with_img += 1

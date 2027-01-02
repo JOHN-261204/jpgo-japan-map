@@ -6413,7 +6413,7 @@
     </div>
     <div class="float-banner quake" id="jpgoQuakeBanner" style="display:none;"></div>
     <div class="float-banner update-ready" id="jpgoUpdateBanner" style="display:none;">
-      <span id="jpgoUpdateBannerText" data-i18n="updateReadyBanner">✨ 已更新至最新版本 (v73)，重新載入立即套用</span>
+      <span id="jpgoUpdateBannerText" data-i18n="updateReadyBanner">✨ 已更新至最新版本 (v74)，重新載入立即套用</span>
       <button class="btn" id="btnApplySwUpdate" type="button" onclick="window.jpgoApplySwUpdate()" data-i18n="btnReloadNow" style="background:#fff;color:#0369a1;font-weight:800;">🔄 立即更新</button>
     </div>
   </div>
@@ -7019,28 +7019,28 @@
   <script src="./vendor/leaflet/leaflet.js"></script>
   <script src="./vendor/markercluster/leaflet.markercluster.js"></script>
   <script src="./vendor/leaflet-heat/leaflet-heat.js"></script>
-  <script src="./places_data.js?v=73"></script>
-  <script src="./pilgrimage_data.js?v=73"></script>
-  <script src="./features/subway_corridor.js?v=73"></script>
-  <script src="./features/vrptw_solver.js?v=73"></script>
-  <script src="./features/trip_doctor.js?v=73"></script>
-  <script src="./features/today_shop_tools.js?v=73"></script>
-  <script src="./features/wallet_drive_tools.js?v=73"></script>
-  <script src="./features/ai_booking_editor.js?v=73"></script>
-  <script src="./features/stop_notes_transit.js?v=73"></script>
-  <script src="./features/kv_collab_verify.js?v=73"></script>
-  <script src="./features/adaptive_ux.js?v=73"></script>
-  <script src="./features/smart_copilot.js?v=73"></script>
-  <script src="./features/osm_hours_pass_roi.js?v=73"></script>
-  <script src="./features/live_hud_and_extras.js?v=73"></script>
-  <script src="./features/season_astro_dice.js?v=73"></script>
-  <script src="./features/flight_hp_multiday.js?v=73"></script>
-  <script src="./features/import_templates.js?v=73"></script>
-  <script src="./features/weather_quake_safety.js?v=73"></script>
-  <script src="./features/group_diet_access.js?v=73"></script>
-  <script src="./features/embed_integrations.js?v=73"></script>
+  <script src="./places_data.js?v=74"></script>
+  <script src="./pilgrimage_data.js?v=74"></script>
+  <script src="./features/subway_corridor.js?v=74"></script>
+  <script src="./features/vrptw_solver.js?v=74"></script>
+  <script src="./features/trip_doctor.js?v=74"></script>
+  <script src="./features/today_shop_tools.js?v=74"></script>
+  <script src="./features/wallet_drive_tools.js?v=74"></script>
+  <script src="./features/ai_booking_editor.js?v=74"></script>
+  <script src="./features/stop_notes_transit.js?v=74"></script>
+  <script src="./features/kv_collab_verify.js?v=74"></script>
+  <script src="./features/adaptive_ux.js?v=74"></script>
+  <script src="./features/smart_copilot.js?v=74"></script>
+  <script src="./features/osm_hours_pass_roi.js?v=74"></script>
+  <script src="./features/live_hud_and_extras.js?v=74"></script>
+  <script src="./features/season_astro_dice.js?v=74"></script>
+  <script src="./features/flight_hp_multiday.js?v=74"></script>
+  <script src="./features/import_templates.js?v=74"></script>
+  <script src="./features/weather_quake_safety.js?v=74"></script>
+  <script src="./features/group_diet_access.js?v=74"></script>
+  <script src="./features/embed_integrations.js?v=74"></script>
   <script>
-    const APP_VERSION_NUM = 73;
+    const APP_VERSION_NUM = 74;
     const APP_VERSION_TAG = `v${APP_VERSION_NUM}`;
     const LAZY_FEATURE_FILES = [
       "jp_pref_svg.js",
@@ -7132,6 +7132,7 @@
     // 📝 版本更新日誌（精簡紀錄 v1 ~ 最新版，每次更新新增一行即可）
     // ============================================================
     const CHANGELOG_ITEMS = [
+      { v: "v74", zh: "🌐 動態選單五語系／`zh-CN` 補齊＋聖地實景照精準升級（**245/246 = 99.6%**！）：① 🗣️ **動態下拉選單與清單五語化／`zh-CN` 零殘留**：補齊 `JAPAN_AIRPORTS`（24 座機場）、`JAPAN_PASSES`（29 張套票說明）、`SELF_DRIVE_PRESETS`（8 條自駕路線）、`#planAreaSelect` 分組標題與 `GOOGLE_MAPS_LISTS`（12 組清單）的韓語及簡體中文顯示，消除簡體模式下出現「北海道新千歲機場」等繁體殘留；`displayAirportName()` 亦支援傳入 IATA 代碼修復 `smart_copilot` 呼叫，機場搜尋支援當前語系關鍵字，並新增 `昇龍道→升龙道`、`釧→钏`（`T2S_DICT` 增至 **891** 字，保留 `栃木` 與 `榮昇堂`）；② 📸 **聖地實景照精準升級（零變動既有 `3,999` 筆主地圖 ID）**：修正 `btr-shelter`（下北澤 SHELTER）為真實 Live House CC0 門面照、將銀山溫泉 `gb-ginzan` 換為彩色藍調雪夜街景照，並精準補齊 **18** 處缺圖地標（實景照覆蓋率自 92.3% 拉升至 **245/246 = 99.6%**，僅 `aot-annex` 因 Commons 尚無實景圖維持誠實降級）；③ 🛡️ **`verify_all.mjs` 新增 Section T 回歸守衛**：自動驗證 5 大 `<select>` 在五語系下的零殘留、全部精選圖片連結與 `T2S_DICT` 完整性！", en: "🌐 v74 Dynamic Catalog 5-Language / `zh-CN` Localization & Pilgrimage Photo Precision Upgrade (**245/246 = 99.6%**!): (1) 🗣️ **Zero-Leak 5-Language Dynamic Selects & Lists**: completed Korean & Simplified Chinese coverage for `JAPAN_AIRPORTS` (24 airports), `JAPAN_PASSES` (29 pass notes), `SELF_DRIVE_PRESETS` (8 ETC/tip pairs), `#planAreaSelect` optgroup labels, and `GOOGLE_MAPS_LISTS` (12 lists), removing Traditional Chinese leaks like `北海道新千歲機場` in `zh-CN`; `displayAirportName()` now accepts IATA string codes (fixing `smart_copilot`), airport search matches localized names, and `PHRASE_SC`/`T2S_DICT` gained `昇龍道→升龙道` and `釧→钏` (**891** entries total, preserving `栃木` and `榮昇堂`); (2) 📸 **Pilgrimage Photo Precision Upgrade (0 drift across 3,999 main-map IDs)**: replaced `btr-shelter` with the authentic CC0 Shimokitazawa SHELTER venue photo, upgraded `gb-ginzan` to a vibrant twilight color street shot, and backfilled **18** missing landmarks (**245/246 = 99.6%** CC photo coverage; `aot-annex` stays honestly on OSM fallback until a genuine Commons photo exists); (3) 🛡️ **Added Section T regression guard** in `verify_all.mjs` covering all 5 `<select>` controls across all 5 languages, curated image checks & `T2S_DICT` integrity!", ja: "🌐 v74 動的メニュー 5 言語／`zh-CN` 完全対応＆聖地実景写真アップグレード（**245/246 = 99.6%**！）：① 🗣️ **動的プルダウン・リストの 5 言語化／`zh-CN` 漏れゼロ**：`JAPAN_AIRPORTS`（24 空港）・`JAPAN_PASSES`（29 パス解説）・`SELF_DRIVE_PRESETS`（8 ドライブ解説）・`#planAreaSelect` グループ見出し・`GOOGLE_MAPS_LISTS`（12 リスト）の韓国語・簡体字表示を補完し、簡体字モードでの繁体字残留を解消；`displayAirportName()` の IATA コード指定対応（`smart_copilot` 修正）・現在言語での空港検索対応・`昇龍道→升龙道`／`釧→钏` 追加（`T2S_DICT` 計 **891** 字、`栃木`・`榮昇堂` は保持）；② 📸 **聖地実景写真の精密アップグレード（既存 `3,999` 件 ID 変動ゼロ）**：`btr-shelter` を本物の下北沢 SHELTER CC0 写真へ差替、`gb-ginzan` をカラーの雪夜銀山温泉写真へ刷新し、欠落 **18** 地点を補完（実景写真率 **245/246 = 99.6%**、`aot-annex` は Commons 未登録のため誠実に OSM フォールバック維持）；③ 🛡️ **`verify_all.mjs` に Section T 回帰ガード追加**：5 言語×5 `<select>` 漏れゼロと選定写真を自動検証！", ko: "🌐 v74 동적 메뉴 5개 언어·`zh-CN` 완비 및 성지 실사 사진 정밀 업그레이드(**245/246 = 99.6%**!): ① 🗣️ **동적 드롭다운·리스트 5개 언어화 및 `zh-CN` 누락 제로**: `JAPAN_AIRPORTS`(24개 공항), `JAPAN_PASSES`(29개 패스 설명), `SELF_DRIVE_PRESETS`(8개 드라이브 안내), `#planAreaSelect` 그룹 제목, `GOOGLE_MAPS_LISTS`(12개 리스트)의 한국어·간체자 표시를 보완해 간체 모드 번체 잔류를 제거; `displayAirportName()`이 IATA 문자열 코드를 받도록 수정(`smart_copilot` 버그 해결), 현지화 공항 검색 지원 및 `昇龍道→升龙道`·`釧→钏` 추가(`T2S_DICT` 총 **891자**, `栃木`·`榮昇堂` 보존); ② 📸 **성지 실사 사진 정밀 업그레이드(기존 `3,999`개 ID 변동 0)**: `btr-shelter`를 실제 시모키타자와 SHELTER CC0 사진으로 교체, `gb-ginzan`을 컬러 야경 긴잔온천 거리 사진으로 교체하고 누락 **18곳**을 보완(**245/246 = 99.6%** 달성, `aot-annex`는 Commons 미등록으로 정직한 OSM 폴백 유지); ③ 🛡️ **`verify_all.mjs` Section T 회귀 가드 추가**!", "zh-CN": "🌐 动态选单五语系补齐＋圣地实景照精准升级（**245/246 = 99.6%**！）：① 🗣️ **动态下拉选单与清单五语化／`zh-CN` 零残留**：补齐 `JAPAN_AIRPORTS`（24 座机场）、`JAPAN_PASSES`（29 张套票说明）、`SELF_DRIVE_PRESETS`（8 条自驾路线）、`#planAreaSelect` 分组标题与 `GOOGLE_MAPS_LISTS`（12 组清单）的韩语及简体中文显示，消除简体模式下机场、套票、自驾与分组标题的繁体残留；`displayAirportName()` 亦支持传入 IATA 代码修复 `smart_copilot` 调用，机场搜索支持当前语系关键词，并新增升龙道词条与钏字（`T2S_DICT` 增至 **891** 字，保留日本地名 栃木）；② 📸 **圣地实景照精准升级（零变动既有 `3,999` 笔主地图 ID）**：修正 `btr-shelter`（下北泽 SHELTER）为真实 Live House CC0 门面照、将银山温泉 `gb-ginzan` 换为彩色蓝调雪夜街景照，并精准补齐 **18** 处缺图地标（实景照覆盖率自 92.3% 拉升至 **245/246 = 99.6%**，仅 `aot-annex` 因 Commons 尚无实景图维持诚实降级）；③ 🛡️ **`verify_all.mjs` 新增 Section T 回归守卫**：自动验证 5 大 `<select>` 在五语系下的零残留、全部精选图片链接与 `T2S_DICT` 完整性！" },
       { v: "v73", zh: "🎬 個人神作實景動漫補完包上線（新增 **14** 部高分實景動漫＝全站 **50** 組大滿貫・**246** 處＋主地圖同步逼近 4 千大關 **`3,999`** 筆！）：① 🎌 **14 部經典動漫聖地一次補齊**（零私宅・零大洗・全數核實公開座標＋📸 打卡拍法小抄）：《吉卜力靈感實景原型（神隱少女×龍貓）》《青春之箱》《愛在雨過天晴時》《命運石之門》《夏日重現》《我內心的糟糕念頭》《四月是你的謊言》《來自風平浪靜的明天》《暮蟬悲鳴時》《戀上換裝娃娃》《未聞花名》《碧藍之海》《膽大黨》《鬼滅之刃（真實原型秘境）》，同時強化 Wikimedia Commons 日文原名搜尋備援，實景照覆蓋率拉升至 **227/246（92.3%）**；② 🔄 **主地圖去重自動同步與 ID 零變動保護**：採波次順序去重補進 **+38** 筆公開地標（累計聖地同步 **163** 筆 → **`3,999`** 筆，既有 3,961 筆穩定 ID 零變動、0 分片誤差、`web/places_data.js` 維持 **288.9 KB**），SSR SEO 攻略頁擴充至 **325** 頁（`sitemap.xml` **327** 條網址）；③ 🌐 **修復切換語系時 `#animeStatus` 橫幅殘留舊語言文字**，於 `applyLanguage()` 內依結構化狀態即時重繪；④ 🇨🇳 **補齊 `T2S_DICT` 23 組新專字（共 890 字）**，全站五語系與 50 組主題 `zh-CN` 零漏轉守衛全過！", en: "🎬 v73 Personal Anime Masterpieces Pack (+14 Real-World Anime Themes = **50** Total Themes / **246** Spots → **`3,999`** Main-Map Places!): (1) 🎌 **14 Classic Anime Pilgrimage Themes Added** (zero private residences, zero Oarai, OSM-verified public landmarks + 📸 photo tips): Ghibli Inspiration (Spirited Away × Totoro), Blue Box, After the Rain, Steins;Gate, Summer Time Rendering, The Dangers in My Heart, Your Lie in April, Nagi no Asukara, Higurashi (Shirakawa-go), My Dress-Up Darling, Anohana (Chichibu), Grand Blue (Izu), DAN DA DAN, and Demon Slayer (Real Prototypes) — added Japanese-title Commons fallback raising CC photo coverage to **227/246 (92.3%)**; (2) 🔄 **Wave-Ordered Main-Map Sync & Zero ID Drift**: added **+38** curated landmarks (**163** total synced → **`3,999`** places, 0 of 3,961 baseline IDs lost/changed, 0 shard diffs, `web/places_data.js` **288.9 KB**) and expanded SSR SEO guides to **325** pages (`sitemap.xml` **327** URLs); (3) 🌐 **Live `#animeStatus` re-render on language switch**: `applyLanguage()` now re-renders structured status banners immediately; (4) 🇨🇳 **Expanded `T2S_DICT` by +23 entries (890 total)** with 0 Traditional leaks across all 50 themes!", ja: "🎬 v73 個人名作アニメ実景補完パック（新 **14** 作品＝全 **50** テーマ・**246** 地点 → メイン地図 **`3,999`** 件！）：① 🎌 **14 作品の名作アニメ聖地を追加**（私宅ゼロ・大洗なし・公開座標検証＋📸 撮影コツ付き）：ジブリ作品モデル地（千と千尋×トトロ）、アオのハコ、恋は雨上がりのように、STEINS;GATE、サマータイムレンダ、僕の心のヤバイやつ、四月は君の嘘、凪のあすから、ひぐらしのなく頃に（白川郷）、その着せ替え人形は恋をする、あの花（秩父）、ぐらんぶる（伊豆）、ダンダダン、鬼滅の刃モデル聖地。Wikimedia Commons 日本語名フォールバックも追加し実景写真 **227/246（92.3%）** を達成；② 🔄 **既存 ID 完全保護の自動同期**：**+38** 件をメイン地図へ補完（聖地同期計 **163** 件 → **`3,999`** 件・既存 3,961 件の ID 変動 0・シャード差分 0・`places_data.js` **288.9 KB**）、SSR SEO 攻略ページも **325** ページへ拡大；③ 🌐 **言語切替時の `#animeStatus` 残留を修正**し即時再描画へ対応；④ 🇨🇳 **`T2S_DICT` に 23 字追加（計 890 字）**、全 50 テーマ簡体字漏れゼロを確認！", ko: "🎬 v73 인생 명작 애니 실경 보완 팩(신규 **14**작품 = 총 **50**테마·**246**곳 → 메인 지도 **`3,999`**곳!): ① 🎌 **14개 명작 애니 성지 추가**(사택 없음·오아라이 제외·공개 좌표 검증+📸 촬영 팁): 지브리 모델지(센과 치히로×토토로), 푸른 상자, 사랑은 비가 갠 뒤처럼, 슈타인즈 게이트, 서머 타임 렌더, 내 마음의 위험한 녀석, 4월은 너의 거짓말, 잔잔한 내일로부터, 쓰르라미 울 적에(시라카와고), 그 비스크 돌은 사랑을 한다, 아노하나(치치부), 그랑블루(이즈), 단다단, 귀멸의 칼날 모델 성지. Wikimedia Commons 일본어 검색 보완으로 사진 커버리지 **227/246(92.3%)** 달성; ② 🔄 **기존 ID 보존 자동 동기화**: **+38**곳 추가(성지 동기화 누적 **163**곳 → **`3,999`**곳, 기존 3,961개 ID 변동 0, 샤드 오차 0, `places_data.js` **288.9 KB**), SSR SEO **325**페이지 확장; ③ 🌐 **언어 전환 시 `#animeStatus` 즉시 재렌더링** 수정; ④ 🇨🇳 **`T2S_DICT` 23자 추가(총 890자)**로 전 50개 테마 간체자 누락 0건 달성!", "zh-CN": "🎬 个人神作实景动漫补完包上线（新增 **14** 部高分实景动漫＝全站 **50** 组大满贯・**246** 处＋主地图同步逼近 4 千大关 **`3,999`** 笔！）：① 🎌 **14 部经典动漫圣地一次补齐**（零私宅・零大洗・全数核实公开坐标＋📸 打卡拍法小抄）：《吉卜力灵感实景原型（千与千寻×龙猫）》《青春之箱》《爱在雨过天晴时》《命运石之门》《夏日重现》《我内心的糟糕念头》《四月是你的谎言》《来自风平浪静的明天》《暮蝉悲鸣时》《恋上换装娃娃》《未闻花名》《碧蓝之海》《胆大党》《鬼灭之刃（真实原型秘境）》，同时强化 Wikimedia Commons 日文原名搜索备援，实景照覆盖率拉升至 **227/246（92.3%）**；② 🔄 **主地图去重自动同步与 ID 零变动保护**：采波次顺序去重补进 **+38** 笔公开地标（累计圣地同步 **163** 笔 → **`3,999`** 笔，既有 3,961 笔稳定 ID 零变动、0 分片误差、`web/places_data.js` 维持 **288.9 KB**），SSR SEO 攻略页扩充至 **325** 页（`sitemap.xml` **327** 条网址）；③ 🌐 **修复切换语系时 `#animeStatus` 横幅残留旧语言文字**，于 `applyLanguage()` 内依结构化状态即时重绘；④ 🇨🇳 **补齐 `T2S_DICT` 23 组新专字（共 890 字）**，全站五语系与 50 组主题 `zh-CN` 零漏转守卫全过！" },
       { v: "v72", zh: "🎬 聖地巡禮跨界大擴充（5 大分類架構＋新增 **20** 組主題＝共 **36** 組・**188** 處＋📸 打卡拍法小抄＋自動補齊主地圖漏網 **+125** 筆 → **`3,961`** 筆！）：① 🗂️ **五大分類篩選膠囊＋防卡懶載入**：於「🎬 聖地」分頁上方新增「全部(36)／🎌 動漫(21)／📺 日劇電影(6)／🎮 遊戲次文化(3)／⚓ 硬派質感(3)／🤡 迷因奇觀(3)」，切換分類僅渲染當前卡片、縮圖強制 `loading=\"lazy\" decoding=\"async\"`，支援跨分類多選疊加與「⚡ 聖地×順路美食」均衡輪詢排程；② 📸 **20 組新主題實景與拍法全上線**（零大洗、零私宅、含 6 間 OSM 核實營業中《孤獨的美食家》東京老店、鋼彈／MyGO／GBC／聲之形／進擊的巨人日田／First Love／今際之國／半澤／月薪嬌妻／哥吉拉／人中之龍／P5／東京音樂朝聖／軍艦軍武／古著丹寧／安藤忠雄瀨戶內／爆紅迷因／奇葩站名巨物／獵奇廢墟），共 **171/188（91.0%）** 具備 Wikimedia Commons CC 授權實景照，每點附 📸 打卡／借位拍法與禮儀小抄；③ 🔄 **漏網聖地自動同步主地圖（`sync_pilgrimage_to_main_map.py`）**：採 120m＋名稱相似度去重複，自動補進 **125** 筆公開地標（**3,836 → 3,961** 筆，既有 3,836 筆 ID 零變動、0 分片誤差、47/47 都道府縣覆蓋），同步生成 **311** 頁 SSR SEO 攻略頁（含 `📸` 拍法小抄）；④ 🇨🇳 **補齊簡體 `T2S_DICT` 涵蓋新聖地專字**，全站五語系與 `zh-CN` 零漏轉守衛通過！", en: "🎬 v72 Cross-Genre Pilgrimage Mega Expansion (5 Categories + **20** New Themes = **36** Total / **188** Spots + 📸 Photo Tips + Auto-Synced **+125** Landmarks → **`3,961`** Total Places!): (1) 🗂️ **5-Category Filter Pills & Lazy Anti-Lag UI**: added `All(36) / 🎌 Anime(21) / 📺 Drama & Film(6) / 🎮 Games & Subculture(3) / ⚓ Military, Denim & Arch(3) / 🤡 Memes & Oddities(3)` — switches render only the selected category with `loading=\"lazy\" decoding=\"async\"` thumbnails, supports cross-category multi-select overlays & balanced round-robin `Pilgrimage + Nearby Food` auto-planning; (2) 📸 **20 New Themes Verified on OSM & Wikimedia Commons**: zero private residences, zero Oarai, includes 6 confirmed operating Tokyo shops from *Solitary Gourmet*, Gundam, MyGO/Ave Mujica, Girls Band Cry, A Silent Voice, Attack on Titan Hita, First Love, Alice in Borderland, Hanzawa Naoki, Nigehaji, Godzilla, Yakuza, Persona 5, Tokyo Music, Naval/Military, Vintage/Denim, Tadao Ando & Setouchi, Viral Photo Spots, Quirky Stations & Megalophobia Icons, and Bizarre Museums/Ruins — **171/188 (91.0%)** paired with CC-licensed Wikimedia photos and practical photography/etiquette tips; (3) 🔄 **Main-Map Auto-Sync (`sync_pilgrimage_to_main_map.py`)**: 120m + name-similarity deduplication added **+125** landmarks (**3,836 → 3,961** total, 0 baseline ID drift, 0 shard diffs, 47/47 prefectures) and expanded SSR SEO guides to **311** pages (including `📸` tips); (4) 🇨🇳 **Expanded `T2S_DICT`** for 100% clean Simplified Chinese across all 36 themes and tips!", ja: "🎬 v72 聖地巡礼クロスオーバー大拡張（5 大分類＋新 **20** テーマ＝計 **36** テーマ・**188** 地点＋📸 撮影コツ＋メイン地図へ自動同期 **+125** 件 → **`3,961`** 件！）：① 🗂️ **5 大分類フィルタ＆遅延読込 UI**：「すべて(36)／🎌 アニメ(21)／📺 ドラマ・映画(6)／🎮 ゲーム・サブカル(3)／⚓ 軍艦・建築・古着(3)／🤡 ミーム・珍名所(3)」を追加し、切替時は該当分類のみ描画・サムネイルは `loading=\"lazy\" decoding=\"async\"` 強制、分類横断マルチ選択＆「聖地×周辺グルメ」均等ラウンドロビン自動編成に対応；② 📸 **新 20 テーマを OSM・Wikimedia Commons で検証**：私宅ゼロ・大洗なし・営業確認済みの『孤独のグルメ』東京 6 名店、ガンダム、MyGO/Ave Mujica、GBC、聲の形、進撃の日田、First Love、今際の国、半沢直樹、逃げ恥、ゴジラ、龍が如く、P5、東京音楽、軍艦ミリタリー、古着デニム、安藤忠雄＆瀬戸内、バズ名所、珍駅名・巨大像、珍博物館・廃墟を収録 — **171/188（91.0%）** に CC 実景写真＆撮影コツ付き；③ 🔄 **メイン地図自動同期（`sync_pilgrimage_to_main_map.py`）**：120m＋名称類似度で重複除外し **+125** 件を追加（**3,836 → 3,961** 件・既存 ID 変動 0・シャード差分 0・47 都道府県）、SSR SEO 攻略ページも **311** ページへ拡大；④ 🇨🇳 **`T2S_DICT` を大幅拡充**し全 36 テーマで簡体字漏れゼロを達成！", ko: "🎬 v72 성지순례 크로스오버 대규모 확장(5대 분류 + 신규 **20**테마 = 총 **36**테마·**188**곳 + 📸 촬영 팁 + 메인 지도 자동 동기화 **+125**곳 → **`3,961`**곳!): ① 🗂️ **5대 분류 필터 & 지연 로딩 UI**: 「전체(36)/🎌 애니(21)/📺 드라마·영화(6)/🎮 게임·서브컬처(3)/⚓ 군함·건축·빈티지(3)/🤡 밈·기이 명소(3)」를 추가해 현재 분류만 렌더링하고 `loading=\"lazy\" decoding=\"async\"` 썸네일을 적용했으며, 분류 교차 다중 선택 및 균형 라운드 로빈 「성지×주변 맛집」 자동 일정을 지원; ② 📸 **신규 20테마 OSM·Wikimedia Commons 검증**: 사택 없음·오아라이 제외·영업 확인된 『고독한 미식가』 도쿄 6곳과 건담·MyGO·GBC·목소리의 형태·진격의 히타·First Love·아리스 인 보더랜드·한자와·니게하지·고질라·용과 같이·P5·도쿄 음악·군함·빈티지 데님·안도 다다오/세토내해·바이럴 명소·기이한 역/거대 조형물·이색 박물관/폐허 수록 — **171/188(91.0%)** CC 실사 사진 및 촬영 팁 포함; ③ 🔄 **메인 지도 자동 동기화(`sync_pilgrimage_to_main_map.py`)**: 120m+명칭 유사도 중복 제거로 **+125**곳 추가(**3,836 → 3,961**곳, 기존 ID 변동 0, 샤드 오차 0), SSR SEO 페이지 **311**개 확장; ④ 🇨🇳 **`T2S_DICT` 보강**으로 전 36개 테마 간체자 누락 0건 달성!", "zh-CN": "🎬 圣地巡礼跨界大扩充（5 大分类架构＋新增 **20** 组主题＝共 **36** 组・**188** 处＋📸 打卡拍法小抄＋自动补齐主地图漏网 **+125** 笔 → **`3,961`** 笔！）：① 🗂️ **五大分类筛选胶囊＋防卡懒加载**：于「🎬 圣地」分页上方新增「全部(36)／🎌 动漫(21)／📺 日剧电影(6)／🎮 游戏次文化(3)／⚓ 硬派质感(3)／🤡 迷因奇观(3)」，切换分类仅渲染当前卡片、缩图强制 `loading=\"lazy\" decoding=\"async\"`，支持跨分类多选叠加与「⚡ 圣地×顺路美食」均衡轮询排程；② 📸 **20 组新主题实景与拍法全上线**（零大洗、零私宅、含 6 间 OSM 核实营业中《孤独的美食家》东京老店、高达／MyGO／GBC／声之形／进击的巨人日田／First Love／今际之国／半泽／逃避虽可耻但有用／哥斯拉／如龙／P5／东京音乐朝圣／军舰军武／古着丹宁／安藤忠雄濑户内／爆红迷因／奇葩站名巨物／猎奇废墟），共 **171/188（91.0%）** 具备 Wikimedia Commons CC 授权实景照，每点附 📸 打卡／借位拍法与礼仪小抄；③ 🔄 **漏网圣地自动同步主地图（`sync_pilgrimage_to_main_map.py`）**：采 120m＋名称相似度去重复，自动补进 **125** 笔公开地标（**3,836 → 3,961** 笔，既有 3,836 笔 ID 零变动、0 分片误差、47/47 都道府县覆盖），同步生成 **311** 页 SSR SEO 攻略页（含 `📸` 拍法小抄）；④ 🇨🇳 **补齐简体 `T2S_DICT` 涵盖新圣地专字**，全站五语系与 `zh-CN` 零漏转守卫通过！" },
       { v: "v71", zh: "🔍 全站簡體中文轉換健檢＋亮暗色 WCAG AA 對比度全面升級上線：① 🇨🇳 **補齊 `T2S_DICT` 與 `PHRASE_SC` 並修正錯轉**：掃描 `I18N.zh` 全數 **1,009** 鍵與 15 支功能模組，修正 `紛→粉` 錯字、移除誤轉日本國字 `栃→枥`（保留正確 `栃木`）與 `繁中→简中` 覆蓋，補齊 `側／刪／廂／彙／敗／湊／滾／紀／維／聖／膽／見／訖／訶／讚／購／錯／閘／駐／驅／驟／鬆` 及功能模組缺字共 **76** 組繁簡映射（共 **746** 字，0 自映射），並新增 `計算機→计算器`、`座標→坐标`、`備份檔→备份文件`、`紀錄→记录`、`內建→内置`、`停車場／駐車場→停车场` 等慣用詞；同時完整保留日文救命句與 `Yahoo!乗換案内` 原文，並在 `verify_all.mjs` 新增全庫回歸守衛！② 🎨 **亮／暗色 WCAG AA 對比度總體檢修復**：調升亮色基礎色票對比度（`--accent: #0369a1`、`--muted: #475569`、`--ok: #15803d`、`--warn: #b45309`），補齊暗色模式 `.mini-btn` 玻璃排除項與深色啟用鈕／標籤（`#planTravelPass`、`.plan-pass-pill.active`、`.plan-day-pill.active`、`.gmaps-primary-cta`、`.budget-cash-badge`、油種對色、健檢分數與緊急直撥電話），並提升 Day 2 徽章與 `.phase-home-card` 可讀性！", en: "🔍 v71 Full-Site Simplified Chinese Audit & Light/Dark WCAG AA Contrast Upgrade: (1) 🇨🇳 **Upgraded `T2S_DICT` & `PHRASE_SC` + Fixed Typos**: audited all **1,009** `I18N.zh` keys and 15 feature modules — fixed `紛→粉` typo, dropped over-converted kokuji `栃→枥` (preserving `栃木`) and `繁中→简中` override, added **76** missing Traditional→Simplified mappings (**746** entries total, 0 identity pairs) plus Mainland phrasing (`计算器`, `坐标`, `备份文件`, `记录`, `内置`, `停车场`, `购物`, `采购`), kept Japanese phrases & `Yahoo!乗換案内` intact, and added a whole-dictionary regression guard in `verify_all.mjs`; (2) 🎨 **Light & Dark WCAG AA Contrast Fixes**: deepened light-mode tokens (`--accent: #0369a1`, `--muted: #475569`, `--ok: #15803d`, `--warn: #b45309`), completed dark-mode `.mini-btn` Liquid Glass exclusions and rich high-contrast active controls (`#planTravelPass`, `.plan-pass-pill.active`, `.plan-day-pill.active`, `.gmaps-primary-cta`, `.budget-cash-badge`, fuel legend, health score & emergency HUD links), and upgraded Day 2 badge & `.phase-home-card` readability!", ja: "🔍 v71 簡体字変換の全件点検＆明暗モード WCAG AA コントラスト強化：① 🇨🇳 **`T2S_DICT`／`PHRASE_SC` 拡充＆誤変換修正**：`I18N.zh` 全 **1,009** キーと 15 モジュールを総点検し、`紛→粉` 誤記修正・国字 `栃→枥`（`栃木` 保持）と `繁中→简中` 上書き解除・**76** 字の簡体字マッピング（計 **746** 字・自己写像 0 件）と慣用句を追加（日本語フレーズや `Yahoo!乗換案内` は保持）、`verify_all.mjs` に全辞書回帰ガードを実装；② 🎨 **明暗 WCAG AA コントラスト総点検修正**：ライトモード基本色（`--accent: #0369a1`・`--muted: #475569`・`--ok: #15803d`・`--warn: #b45309`）を深化し、ダークモードのガラス除外と各種アクティブボタン・バッジ（`#planTravelPass`、`.plan-pass-pill.active`、`.plan-day-pill.active`、`.gmaps-primary-cta`、`.budget-cash-badge`、給油色、健診スコア、緊急連絡先）および Day 2 番号・ホームカードの視認性を大幅改善！", ko: "🔍 v71 전체 간체자 변환 점검 및 라이트/다크 WCAG AA 대비 업그레이드: ① 🇨🇳 **`T2S_DICT`·`PHRASE_SC` 보강 및 오변환 수정**: `I18N.zh` **1,009개** 키와 15개 기능 모듈을 전수 검사하여 `紛→粉` 오타 수정, 일본 국자 `栃→枥`(`栃木` 유지) 및 `繁中→简中` 덮어쓰기 제거, 누락된 **76자** 매핑(총 **746자**, 동일 매핑 0건)과 관용어를 추가(일본어 문구 및 `Yahoo!乗換案内` 원문 보존)하고 `verify_all.mjs` 전체 사전 회귀 가드를 추가; ② 🎨 **라이트/다크 WCAG AA 대비 개선**: 라이트 모드 기본 토큰(`--accent: #0369a1`, `--muted: #475569`, `--ok: #15803d`, `--warn: #b45309`)을 조정하고, 다크 모드 유리 효과 제외 및 활성 버튼·배지(`#planTravelPass`, `.plan-pass-pill.active`, `.plan-day-pill.active`, `.gmaps-primary-cta`, `.budget-cash-badge`, 연료 색상, 진단 점수, 긴급 전화)와 Day 2 번호·홈 카드 가독성을 대폭 향상!", "zh-CN": "🔍 全站简体中文转换健检＋亮暗色 WCAG AA 对比度全面升级上线：① 🇨🇳 **补齐 `T2S_DICT` 与 `PHRASE_SC` 并修正错转**：扫描 `I18N.zh` 全数 **1,009** 键与 15 支功能模块，修正错转并移除误转日本国字（保留正确 `栃木`）与语言选单提示词覆盖，补齐 **76** 组繁简映射（共 **746** 字，0 自映射），并新增 `计算器`、`坐标`、`备份文件`、`记录`、`内置`、`停车场`、`购物`、`采购` 等惯用词；同时完整保留日文救命句与 `Yahoo!乗換案内` 原文，并在 `verify_all.mjs` 新增全库回归守卫！② 🎨 **亮／暗色 WCAG AA 对比度总体检修复**：调升亮色基础色票对比度（`--accent: #0369a1`、`--muted: #475569`、`--ok: #15803d`、`--warn: #b45309`），补齐暗色模式 `.mini-btn` 玻璃排除项与深色启用钮／标签（`#planTravelPass`、`.plan-pass-pill.active`、`.plan-day-pill.active`、`.gmaps-primary-cta`、`.budget-cash-badge`、油种对色、健检分数与紧急直拨电话），并提升 Day 2 徽章与 `.phase-home-card` 可读性！" },
@@ -7489,6 +7490,8 @@
         planModeArea: "🌏 選地區自動挑點",
         planModeStarred: "⭐ 用我的行程排",
         planAreaLabel: "地區／都道府縣",
+        planAreaGroupRegions: "日本大區域",
+        planAreaGroupPrefs: "都道府縣",
         planStyleLabel: "主題偏好",
         planStyle_sights_food: "🗾 景點＋美食爽吃",
         planStyle_balanced: "✨ 綜合精選（美食+景點）",
@@ -8510,6 +8513,8 @@
         planModeArea: "🌏 Pick by Region",
         planModeStarred: "⭐ Use My Trip",
         planAreaLabel: "Region / Prefecture",
+        planAreaGroupRegions: "Regions",
+        planAreaGroupPrefs: "Prefectures",
         planStyleLabel: "Trip Style",
         planStyle_sights_food: "🗾 Sights & Foodie Feast",
         planStyle_balanced: "✨ Balanced (Food + Sights)",
@@ -9531,6 +9536,8 @@
         planModeArea: "🌏 エリアから自動厳選",
         planModeStarred: "⭐ マイリストから作成",
         planAreaLabel: "エリア／都道府県",
+        planAreaGroupRegions: "エリア",
+        planAreaGroupPrefs: "都道府県",
         planStyleLabel: "旅のテーマ",
         planStyle_sights_food: "🗾 観光＋グルメ満喫",
         planStyle_balanced: "✨ バランス（グルメ＋観光）",
@@ -10561,6 +10568,7 @@
     function displayGmapsLabel(item) {
       if (currentLang === "en") return item.labelEn || item.label;
       if (currentLang === "ja") return item.labelJa || item.label;
+      if (currentLang === "ko") return window.JPGO_I18N_EXTRA?.GMAPS_LABEL_KO?.[item.id] || item.labelEn || item.label;
       if (currentLang === "zh-CN" && window.JPGO_I18N_EXTRA?.toZhCn) return window.JPGO_I18N_EXTRA.toZhCn(item.label);
       return item.label;
     }
@@ -12259,7 +12267,7 @@
 
       sel.innerHTML = "";
       const ogReg = document.createElement("optgroup");
-      ogReg.label = currentLang === "en" ? "Regions" : (currentLang === "ja" ? "エリア" : "日本大區域");
+      ogReg.label = t("planAreaGroupRegions");
       REGION_ORDER.filter(r => FILTER_REG_COUNTS[r]).forEach(r => {
         const opt = document.createElement("option");
         opt.value = `region:${r}`;
@@ -12269,7 +12277,7 @@
       sel.appendChild(ogReg);
 
       const ogPref = document.createElement("optgroup");
-      ogPref.label = currentLang === "en" ? "Prefectures" : (currentLang === "ja" ? "都道府県" : "都道府縣");
+      ogPref.label = t("planAreaGroupPrefs");
       Object.entries(prefCounts).sort((a, b) => b[1] - a[1]).forEach(([pref, cnt]) => {
         const opt = document.createElement("option");
         opt.value = `pref:${pref}`;
@@ -12499,7 +12507,14 @@
 
     function displayAirportName(ap) {
       if (!ap) return "";
-      const nm = currentLang === "en" ? ap.nameEn : (currentLang === "ja" ? ap.nameJa : ap.nameZh);
+      if (typeof ap === "string") ap = JAPAN_AIRPORTS.find(a => a.code === ap) || null;
+      if (!ap) return "";
+      let nm;
+      if (currentLang === "en") nm = ap.nameEn;
+      else if (currentLang === "ja") nm = ap.nameJa;
+      else if (currentLang === "ko") nm = window.JPGO_I18N_EXTRA?.AIRPORT_NAME_KO?.[ap.code] || ap.nameEn || ap.nameZh;
+      else if (currentLang === "zh-CN") nm = window.JPGO_I18N_EXTRA?.toZhCn?.(ap.nameZh) || ap.nameZh;
+      else nm = ap.nameZh;
       return `${ap.code} ${nm}`;
     }
 
@@ -12532,7 +12547,8 @@
     }
     function displayPassNote(pass) {
       if (!pass) return "";
-      if (currentLang === "en" || currentLang === "ko") return pass.noteEn;
+      if (currentLang === "en") return pass.noteEn;
+      if (currentLang === "ko") return window.JPGO_I18N_EXTRA?.PASS_NOTE_KO?.[pass.id] || pass.noteEn;
       if (currentLang === "ja") return pass.noteJa;
       if (currentLang === "zh-CN") return window.JPGO_I18N_EXTRA?.toZhCn?.(pass.noteZh) || pass.noteZh;
       return pass.noteZh;
@@ -12548,7 +12564,7 @@
     function displayDriveEtc(d) {
       if (!d) return "";
       if (currentLang === "en") return d.etcPassEn;
-      if (currentLang === "ko") return d.etcPassKo || d.etcPassEn;
+      if (currentLang === "ko") return d.etcPassKo || window.JPGO_I18N_EXTRA?.DRIVE_ETC_KO?.[d.id] || d.etcPassEn;
       if (currentLang === "ja") return d.etcPassJa;
       if (currentLang === "zh-CN") return window.JPGO_I18N_EXTRA?.toZhCn?.(d.etcPassZh) || d.etcPassZh;
       return d.etcPassZh;
@@ -12556,7 +12572,7 @@
     function displayDriveTip(d) {
       if (!d) return "";
       if (currentLang === "en") return d.tipEn;
-      if (currentLang === "ko") return d.tipKo || d.tipEn;
+      if (currentLang === "ko") return d.tipKo || window.JPGO_I18N_EXTRA?.DRIVE_TIP_KO?.[d.id] || d.tipEn;
       if (currentLang === "ja") return d.tipJa;
       if (currentLang === "zh-CN") return window.JPGO_I18N_EXTRA?.toZhCn?.(d.tipZh) || d.tipZh;
       return d.tipZh;
@@ -14637,7 +14653,7 @@
 
       const ql = q.toLowerCase();
       const apMatches = JAPAN_AIRPORTS
-        .filter(ap => (`${ap.code} ${ap.nameZh} ${ap.nameEn} ${ap.nameJa} ${ap.pref}`).toLowerCase().includes(ql))
+        .filter(ap => (`${ap.code} ${ap.nameZh} ${ap.nameEn} ${ap.nameJa} ${ap.pref} ${displayAirportName(ap)}`).toLowerCase().includes(ql))
         .slice(0, 2)
         .map(ap => ({
           name: `✈️ ${displayAirportName(ap)}`,
@@ -19400,7 +19416,10 @@
       PLAN_DAY_COLORS,
       INDOOR_CATS,
       JAPAN_AIRPORTS,
+      SELF_DRIVE_PRESETS,
       postAiJson,
+      populatePlanAreaSelect,
+      populatePlanDriveSelect,
       populatePlanAirportSelect,
       populatePlanStayTargetSelect,
       renderFlightActiveNotice,

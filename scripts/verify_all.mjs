@@ -2989,6 +2989,176 @@ async function run() {
     };
   }
 
+  // ============================================================
+  // T. v74 Dynamic Catalog 5-Language / zh-CN Localization & Pilgrimage Photo Precision
+  // ============================================================
+  let v74Stats = null;
+  if (verNum >= 74) {
+    // 1. Pilgrimage photo coverage (>=97%) & precision overrides + 18 backfilled spots
+    const pilgSrc74 = readUtf8("web/pilgrimage_data.js");
+    const pilgBytes74 = Buffer.byteLength(pilgSrc74);
+    assert(pilgBytes74 < 260000, `web/pilgrimage_data.js exceeded 260KB: ${pilgBytes74}`);
+    const pilgCtx74 = { window: {} };
+    vm.runInNewContext(pilgSrc74, pilgCtx74);
+    const works74 = pilgCtx74.window.OPEN_PILGRIMAGE_WORKS;
+    const allPts74 = works74.flatMap(w => w.points || []);
+    const byPtId74 = new Map(allPts74.map(p => [p.id, p]));
+    const withPhoto74 = allPts74.filter(p => typeof p.image === "string" && p.image.startsWith("https://")).length;
+    const photoPct74 = (100 * withPhoto74) / allPts74.length;
+    assert(photoPct74 >= 97.0, `v74 expected >=97% pilgrimage photo coverage, got ${photoPct74.toFixed(1)}% (${withPhoto74}/${allPts74.length})`);
+
+    const shelterPt74 = byPtId74.get("btr-shelter");
+    assert(shelterPt74 && shelterPt74.image.startsWith("https://") && shelterPt74.originURL.includes("SHELTER.jpg") && !shelterPt74.originURL.includes("panoramio_(224)"), `btr-shelter photo override failed: ${JSON.stringify(shelterPt74)}`);
+
+    const ginzanPt74 = byPtId74.get("gb-ginzan");
+    assert(ginzanPt74 && ginzanPt74.image.startsWith("https://") && ginzanPt74.originURL.includes("Ginzan_Onsen") && !ginzanPt74.originURL.includes("32198320313"), `gb-ginzan photo override failed: ${JSON.stringify(ginzanPt74)}`);
+
+    const backfilled18 = [
+      "sd-kugenuma", "mg-omokage", "gbc-kawasaki-sta", "atr-minatomirai", "sg-ochanomizu", "bk-shibuya",
+      "nagi-hatasu", "hg-wada", "hg-deai", "mdd-kamakura", "ano-bridge", "ano-jorinji",
+      "ddd-higashimurayama", "aa-hikari", "qm-hage", "qm-koiyamagata", "qm-atama", "bm-gcan",
+    ];
+    for (const pid of backfilled18) {
+      const pt = byPtId74.get(pid);
+      assert(pt && typeof pt.image === "string" && pt.image.startsWith("https://"), `v74 backfilled spot missing HTTPS image: ${pid}`);
+    }
+
+    const master74 = JSON.parse(readUtf8("data/places_master.json"));
+    assert(master74.length === 3999 && app.PLACES.length === 3999, `v74 must keep exact 3999 main-map places, got master=${master74.length}, app=${app.PLACES.length}`);
+
+    // 2. T2S_DICT & Korean catalog maps completeness
+    const koZhcnSrc74 = readUtf8("web/features/i18n_ko_zhcn.js");
+    const dict74 = JSON.parse(/const T2S_DICT = (\{[^\n]+\});/.exec(koZhcnSrc74)[1]);
+    assert(dict74["釧"] === "钏", `Expected T2S_DICT["釧"]==="钏", got ${dict74["釧"]}`);
+    for (const badK of ["栃", "喫", "菓", "驒"]) {
+      assert(!(badK in dict74), `T2S_DICT must NOT contain ${badK}`);
+    }
+    for (const [k, v] of Object.entries(dict74)) {
+      assert(k !== v, `T2S_DICT identity pair: ${k}`);
+    }
+    const tradRe74 = new RegExp("[" + Object.keys(dict74).join("") + "]");
+    const hanRe74 = /[\u4e00-\u9fff]/;
+
+    const ex74 = ctx.JPGO_I18N_EXTRA;
+    const airports74 = app.JAPAN_AIRPORTS;
+    const passes74 = app.JAPAN_PASSES;
+    const drives74 = app.SELF_DRIVE_PRESETS;
+    const gmaps74 = vm.runInContext("GOOGLE_MAPS_LISTS", ctx);
+    assert(airports74.length === 24 && Object.keys(ex74.AIRPORT_NAME_KO).length === 24, "AIRPORT_NAME_KO must cover all 24 airports");
+    for (const ap of airports74) assert(ex74.AIRPORT_NAME_KO[ap.code], `Missing AIRPORT_NAME_KO[${ap.code}]`);
+    assert(passes74.length === 29 && Object.keys(ex74.PASS_NOTE_KO).length === 29, "PASS_NOTE_KO must cover all 29 passes");
+    for (const ps of passes74) assert(ex74.PASS_NOTE_KO[ps.id], `Missing PASS_NOTE_KO[${ps.id}]`);
+    assert(drives74.length === 8 && Object.keys(ex74.DRIVE_ETC_KO).length === 8 && Object.keys(ex74.DRIVE_TIP_KO).length === 8, "DRIVE_ETC_KO / DRIVE_TIP_KO must cover all 8 presets");
+    for (const d of drives74) assert(ex74.DRIVE_ETC_KO[d.id] && ex74.DRIVE_TIP_KO[d.id], `Missing DRIVE_*_KO[${d.id}]`);
+    assert(gmaps74.length === 12 && Object.keys(ex74.GMAPS_LABEL_KO).length === 12, "GMAPS_LABEL_KO must cover all 12 Google Maps lists");
+    for (const g of gmaps74) assert(ex74.GMAPS_LABEL_KO[g.id], `Missing GMAPS_LABEL_KO[${g.id}]`);
+
+    // 3. Dynamic <select> 5-language & zero-leak runtime audit
+    const selIds74 = ["planAreaSelect", "planPassSelect", "planDriveSelect", "planArriveAirportSelect", "planDepartAirportSelect"];
+    const collectSelectTexts74 = sel => {
+      const texts = [];
+      const walk = node => {
+        if (!node) return;
+        if (node.tagName === "OPTGROUP" && node.label) texts.push(String(node.label));
+        if (node.tagName === "OPTION" && node.textContent) texts.push(String(node.textContent));
+        if (Array.isArray(node.children)) node.children.forEach(walk);
+      };
+      walk(sel);
+      if (sel.innerHTML) {
+        const reOpt = /<option[^>]*>([^<]+)<\/option>/g;
+        let m;
+        while ((m = reOpt.exec(sel.innerHTML)) !== null) texts.push(m[1]);
+      }
+      return texts;
+    };
+
+    try {
+      for (const lk of ["zh", "zh-CN", "en", "ja", "ko"]) {
+        for (const sid of selIds74) {
+          const el = getOrCreateEl(sid);
+          el.innerHTML = "";
+          el.children.length = 0;
+          el.options.length = 0;
+        }
+        vm.runInContext(`applyLanguage(${JSON.stringify(lk)}, false, false, false)`, ctx);
+        const bySel = Object.fromEntries(selIds74.map(sid => [sid, collectSelectTexts74(getOrCreateEl(sid))]));
+        const allSelText = Object.values(bySel).flat().join(" | ");
+
+        if (lk === "zh-CN") {
+          for (const txt of Object.values(bySel).flat()) {
+            const hit = tradRe74.exec(txt.replace(/日本語/g, "").replace(/繁中/g, ""));
+            assert(!hit, `zh-CN select leaked Trad "${hit?.[0]}": ${txt}`);
+          }
+          for (const ap of airports74) {
+            const nm = app.displayAirportName(ap);
+            assert(!tradRe74.exec(nm), `zh-CN displayAirportName(${ap.code}) leaked Trad: ${nm}`);
+          }
+          assert(app.displayAirportName("CTS") === "CTS 北海道新千岁机场", `Expected CTS zh-CN name, got ${app.displayAirportName("CTS")}`);
+          let sawShoryudo = false;
+          let sawKushiro = false;
+          for (const ps of passes74) {
+            const pn = vm.runInContext(`displayPassName(JAPAN_PASSES.find(x => x.id === ${JSON.stringify(ps.id)}))`, ctx);
+            const pt = vm.runInContext(`displayPassNote(JAPAN_PASSES.find(x => x.id === ${JSON.stringify(ps.id)}))`, ctx);
+            if (pn.includes("升龙道")) sawShoryudo = true;
+            if (pt.includes("钏路")) sawKushiro = true;
+            assert(!tradRe74.exec(pn), `zh-CN displayPassName(${ps.id}) leaked Trad: ${pn}`);
+            assert(!tradRe74.exec(pt), `zh-CN displayPassNote(${ps.id}) leaked Trad: ${pt}`);
+          }
+          assert(sawShoryudo && sawKushiro, `zh-CN pass check missed 升龙道 (${sawShoryudo}) or 钏路 (${sawKushiro})`);
+          for (const d of drives74) {
+            const dn = vm.runInContext(`displayDriveName(SELF_DRIVE_PRESETS.find(x => x.id === ${JSON.stringify(d.id)}))`, ctx);
+            const de = vm.runInContext(`displayDriveEtc(SELF_DRIVE_PRESETS.find(x => x.id === ${JSON.stringify(d.id)}))`, ctx);
+            const dt = vm.runInContext(`displayDriveTip(SELF_DRIVE_PRESETS.find(x => x.id === ${JSON.stringify(d.id)}))`, ctx);
+            for (const s of [dn, de, dt]) assert(!tradRe74.exec(s), `zh-CN drive(${d.id}) leaked Trad: ${s}`);
+          }
+          assert(bySel.planAreaSelect.includes("日本大区域") && bySel.planAreaSelect.includes("都道府县"), "zh-CN #planAreaSelect optgroups missing");
+          assert(bySel.planArriveAirportSelect.some(x => x.includes("CTS 北海道新千岁机场")), "zh-CN #planArriveAirportSelect missing CTS");
+        } else if (lk === "ko") {
+          assert(bySel.planAreaSelect.includes("일본 권역") && bySel.planAreaSelect.includes("도도부현"), `ko #planAreaSelect optgroups mismatch: ${bySel.planAreaSelect.slice(0, 6).join(",")}`);
+          assert(bySel.planArriveAirportSelect.some(x => x.includes("CTS 홋카이도 신치토세 공항")), "ko #planArriveAirportSelect missing CTS");
+          assert(!hanRe74.test(allSelText), `ko selects leaked Han char: ${allSelText.match(/.{0,10}[\u4e00-\u9fff].{0,10}/)?.[0]}`);
+          for (const ps of passes74) {
+            const pt = vm.runInContext(`displayPassNote(JAPAN_PASSES.find(x => x.id === ${JSON.stringify(ps.id)}))`, ctx);
+            assert(!hanRe74.test(pt), `ko displayPassNote(${ps.id}) leaked Han: ${pt}`);
+          }
+          for (const d of drives74) {
+            const de = vm.runInContext(`displayDriveEtc(SELF_DRIVE_PRESETS.find(x => x.id === ${JSON.stringify(d.id)}))`, ctx);
+            const dt = vm.runInContext(`displayDriveTip(SELF_DRIVE_PRESETS.find(x => x.id === ${JSON.stringify(d.id)}))`, ctx);
+            assert(!hanRe74.test(de) && !hanRe74.test(dt), `ko drive(${d.id}) leaked Han: ${de} / ${dt}`);
+          }
+        } else if (lk === "en") {
+          assert(bySel.planAreaSelect.includes("Regions") && bySel.planAreaSelect.includes("Prefectures"), "en #planAreaSelect optgroups missing");
+          assert(bySel.planArriveAirportSelect.some(x => x.includes("CTS Sapporo New Chitose")), "en #planArriveAirportSelect missing CTS");
+          assert(!hanRe74.test(allSelText), `en selects leaked Han char: ${allSelText.match(/.{0,10}[\u4e00-\u9fff].{0,10}/)?.[0]}`);
+        } else if (lk === "ja") {
+          assert(bySel.planAreaSelect.includes("エリア") && bySel.planAreaSelect.includes("都道府県"), "ja #planAreaSelect optgroups missing");
+          assert(bySel.planArriveAirportSelect.some(x => x.includes("CTS 新千歳空港（札幌）")), "ja #planArriveAirportSelect missing CTS");
+        }
+      }
+    } finally {
+      vm.runInContext(`applyLanguage("zh", false, false, false)`, ctx);
+    }
+
+    // 4. v74 changelog completeness & zero Trad leaks in zh-CN
+    const cl74 = changelog[0];
+    assert(cl74 && cl74.v === "v74", `Expected CHANGELOG_ITEMS[0].v==="v74", got ${cl74?.v}`);
+    for (const lk of langs) assert(typeof cl74[lk] === "string" && cl74[lk].length > 40, `v74 changelog missing ${lk}`);
+    const clHit74 = tradRe74.exec(cl74["zh-CN"].replace(/日本語/g, "").replace(/繁中/g, ""));
+    assert(!clHit74, `v74 zh-CN changelog leaked Trad char "${clHit74?.[0]}": ${cl74["zh-CN"].slice(0, 120)}`);
+
+    v74Stats = {
+      totalPoints: allPts74.length,
+      withPhoto: withPhoto74,
+      photoPct: Number(photoPct74.toFixed(1)),
+      pilgrimageBytes: pilgBytes74,
+      masterPlaces: master74.length,
+      t2sEntries: Object.keys(dict74).length,
+      shelterAndGinzanFixedOk: true,
+      backfilled18Ok: true,
+      dynamicSelects5LangZeroLeaksOk: true,
+    };
+  }
+
   assert(fatalErrors.length === 0, `Fatal async errors:\n${fatalErrors.join("\n")}`);
 
   const summary = {
@@ -3016,6 +3186,7 @@ async function run() {
     v71: v71Stats,
     v72: v72Stats,
     v73: v73Stats,
+    v74: v74Stats,
   };
   console.log("VERIFY_ALL_PASSED " + JSON.stringify(summary));
   process.exit(0);
